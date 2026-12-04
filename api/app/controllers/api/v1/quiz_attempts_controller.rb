@@ -56,7 +56,7 @@ module Api
       private
 
       def set_quiz
-        @quiz = Quiz.find_by!(hashid: params.expect(:quiz_hashid))
+        @quiz = Quiz.find_by_hashid!(params.expect(:quiz_hashid))
       end
     end
   end

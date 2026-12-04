@@ -6,7 +6,7 @@ module Api
       skip_before_action :authenticate_user!, only: [:show]
 
       def show
-        quiz = Quiz.find_by!(hashid: params.expect(:hashid))
+        quiz = Quiz.find_by_hashid!(params.expect(:hashid))
         authorize quiz
         render json: QuizBlueprint.render(quiz, view: :detail)
       end

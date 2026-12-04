@@ -10,7 +10,7 @@ module Api
         end
 
         def show
-          lesson = Lesson.find_by!(hashid: params.expect(:hashid))
+          lesson = Lesson.find_by_hashid!(params.expect(:hashid))
           render json: LessonBlueprint.render(lesson, view: :detail, lesson_version: lesson.current_version)
         end
 
@@ -20,7 +20,7 @@ module Api
         end
 
         def update
-          lesson = Lesson.find_by!(hashid: params.expect(:hashid))
+          lesson = Lesson.find_by_hashid!(params.expect(:hashid))
           lesson.update!(lesson_params)
 
           if params[:front_matter].present?
@@ -35,7 +35,7 @@ module Api
         end
 
         def destroy
-          lesson = Lesson.find_by!(hashid: params.expect(:hashid))
+          lesson = Lesson.find_by_hashid!(params.expect(:hashid))
           lesson.destroy!
           head :no_content
         end

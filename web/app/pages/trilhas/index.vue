@@ -55,10 +55,16 @@ const pathAccentBorder: Record<string, string> = {
   'red-team-fundamentals': 'hover:border-red-500/20'
 }
 
-const difficultyConfig: Record<string, { label: string, color: string, bg: string }> = {
+interface DifficultyStyle { label: string; color: string; bg: string }
+
+const difficultyConfig: Record<string, DifficultyStyle> = {
   beginner: { label: 'Iniciante', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20' },
   intermediate: { label: 'Intermediário', color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20' },
   advanced: { label: 'Avançado', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' }
+}
+
+function dc(difficulty: string): DifficultyStyle {
+  return difficultyConfig[difficulty] ?? difficultyConfig.beginner!
 }
 
 const filters = [
@@ -171,10 +177,10 @@ const filters = [
             <div class="absolute bottom-3 left-4">
               <span
                 class="inline-flex items-center px-2 py-0.5 rounded-md border text-[9px] font-bold tracking-wider uppercase backdrop-blur-sm bg-black/40"
-                :class="(difficultyConfig[path.difficulty] || difficultyConfig.beginner).bg"
+                :class="dc(path.difficulty).bg"
               >
-                <span :class="(difficultyConfig[path.difficulty] || difficultyConfig.beginner).color">
-                  {{ (difficultyConfig[path.difficulty] || difficultyConfig.beginner).label }}
+                <span :class="dc(path.difficulty).color">
+                  {{ dc(path.difficulty).label }}
                 </span>
               </span>
             </div>

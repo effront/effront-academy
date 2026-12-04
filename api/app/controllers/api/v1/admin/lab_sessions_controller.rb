@@ -13,7 +13,7 @@ module Api
         end
 
         def destroy
-          session = LabSession.find_by!(hashid: params.expect(:id))
+          session = LabSession.find_by_hashid!(params.expect(:id))
           session.terminate!
           render json: { status: "terminated" }
         end

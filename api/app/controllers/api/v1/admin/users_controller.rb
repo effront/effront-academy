@@ -11,12 +11,12 @@ module Api
         end
 
         def show
-          user = User.find_by!(hashid: params.expect(:id))
+          user = User.find_by_hashid!(params.expect(:id))
           render json: UserBlueprint.render(user)
         end
 
         def update
-          user = User.find_by!(hashid: params.expect(:id))
+          user = User.find_by_hashid!(params.expect(:id))
           allowed = params.expect(user: %i[name role])
 
           if allowed[:role].present? && !User.roles.key?(allowed[:role])

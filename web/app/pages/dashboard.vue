@@ -229,7 +229,7 @@ const stats = computed(() => [
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
               <span class="text-lg font-bold text-white/60">
-                {{ (user?.name || 'A')[0].toUpperCase() }}
+                {{ (user?.name ?? 'A')[0]?.toUpperCase() }}
               </span>
             </div>
             <div>
@@ -412,17 +412,17 @@ const stats = computed(() => [
                         <div
                           class="h-full rounded-full transition-all duration-500"
                           :style="{
-                            width: `${pathProgressMap[enrollment.learning_path.hashid].percentage}%`,
-                            backgroundColor: progressBarColor(pathProgressMap[enrollment.learning_path.hashid].percentage)
+                            width: `${pathProgressMap[enrollment.learning_path.hashid]?.percentage ?? 0}%`,
+                            backgroundColor: progressBarColor(pathProgressMap[enrollment.learning_path.hashid]?.percentage ?? 0)
                           }"
                         />
                       </div>
                       <span class="text-xs font-bold text-white tabular-nums shrink-0">
-                        {{ pathProgressMap[enrollment.learning_path.hashid].percentage }}%
+                        {{ pathProgressMap[enrollment.learning_path.hashid]?.percentage ?? 0 }}%
                       </span>
                     </div>
                     <p class="text-[10px] text-white/20 tabular-nums">
-                      {{ pathProgressMap[enrollment.learning_path.hashid].completed }}/{{ pathProgressMap[enrollment.learning_path.hashid].total }} aulas
+                      {{ pathProgressMap[enrollment.learning_path.hashid]?.completed ?? 0 }}/{{ pathProgressMap[enrollment.learning_path.hashid]?.total ?? 0 }} aulas
                     </p>
                   </template>
                 </div>

@@ -98,11 +98,11 @@ const medalColors: Record<number, { bg: string, text: string, border: string, ic
         <div class="flex flex-col items-center pt-8">
           <div
             class="w-16 h-16 rounded-2xl border-2 flex items-center justify-center mb-3"
-            :class="`${medalColors[2].bg} ${medalColors[2].border}`"
+            :class="`${medalColors[2]?.bg} ${medalColors[2]?.border}`"
           >
             <span
               class="text-2xl font-extrabold tabular-nums"
-              :class="medalColors[2].text"
+              :class="medalColors[2]?.text"
             >2</span>
           </div>
           <p class="text-sm font-bold text-white text-center truncate max-w-full">
@@ -124,11 +124,11 @@ const medalColors: Record<number, { bg: string, text: string, border: string, ic
           />
           <div
             class="w-20 h-20 rounded-2xl border-2 flex items-center justify-center mb-3"
-            :class="`${medalColors[1].bg} ${medalColors[1].border}`"
+            :class="`${medalColors[1]?.bg} ${medalColors[1]?.border}`"
           >
             <span
               class="text-3xl font-extrabold tabular-nums"
-              :class="medalColors[1].text"
+              :class="medalColors[1]?.text"
             >1</span>
           </div>
           <p class="text-sm font-bold text-white text-center truncate max-w-full">
@@ -146,11 +146,11 @@ const medalColors: Record<number, { bg: string, text: string, border: string, ic
         <div class="flex flex-col items-center pt-12">
           <div
             class="w-14 h-14 rounded-2xl border-2 flex items-center justify-center mb-3"
-            :class="`${medalColors[3].bg} ${medalColors[3].border}`"
+            :class="`${medalColors[3]?.bg} ${medalColors[3]?.border}`"
           >
             <span
               class="text-xl font-extrabold tabular-nums"
-              :class="medalColors[3].text"
+              :class="medalColors[3]?.text"
             >3</span>
           </div>
           <p class="text-sm font-bold text-white text-center truncate max-w-full">
@@ -186,7 +186,7 @@ const medalColors: Record<number, { bg: string, text: string, border: string, ic
           <span class="w-12 text-sm font-bold text-white/25 tabular-nums">{{ entry.rank }}</span>
           <div class="flex-1 min-w-0 flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-white/5 border border-white/[0.08] flex items-center justify-center shrink-0">
-              <span class="text-[10px] font-bold text-white/30">{{ (entry.name || 'A')[0].toUpperCase() }}</span>
+              <span class="text-[10px] font-bold text-white/30">{{ (entry.name ?? 'A')[0]?.toUpperCase() }}</span>
             </div>
             <div>
               <p class="text-sm font-bold text-white truncate">

@@ -173,6 +173,11 @@ Rails/BulkChangeTable:
 Rails/I18nLocaleTexts:
   Enabled: false
 
+Rails/DynamicFindBy:
+  AllowedMethods:
+    - find_by_hashid
+    - find_by_hashid!
+
 Rails/FindById:
   Enabled: false
 
