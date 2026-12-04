@@ -43,7 +43,7 @@ const activeTab = ref('')
 watchEffect(() => {
   const available = tabs.value
   if (available.length && !available.find(t => t.key === activeTab.value)) {
-    activeTab.value = available[0].key
+    activeTab.value = available[0]!.key
   }
 })
 

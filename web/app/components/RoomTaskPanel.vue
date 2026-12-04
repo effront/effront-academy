@@ -51,7 +51,7 @@ function isWrong(questionId: string): boolean {
 }
 
 function handleSubmit(question: RoomQuestion) {
-  const answer = question.type === 'no_answer' ? '' : (props.answers[question.id] || '')
+  const answer = question.type === 'no_answer' ? '' : (answers.value[question.id] || '')
   emit('submit', { taskId: props.task.id, questionId: question.id, answer })
 }
 
