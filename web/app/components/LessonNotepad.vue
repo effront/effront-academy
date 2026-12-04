@@ -33,11 +33,17 @@ function handleTab(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="rounded-xl border border-white/[0.08] bg-[#0c0c0c] overflow-hidden flex flex-col" :class="collapsed ? '' : 'min-h-[280px]'">
+  <div
+    class="rounded-xl border border-white/[0.08] bg-[#0c0c0c] overflow-hidden flex flex-col"
+    :class="collapsed ? '' : 'min-h-[280px]'"
+  >
     <!-- Title bar -->
     <div class="flex items-center justify-between px-3 py-1.5 bg-[#1a1a1a] border-b border-white/[0.06] select-none">
       <div class="flex items-center gap-2">
-        <UIcon name="i-lucide-file-text" class="w-3 h-3 text-white/20" />
+        <UIcon
+          name="i-lucide-file-text"
+          class="w-3 h-3 text-white/20"
+        />
         <span class="text-[11px] font-medium text-white/40">Notepad</span>
         <span class="text-[10px] text-white/15 font-mono">- anotacoes.txt</span>
       </div>
@@ -47,7 +53,10 @@ function handleTab(e: KeyboardEvent) {
           :title="collapsed ? 'Expandir' : 'Minimizar'"
           @click="collapsed = !collapsed"
         >
-          <UIcon :name="collapsed ? 'i-lucide-maximize-2' : 'i-lucide-minimize-2'" class="w-3 h-3" />
+          <UIcon
+            :name="collapsed ? 'i-lucide-maximize-2' : 'i-lucide-minimize-2'"
+            class="w-3 h-3"
+          />
         </button>
       </div>
     </div>
@@ -62,7 +71,9 @@ function handleTab(e: KeyboardEvent) {
             :key="n"
             class="text-[11px] font-mono text-white/10 text-right pr-2 pl-1 leading-[1.65]"
             :class="n === cursorLine ? 'text-white/25' : ''"
-          >{{ n }}</div>
+          >
+            {{ n }}
+          </div>
         </div>
 
         <!-- Text area -->
@@ -95,7 +106,10 @@ function handleTab(e: KeyboardEvent) {
     </template>
 
     <!-- Collapsed preview -->
-    <div v-else class="px-3 py-1.5 flex items-center justify-between">
+    <div
+      v-else
+      class="px-3 py-1.5 flex items-center justify-between"
+    >
       <span class="text-[10px] text-white/15 font-mono truncate max-w-[180px]">
         {{ content ? content.split('\n')[0] : 'Vazio' }}
       </span>

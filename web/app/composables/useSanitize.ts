@@ -7,7 +7,7 @@ export function useSanitize() {
       ADD_TAGS: ['iframe'],
       ADD_ATTR: ['target', 'rel', 'allow', 'allowfullscreen', 'frameborder'],
       FORBID_TAGS: ['style'],
-      FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover'],
+      FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover']
     })
   }
 

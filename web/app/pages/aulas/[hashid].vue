@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { marked } from 'marked'
 
+interface RoomTaskType {
+  id: string
+  title: string
+  questions: Array<{ id: string, text: string, type: string }>
+}
+
 const route = useRoute()
-const router = useRouter()
 const { $api } = useApi()
 const { highlightAllBlocks } = useHighlight()
 const { isLoggedIn } = useAuth()
@@ -22,8 +27,8 @@ interface LessonData {
   lab_type: string | null
   content_html: string | null
   front_matter: Record<string, unknown> | null
-  learning_path?: { hashid: string; title: string; slug: string } | null
-  tasks?: Array<{ id: string; title: string; questions: Array<{ id: string; text: string; type: string }> }> | null
+  learning_path?: { hashid: string, title: string, slug: string } | null
+  tasks?: Array<{ id: string, title: string, questions: Array<{ id: string, text: string, type: string }> }> | null
 }
 
 interface SiblingLesson {
@@ -35,8 +40,9 @@ interface SiblingLesson {
 const needsAuth = ref(false)
 
 const { data: lesson, error } = await useAsyncData(`lesson-${hashid}`, () =>
-  $api<LessonData>(`/v1/lessons/${hashid}`).catch((e: any) => {
-    if (e?.status === 403 || e?.statusCode === 403) {
+  $api<LessonData>(`/v1/lessons/${hashid}`).catch((e: unknown) => {
+    const err = e as Record<string, unknown>
+    if (err?.status === 403 || err?.statusCode === 403) {
       needsAuth.value = true
       return null
     }
@@ -56,7 +62,7 @@ if (lesson.value?.learning_path) {
     const pathData = await $api<{ lessons: SiblingLesson[] }>(`/v1/learning_paths/${lesson.value.learning_path.slug}`)
     siblings.value = pathData.lessons || []
     currentIndex.value = siblings.value.findIndex(l => l.hashid === hashid)
-  } catch {}
+  } catch { /* sibling navigation is best-effort */ }
 }
 
 const prevLesson = computed(() => currentIndex.value > 0 ? siblings.value[currentIndex.value - 1] : null)
@@ -67,9 +73,9 @@ const completedSet = ref(new Set<string>())
 async function loadProgress() {
   if (!isLoggedIn.value || !lesson.value?.learning_path) return
   try {
-    const data = await $api<{ lessons: Array<{ lesson_id: string; status: string }> }>(`/v1/progress?learning_path_id=${lesson.value.learning_path.hashid}`)
+    const data = await $api<{ lessons: Array<{ lesson_id: string, status: string }> }>(`/v1/progress?learning_path_id=${lesson.value.learning_path.hashid}`)
     completedSet.value = new Set((data.lessons || []).filter(l => l.status === 'completed').map(l => l.lesson_id))
-  } catch {}
+  } catch { /* progress loading is best-effort */ }
 }
 
 await loadProgress()
@@ -84,15 +90,15 @@ const {
   answers: roomAnswers,
   loadProgress: loadRoomProgress,
   submitAnswer: submitRoomAnswer,
-  completionPercent: roomCompletionPercent,
-  isComplete: roomIsComplete
+  completionPercent: _roomCompletionPercent,
+  isComplete: _roomIsComplete
 } = useRoomTasks(hashid)
 
 function getTaskProgress(taskId: string) {
   return roomProgress.value?.tasks.find(t => t.id === taskId)
 }
 
-async function handleTaskSubmit(payload: { taskId: string; questionId: string; answer: string }) {
+async function handleTaskSubmit(payload: { taskId: string, questionId: string, answer: string }) {
   const correct = await submitRoomAnswer(payload.taskId, payload.questionId, payload.answer)
   if (correct) {
     toast.add({ title: 'Resposta correta', color: 'success' })
@@ -154,13 +160,18 @@ watch(renderedContent, () => {
 <template>
   <div class="py-10 px-6">
     <div class="max-w-7xl mx-auto">
-
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-1.5 text-xs text-white/30 mb-6 flex-wrap">
-        <NuxtLink to="/trilhas" class="hover:text-white/60">Trilhas</NuxtLink>
+        <NuxtLink
+          to="/trilhas"
+          class="hover:text-white/60"
+        >Trilhas</NuxtLink>
         <template v-if="lesson?.learning_path">
           <span>/</span>
-          <NuxtLink :to="`/trilhas/${lesson.learning_path.slug}`" class="hover:text-white/60">
+          <NuxtLink
+            :to="`/trilhas/${lesson.learning_path.slug}`"
+            class="hover:text-white/60"
+          >
             {{ lesson.learning_path.title }}
           </NuxtLink>
         </template>
@@ -169,9 +180,11 @@ watch(renderedContent, () => {
       </nav>
 
       <div class="flex gap-8">
-
         <!-- Lesson sidebar (sibling navigation) -->
-        <aside v-if="siblings.length > 1" class="hidden lg:block w-56 shrink-0">
+        <aside
+          v-if="siblings.length > 1"
+          class="hidden lg:block w-56 shrink-0"
+        >
           <div class="sticky top-20">
             <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-3">
               Aulas da trilha ({{ siblings.length }})
@@ -193,7 +206,11 @@ watch(renderedContent, () => {
                     ? 'border-green-500 bg-green-500/20'
                     : 'border-[#333]'"
                 >
-                  <UIcon v-if="completedSet.has(sib.hashid)" name="i-lucide-check" class="w-2.5 h-2.5 text-green-400" />
+                  <UIcon
+                    v-if="completedSet.has(sib.hashid)"
+                    name="i-lucide-check"
+                    class="w-2.5 h-2.5 text-green-400"
+                  />
                 </div>
                 <span class="text-white/15 tabular-nums w-4 text-right shrink-0">{{ i + 1 }}</span>
                 <span class="truncate">{{ sib.title }}</span>
@@ -208,15 +225,26 @@ watch(renderedContent, () => {
           class="lg:hidden fixed bottom-4 right-4 z-30 w-10 h-10 rounded-full bg-white/10 border border-[#333] flex items-center justify-center backdrop-blur"
           @click="sidebarOpen = !sidebarOpen"
         >
-          <UIcon name="i-lucide-list" class="w-5 h-5 text-white" />
+          <UIcon
+            name="i-lucide-list"
+            class="w-5 h-5 text-white"
+          />
         </button>
 
         <!-- Mobile sidebar drawer -->
         <Transition name="slide">
-          <div v-if="sidebarOpen" class="lg:hidden fixed inset-0 z-40 flex">
-            <div class="bg-black/60 flex-1" @click="sidebarOpen = false" />
+          <div
+            v-if="sidebarOpen"
+            class="lg:hidden fixed inset-0 z-40 flex"
+          >
+            <div
+              class="bg-black/60 flex-1"
+              @click="sidebarOpen = false"
+            />
             <div class="w-64 bg-black border-l border-white/[0.08] p-4 overflow-y-auto">
-              <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-3">Aulas</p>
+              <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-3">
+                Aulas
+              </p>
               <NuxtLink
                 v-for="(sib, i) in siblings"
                 :key="sib.hashid"
@@ -236,14 +264,19 @@ watch(renderedContent, () => {
 
         <!-- Main content -->
         <div class="flex-1 min-w-0">
-
           <!-- Progress bar -->
-          <div v-if="siblings.length > 1 && currentIndex >= 0" class="mb-6">
+          <div
+            v-if="siblings.length > 1 && currentIndex >= 0"
+            class="mb-6"
+          >
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] text-white/25 tabular-nums">Aula {{ currentIndex + 1 }} de {{ siblings.length }}</span>
             </div>
             <div class="w-full bg-[#1a1a1a] rounded-full h-1">
-              <div class="bg-white h-1 rounded-full transition-all" :style="{ width: `${((currentIndex + 1) / siblings.length) * 100}%` }" />
+              <div
+                class="bg-white h-1 rounded-full transition-all"
+                :style="{ width: `${((currentIndex + 1) / siblings.length) * 100}%` }"
+              />
             </div>
           </div>
 
@@ -259,13 +292,22 @@ watch(renderedContent, () => {
               >
                 {{ accessLabel[lesson.access_level] || lesson.access_level }}
               </span>
-              <span v-if="lesson?.duration_minutes" class="text-[10.5px] text-white/30">
+              <span
+                v-if="lesson?.duration_minutes"
+                class="text-[10.5px] text-white/30"
+              >
                 {{ lesson.duration_minutes }}min
               </span>
-              <span v-if="lesson?.xp" class="text-[10.5px] text-white/30">
+              <span
+                v-if="lesson?.xp"
+                class="text-[10.5px] text-white/30"
+              >
                 {{ lesson.xp }}xp
               </span>
-              <span v-if="hasLab" class="text-[10.5px] font-bold tracking-widest uppercase text-emerald-400">
+              <span
+                v-if="hasLab"
+                class="text-[10.5px] font-bold tracking-widest uppercase text-emerald-400"
+              >
                 Lab incluso
               </span>
             </div>
@@ -297,38 +339,61 @@ watch(renderedContent, () => {
             v-html="renderedContent"
           />
 
-          <div v-else-if="needsAuth" class="border border-dashed border-white/[0.08] rounded-md p-12 text-center">
-            <p class="text-lg font-bold text-white mb-2">Conteúdo exclusivo</p>
+          <div
+            v-else-if="needsAuth"
+            class="border border-dashed border-white/[0.08] rounded-md p-12 text-center"
+          >
+            <p class="text-lg font-bold text-white mb-2">
+              Conteúdo exclusivo
+            </p>
             <p class="text-sm text-white/42 mb-6">
               Faça login para acessar esta aula.
             </p>
-            <UButton :to="`/login?redirect=/aulas/${hashid}`" label="Entrar" color="neutral" variant="solid" size="md" />
+            <UButton
+              :to="`/login?redirect=/aulas/${hashid}`"
+              label="Entrar"
+              color="neutral"
+              variant="solid"
+              size="md"
+            />
           </div>
 
-          <div v-else class="border border-dashed border-white/[0.08] rounded-md p-8 text-center">
+          <div
+            v-else
+            class="border border-dashed border-white/[0.08] rounded-md p-8 text-center"
+          >
             <p class="text-sm text-white/42">
               Conteúdo desta aula será adicionado em breve.
             </p>
           </div>
 
           <!-- Room mode: Task panels -->
-          <div v-if="isRoomMode && roomTasks.length > 0" class="mt-10 space-y-6">
+          <div
+            v-if="isRoomMode && roomTasks.length > 0"
+            class="mt-10 space-y-6"
+          >
             <RoomTaskPanel
               v-for="(task, i) in roomTasks"
               :key="task.id"
-              :task="(task as any)"
+              v-model:answers="roomAnswers"
+              :task="(task as RoomTaskType)"
               :task-index="i"
               :task-progress="getTaskProgress(task.id)"
               :submitting="roomSubmitting"
-              :answers="roomAnswers"
               @submit="handleTaskSubmit"
             />
           </div>
 
-          <LessonProgress v-if="lesson?.hashid" :hashid="lesson.hashid" />
+          <LessonProgress
+            v-if="lesson?.hashid"
+            :hashid="lesson.hashid"
+          />
 
           <!-- Prev / Next navigation -->
-          <div v-if="prevLesson || nextLesson" class="mt-10 pt-6 border-t border-white/[0.08] flex items-stretch gap-3">
+          <div
+            v-if="prevLesson || nextLesson"
+            class="mt-10 pt-6 border-t border-white/[0.08] flex items-stretch gap-3"
+          >
             <NuxtLink
               v-if="prevLesson"
               :to="`/aulas/${prevLesson.hashid}`"
@@ -337,7 +402,10 @@ watch(renderedContent, () => {
               <p class="text-[10px] text-white/25 uppercase tracking-wider mb-1">Anterior</p>
               <p class="text-sm font-bold text-white truncate">{{ prevLesson.title }}</p>
             </NuxtLink>
-            <div v-else class="flex-1" />
+            <div
+              v-else
+              class="flex-1"
+            />
             <NuxtLink
               v-if="nextLesson"
               :to="`/aulas/${nextLesson.hashid}`"
@@ -350,7 +418,10 @@ watch(renderedContent, () => {
         </div>
 
         <!-- Resource panel + Notepad (right sidebar, desktop) -->
-        <aside v-if="isLoggedIn && lesson" class="hidden xl:block w-72 shrink-0">
+        <aside
+          v-if="isLoggedIn && lesson"
+          class="hidden xl:block w-72 shrink-0"
+        >
           <div class="sticky top-20 space-y-3 max-h-[calc(100vh-6rem)] overflow-y-auto pr-0.5">
             <ResourcePanel
               :lesson-hashid="lesson.hashid"
@@ -370,13 +441,22 @@ watch(renderedContent, () => {
         :class="siblings.length > 1 ? 'right-16' : 'right-4'"
         @click="resourcePanelOpen = !resourcePanelOpen"
       >
-        <UIcon name="i-lucide-panel-right" class="w-5 h-5 text-white" />
+        <UIcon
+          name="i-lucide-panel-right"
+          class="w-5 h-5 text-white"
+        />
       </button>
 
       <!-- Resource panel mobile drawer -->
       <Transition name="slide-right">
-        <div v-if="resourcePanelOpen" class="xl:hidden fixed inset-0 z-40 flex">
-          <div class="bg-black/60 flex-1" @click="resourcePanelOpen = false" />
+        <div
+          v-if="resourcePanelOpen"
+          class="xl:hidden fixed inset-0 z-40 flex"
+        >
+          <div
+            class="bg-black/60 flex-1"
+            @click="resourcePanelOpen = false"
+          />
           <div class="w-80 max-w-[85vw] bg-black border-l border-white/[0.08] p-4 overflow-y-auto space-y-3">
             <ResourcePanel
               v-if="lesson"
@@ -385,7 +465,10 @@ watch(renderedContent, () => {
               :front-matter="lesson.front_matter"
               :has-lab="hasLab"
             />
-            <LessonNotepad v-if="lesson" :lesson-hashid="lesson.hashid" />
+            <LessonNotepad
+              v-if="lesson"
+              :lesson-hashid="lesson.hashid"
+            />
           </div>
         </div>
       </Transition>

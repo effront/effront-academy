@@ -3,21 +3,15 @@ const { isLoggedIn } = useAuth()
 const { $api } = useApi()
 
 const { data: paths } = await useAsyncData('paths', () =>
-  $api<Array<{ hashid: string; title: string; slug: string; description: string; difficulty: string; estimated_hours: number; lessons?: Array<unknown> }>>('/v1/learning_paths')
+  $api<Array<{ hashid: string, title: string, slug: string, description: string, difficulty: string, estimated_hours: number, lessons?: Array<unknown> }>>('/v1/learning_paths')
 )
 
 const { data: searchSample } = await useAsyncData('popular-lessons', () =>
-  $api<{ lessons: Array<{ hashid: string; title: string; slug: string; access_level: string; duration_minutes: number | null; xp: number | null }> }>('/v1/search?q=').catch(() => ({ lessons: [] })),
-  { default: () => ({ lessons: [] }) }
+  $api<{ lessons: Array<{ hashid: string, title: string, slug: string, access_level: string, duration_minutes: number | null, xp: number | null }> }>('/v1/search?q=').catch(() => ({ lessons: [] })),
+{ default: () => ({ lessons: [] }) }
 )
 
 const popularLessons = computed(() => (searchSample.value?.lessons || []).slice(0, 4))
-
-const difficultyColor: Record<string, string> = {
-  beginner: 'text-green-400',
-  intermediate: 'text-yellow-400',
-  advanced: 'text-red-400'
-}
 
 const difficultyLabel: Record<string, string> = {
   beginner: 'Iniciante',
@@ -30,26 +24,25 @@ const pathImages: Record<string, string> = {
   'seguranca-ofensiva-essencial': '/images/vulnerability-assessment.png',
   'do-zero-ao-pentest': '/images/attack-surface-mapping.png',
   'pentest-web': '/images/web-api-pentesting.png',
-  'red-team-fundamentals': '/images/reverse-engineering.png',
+  'red-team-fundamentals': '/images/reverse-engineering.png'
 }
 
 const features = [
   { icon: '/icons/terminal.svg', title: 'Conteúdo prático', desc: 'Laboratório em cada aula com comandos reais, ferramentas reais e verificação de execução.' },
   { icon: '/icons/gauge.svg', title: 'Do zero ao pentest', desc: 'Trilhas estruturadas que levam de fundamentos de redes até red team e bug bounty.' },
   { icon: '/icons/bug.svg', title: 'Open source', desc: 'Baseado no RoadMapPentest, com fontes primárias e conteúdo verificado pela comunidade.' },
-  { icon: '/icons/graduation-cap.svg', title: 'Certificados', desc: 'Comprove seu conhecimento ao completar cada trilha com certificado verificável.' },
+  { icon: '/icons/graduation-cap.svg', title: 'Certificados', desc: 'Comprove seu conhecimento ao completar cada trilha com certificado verificável.' }
 ]
 
 const steps = [
   { num: '01', title: 'Escolha uma trilha', desc: 'Selecione uma trilha que se encaixa no seu nível e objetivo.', icon: 'i-lucide-route' },
   { num: '02', title: 'Complete as aulas', desc: 'Estude o conteúdo, execute os labs e marque cada aula como concluída.', icon: 'i-lucide-terminal' },
-  { num: '03', title: 'Ganhe o certificado', desc: 'Ao completar todas as aulas da trilha, seu certificado é emitido automaticamente.', icon: 'i-lucide-award' },
+  { num: '03', title: 'Ganhe o certificado', desc: 'Ao completar todas as aulas da trilha, seu certificado é emitido automaticamente.', icon: 'i-lucide-award' }
 ]
 </script>
 
 <template>
   <div class="landing-page">
-
     <!-- ==================== HERO ==================== -->
     <section class="relative overflow-hidden border-b border-white/[0.08]">
       <!-- Animated gradient mesh background -->
@@ -79,12 +72,21 @@ const steps = [
                   to="/dashboard"
                   class="hero-cta-btn inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-white text-black font-bold text-sm transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,255,255,0.2)]"
                 >
-                  <UIcon name="i-lucide-layout-dashboard" class="w-4 h-4" />
+                  <UIcon
+                    name="i-lucide-layout-dashboard"
+                    class="w-4 h-4"
+                  />
                   Ir pro dashboard
                 </NuxtLink>
-                <NuxtLink to="/trilhas" class="text-sm text-white/40 hover:text-white/70 transition-colors font-medium">
+                <NuxtLink
+                  to="/trilhas"
+                  class="text-sm text-white/40 hover:text-white/70 transition-colors font-medium"
+                >
                   Ver trilhas
-                  <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5 inline ml-1" />
+                  <UIcon
+                    name="i-lucide-arrow-right"
+                    class="w-3.5 h-3.5 inline ml-1"
+                  />
                 </NuxtLink>
               </template>
               <template v-else>
@@ -92,12 +94,21 @@ const steps = [
                   to="/register"
                   class="hero-cta-btn inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-white text-black font-bold text-sm transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,255,255,0.2)]"
                 >
-                  <UIcon name="i-lucide-play" class="w-4 h-4" />
+                  <UIcon
+                    name="i-lucide-play"
+                    class="w-4 h-4"
+                  />
                   Começar grátis
                 </NuxtLink>
-                <NuxtLink to="/trilhas" class="text-sm text-white/40 hover:text-white/70 transition-colors font-medium">
+                <NuxtLink
+                  to="/trilhas"
+                  class="text-sm text-white/40 hover:text-white/70 transition-colors font-medium"
+                >
                   Ver trilhas
-                  <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5 inline ml-1" />
+                  <UIcon
+                    name="i-lucide-arrow-right"
+                    class="w-3.5 h-3.5 inline ml-1"
+                  />
                 </NuxtLink>
               </template>
             </div>
@@ -105,23 +116,39 @@ const steps = [
             <!-- Stats with animated counters -->
             <div class="flex items-center gap-6 sm:gap-8 flex-wrap">
               <div class="stat-counter">
-                <p class="text-3xl font-extrabold text-white tabular-nums">62</p>
-                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/25 mt-0.5">Aulas</p>
+                <p class="text-3xl font-extrabold text-white tabular-nums">
+                  62
+                </p>
+                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/25 mt-0.5">
+                  Aulas
+                </p>
               </div>
               <div class="w-px h-10 bg-gradient-to-b from-transparent via-white/[0.12] to-transparent" />
               <div class="stat-counter">
-                <p class="text-3xl font-extrabold text-white tabular-nums">10</p>
-                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/25 mt-0.5">Módulos</p>
+                <p class="text-3xl font-extrabold text-white tabular-nums">
+                  10
+                </p>
+                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/25 mt-0.5">
+                  Módulos
+                </p>
               </div>
               <div class="w-px h-10 bg-gradient-to-b from-transparent via-white/[0.12] to-transparent" />
               <div class="stat-counter">
-                <p class="text-3xl font-extrabold text-white tabular-nums">{{ paths?.length || 5 }}</p>
-                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/25 mt-0.5">Trilhas</p>
+                <p class="text-3xl font-extrabold text-white tabular-nums">
+                  {{ paths?.length || 5 }}
+                </p>
+                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/25 mt-0.5">
+                  Trilhas
+                </p>
               </div>
               <div class="w-px h-10 bg-gradient-to-b from-transparent via-white/[0.12] to-transparent" />
               <div class="stat-counter">
-                <p class="text-3xl font-extrabold text-white tabular-nums">100%</p>
-                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/25 mt-0.5">Prático</p>
+                <p class="text-3xl font-extrabold text-white tabular-nums">
+                  100%
+                </p>
+                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/25 mt-0.5">
+                  Prático
+                </p>
               </div>
             </div>
           </div>
@@ -135,7 +162,7 @@ const steps = [
                 alt=""
                 class="hero-float w-full max-w-[460px] opacity-80"
                 draggable="false"
-              />
+              >
             </div>
           </div>
         </div>
@@ -143,11 +170,16 @@ const steps = [
     </section>
 
     <!-- ==================== TRILHAS ==================== -->
-    <section class="py-24 px-6 relative" style="background: radial-gradient(circle 700px at 70% 300px, rgba(255,255,255,0.02) 0%, transparent 70%);">
+    <section
+      class="py-24 px-6 relative"
+      style="background: radial-gradient(circle 700px at 70% 300px, rgba(255,255,255,0.02) 0%, transparent 70%);"
+    >
       <div class="max-w-6xl mx-auto">
         <div class="flex items-end justify-between mb-12">
           <div>
-            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/25 mb-3">Trilhas de aprendizado</p>
+            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/25 mb-3">
+              Trilhas de aprendizado
+            </p>
             <h2
               class="text-3xl font-extrabold tracking-tight text-white"
               style="font-family: 'Bricolage Grotesque', sans-serif;"
@@ -160,11 +192,17 @@ const steps = [
             class="hidden sm:flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 transition-colors font-medium"
           >
             Ver todas
-            <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5" />
+            <UIcon
+              name="i-lucide-arrow-right"
+              class="w-3.5 h-3.5"
+            />
           </NuxtLink>
         </div>
 
-        <div v-if="paths?.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          v-if="paths?.length"
+          class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
           <NuxtLink
             v-for="path in paths"
             :key="path.hashid"
@@ -177,7 +215,7 @@ const steps = [
                 :src="pathImages[path.slug] || '/images/attack-surface-mapping.png'"
                 :alt="path.title"
                 class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
+              >
               <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent" />
               <div class="absolute bottom-3 left-4">
                 <span
@@ -185,7 +223,7 @@ const steps = [
                   :class="{
                     'text-green-400 bg-green-500/10 border-green-500/20': path.difficulty === 'beginner',
                     'text-yellow-400 bg-yellow-500/10 border-yellow-500/20': path.difficulty === 'intermediate',
-                    'text-red-400 bg-red-500/10 border-red-500/20': path.difficulty === 'advanced',
+                    'text-red-400 bg-red-500/10 border-red-500/20': path.difficulty === 'advanced'
                   }"
                 >
                   {{ difficultyLabel[path.difficulty] || path.difficulty }}
@@ -201,26 +239,41 @@ const steps = [
               >
                 {{ path.title }}
               </h3>
-              <p v-if="path.description" class="text-xs text-white/35 line-clamp-2 leading-relaxed mb-4">
+              <p
+                v-if="path.description"
+                class="text-xs text-white/35 line-clamp-2 leading-relaxed mb-4"
+              >
                 {{ path.description }}
               </p>
               <div class="flex items-center gap-4 pt-3 border-t border-white/[0.08]">
                 <span class="text-[10px] text-white/25 flex items-center gap-1">
-                  <UIcon name="i-lucide-clock" class="w-3 h-3" />
+                  <UIcon
+                    name="i-lucide-clock"
+                    class="w-3 h-3"
+                  />
                   {{ path.estimated_hours }}h
                 </span>
                 <span class="text-[10px] text-white/25 flex items-center gap-1">
-                  <UIcon name="i-lucide-graduation-cap" class="w-3 h-3" />
+                  <UIcon
+                    name="i-lucide-graduation-cap"
+                    class="w-3 h-3"
+                  />
                   Certificado
                 </span>
-                <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5 text-white/10 group-hover:text-white/40 ml-auto transition-all duration-300 group-hover:translate-x-0.5" />
+                <UIcon
+                  name="i-lucide-arrow-right"
+                  class="w-3.5 h-3.5 text-white/10 group-hover:text-white/40 ml-auto transition-all duration-300 group-hover:translate-x-0.5"
+                />
               </div>
             </div>
           </NuxtLink>
         </div>
 
         <div class="sm:hidden mt-6 text-center">
-          <NuxtLink to="/trilhas" class="text-xs text-white/30 hover:text-white/60">Ver todas as trilhas</NuxtLink>
+          <NuxtLink
+            to="/trilhas"
+            class="text-xs text-white/30 hover:text-white/60"
+          >Ver todas as trilhas</NuxtLink>
         </div>
       </div>
     </section>
@@ -230,7 +283,9 @@ const steps = [
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.015)_0%,transparent_70%)] pointer-events-none" />
       <div class="relative max-w-6xl mx-auto">
         <div class="text-center mb-14">
-          <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/25 mb-3">Por que a Effront</p>
+          <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/25 mb-3">
+            Por que a Effront
+          </p>
           <h2
             class="text-3xl font-extrabold tracking-tight text-white"
             style="font-family: 'Bricolage Grotesque', sans-serif;"
@@ -246,7 +301,11 @@ const steps = [
             class="feature-card group relative p-7 ef-card"
           >
             <div class="w-14 h-14 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mb-5 transition-all duration-300 group-hover:bg-white/[0.07] group-hover:border-white/[0.1] group-hover:scale-105">
-              <img :src="feature.icon" :alt="feature.title" class="w-7 h-7 invert opacity-50 group-hover:opacity-70 transition-opacity" />
+              <img
+                :src="feature.icon"
+                :alt="feature.title"
+                class="w-7 h-7 invert opacity-50 group-hover:opacity-70 transition-opacity"
+              >
             </div>
             <h3
               class="text-base font-bold text-white mb-2"
@@ -254,17 +313,24 @@ const steps = [
             >
               {{ feature.title }}
             </h3>
-            <p class="text-sm text-white/35 leading-relaxed">{{ feature.desc }}</p>
+            <p class="text-sm text-white/35 leading-relaxed">
+              {{ feature.desc }}
+            </p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== HOW IT WORKS ==================== -->
-    <section class="py-24 px-6 border-t border-white/[0.08]" style="background: radial-gradient(circle 500px at 30% 200px, rgba(255,255,255,0.015) 0%, transparent 70%);">
+    <section
+      class="py-24 px-6 border-t border-white/[0.08]"
+      style="background: radial-gradient(circle 500px at 30% 200px, rgba(255,255,255,0.015) 0%, transparent 70%);"
+    >
       <div class="max-w-5xl mx-auto">
         <div class="text-center mb-14">
-          <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/25 mb-3">Como funciona</p>
+          <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/25 mb-3">
+            Como funciona
+          </p>
           <h2
             class="text-3xl font-extrabold tracking-tight text-white"
             style="font-family: 'Bricolage Grotesque', sans-serif;"
@@ -287,7 +353,10 @@ const steps = [
               <div class="relative mx-auto w-20 h-20 mb-6">
                 <div class="absolute inset-0 rounded-full bg-gradient-to-br from-white/10 to-white/[0.02] border border-white/[0.08] group-hover:border-white/[0.14] transition-all duration-300 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]" />
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <UIcon :name="step.icon" class="w-6 h-6 text-white/40 group-hover:text-white/60 transition-colors mb-0.5" />
+                  <UIcon
+                    :name="step.icon"
+                    class="w-6 h-6 text-white/40 group-hover:text-white/60 transition-colors mb-0.5"
+                  />
                   <span class="text-[9px] font-extrabold text-white/20 tracking-widest">{{ step.num }}</span>
                 </div>
               </div>
@@ -298,7 +367,9 @@ const steps = [
               >
                 {{ step.title }}
               </h3>
-              <p class="text-xs text-white/35 leading-relaxed max-w-[26ch] mx-auto">{{ step.desc }}</p>
+              <p class="text-xs text-white/35 leading-relaxed max-w-[26ch] mx-auto">
+                {{ step.desc }}
+              </p>
             </div>
           </div>
         </div>
@@ -306,11 +377,16 @@ const steps = [
     </section>
 
     <!-- ==================== POPULAR LESSONS ==================== -->
-    <section v-if="popularLessons.length" class="py-24 px-6 border-t border-white/[0.08]">
+    <section
+      v-if="popularLessons.length"
+      class="py-24 px-6 border-t border-white/[0.08]"
+    >
       <div class="max-w-6xl mx-auto">
         <div class="flex items-end justify-between mb-12">
           <div>
-            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/25 mb-3">Destaque</p>
+            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/25 mb-3">
+              Destaque
+            </p>
             <h2
               class="text-3xl font-extrabold tracking-tight text-white"
               style="font-family: 'Bricolage Grotesque', sans-serif;"
@@ -323,7 +399,10 @@ const steps = [
             class="hidden sm:flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 transition-colors font-medium"
           >
             Buscar aulas
-            <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5" />
+            <UIcon
+              name="i-lucide-arrow-right"
+              class="w-3.5 h-3.5"
+            />
           </NuxtLink>
         </div>
 
@@ -335,17 +414,32 @@ const steps = [
             class="group flex items-center gap-5 p-5 ef-card"
           >
             <div class="w-11 h-11 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 group-hover:border-white/[0.14] transition-colors">
-              <UIcon name="i-lucide-terminal" class="w-5 h-5 text-white/25 group-hover:text-white/40 transition-colors" />
+              <UIcon
+                name="i-lucide-terminal"
+                class="w-5 h-5 text-white/25 group-hover:text-white/40 transition-colors"
+              />
             </div>
             <div class="flex-1 min-w-0">
               <h3 class="text-sm font-bold text-white truncate group-hover:text-white/90 transition-colors">{{ lesson.title }}</h3>
               <div class="flex items-center gap-3 mt-1">
-                <span v-if="lesson.duration_minutes" class="text-[10px] text-white/20 flex items-center gap-1">
-                  <UIcon name="i-lucide-clock" class="w-3 h-3" />
+                <span
+                  v-if="lesson.duration_minutes"
+                  class="text-[10px] text-white/20 flex items-center gap-1"
+                >
+                  <UIcon
+                    name="i-lucide-clock"
+                    class="w-3 h-3"
+                  />
                   {{ lesson.duration_minutes }}min
                 </span>
-                <span v-if="lesson.xp" class="text-[10px] text-white/20 flex items-center gap-1">
-                  <UIcon name="i-lucide-zap" class="w-3 h-3" />
+                <span
+                  v-if="lesson.xp"
+                  class="text-[10px] text-white/20 flex items-center gap-1"
+                >
+                  <UIcon
+                    name="i-lucide-zap"
+                    class="w-3 h-3"
+                  />
                   {{ lesson.xp }} XP
                 </span>
               </div>
@@ -356,7 +450,10 @@ const steps = [
             >
               Grátis
             </span>
-            <UIcon name="i-lucide-chevron-right" class="w-4 h-4 text-white/10 group-hover:text-white/30 transition-all shrink-0" />
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="w-4 h-4 text-white/10 group-hover:text-white/30 transition-all shrink-0"
+            />
           </NuxtLink>
         </div>
       </div>
@@ -366,7 +463,12 @@ const steps = [
     <section class="relative py-28 px-6 border-t border-white/[0.08] overflow-hidden">
       <!-- Background decoration -->
       <div class="absolute right-0 top-1/2 -translate-y-1/2 opacity-[0.04] pointer-events-none hidden lg:block">
-        <img src="/illustrations/penetration.svg" alt="" class="w-[500px]" draggable="false" />
+        <img
+          src="/illustrations/penetration.svg"
+          alt=""
+          class="w-[500px]"
+          draggable="false"
+        >
       </div>
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(255,255,255,0.02)_0%,transparent_60%)] pointer-events-none" />
 
@@ -394,7 +496,10 @@ const steps = [
               to="/register"
               class="hero-cta-btn inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-white text-black font-bold text-sm transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,255,255,0.2)]"
             >
-              <UIcon name="i-lucide-rocket" class="w-4 h-4" />
+              <UIcon
+                name="i-lucide-rocket"
+                class="w-4 h-4"
+              />
               Criar conta grátis
             </NuxtLink>
             <NuxtLink
@@ -411,7 +516,11 @@ const steps = [
     <!-- ==================== POWERED BY ==================== -->
     <div class="border-t border-white/[0.08] py-6 px-6">
       <div class="max-w-6xl mx-auto flex items-center justify-center gap-3">
-        <img src="/logos/effront-mark.png" alt="Effront" class="w-5 h-5 opacity-30" />
+        <img
+          src="/logos/effront-mark.png"
+          alt="Effront"
+          class="w-5 h-5 opacity-30"
+        >
         <span class="text-[10px] text-white/20 tracking-wider uppercase font-medium">Powered by Effront Cybersecurity</span>
       </div>
     </div>

@@ -74,20 +74,50 @@ function duration(run: ImportRun) {
       </h1>
 
       <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8">
-        <NuxtLink to="/admin" class="hover:text-white/60">Dashboard</NuxtLink>
-        <NuxtLink to="/admin/users" class="hover:text-white/60">Users</NuxtLink>
-        <NuxtLink to="/admin/trilhas" class="hover:text-white/60">Trilhas</NuxtLink>
-        <NuxtLink to="/admin/modulos" class="hover:text-white/60">Módulos</NuxtLink>
-        <NuxtLink to="/admin/aulas" class="hover:text-white/60">Aulas</NuxtLink>
-        <NuxtLink to="/admin/imports" class="text-white">Imports</NuxtLink>
-        <NuxtLink to="/admin/entitlements" class="hover:text-white/60">Entitlements</NuxtLink>
-        <NuxtLink to="/admin/lab-templates" class="hover:text-white/60">Lab Templates</NuxtLink>
-        <NuxtLink to="/admin/lab-sessions" class="hover:text-white/60">Lab Sessions</NuxtLink>
+        <NuxtLink
+          to="/admin"
+          class="hover:text-white/60"
+        >Dashboard</NuxtLink>
+        <NuxtLink
+          to="/admin/users"
+          class="hover:text-white/60"
+        >Users</NuxtLink>
+        <NuxtLink
+          to="/admin/trilhas"
+          class="hover:text-white/60"
+        >Trilhas</NuxtLink>
+        <NuxtLink
+          to="/admin/modulos"
+          class="hover:text-white/60"
+        >Módulos</NuxtLink>
+        <NuxtLink
+          to="/admin/aulas"
+          class="hover:text-white/60"
+        >Aulas</NuxtLink>
+        <NuxtLink
+          to="/admin/imports"
+          class="text-white"
+        >Imports</NuxtLink>
+        <NuxtLink
+          to="/admin/entitlements"
+          class="hover:text-white/60"
+        >Entitlements</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-templates"
+          class="hover:text-white/60"
+        >Lab Templates</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-sessions"
+          class="hover:text-white/60"
+        >Lab Sessions</NuxtLink>
       </nav>
 
       <USeparator class="mb-6" />
 
-      <form class="flex gap-3 mb-8" @submit.prevent="triggerImport">
+      <form
+        class="flex gap-3 mb-8"
+        @submit.prevent="triggerImport"
+      >
         <UInput
           v-model="gitSha"
           placeholder="Git SHA do commit..."
@@ -119,12 +149,24 @@ function duration(run: ImportRun) {
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">ID</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">SHA</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Status</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Duração</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Criado</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Ações</th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                ID
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                SHA
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Status
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Duração
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Criado
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Ações
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -133,24 +175,44 @@ function duration(run: ImportRun) {
               :key="run.id"
               class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
             >
-              <td class="p-3 text-neutral-500 font-mono text-xs">{{ run.id }}</td>
-              <td class="p-3 text-neutral-400 font-mono text-xs">{{ run.git_sha?.slice(0, 8) || '-' }}</td>
+              <td class="p-3 text-neutral-500 font-mono text-xs">
+                {{ run.id }}
+              </td>
+              <td class="p-3 text-neutral-400 font-mono text-xs">
+                {{ run.git_sha?.slice(0, 8) || '-' }}
+              </td>
               <td class="p-3">
-                <span class="text-[10.5px] font-bold tracking-widest uppercase" :class="statusColor[run.status] || 'text-white/45'">
+                <span
+                  class="text-[10.5px] font-bold tracking-widest uppercase"
+                  :class="statusColor[run.status] || 'text-white/45'"
+                >
                   {{ run.status }}
                 </span>
               </td>
-              <td class="p-3 text-neutral-500 tabular-nums text-xs">{{ duration(run) }}</td>
-              <td class="p-3 text-neutral-500 tabular-nums text-xs">{{ formatDate(run.created_at) }}</td>
+              <td class="p-3 text-neutral-500 tabular-nums text-xs">
+                {{ duration(run) }}
+              </td>
+              <td class="p-3 text-neutral-500 tabular-nums text-xs">
+                {{ formatDate(run.created_at) }}
+              </td>
               <td class="p-3">
-                <UButton label="Detalhes" size="xs" color="neutral" variant="ghost" @click="viewDetail(run)" />
+                <UButton
+                  label="Detalhes"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="viewDetail(run)"
+                />
               </td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <p v-if="!runs?.length" class="text-sm text-white/42 mt-4">
+      <p
+        v-if="!runs?.length"
+        class="text-sm text-white/42 mt-4"
+      >
         Nenhum import realizado.
       </p>
     </div>
@@ -166,45 +228,69 @@ function duration(run: ImportRun) {
           <h2 class="text-lg font-bold text-white">
             Import #{{ viewingRun.id }}
           </h2>
-          <UButton label="Fechar" color="neutral" variant="ghost" size="xs" @click="viewingRun = null" />
+          <UButton
+            label="Fechar"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            @click="viewingRun = null"
+          />
         </div>
 
         <div class="space-y-3 mb-6">
           <div class="flex gap-6">
             <div>
-              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Status</p>
-              <span class="text-[10.5px] font-bold tracking-widest uppercase" :class="statusColor[viewingRun.status] || 'text-white/45'">
+              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">
+                Status
+              </p>
+              <span
+                class="text-[10.5px] font-bold tracking-widest uppercase"
+                :class="statusColor[viewingRun.status] || 'text-white/45'"
+              >
                 {{ viewingRun.status }}
               </span>
             </div>
             <div>
-              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Git SHA</p>
+              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">
+                Git SHA
+              </p>
               <span class="text-sm text-neutral-400 font-mono">{{ viewingRun.git_sha }}</span>
             </div>
             <div>
-              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Duração</p>
+              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">
+                Duração
+              </p>
               <span class="text-sm text-neutral-400 tabular-nums">{{ duration(viewingRun) }}</span>
             </div>
           </div>
           <div class="flex gap-6">
             <div>
-              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Criado</p>
+              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">
+                Criado
+              </p>
               <span class="text-sm text-neutral-500 tabular-nums">{{ formatDate(viewingRun.created_at) }}</span>
             </div>
             <div>
-              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Atualizado</p>
+              <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-1">
+                Atualizado
+              </p>
               <span class="text-sm text-neutral-500 tabular-nums">{{ formatDate(viewingRun.updated_at) }}</span>
             </div>
           </div>
         </div>
 
         <div>
-          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">Log</p>
+          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">
+            Log
+          </p>
           <pre
             v-if="viewingRun.log"
             class="text-xs text-neutral-400 bg-black/50 rounded p-4 overflow-x-auto font-mono whitespace-pre-wrap max-h-[400px] overflow-y-auto"
           >{{ viewingRun.log }}</pre>
-          <p v-else class="text-sm text-white/42">
+          <p
+            v-else
+            class="text-sm text-white/42"
+          >
             Nenhum log disponível.
           </p>
         </div>

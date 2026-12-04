@@ -47,7 +47,7 @@ export function useAuth() {
   }
 
   async function register(name: string, email: string, password: string, passwordConfirmation: string) {
-    const data = await $api<{ user: User; message: string }>('/v1/users', {
+    const data = await $api<{ user: User, message: string }>('/v1/users', {
       method: 'POST',
       body: { user: { name, email, password, password_confirmation: passwordConfirmation } }
     })
@@ -76,7 +76,7 @@ export function useAuth() {
   }
 
   async function updateEmail(email: string) {
-    const data = await $api<{ user: User; message: string }>('/v1/me/update_email', {
+    const data = await $api<{ user: User, message: string }>('/v1/me/update_email', {
       method: 'PATCH',
       body: { email }
     })

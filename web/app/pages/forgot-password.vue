@@ -35,16 +35,26 @@ async function onSubmit() {
         Enviaremos instruções para redefinir sua senha
       </p>
 
-      <div v-if="sent" class="p-6 bg-white/[0.03] border border-white/[0.08] rounded-md text-center">
+      <div
+        v-if="sent"
+        class="p-6 bg-white/[0.03] border border-white/[0.08] rounded-md text-center"
+      >
         <p class="text-sm text-neutral-300 mb-4">
           Se o email existir, enviaremos instruções para redefinir sua senha.
         </p>
-        <NuxtLink to="/login" class="text-sm text-white hover:underline">
+        <NuxtLink
+          to="/login"
+          class="text-sm text-white hover:underline"
+        >
           Voltar para login
         </NuxtLink>
       </div>
 
-      <form v-else class="flex flex-col gap-4" @submit.prevent="onSubmit">
+      <form
+        v-else
+        class="flex flex-col gap-4"
+        @submit.prevent="onSubmit"
+      >
         <UFormField label="Email">
           <UInput
             v-model="email"
@@ -67,9 +77,15 @@ async function onSubmit() {
         />
       </form>
 
-      <p v-if="!sent" class="mt-6 text-sm text-center text-neutral-500">
+      <p
+        v-if="!sent"
+        class="mt-6 text-sm text-center text-neutral-500"
+      >
         Lembrou a senha?
-        <NuxtLink to="/login" class="text-white hover:underline">
+        <NuxtLink
+          to="/login"
+          class="text-white hover:underline"
+        >
           Entrar
         </NuxtLink>
       </p>

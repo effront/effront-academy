@@ -26,7 +26,7 @@ export const useProgressStore = defineStore('progress', () => {
   const lessonProgress = ref<Record<string, LessonProgressItem>>({})
   const pathProgress = ref<Record<string, PathProgress>>({})
   const completedLessons = ref<Set<string>>(new Set())
-  const enrolledPaths = ref<Array<{ hashid: string; slug: string; title: string; status: string }>>([])
+  const enrolledPaths = ref<Array<{ hashid: string, slug: string, title: string, status: string }>>([])
   const overallStats = ref<OverallStats>({ lessonsCompleted: 0, quizzesPassed: 0, totalXp: 0 })
   const totalXp = ref(0)
   const loading = ref(false)
@@ -34,7 +34,7 @@ export const useProgressStore = defineStore('progress', () => {
   async function fetchProgress() {
     try {
       loading.value = true
-      const data = await $api<{ lessons: LessonProgressItem[]; total_xp: number }>('/v1/progress')
+      const data = await $api<{ lessons: LessonProgressItem[], total_xp: number }>('/v1/progress')
       totalXp.value = data.total_xp || 0
       overallStats.value.totalXp = data.total_xp || 0
       const map: Record<string, LessonProgressItem> = {}
@@ -57,7 +57,7 @@ export const useProgressStore = defineStore('progress', () => {
 
   async function fetchEnrolledPaths() {
     try {
-      const data = await $api<Array<{ hashid: string; status: string; learning_path: { hashid: string; title: string; slug: string } }>>('/v1/enrollments')
+      const data = await $api<Array<{ hashid: string, status: string, learning_path: { hashid: string, title: string, slug: string } }>>('/v1/enrollments')
       enrolledPaths.value = (data || []).map(e => ({
         hashid: e.learning_path.hashid,
         slug: e.learning_path.slug,
@@ -71,7 +71,7 @@ export const useProgressStore = defineStore('progress', () => {
 
   async function fetchQuizStats() {
     try {
-      const data = await $api<Array<{ id: string; event_type: string; points: number }>>('/v1/xp_events')
+      const data = await $api<Array<{ id: string, event_type: string, points: number }>>('/v1/xp_events')
       overallStats.value.quizzesPassed = (data || []).filter(e => e.event_type === 'quiz_pass').length
     } catch {
       // silent
@@ -83,7 +83,7 @@ export const useProgressStore = defineStore('progress', () => {
   }
 
   async function completeLesson(hashid: string) {
-    const data = await $api<{ status: string; xp_earned: number }>(`/v1/lessons/${hashid}/complete`, {
+    const data = await $api<{ status: string, xp_earned: number }>(`/v1/lessons/${hashid}/complete`, {
       method: 'POST'
     })
     totalXp.value += data.xp_earned || 0

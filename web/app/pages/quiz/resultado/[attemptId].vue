@@ -52,10 +52,6 @@ function getAnswer(questionId: string) {
   return attempt.value?.answers.find(a => a.question_id === questionId) || null
 }
 
-function getChoiceText(question: Question, choiceId: string) {
-  return question.choices.find(c => c.id === choiceId)?.text || ''
-}
-
 const correctCount = computed(() =>
   (attempt.value?.answers || []).filter(a => a.correct).length
 )
@@ -107,7 +103,10 @@ function formatDate(iso: string) {
             >
               {{ attempt?.score }}%
             </p>
-            <p class="text-sm mt-1" :class="attempt?.passed ? 'text-green-400/70' : 'text-red-400/70'">
+            <p
+              class="text-sm mt-1"
+              :class="attempt?.passed ? 'text-green-400/70' : 'text-red-400/70'"
+            >
               {{ attempt?.passed ? 'Aprovado' : 'Reprovado' }}
             </p>
             <p class="text-xs text-white/30 mt-2">
@@ -115,7 +114,10 @@ function formatDate(iso: string) {
             </p>
           </div>
           <div class="flex flex-col items-end gap-2">
-            <span v-if="attempt?.passed && attempt.xp_earned" class="text-lg font-bold text-green-400 tabular-nums">
+            <span
+              v-if="attempt?.passed && attempt.xp_earned"
+              class="text-lg font-bold text-green-400 tabular-nums"
+            >
               +{{ attempt.xp_earned }}xp
             </span>
             <UButton

@@ -36,6 +36,7 @@ Metrics/MethodLength:
   Max: 15
   Exclude:
     - 'db/migrate/*'
+    - 'db/seeds/**/*'
     - 'app/services/**/*'
     - 'app/controllers/**/*'
     - 'app/jobs/**/*'

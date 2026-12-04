@@ -28,11 +28,12 @@ const props = defineProps<{
   taskIndex: number
   taskProgress: TaskProgress | undefined
   submitting: Record<string, boolean>
-  answers: Record<string, string>
 }>()
 
+const answers = defineModel<Record<string, string>>('answers', { required: true })
+
 const emit = defineEmits<{
-  submit: [payload: { taskId: string; questionId: string; answer: string }]
+  submit: [payload: { taskId: string, questionId: string, answer: string }]
 }>()
 
 function getQuestionProgress(questionId: string): QuestionProgress | undefined {
@@ -89,11 +90,16 @@ function inputBorderClass(questionId: string): string {
           <span class="text-[10px] font-bold tracking-widest text-white/20 mt-0.5 shrink-0 tabular-nums">
             Q{{ qi + 1 }}
           </span>
-          <p class="text-sm text-white/70 leading-relaxed">{{ question.text }}</p>
+          <p class="text-sm text-white/70 leading-relaxed">
+            {{ question.text }}
+          </p>
         </div>
 
         <!-- No answer type -->
-        <div v-if="question.type === 'no_answer'" class="flex items-center gap-3">
+        <div
+          v-if="question.type === 'no_answer'"
+          class="flex items-center gap-3"
+        >
           <button
             v-if="!isCorrect(question.id)"
             class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/30 text-xs font-bold text-emerald-400/80 hover:text-emerald-400 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all"
@@ -105,17 +111,30 @@ function inputBorderClass(questionId: string): string {
               name="i-lucide-loader-2"
               class="w-3.5 h-3.5 animate-spin"
             />
-            <UIcon v-else name="i-lucide-check-circle" class="w-3.5 h-3.5" />
+            <UIcon
+              v-else
+              name="i-lucide-check-circle"
+              class="w-3.5 h-3.5"
+            />
             Completar
           </button>
-          <div v-else class="flex items-center gap-2">
-            <UIcon name="i-lucide-circle-check" class="w-4 h-4 text-emerald-400" />
+          <div
+            v-else
+            class="flex items-center gap-2"
+          >
+            <UIcon
+              name="i-lucide-circle-check"
+              class="w-4 h-4 text-emerald-400"
+            />
             <span class="text-xs font-bold text-emerald-400/70">Concluido</span>
           </div>
         </div>
 
         <!-- Text / Flag input -->
-        <div v-else class="flex items-center gap-2">
+        <div
+          v-else
+          class="flex items-center gap-2"
+        >
           <div
             class="flex-1 flex items-center rounded-lg border transition-colors"
             :class="inputBorderClass(question.id)"
@@ -128,13 +147,25 @@ function inputBorderClass(questionId: string): string {
               class="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
               style="font-family: 'JetBrains Mono', 'Fira Code', monospace"
               @keyup.enter="!isCorrect(question.id) && handleSubmit(question)"
-            />
+            >
             <!-- Status icon inside input -->
-            <div v-if="isCorrect(question.id)" class="pr-3">
-              <UIcon name="i-lucide-circle-check" class="w-4 h-4 text-emerald-400" />
+            <div
+              v-if="isCorrect(question.id)"
+              class="pr-3"
+            >
+              <UIcon
+                name="i-lucide-circle-check"
+                class="w-4 h-4 text-emerald-400"
+              />
             </div>
-            <div v-else-if="isWrong(question.id)" class="pr-3">
-              <UIcon name="i-lucide-x-circle" class="w-4 h-4 text-red-400" />
+            <div
+              v-else-if="isWrong(question.id)"
+              class="pr-3"
+            >
+              <UIcon
+                name="i-lucide-x-circle"
+                class="w-4 h-4 text-red-400"
+              />
             </div>
           </div>
 

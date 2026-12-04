@@ -96,8 +96,9 @@ async function save() {
     }
     showForm.value = false
     await refresh()
-  } catch (e: any) {
-    const msg = e?.data?.error?.message || e?.data?.error || 'Erro ao salvar'
+  } catch (e: unknown) {
+    const err = e as Record<string, Record<string, string>>
+    const msg = err?.data?.error?.message || err?.data?.error || 'Erro ao salvar'
     toast.add({ title: msg, color: 'error' })
   } finally {
     saving.value = false
@@ -112,7 +113,7 @@ async function doDelete() {
     toast.add({ title: 'Template excluido', color: 'neutral' })
     confirmDelete.value = null
     await refresh()
-  } catch (e: any) {
+  } catch {
     toast.add({ title: 'Erro ao excluir', color: 'error' })
   } finally {
     deleting.value = false
@@ -123,38 +124,89 @@ async function doDelete() {
 <template>
   <div class="py-12 px-6">
     <div class="max-w-6xl mx-auto">
-      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">Lab Templates</h1>
+      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">
+        Lab Templates
+      </h1>
 
       <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8 flex-wrap">
-        <NuxtLink to="/admin" class="hover:text-white/60">Dashboard</NuxtLink>
-        <NuxtLink to="/admin/users" class="hover:text-white/60">Users</NuxtLink>
-        <NuxtLink to="/admin/trilhas" class="hover:text-white/60">Trilhas</NuxtLink>
-        <NuxtLink to="/admin/modulos" class="hover:text-white/60">Modulos</NuxtLink>
-        <NuxtLink to="/admin/aulas" class="hover:text-white/60">Aulas</NuxtLink>
-        <NuxtLink to="/admin/imports" class="hover:text-white/60">Imports</NuxtLink>
-        <NuxtLink to="/admin/entitlements" class="hover:text-white/60">Entitlements</NuxtLink>
-        <NuxtLink to="/admin/lab-templates" class="text-white">Lab Templates</NuxtLink>
-        <NuxtLink to="/admin/lab-sessions" class="hover:text-white/60">Lab Sessions</NuxtLink>
+        <NuxtLink
+          to="/admin"
+          class="hover:text-white/60"
+        >Dashboard</NuxtLink>
+        <NuxtLink
+          to="/admin/users"
+          class="hover:text-white/60"
+        >Users</NuxtLink>
+        <NuxtLink
+          to="/admin/trilhas"
+          class="hover:text-white/60"
+        >Trilhas</NuxtLink>
+        <NuxtLink
+          to="/admin/modulos"
+          class="hover:text-white/60"
+        >Modulos</NuxtLink>
+        <NuxtLink
+          to="/admin/aulas"
+          class="hover:text-white/60"
+        >Aulas</NuxtLink>
+        <NuxtLink
+          to="/admin/imports"
+          class="hover:text-white/60"
+        >Imports</NuxtLink>
+        <NuxtLink
+          to="/admin/entitlements"
+          class="hover:text-white/60"
+        >Entitlements</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-templates"
+          class="text-white"
+        >Lab Templates</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-sessions"
+          class="hover:text-white/60"
+        >Lab Sessions</NuxtLink>
       </nav>
 
       <USeparator class="mb-6" />
 
       <div class="flex items-center justify-between mb-6">
-        <p class="text-xs text-white/42 tabular-nums">{{ templates?.length || 0 }} templates</p>
-        <UButton label="Novo Template" color="neutral" variant="outline" size="sm" @click="openCreate" />
+        <p class="text-xs text-white/42 tabular-nums">
+          {{ templates?.length || 0 }} templates
+        </p>
+        <UButton
+          label="Novo Template"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          @click="openCreate"
+        />
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Nome</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Docker Image</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">RAM</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Portas</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Dificuldade</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Categoria</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Acoes</th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Nome
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Docker Image
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                RAM
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Portas
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Dificuldade
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Categoria
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Acoes
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -163,9 +215,15 @@ async function doDelete() {
               :key="t.id"
               class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
             >
-              <td class="p-3 text-white font-medium">{{ t.name }}</td>
-              <td class="p-3 text-neutral-400 font-mono text-xs">{{ t.docker_image }}</td>
-              <td class="p-3 text-neutral-400 tabular-nums text-xs">{{ t.ram_limit }}MB</td>
+              <td class="p-3 text-white font-medium">
+                {{ t.name }}
+              </td>
+              <td class="p-3 text-neutral-400 font-mono text-xs">
+                {{ t.docker_image }}
+              </td>
+              <td class="p-3 text-neutral-400 tabular-nums text-xs">
+                {{ t.ram_limit }}MB
+              </td>
               <td class="p-3">
                 <div class="flex gap-1 flex-wrap">
                   <span
@@ -176,15 +234,32 @@ async function doDelete() {
                 </div>
               </td>
               <td class="p-3">
-                <span class="text-[10.5px] font-bold tracking-widest uppercase" :class="difficultyColor[t.difficulty] || 'text-white/45'">
+                <span
+                  class="text-[10.5px] font-bold tracking-widest uppercase"
+                  :class="difficultyColor[t.difficulty] || 'text-white/45'"
+                >
                   {{ t.difficulty }}
                 </span>
               </td>
-              <td class="p-3 text-neutral-500 text-xs">{{ t.category || '-' }}</td>
+              <td class="p-3 text-neutral-500 text-xs">
+                {{ t.category || '-' }}
+              </td>
               <td class="p-3">
                 <div class="flex gap-2">
-                  <UButton label="Editar" size="xs" color="neutral" variant="ghost" @click="openEdit(t)" />
-                  <UButton label="Excluir" size="xs" color="error" variant="ghost" @click="confirmDelete = t" />
+                  <UButton
+                    label="Editar"
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    @click="openEdit(t)"
+                  />
+                  <UButton
+                    label="Excluir"
+                    size="xs"
+                    color="error"
+                    variant="ghost"
+                    @click="confirmDelete = t"
+                  />
                 </div>
               </td>
             </tr>
@@ -192,7 +267,10 @@ async function doDelete() {
         </table>
       </div>
 
-      <p v-if="!templates?.length" class="text-sm text-white/42 mt-4">
+      <p
+        v-if="!templates?.length"
+        class="text-sm text-white/42 mt-4"
+      >
         Nenhum template cadastrado.
       </p>
     </div>
@@ -208,23 +286,47 @@ async function doDelete() {
           {{ editing ? 'Editar Template' : 'Novo Template' }}
         </h2>
 
-        <form class="space-y-4" @submit.prevent="save">
+        <form
+          class="space-y-4"
+          @submit.prevent="save"
+        >
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Nome</label>
-            <UInput v-model="form.name" placeholder="DVWA, Juice Shop..." size="sm" class="w-full" />
+            <UInput
+              v-model="form.name"
+              placeholder="DVWA, Juice Shop..."
+              size="sm"
+              class="w-full"
+            />
           </div>
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Docker Image</label>
-            <UInput v-model="form.docker_image" placeholder="vulnerables/web-dvwa" size="sm" class="w-full font-mono" />
+            <UInput
+              v-model="form.docker_image"
+              placeholder="vulnerables/web-dvwa"
+              size="sm"
+              class="w-full font-mono"
+            />
           </div>
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">RAM Limit (MB)</label>
-              <UInput v-model.number="form.ram_limit" type="number" placeholder="512" size="sm" class="w-full" />
+              <UInput
+                v-model.number="form.ram_limit"
+                type="number"
+                placeholder="512"
+                size="sm"
+                class="w-full"
+              />
             </div>
             <div>
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Portas (separar por virgula)</label>
-              <UInput v-model="portsInput" placeholder="80, 3306" size="sm" class="w-full font-mono" />
+              <UInput
+                v-model="portsInput"
+                placeholder="80, 3306"
+                size="sm"
+                class="w-full font-mono"
+              />
             </div>
           </div>
           <div>
@@ -243,20 +345,44 @@ async function doDelete() {
                 v-model="form.difficulty"
                 class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
               >
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
+                <option value="beginner">
+                  Beginner
+                </option>
+                <option value="intermediate">
+                  Intermediate
+                </option>
+                <option value="advanced">
+                  Advanced
+                </option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Categoria</label>
-              <UInput v-model="form.category" placeholder="web, infra..." size="sm" class="w-full" />
+              <UInput
+                v-model="form.category"
+                placeholder="web, infra..."
+                size="sm"
+                class="w-full"
+              />
             </div>
           </div>
 
           <div class="flex justify-end gap-3 pt-2">
-            <UButton label="Cancelar" color="neutral" variant="ghost" size="sm" @click="showForm = false" />
-            <UButton type="submit" :label="editing ? 'Salvar' : 'Criar'" color="neutral" variant="outline" size="sm" :loading="saving" />
+            <UButton
+              label="Cancelar"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              @click="showForm = false"
+            />
+            <UButton
+              type="submit"
+              :label="editing ? 'Salvar' : 'Criar'"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              :loading="saving"
+            />
           </div>
         </form>
       </div>
@@ -269,14 +395,29 @@ async function doDelete() {
       @click.self="confirmDelete = null"
     >
       <div class="bg-white/[0.03] border border-white/[0.08] rounded-lg p-6 w-full max-w-sm mx-4">
-        <h2 class="text-lg font-bold text-white mb-2">Excluir template</h2>
+        <h2 class="text-lg font-bold text-white mb-2">
+          Excluir template
+        </h2>
         <p class="text-sm text-neutral-400 mb-6">
           Excluir <span class="text-white font-medium">{{ confirmDelete.name }}</span>?
           Labs ativos usando este template nao serao afetados.
         </p>
         <div class="flex justify-end gap-3">
-          <UButton label="Cancelar" color="neutral" variant="ghost" size="sm" @click="confirmDelete = null" />
-          <UButton label="Excluir" color="error" variant="outline" size="sm" :loading="deleting" @click="doDelete" />
+          <UButton
+            label="Cancelar"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            @click="confirmDelete = null"
+          />
+          <UButton
+            label="Excluir"
+            color="error"
+            variant="outline"
+            size="sm"
+            :loading="deleting"
+            @click="doDelete"
+          />
         </div>
       </div>
     </div>

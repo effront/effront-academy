@@ -12,18 +12,18 @@ const scanTypes = [
   { flag: '-sU', name: 'UDP', desc: 'Payloads por protocolo (DNS, SNMP, NTP)' },
   { flag: '-sY', name: 'SCTP INIT', desc: 'Equivalente ao SYN scan para SCTP' },
   { flag: '-sZ', name: 'SCTP COOKIE-ECHO', desc: 'Evita firewalls INIT-only' },
-  { flag: '-sO', name: 'IP Protocol', desc: 'Enumera protocolos IP suportados' },
+  { flag: '-sO', name: 'IP Protocol', desc: 'Enumera protocolos IP suportados' }
 ]
 
 const services = [
   'HTTP', 'SSH', 'TLS/SSL', 'FTP', 'SMTP', 'MySQL', 'PostgreSQL',
-  'Redis', 'Memcached', 'MongoDB', 'MQTT', 'AMQP', 'RDP', 'SMB', 'FastAPI',
+  'Redis', 'Memcached', 'MongoDB', 'MQTT', 'AMQP', 'RDP', 'SMB', 'FastAPI'
 ]
 
 const scripts = [
   'http-title', 'http-robots', 'http-openapi', 'http-docs', 'http-404',
   'http-proxy', 'ssh-hostkey', 'smtp-commands', 'mysql-info', 'ssl-cert',
-  'smb2-security', 'ldap-rootdse', 'xmpp-info', 'socks-auth', 'rdp-ntlm',
+  'smb2-security', 'ldap-rootdse', 'xmpp-info', 'socks-auth', 'rdp-ntlm'
 ]
 
 const version = 'v0.8.1'
@@ -37,9 +37,9 @@ const downloads = [
       { label: '.tar.gz (x86_64)', url: `${baseUrl}/ohmz-linux-x86_64.tar.gz` },
       { label: '.tar.gz (aarch64)', url: `${baseUrl}/ohmz-linux-aarch64.tar.gz` },
       { label: '.deb (amd64)', url: `${baseUrl}/ohmz_0.8.1_amd64.deb` },
-      { label: '.deb (arm64)', url: `${baseUrl}/ohmz_0.8.1_arm64.deb` },
+      { label: '.deb (arm64)', url: `${baseUrl}/ohmz_0.8.1_arm64.deb` }
     ]
-  },
+  }
 ]
 
 const evasion = [
@@ -49,7 +49,7 @@ const evasion = [
   { name: 'TTL Control', flag: '--ttl' },
   { name: 'Scan Delay', flag: '--scan-delay' },
   { name: 'Bad Checksum', flag: '--badsum' },
-  { name: 'Data Length', flag: '--data-length' },
+  { name: 'Data Length', flag: '--data-length' }
 ]
 </script>
 
@@ -57,10 +57,18 @@ const evasion = [
   <div class="py-16 px-6">
     <div class="max-w-3xl mx-auto">
       <div class="flex items-center gap-4 mb-2">
-        <img src="/logos/ohmz.png" alt="OhmZ" class="w-20 h-20 object-contain" />
-        <h1 class="text-2xl font-bold tracking-tight text-white">OhmZ</h1>
+        <img
+          src="/logos/ohmz.png"
+          alt="OhmZ"
+          class="w-20 h-20 object-contain"
+        >
+        <h1 class="text-2xl font-bold tracking-tight text-white">
+          OhmZ
+        </h1>
       </div>
-      <p class="text-sm text-white/30 mb-6">Network scanner de alta performance, escrito em Zig.</p>
+      <p class="text-sm text-white/30 mb-6">
+        Network scanner de alta performance, escrito em Zig.
+      </p>
 
       <div class="flex items-center gap-3 mb-10">
         <a
@@ -68,7 +76,10 @@ const evasion = [
           target="_blank"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-white/60 hover:text-white font-bold text-xs border border-white/[0.08] hover:border-white/[0.1] transition-all"
         >
-          <UIcon name="i-lucide-github" class="w-4 h-4" />
+          <UIcon
+            name="i-lucide-github"
+            class="w-4 h-4"
+          />
           GitHub
         </a>
         <a
@@ -76,30 +87,51 @@ const evasion = [
           target="_blank"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-white/60 hover:text-white font-bold text-xs border border-white/[0.08] hover:border-white/[0.1] transition-all"
         >
-          <UIcon name="i-lucide-download" class="w-4 h-4" />
+          <UIcon
+            name="i-lucide-download"
+            class="w-4 h-4"
+          />
           Releases
         </a>
       </div>
 
       <!-- Specs -->
       <div class="p-6 ef-card ef-card-line mb-6">
-        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">Specs</p>
+        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
+          Specs
+        </p>
         <div class="grid grid-cols-2 gap-3">
           <div class="p-3 border border-white/[0.08] rounded-lg">
-            <p class="text-[10px] font-bold tracking-wider uppercase text-white/25 mb-1">Speed</p>
-            <p class="text-sm text-white/60">100K+ pps (AF_PACKET), 500K+ pps (io_uring)</p>
+            <p class="text-[10px] font-bold tracking-wider uppercase text-white/25 mb-1">
+              Speed
+            </p>
+            <p class="text-sm text-white/60">
+              100K+ pps (AF_PACKET), 500K+ pps (io_uring)
+            </p>
           </div>
           <div class="p-3 border border-white/[0.08] rounded-lg">
-            <p class="text-[10px] font-bold tracking-wider uppercase text-white/25 mb-1">Memory</p>
-            <p class="text-sm text-white/60">&lt; 50MB RSS para /16 full-port scan</p>
+            <p class="text-[10px] font-bold tracking-wider uppercase text-white/25 mb-1">
+              Memory
+            </p>
+            <p class="text-sm text-white/60">
+              &lt; 50MB RSS para /16 full-port scan
+            </p>
           </div>
           <div class="p-3 border border-white/[0.08] rounded-lg">
-            <p class="text-[10px] font-bold tracking-wider uppercase text-white/25 mb-1">Binary</p>
-            <p class="text-sm text-white/60">&lt; 5MB estatico, sem libc, sem libpcap</p>
+            <p class="text-[10px] font-bold tracking-wider uppercase text-white/25 mb-1">
+              Binary
+            </p>
+            <p class="text-sm text-white/60">
+              &lt; 5MB estatico, sem libc, sem libpcap
+            </p>
           </div>
           <div class="p-3 border border-white/[0.08] rounded-lg">
-            <p class="text-[10px] font-bold tracking-wider uppercase text-white/25 mb-1">Stateless</p>
-            <p class="text-sm text-white/60">SYN cookies via SipHash-2-4</p>
+            <p class="text-[10px] font-bold tracking-wider uppercase text-white/25 mb-1">
+              Stateless
+            </p>
+            <p class="text-sm text-white/60">
+              SYN cookies via SipHash-2-4
+            </p>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap mt-4">
@@ -113,7 +145,9 @@ const evasion = [
       <!-- Downloads -->
       <div class="p-6 ef-card ef-card-line mb-6">
         <div class="flex items-center justify-between mb-4">
-          <p class="text-xs font-bold tracking-widest uppercase text-white/30">Downloads</p>
+          <p class="text-xs font-bold tracking-widest uppercase text-white/30">
+            Downloads
+          </p>
           <span class="text-[10px] font-mono text-white/20">{{ version }}</span>
         </div>
         <div class="grid sm:grid-cols-3 gap-4">
@@ -123,8 +157,13 @@ const evasion = [
             class="p-4 border border-white/[0.08] rounded-lg"
           >
             <div class="flex items-center gap-2 mb-3">
-              <UIcon :name="d.icon" class="w-4 h-4 text-white/40" />
-              <p class="text-sm font-bold text-white">{{ d.os }}</p>
+              <UIcon
+                :name="d.icon"
+                class="w-4 h-4 text-white/40"
+              />
+              <p class="text-sm font-bold text-white">
+                {{ d.os }}
+              </p>
             </div>
             <div class="flex flex-col gap-2">
               <a
@@ -134,7 +173,10 @@ const evasion = [
                 target="_blank"
                 class="inline-flex items-center gap-2 text-xs text-white/40 hover:text-white/70 px-3 py-2 rounded bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-white/[0.1] transition-all"
               >
-                <UIcon name="i-lucide-download" class="w-3.5 h-3.5" />
+                <UIcon
+                  name="i-lucide-download"
+                  class="w-3.5 h-3.5"
+                />
                 {{ f.label }}
               </a>
             </div>
@@ -144,7 +186,9 @@ const evasion = [
 
       <!-- Install -->
       <div class="p-6 ef-card ef-card-line mb-6">
-        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">Instalacao</p>
+        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
+          Instalacao
+        </p>
         <div class="flex flex-col gap-3">
           <div class="p-3 bg-[#111111] border border-white/[0.08] rounded-lg font-mono text-xs text-white/50">
             <span class="text-white/25">$</span> curl -sSL https://raw.githubusercontent.com/effront/OhmZ/main/install.sh | sh
@@ -160,7 +204,9 @@ const evasion = [
 
       <!-- Scan Types -->
       <div class="p-6 ef-card ef-card-line mb-6">
-        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">Tipos de scan</p>
+        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
+          Tipos de scan
+        </p>
         <div class="flex flex-col gap-1">
           <div
             v-for="s in scanTypes"
@@ -176,8 +222,12 @@ const evasion = [
 
       <!-- Service Detection -->
       <div class="p-6 ef-card ef-card-line mb-6">
-        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">Service Detection (-sV)</p>
-        <p class="text-sm text-white/40 mb-3">Banner grabbing e fingerprinting para 15+ protocolos.</p>
+        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
+          Service Detection (-sV)
+        </p>
+        <p class="text-sm text-white/40 mb-3">
+          Banner grabbing e fingerprinting para 15+ protocolos.
+        </p>
         <div class="flex flex-wrap gap-2">
           <span
             v-for="svc in services"
@@ -191,8 +241,12 @@ const evasion = [
 
       <!-- Scripts -->
       <div class="p-6 ef-card ef-card-line mb-6">
-        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">Script Scanning (-sC)</p>
-        <p class="text-sm text-white/40 mb-3">15 plugins comptime, zero-cost dispatch.</p>
+        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
+          Script Scanning (-sC)
+        </p>
+        <p class="text-sm text-white/40 mb-3">
+          15 plugins comptime, zero-cost dispatch.
+        </p>
         <div class="flex flex-wrap gap-2">
           <code
             v-for="scr in scripts"
@@ -206,7 +260,9 @@ const evasion = [
 
       <!-- Evasion -->
       <div class="p-6 ef-card ef-card-line mb-6">
-        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">Firewall / IDS Evasion</p>
+        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
+          Firewall / IDS Evasion
+        </p>
         <div class="flex flex-wrap gap-2">
           <span
             v-for="e in evasion"
@@ -221,30 +277,50 @@ const evasion = [
 
       <!-- Extra features -->
       <div class="p-6 ef-card ef-card-line mb-6">
-        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">Extras</p>
+        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
+          Extras
+        </p>
         <div class="grid grid-cols-2 gap-3">
           <div class="p-3 border border-white/[0.08] rounded-lg">
-            <p class="text-sm font-bold text-white/60 mb-1">OS Fingerprinting</p>
-            <p class="text-xs text-white/30">TTL, Window size, TCP options. Linux, Windows, macOS, FreeBSD, Cisco IOS.</p>
+            <p class="text-sm font-bold text-white/60 mb-1">
+              OS Fingerprinting
+            </p>
+            <p class="text-xs text-white/30">
+              TTL, Window size, TCP options. Linux, Windows, macOS, FreeBSD, Cisco IOS.
+            </p>
           </div>
           <div class="p-3 border border-white/[0.08] rounded-lg">
-            <p class="text-sm font-bold text-white/60 mb-1">Traceroute</p>
-            <p class="text-xs text-white/30">UDP probes com TTL incremental, auto-stop, multi-threaded.</p>
+            <p class="text-sm font-bold text-white/60 mb-1">
+              Traceroute
+            </p>
+            <p class="text-xs text-white/30">
+              UDP probes com TTL incremental, auto-stop, multi-threaded.
+            </p>
           </div>
           <div class="p-3 border border-white/[0.08] rounded-lg">
-            <p class="text-sm font-bold text-white/60 mb-1">Resume</p>
-            <p class="text-xs text-white/30">Pause com Ctrl+C, resume do indice exato.</p>
+            <p class="text-sm font-bold text-white/60 mb-1">
+              Resume
+            </p>
+            <p class="text-xs text-white/30">
+              Pause com Ctrl+C, resume do indice exato.
+            </p>
           </div>
           <div class="p-3 border border-white/[0.08] rounded-lg">
-            <p class="text-sm font-bold text-white/60 mb-1">Sharding</p>
-            <p class="text-xs text-white/30">--shard N/M para scan distribuido, zero overlap.</p>
+            <p class="text-sm font-bold text-white/60 mb-1">
+              Sharding
+            </p>
+            <p class="text-xs text-white/30">
+              --shard N/M para scan distribuido, zero overlap.
+            </p>
           </div>
         </div>
       </div>
 
       <!-- Example -->
       <div class="p-6 ef-card ef-card-line">
-        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">Exemplo</p>
+        <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
+          Exemplo
+        </p>
         <div class="p-4 bg-[#111111] border border-white/[0.08] rounded-lg font-mono text-xs leading-relaxed overflow-x-auto">
           <pre class="text-white/40"><span class="text-white/25">$</span> <span class="text-white/60">sudo ohmz -sS -sV -sC 192.168.1.100</span>
 

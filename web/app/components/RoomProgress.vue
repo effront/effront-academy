@@ -45,20 +45,29 @@ function segmentWidth(task: TaskProgress): string {
     <!-- Header -->
     <div class="flex items-center justify-between mb-3">
       <div class="flex items-center gap-3">
-        <UIcon name="i-lucide-target" class="w-4 h-4 text-emerald-400/60" />
+        <UIcon
+          name="i-lucide-target"
+          class="w-4 h-4 text-emerald-400/60"
+        />
         <span class="text-xs font-bold text-white/60">
           {{ correctCount }}/{{ totalQuestions }} questoes respondidas
         </span>
       </div>
       <div class="flex items-center gap-2">
-        <span class="text-xs font-mono font-bold tabular-nums" :class="isComplete ? 'text-emerald-400' : 'text-white/40'">
+        <span
+          class="text-xs font-mono font-bold tabular-nums"
+          :class="isComplete ? 'text-emerald-400' : 'text-white/40'"
+        >
           {{ percent }}%
         </span>
         <span
           v-if="isComplete"
           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20"
         >
-          <UIcon name="i-lucide-trophy" class="w-3 h-3 text-emerald-400" />
+          <UIcon
+            name="i-lucide-trophy"
+            class="w-3 h-3 text-emerald-400"
+          />
           <span class="text-[10px] font-bold tracking-widest uppercase text-emerald-400">Room completa</span>
         </span>
       </div>

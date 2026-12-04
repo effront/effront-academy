@@ -6,7 +6,7 @@ export function useChecklist(lessonHashid: string, items: string[]) {
     try {
       const stored = localStorage.getItem(key)
       if (stored) checked.value = new Set(JSON.parse(stored))
-    } catch {}
+    } catch { /* localStorage may be unavailable */ }
   })
 
   function toggle(index: number) {

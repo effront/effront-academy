@@ -71,7 +71,9 @@ export function useHighlight() {
       copyBtn.addEventListener('click', () => {
         navigator.clipboard.writeText(code).then(() => {
           copyBtn.textContent = 'Copiado!'
-          setTimeout(() => { copyBtn.textContent = 'Copiar' }, 1500)
+          setTimeout(() => {
+            copyBtn.textContent = 'Copiar'
+          }, 1500)
         })
       })
 

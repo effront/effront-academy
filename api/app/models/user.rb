@@ -23,7 +23,8 @@ class User < ApplicationRecord
 
   validates :email, presence: true, uniqueness: true
   validates :username, uniqueness: true, allow_nil: true,
-                       format: { with: /\A[a-zA-Z0-9_-]+\z/, message: "only letters, numbers, hyphens and underscores" },
+                       format: { with: /\A[a-zA-Z0-9_-]+\z/,
+                                 message: "only letters, numbers, hyphens and underscores" },
                        length: { minimum: 3, maximum: 30 }
 
   before_create :generate_username, unless: -> { username.present? }
@@ -74,13 +75,11 @@ class User < ApplicationRecord
     today = Date.current
     return if last_activity_date == today
 
-    if last_activity_date == today - 1
-      self.current_streak += 1
-    elsif last_activity_date == today - 2 && streak_freeze_used_on == today - 1
-      self.current_streak += 1
-    elsif last_activity_date.nil? || last_activity_date < today - 1
-      self.current_streak = 1
-    end
+    self.current_streak = if streak_continues?(today)
+                            current_streak + 1
+                          else
+                            1
+                          end
 
     self.longest_streak = current_streak if current_streak > longest_streak
     self.last_activity_date = today
@@ -89,6 +88,11 @@ class User < ApplicationRecord
     if (bonus = STREAK_MILESTONES[current_streak])
       XpGrantJob.perform_later(id, :streak_bonus, bonus, source_type: "User", source_id: id)
     end
+  end
+
+  def streak_continues?(today)
+    last_activity_date == today - 1 ||
+      (last_activity_date == today - 2 && streak_freeze_used_on == today - 1)
   end
 
   def check_streak_freeze!

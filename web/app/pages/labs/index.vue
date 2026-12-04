@@ -19,10 +19,10 @@ const { data: templates, status } = await useAsyncData('lab-templates', async ()
   return res.templates
 })
 
-const difficultyConfig: Record<string, { label: string; color: string; bg: string; border: string }> = {
+const difficultyConfig: Record<string, { label: string, color: string, bg: string, border: string }> = {
   beginner: { label: 'Iniciante', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
   intermediate: { label: 'Intermediario', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20' },
-  advanced: { label: 'Avancado', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' },
+  advanced: { label: 'Avancado', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' }
 }
 
 const selectedDifficulty = ref<string | null>(null)
@@ -37,11 +37,15 @@ const filteredTemplates = computed(() => {
 <template>
   <div class="py-16 px-6 ef-page-glow">
     <div class="max-w-5xl mx-auto">
-
       <!-- Header -->
       <div class="flex items-center gap-3 mb-2">
-        <UIcon name="i-lucide-flask-conical" class="w-6 h-6 text-white/50" />
-        <h1 class="text-2xl font-bold tracking-tight text-white">Laboratorios</h1>
+        <UIcon
+          name="i-lucide-flask-conical"
+          class="w-6 h-6 text-white/50"
+        />
+        <h1 class="text-2xl font-bold tracking-tight text-white">
+          Laboratorios
+        </h1>
       </div>
       <p class="text-sm text-white/30 mb-8">
         Maquinas vulneraveis para praticar. Cada lab sobe um container isolado na sua rede VPN.
@@ -55,7 +59,9 @@ const filteredTemplates = computed(() => {
             ? 'bg-white/[0.08] text-white border border-white/[0.12]'
             : 'text-white/35 border border-transparent hover:text-white/60'"
           @click="selectedDifficulty = null"
-        >Todos</button>
+        >
+          Todos
+        </button>
         <button
           v-for="(cfg, key) in difficultyConfig"
           :key="key"
@@ -64,22 +70,41 @@ const filteredTemplates = computed(() => {
             ? `${cfg.bg} ${cfg.color} border ${cfg.border}`
             : 'text-white/35 border border-transparent hover:text-white/60'"
           @click="selectedDifficulty = selectedDifficulty === key ? null : key"
-        >{{ cfg.label }}</button>
+        >
+          {{ cfg.label }}
+        </button>
       </div>
 
       <!-- Loading -->
-      <div v-if="status === 'pending'" class="flex items-center justify-center py-20">
-        <UIcon name="i-lucide-loader-2" class="w-6 h-6 animate-spin text-white/20" />
+      <div
+        v-if="status === 'pending'"
+        class="flex items-center justify-center py-20"
+      >
+        <UIcon
+          name="i-lucide-loader-2"
+          class="w-6 h-6 animate-spin text-white/20"
+        />
       </div>
 
       <!-- Empty -->
-      <div v-else-if="!filteredTemplates.length" class="text-center py-20">
-        <UIcon name="i-lucide-flask-conical" class="w-10 h-10 text-white/10 mx-auto mb-4" />
-        <p class="text-sm text-white/30">Nenhum laboratorio encontrado</p>
+      <div
+        v-else-if="!filteredTemplates.length"
+        class="text-center py-20"
+      >
+        <UIcon
+          name="i-lucide-flask-conical"
+          class="w-10 h-10 text-white/10 mx-auto mb-4"
+        />
+        <p class="text-sm text-white/30">
+          Nenhum laboratorio encontrado
+        </p>
       </div>
 
       <!-- Grid -->
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div
+        v-else
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      >
         <div
           v-for="template in filteredTemplates"
           :key="template.id"
@@ -89,7 +114,10 @@ const filteredTemplates = computed(() => {
             <!-- Header -->
             <div class="flex items-start justify-between mb-3">
               <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center">
-                <UIcon name="i-lucide-server" class="w-5 h-5 text-white/30" />
+                <UIcon
+                  name="i-lucide-server"
+                  class="w-5 h-5 text-white/30"
+                />
               </div>
               <span
                 v-if="difficultyConfig[template.difficulty]"
@@ -109,15 +137,27 @@ const filteredTemplates = computed(() => {
             <!-- Meta -->
             <div class="flex items-center gap-3 text-[10px] text-white/25">
               <div class="flex items-center gap-1">
-                <UIcon name="i-lucide-hard-drive" class="w-3 h-3" />
+                <UIcon
+                  name="i-lucide-hard-drive"
+                  class="w-3 h-3"
+                />
                 <span>{{ template.ram_limit }} MB</span>
               </div>
               <div class="flex items-center gap-1">
-                <UIcon name="i-lucide-network" class="w-3 h-3" />
+                <UIcon
+                  name="i-lucide-network"
+                  class="w-3 h-3"
+                />
                 <span>{{ template.exposed_ports.join(', ') }}</span>
               </div>
-              <div v-if="template.category" class="flex items-center gap-1">
-                <UIcon name="i-lucide-tag" class="w-3 h-3" />
+              <div
+                v-if="template.category"
+                class="flex items-center gap-1"
+              >
+                <UIcon
+                  name="i-lucide-tag"
+                  class="w-3 h-3"
+                />
                 <span>{{ template.category }}</span>
               </div>
             </div>
@@ -128,11 +168,17 @@ const filteredTemplates = computed(() => {
       <!-- VPN notice -->
       <div class="mt-10 p-5 ef-card">
         <div class="flex items-center gap-3">
-          <UIcon name="i-lucide-shield" class="w-5 h-5 text-white/25 shrink-0" />
+          <UIcon
+            name="i-lucide-shield"
+            class="w-5 h-5 text-white/25 shrink-0"
+          />
           <div>
             <p class="text-xs text-white/40">
               Os labs requerem conexao VPN via WireGuard. Se ainda nao configurou,
-              <NuxtLink to="/conectividade" class="text-white/60 underline underline-offset-2 hover:text-white transition-colors">acesse a pagina de conectividade</NuxtLink>.
+              <NuxtLink
+                to="/conectividade"
+                class="text-white/60 underline underline-offset-2 hover:text-white transition-colors"
+              >acesse a pagina de conectividade</NuxtLink>.
             </p>
           </div>
         </div>

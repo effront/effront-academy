@@ -61,16 +61,46 @@ const statusColor: Record<string, string> = {
       </h1>
 
       <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8">
-        <NuxtLink to="/admin" class="hover:text-white/60">Dashboard</NuxtLink>
-        <NuxtLink to="/admin/users" class="hover:text-white/60">Users</NuxtLink>
-        <NuxtLink to="/admin/trilhas" class="hover:text-white/60">Trilhas</NuxtLink>
-        <NuxtLink to="/admin/modulos" class="hover:text-white/60">Módulos</NuxtLink>
-        <NuxtLink to="/admin/aulas" class="hover:text-white/60">Aulas</NuxtLink>
-        <NuxtLink to="/admin/content" class="text-white">Conteúdo</NuxtLink>
-        <NuxtLink to="/admin/imports" class="hover:text-white/60">Imports</NuxtLink>
-        <NuxtLink to="/admin/entitlements" class="hover:text-white/60">Entitlements</NuxtLink>
-        <NuxtLink to="/admin/lab-templates" class="hover:text-white/60">Lab Templates</NuxtLink>
-        <NuxtLink to="/admin/lab-sessions" class="hover:text-white/60">Lab Sessions</NuxtLink>
+        <NuxtLink
+          to="/admin"
+          class="hover:text-white/60"
+        >Dashboard</NuxtLink>
+        <NuxtLink
+          to="/admin/users"
+          class="hover:text-white/60"
+        >Users</NuxtLink>
+        <NuxtLink
+          to="/admin/trilhas"
+          class="hover:text-white/60"
+        >Trilhas</NuxtLink>
+        <NuxtLink
+          to="/admin/modulos"
+          class="hover:text-white/60"
+        >Módulos</NuxtLink>
+        <NuxtLink
+          to="/admin/aulas"
+          class="hover:text-white/60"
+        >Aulas</NuxtLink>
+        <NuxtLink
+          to="/admin/content"
+          class="text-white"
+        >Conteúdo</NuxtLink>
+        <NuxtLink
+          to="/admin/imports"
+          class="hover:text-white/60"
+        >Imports</NuxtLink>
+        <NuxtLink
+          to="/admin/entitlements"
+          class="hover:text-white/60"
+        >Entitlements</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-templates"
+          class="hover:text-white/60"
+        >Lab Templates</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-sessions"
+          class="hover:text-white/60"
+        >Lab Sessions</NuxtLink>
       </nav>
 
       <USeparator class="mb-6" />
@@ -86,8 +116,16 @@ const statusColor: Record<string, string> = {
           v-model="moduleFilter"
           class="bg-white/[0.03] border border-white/[0.08] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/30"
         >
-          <option value="">Todos os módulos</option>
-          <option v-for="m in modules" :key="m" :value="m">{{ m }}</option>
+          <option value="">
+            Todos os módulos
+          </option>
+          <option
+            v-for="m in modules"
+            :key="m"
+            :value="m"
+          >
+            {{ m }}
+          </option>
         </select>
       </div>
 
@@ -99,12 +137,24 @@ const statusColor: Record<string, string> = {
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Título</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Módulo</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Slug</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Status</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Conteúdo</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Ação</th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Título
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Módulo
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Slug
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Status
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Conteúdo
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Ação
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -113,9 +163,15 @@ const statusColor: Record<string, string> = {
               :key="l.hashid"
               class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
             >
-              <td class="p-3 text-white">{{ l.title }}</td>
-              <td class="p-3 text-neutral-400 text-xs">{{ l.course_module?.title || '-' }}</td>
-              <td class="p-3 text-neutral-500 font-mono text-xs">{{ l.slug }}</td>
+              <td class="p-3 text-white">
+                {{ l.title }}
+              </td>
+              <td class="p-3 text-neutral-400 text-xs">
+                {{ l.course_module?.title || '-' }}
+              </td>
+              <td class="p-3 text-neutral-500 font-mono text-xs">
+                {{ l.slug }}
+              </td>
               <td class="p-3">
                 <span
                   class="text-[10.5px] font-bold tracking-widest uppercase"
@@ -145,7 +201,10 @@ const statusColor: Record<string, string> = {
         </table>
       </div>
 
-      <p v-if="!filtered.length" class="text-sm text-white/42 mt-4">
+      <p
+        v-if="!filtered.length"
+        class="text-sm text-white/42 mt-4"
+      >
         Nenhuma aula encontrada.
       </p>
     </div>
