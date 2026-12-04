@@ -6,14 +6,14 @@ module Api
       skip_before_action :authenticate_user!, only: [:show]
 
       def show
-        lesson = Lesson.find_by!(hashid: params.expect(:hashid))
+        lesson = Lesson.find_by_hashid!(params.expect(:hashid))
         authorize lesson
         version = lesson.current_version
         render json: LessonBlueprint.render(lesson, view: :detail, lesson_version: version)
       end
 
       def complete
-        lesson = Lesson.find_by!(hashid: params.expect(:hashid))
+        lesson = Lesson.find_by_hashid!(params.expect(:hashid))
         authorize lesson
 
         progress = LessonProgress.find_or_initialize_by(user: current_user, lesson: lesson)

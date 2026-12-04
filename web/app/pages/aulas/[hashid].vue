@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { marked } from 'marked'
 
+type QuestionType = 'text' | 'flag' | 'no_answer'
+
 interface RoomTaskType {
   id: string
   title: string
-  questions: Array<{ id: string, text: string, type: string }>
+  questions: Array<{ id: string, text: string, type: QuestionType }>
 }
 
 const route = useRoute()
@@ -28,7 +30,7 @@ interface LessonData {
   content_html: string | null
   front_matter: Record<string, unknown> | null
   learning_path?: { hashid: string, title: string, slug: string } | null
-  tasks?: Array<{ id: string, title: string, questions: Array<{ id: string, text: string, type: string }> }> | null
+  tasks?: Array<{ id: string, title: string, questions: Array<{ id: string, text: string, type: QuestionType }> }> | null
 }
 
 interface SiblingLesson {

@@ -71,7 +71,7 @@ function formatDate(iso: string) {
               color="neutral"
               variant="ghost"
               size="xs"
-              @click="navigator.clipboard.writeText(cert.code)"
+              @click="window.navigator.clipboard.writeText(cert.code)"
             >
               <UIcon
                 name="i-lucide-copy"

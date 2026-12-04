@@ -10,7 +10,7 @@ module Api
         end
 
         def show
-          template = LabTemplate.find_by!(hashid: params.expect(:id))
+          template = LabTemplate.find_by_hashid!(params.expect(:id))
           render json: template_json(template)
         end
 
@@ -29,7 +29,7 @@ module Api
         end
 
         def update
-          template = LabTemplate.find_by!(hashid: params.expect(:id))
+          template = LabTemplate.find_by_hashid!(params.expect(:id))
           template.update!(template_params)
 
           AuditEvent.create!(
@@ -44,7 +44,7 @@ module Api
         end
 
         def destroy
-          template = LabTemplate.find_by!(hashid: params.expect(:id))
+          template = LabTemplate.find_by_hashid!(params.expect(:id))
 
           if template.lab_sessions.exists?
             return render json: {

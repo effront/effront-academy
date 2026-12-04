@@ -4,7 +4,7 @@ module Api
   module V1
     class TaskSubmissionsController < BaseController
       def submit
-        lesson = Lesson.find_by!(hashid: params.expect(:hashid))
+        lesson = Lesson.find_by_hashid!(params.expect(:hashid))
         version = lesson.current_version
         fm = version&.front_matter || {}
 
@@ -45,7 +45,7 @@ module Api
       end
 
       def progress
-        lesson = Lesson.find_by!(hashid: params.expect(:hashid))
+        lesson = Lesson.find_by_hashid!(params.expect(:hashid))
         fm = lesson.current_version&.front_matter || {}
 
         return render json: { room_mode: false } unless fm["room_mode"]

@@ -106,7 +106,9 @@ const filteredLessons = computed(() => {
   return lessons
 })
 
-const difficultyConfig: Record<string, { label: string, color: string, bg: string, ring: string }> = {
+interface DifficultyStyle { label: string, color: string, bg: string, ring: string }
+
+const difficultyConfig: { [k: string]: DifficultyStyle, beginner: DifficultyStyle } = {
   beginner: { label: 'Iniciante', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20', ring: '#22c55e' },
   intermediate: { label: 'Intermediário', color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20', ring: '#eab308' },
   advanced: { label: 'Avançado', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20', ring: '#ef4444' }
@@ -128,7 +130,7 @@ const pathAccentGradient: Record<string, string> = {
   'red-team-fundamentals': 'from-red-500/20'
 }
 
-const dc = computed(() => difficultyConfig[path.value?.difficulty || ''] || difficultyConfig.beginner)
+const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficulty || ''] ?? difficultyConfig.beginner)
 </script>
 
 <template>

@@ -13,12 +13,12 @@ module Api
         end
 
         def show
-          entitlement = Entitlement.find_by!(hashid: params.expect(:id))
+          entitlement = Entitlement.find_by_hashid!(params.expect(:id))
           render json: entitlement_json(entitlement)
         end
 
         def create
-          user = User.find_by!(hashid: params.expect(:user_id))
+          user = User.find_by_hashid!(params.expect(:user_id))
           entitlement = user.entitlements.create!(entitlement_params)
 
           AuditEvent.create!(
@@ -33,7 +33,7 @@ module Api
         end
 
         def update
-          entitlement = Entitlement.find_by!(hashid: params.expect(:id))
+          entitlement = Entitlement.find_by_hashid!(params.expect(:id))
           entitlement.update!(entitlement_params)
 
           AuditEvent.create!(
@@ -48,7 +48,7 @@ module Api
         end
 
         def destroy
-          entitlement = Entitlement.find_by!(hashid: params.expect(:id))
+          entitlement = Entitlement.find_by_hashid!(params.expect(:id))
 
           AuditEvent.create!(
             user: current_user,

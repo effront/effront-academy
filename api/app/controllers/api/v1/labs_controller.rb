@@ -15,12 +15,12 @@ module Api
       end
 
       def show
-        session = current_user.lab_sessions.find_by!(hashid: params.expect(:id))
+        session = find_user_session!(params.expect(:id))
         render json: { session: session_json(session) }
       end
 
       def create
-        template = LabTemplate.find_by!(hashid: params.expect(:template_id))
+        template = LabTemplate.find_by_hashid!(params.expect(:template_id))
 
         if current_user.vpn_config.blank?
           return render json: {
@@ -59,7 +59,7 @@ module Api
       end
 
       def extend_time
-        session = current_user.lab_sessions.find_by!(hashid: params.expect(:id))
+        session = find_user_session!(params.expect(:id))
 
         unless session.running?
           return render json: {
@@ -72,7 +72,7 @@ module Api
       end
 
       def destroy
-        session = current_user.lab_sessions.find_by!(hashid: params.expect(:id))
+        session = find_user_session!(params.expect(:id))
 
         unless session.provisioning? || session.running?
           return render json: {
@@ -151,6 +151,13 @@ module Api
 
       private
 
+      def find_user_session!(hashid)
+        session = LabSession.find_by_hashid!(hashid)
+        raise ActiveRecord::RecordNotFound unless session.user_id == current_user.id
+
+        session
+      end
+
       def template_json(t)
         {
           id: t.hashid,
@@ -209,7 +216,7 @@ module Api
       def resolve_lesson_id
         return nil if params[:lesson_id].blank?
 
-        Lesson.find_by(hashid: params[:lesson_id])&.id
+        Lesson.find_by_hashid(params[:lesson_id])&.id
       end
 
       def next_available_subnet

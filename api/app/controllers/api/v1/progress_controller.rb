@@ -12,7 +12,7 @@ module Api
       end
 
       def update
-        lesson = Lesson.find_by!(hashid: params.expect(:lesson_hashid))
+        lesson = Lesson.find_by_hashid!(params.expect(:lesson_hashid))
         progress = current_user.lesson_progress.find_or_initialize_by(lesson: lesson)
         progress.status = params[:status] if params[:status].present?
         progress.save!
