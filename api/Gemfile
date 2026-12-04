@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+gem "rails", "~> 8.1.4", ">= 8.1.4.1"
+gem "pg", "~> 1.1"
+gem "puma", ">= 5.0"
+gem "bootsnap", require: false
+
+# Auth
+gem "devise"
+gem "devise-argon2"
+gem "pundit"
+
+# API
+gem "blueprinter"
+gem "rack-cors"
+gem "rack-attack"
+gem "hashids"
+
+# Jobs
+gem "sidekiq", "~> 7.0"
+gem "redis", "~> 5.0"
+
+# Content
+gem "redcarpet"
+gem "rouge"
+gem "sanitize"
+
+# Search
+gem "pg_search"
+
+# Observability
+gem "lograge"
+gem "sentry-ruby"
+gem "sentry-rails"
+
+# Env
+gem "dotenv-rails", groups: %i[development test]
+
+# Storage
+gem "aws-sdk-s3", "~> 1.0"
+
+# PDF
+gem "prawn", "~> 2.5"
+gem "prawn-table", "~> 0.2"
+
+# Misc
+gem "tzinfo-data", platforms: %i[windows jruby]
+
+group :development, :test do
+  gem "debug", platforms: %i[mri windows], require: "debug/prelude"
+  gem "rspec-rails"
+  gem "factory_bot_rails"
+  gem "faker"
+  gem "bundler-audit", require: false
+  gem "brakeman", require: false
+  gem "rubocop", require: false
+  gem "rubocop-rails", require: false
+end
+
+group :test do
+  gem "shoulda-matchers"
+  gem "database_cleaner-active_record"
+end
