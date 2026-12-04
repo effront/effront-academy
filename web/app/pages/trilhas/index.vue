@@ -55,7 +55,7 @@ const pathAccentBorder: Record<string, string> = {
   'red-team-fundamentals': 'hover:border-red-500/20'
 }
 
-interface DifficultyStyle { label: string; color: string; bg: string }
+interface DifficultyStyle { label: string, color: string, bg: string }
 
 const difficultyConfig: Record<string, DifficultyStyle> = {
   beginner: { label: 'Iniciante', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20' },
