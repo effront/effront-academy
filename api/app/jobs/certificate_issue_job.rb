@@ -1,0 +1,30 @@
+# frozen_string_literal: true
+
+class CertificateIssueJob < ApplicationJob
+  queue_as :default
+
+  def perform(user_id, learning_path_id)
+    user = User.find(user_id)
+    learning_path = LearningPath.find(learning_path_id)
+
+    return if Certificate.exists?(user: user, learning_path: learning_path)
+
+    progress = Learning::ProgressCalculator.call(user, learning_path)
+    return unless progress[:completed_path]
+
+    cert = Certificate.create!(
+      user: user,
+      learning_path: learning_path,
+      issued_at: Time.current
+    )
+
+    begin
+      CertificatePdfGenerator.new(cert).generate_and_upload!
+    rescue StandardError => e
+      Rails.logger.error("[CertificateIssueJob] PDF generation failed for #{cert.code}: #{e.message}")
+    end
+
+    XpGrantJob.perform_later(user.id, :path_complete, 500,
+                             source_type: "LearningPath", source_id: learning_path.id)
+  end
+end
