@@ -10,7 +10,7 @@ export function useApi() {
 
   async function $api<T>(path: string, opts: Parameters<typeof $fetch>[1] = {}) {
     const headers: Record<string, string> = {
-      Accept: 'application/json',
+      Accept: 'application/json'
     }
 
     if (import.meta.server) {

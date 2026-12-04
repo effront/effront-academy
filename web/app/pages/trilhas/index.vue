@@ -14,13 +14,13 @@ const { data: paths } = await useAsyncData('all-paths', () =>
   }>>('/v1/learning_paths')
 )
 
-let enrolledSlugs = ref<Set<string>>(new Set())
+const enrolledSlugs = ref<Set<string>>(new Set())
 
 if (isLoggedIn.value) {
   try {
     const enrollments = await $api<Array<{ learning_path: { slug: string } }>>('/v1/enrollments')
     enrolledSlugs.value = new Set(enrollments.map(e => e.learning_path.slug))
-  } catch {}
+  } catch { /* enrollment check is best-effort */ }
 }
 
 const difficultyFilter = ref<'all' | 'beginner' | 'intermediate' | 'advanced'>('all')
@@ -36,7 +36,7 @@ const pathImages: Record<string, string> = {
   'seguranca-ofensiva-essencial': '/images/attack-surface-mapping.png',
   'do-zero-ao-pentest': '/images/web-api-pentesting.png',
   'pentest-web': '/images/threat-hunting-detection.png',
-  'red-team-fundamentals': '/images/reverse-engineering.png',
+  'red-team-fundamentals': '/images/reverse-engineering.png'
 }
 
 const pathAccents: Record<string, string> = {
@@ -44,7 +44,7 @@ const pathAccents: Record<string, string> = {
   'seguranca-ofensiva-essencial': 'from-cyan-500/30 to-blue-500/10',
   'do-zero-ao-pentest': 'from-blue-500/30 to-purple-500/10',
   'pentest-web': 'from-orange-500/30 to-red-500/10',
-  'red-team-fundamentals': 'from-red-500/30 to-pink-500/10',
+  'red-team-fundamentals': 'from-red-500/30 to-pink-500/10'
 }
 
 const pathAccentBorder: Record<string, string> = {
@@ -52,33 +52,35 @@ const pathAccentBorder: Record<string, string> = {
   'seguranca-ofensiva-essencial': 'hover:border-cyan-500/20',
   'do-zero-ao-pentest': 'hover:border-blue-500/20',
   'pentest-web': 'hover:border-orange-500/20',
-  'red-team-fundamentals': 'hover:border-red-500/20',
+  'red-team-fundamentals': 'hover:border-red-500/20'
 }
 
-const difficultyConfig: Record<string, { label: string; color: string; bg: string }> = {
+const difficultyConfig: Record<string, { label: string, color: string, bg: string }> = {
   beginner: { label: 'Iniciante', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20' },
   intermediate: { label: 'Intermediário', color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20' },
-  advanced: { label: 'Avançado', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' },
+  advanced: { label: 'Avançado', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' }
 }
 
 const filters = [
   { key: 'all' as const, label: 'Todas' },
   { key: 'beginner' as const, label: 'Iniciante' },
   { key: 'intermediate' as const, label: 'Intermediário' },
-  { key: 'advanced' as const, label: 'Avançado' },
+  { key: 'advanced' as const, label: 'Avançado' }
 ]
 </script>
 
 <template>
   <div class="min-h-screen ef-page-glow">
-
     <!-- Hero -->
     <div class="relative overflow-hidden border-b border-white/[0.08]">
       <div class="absolute inset-0 bg-gradient-to-br from-white/[0.02] via-transparent to-transparent" />
       <div class="relative max-w-6xl mx-auto px-6 pt-12 pb-10">
         <div class="flex items-start justify-between flex-wrap gap-6">
           <div>
-            <h1 class="text-4xl font-extrabold tracking-tight text-white mb-3" style="font-family: 'Bricolage Grotesque', sans-serif;">
+            <h1
+              class="text-4xl font-extrabold tracking-tight text-white mb-3"
+              style="font-family: 'Bricolage Grotesque', sans-serif;"
+            >
               Trilhas de Aprendizado
             </h1>
             <p class="text-base text-white/50 max-w-lg leading-relaxed">
@@ -88,13 +90,21 @@ const filters = [
           </div>
           <div class="flex items-center gap-6 mt-2">
             <div class="text-center">
-              <p class="text-2xl font-extrabold text-white tabular-nums">{{ paths?.length || 0 }}</p>
-              <p class="text-[10px] font-bold tracking-widest uppercase text-white/30">Trilhas</p>
+              <p class="text-2xl font-extrabold text-white tabular-nums">
+                {{ paths?.length || 0 }}
+              </p>
+              <p class="text-[10px] font-bold tracking-widest uppercase text-white/30">
+                Trilhas
+              </p>
             </div>
             <div class="w-px h-10 bg-[#1a1a1a]" />
             <div class="text-center">
-              <p class="text-2xl font-extrabold text-white tabular-nums">{{ paths?.reduce((s, p) => s + p.estimated_hours, 0) || 0 }}h</p>
-              <p class="text-[10px] font-bold tracking-widest uppercase text-white/30">Conteúdo</p>
+              <p class="text-2xl font-extrabold text-white tabular-nums">
+                {{ paths?.reduce((s, p) => s + p.estimated_hours, 0) || 0 }}h
+              </p>
+              <p class="text-[10px] font-bold tracking-widest uppercase text-white/30">
+                Conteúdo
+              </p>
             </div>
           </div>
         </div>
@@ -102,7 +112,6 @@ const filters = [
     </div>
 
     <div class="max-w-6xl mx-auto px-6 py-8">
-
       <!-- Filters -->
       <div class="flex items-center gap-2 mb-8">
         <button
@@ -119,7 +128,10 @@ const filters = [
       </div>
 
       <!-- Path cards -->
-      <div v-if="filteredPaths.length" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        v-if="filteredPaths.length"
+        class="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+      >
         <NuxtLink
           v-for="path in filteredPaths"
           :key="path.hashid"
@@ -134,10 +146,17 @@ const filters = [
               :src="pathImages[path.slug]"
               :alt="path.title"
               class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            >
+            <div
+              v-else
+              class="w-full h-full bg-gradient-to-br"
+              :class="pathAccents[path.slug] || 'from-white/5 to-white/[0.02]'"
             />
-            <div v-else class="w-full h-full bg-gradient-to-br" :class="pathAccents[path.slug] || 'from-white/5 to-white/[0.02]'" />
             <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent" />
-            <div class="absolute inset-0 bg-gradient-to-br opacity-60" :class="pathAccents[path.slug] || 'from-white/5 to-transparent'" />
+            <div
+              class="absolute inset-0 bg-gradient-to-br opacity-60"
+              :class="pathAccents[path.slug] || 'from-white/5 to-transparent'"
+            />
 
             <!-- Enrolled badge -->
             <div
@@ -163,26 +182,41 @@ const filters = [
 
           <!-- Content -->
           <div class="p-5">
-            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-white/90 transition-colors" style="font-family: 'Bricolage Grotesque', sans-serif;">
+            <h3
+              class="text-lg font-bold text-white mb-2 group-hover:text-white/90 transition-colors"
+              style="font-family: 'Bricolage Grotesque', sans-serif;"
+            >
               {{ path.title }}
             </h3>
 
-            <p v-if="path.description" class="text-sm text-white/40 leading-relaxed line-clamp-2 mb-5">
+            <p
+              v-if="path.description"
+              class="text-sm text-white/40 leading-relaxed line-clamp-2 mb-5"
+            >
               {{ path.description }}
             </p>
 
             <!-- Stats -->
             <div class="flex items-center gap-4 pt-4 border-t border-white/[0.08]">
               <div class="flex items-center gap-1.5">
-                <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 text-white/20" />
+                <UIcon
+                  name="i-lucide-clock"
+                  class="w-3.5 h-3.5 text-white/20"
+                />
                 <span class="text-xs text-white/35 tabular-nums">{{ path.estimated_hours }}h</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <UIcon name="i-lucide-graduation-cap" class="w-3.5 h-3.5 text-white/20" />
+                <UIcon
+                  name="i-lucide-graduation-cap"
+                  class="w-3.5 h-3.5 text-white/20"
+                />
                 <span class="text-xs text-white/35">Certificado</span>
               </div>
               <div class="ml-auto">
-                <UIcon name="i-lucide-arrow-right" class="w-4 h-4 text-white/15 group-hover:text-white/40 transition-all duration-300 group-hover:translate-x-0.5" />
+                <UIcon
+                  name="i-lucide-arrow-right"
+                  class="w-4 h-4 text-white/15 group-hover:text-white/40 transition-all duration-300 group-hover:translate-x-0.5"
+                />
               </div>
             </div>
           </div>
@@ -190,8 +224,14 @@ const filters = [
       </div>
 
       <!-- Empty state -->
-      <div v-else class="border border-dashed border-white/[0.08] rounded-xl p-12 text-center">
-        <UIcon name="i-lucide-search-x" class="w-10 h-10 text-white/15 mx-auto mb-4" />
+      <div
+        v-else
+        class="border border-dashed border-white/[0.08] rounded-xl p-12 text-center"
+      >
+        <UIcon
+          name="i-lucide-search-x"
+          class="w-10 h-10 text-white/15 mx-auto mb-4"
+        />
         <p class="text-sm text-white/42">
           Nenhuma trilha encontrada com esse filtro.
         </p>

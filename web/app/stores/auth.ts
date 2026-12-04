@@ -40,7 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function register(name: string, email: string, password: string, passwordConfirmation: string) {
-    const data = await $api<{ user: User; message: string }>('/v1/users', {
+    const data = await $api<{ user: User, message: string }>('/v1/users', {
       method: 'POST',
       body: { user: { name, email, password, password_confirmation: passwordConfirmation } }
     })

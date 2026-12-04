@@ -8,7 +8,7 @@ const { data: users } = await useAsyncData('admin-users', () =>
 )
 
 const { data: paths } = await useAsyncData('admin-paths', () =>
-  $api<Array<{ hashid: string; status: string }>>('/v1/admin/learning_paths')
+  $api<Array<{ hashid: string, status: string }>>('/v1/admin/learning_paths')
 )
 
 const { data: modules } = await useAsyncData('admin-modules', () =>
@@ -16,7 +16,7 @@ const { data: modules } = await useAsyncData('admin-modules', () =>
 )
 
 const { data: lessons } = await useAsyncData('admin-lessons', () =>
-  $api<Array<{ hashid: string; status: string }>>('/v1/admin/lessons')
+  $api<Array<{ hashid: string, status: string }>>('/v1/admin/lessons')
 )
 
 const stats = computed(() => [
@@ -38,15 +38,42 @@ const stats = computed(() => [
       </div>
 
       <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8">
-        <NuxtLink to="/admin" class="text-white">Dashboard</NuxtLink>
-        <NuxtLink to="/admin/users" class="hover:text-white/60">Users</NuxtLink>
-        <NuxtLink to="/admin/trilhas" class="hover:text-white/60">Trilhas</NuxtLink>
-        <NuxtLink to="/admin/modulos" class="hover:text-white/60">Módulos</NuxtLink>
-        <NuxtLink to="/admin/aulas" class="hover:text-white/60">Aulas</NuxtLink>
-        <NuxtLink to="/admin/imports" class="hover:text-white/60">Imports</NuxtLink>
-        <NuxtLink to="/admin/entitlements" class="hover:text-white/60">Entitlements</NuxtLink>
-        <NuxtLink to="/admin/lab-templates" class="hover:text-white/60">Lab Templates</NuxtLink>
-        <NuxtLink to="/admin/lab-sessions" class="hover:text-white/60">Lab Sessions</NuxtLink>
+        <NuxtLink
+          to="/admin"
+          class="text-white"
+        >Dashboard</NuxtLink>
+        <NuxtLink
+          to="/admin/users"
+          class="hover:text-white/60"
+        >Users</NuxtLink>
+        <NuxtLink
+          to="/admin/trilhas"
+          class="hover:text-white/60"
+        >Trilhas</NuxtLink>
+        <NuxtLink
+          to="/admin/modulos"
+          class="hover:text-white/60"
+        >Módulos</NuxtLink>
+        <NuxtLink
+          to="/admin/aulas"
+          class="hover:text-white/60"
+        >Aulas</NuxtLink>
+        <NuxtLink
+          to="/admin/imports"
+          class="hover:text-white/60"
+        >Imports</NuxtLink>
+        <NuxtLink
+          to="/admin/entitlements"
+          class="hover:text-white/60"
+        >Entitlements</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-templates"
+          class="hover:text-white/60"
+        >Lab Templates</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-sessions"
+          class="hover:text-white/60"
+        >Lab Sessions</NuxtLink>
       </nav>
 
       <USeparator class="mb-8" />

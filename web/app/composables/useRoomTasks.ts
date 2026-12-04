@@ -1,13 +1,7 @@
-interface RoomQuestion {
+export interface RoomQuestion {
   id: string
   text: string
   type: 'text' | 'flag' | 'no_answer'
-}
-
-interface RoomTask {
-  id: string
-  title: string
-  questions: RoomQuestion[]
 }
 
 interface QuestionProgress {
@@ -38,7 +32,7 @@ export function useRoomTasks(lessonHashid: string) {
   async function loadProgress() {
     try {
       progress.value = await $api<RoomProgress>(`/v1/lessons/${lessonHashid}/tasks/progress`)
-    } catch {}
+    } catch { /* progress loading is best-effort */ }
   }
 
   async function submitAnswer(taskId: string, questionId: string, answer: string): Promise<boolean> {

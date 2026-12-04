@@ -4,12 +4,12 @@ const props = defineProps<{
 }>()
 
 const weeks = computed(() => {
-  const result: { date: string; count: number; day: number }[][] = []
+  const result: { date: string, count: number, day: number }[][] = []
   const today = new Date()
   const start = new Date(today)
   start.setDate(start.getDate() - 364)
 
-  let currentWeek: { date: string; count: number; day: number }[] = []
+  let currentWeek: { date: string, count: number, day: number }[] = []
 
   const padStart = start.getDay()
   for (let i = 0; i < padStart; i++) {
@@ -35,7 +35,7 @@ const weeks = computed(() => {
 })
 
 const months = computed(() => {
-  const labels: { label: string; col: number }[] = []
+  const labels: { label: string, col: number }[] = []
   const today = new Date()
   const start = new Date(today)
   start.setDate(start.getDate() - 364)
@@ -67,7 +67,7 @@ function getColor(count: number): string {
   return '#39d353'
 }
 
-function getTooltip(cell: { date: string; count: number }): string {
+function getTooltip(cell: { date: string, count: number }): string {
   if (!cell.date) return ''
   const d = new Date(cell.date + 'T12:00:00')
   const formatted = d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -118,11 +118,26 @@ function getTooltip(cell: { date: string; count: number }): string {
 
       <div class="flex items-center gap-1 justify-end mt-2">
         <span class="text-[10px] text-white/30">Menos</span>
-        <div class="w-[12px] h-[12px] rounded-[2px]" style="background-color: #161b22" />
-        <div class="w-[12px] h-[12px] rounded-[2px]" style="background-color: #0e4429" />
-        <div class="w-[12px] h-[12px] rounded-[2px]" style="background-color: #006d32" />
-        <div class="w-[12px] h-[12px] rounded-[2px]" style="background-color: #26a641" />
-        <div class="w-[12px] h-[12px] rounded-[2px]" style="background-color: #39d353" />
+        <div
+          class="w-[12px] h-[12px] rounded-[2px]"
+          style="background-color: #161b22"
+        />
+        <div
+          class="w-[12px] h-[12px] rounded-[2px]"
+          style="background-color: #0e4429"
+        />
+        <div
+          class="w-[12px] h-[12px] rounded-[2px]"
+          style="background-color: #006d32"
+        />
+        <div
+          class="w-[12px] h-[12px] rounded-[2px]"
+          style="background-color: #26a641"
+        />
+        <div
+          class="w-[12px] h-[12px] rounded-[2px]"
+          style="background-color: #39d353"
+        />
         <span class="text-[10px] text-white/30">Mais</span>
       </div>
     </div>

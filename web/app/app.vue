@@ -49,7 +49,9 @@ function goToResult(path) {
 }
 
 function closeSearch() {
-  setTimeout(() => { searchOpen.value = false }, 200)
+  setTimeout(() => {
+    searchOpen.value = false
+  }, 200)
 }
 
 useHead({
@@ -79,7 +81,7 @@ useSeoMeta({
 })
 
 const route = useRoute()
-const isActive = (path) => route.path === path || route.path.startsWith(path + '/')
+const isActive = path => route.path === path || route.path.startsWith(path + '/')
 
 const fullWidthPages = ['/', '/login', '/register', '/forgot-password', '/conta']
 const showSidebar = computed(() => isLoggedIn.value && !fullWidthPages.includes(route.path))
@@ -133,14 +135,14 @@ const navSections = computed(() => {
         { to: '/trilhas', label: 'Trilhas', icon: 'i-lucide-map', accent: 'bg-white/10 text-white/60' },
         { to: '/progresso', label: 'Progresso', icon: 'i-lucide-bar-chart-3', accent: 'bg-white/10 text-white/60' },
         { to: '/ferramentas', label: 'Ferramentas', icon: 'i-lucide-terminal', accent: 'bg-white/10 text-white/60' },
-        { to: '/labs', label: 'Labs', icon: 'i-lucide-flask-conical', accent: 'bg-white/10 text-white/60' },
+        { to: '/labs', label: 'Labs', icon: 'i-lucide-flask-conical', accent: 'bg-white/10 text-white/60' }
       ]
     })
   } else {
     sections.push({
       label: 'EXPLORAR',
       items: [
-        { to: '/trilhas', label: 'Trilhas', icon: 'i-lucide-map', accent: 'bg-white/10 text-white/60' },
+        { to: '/trilhas', label: 'Trilhas', icon: 'i-lucide-map', accent: 'bg-white/10 text-white/60' }
       ]
     })
   }
@@ -158,7 +160,7 @@ const navSections = computed(() => {
         { to: '/admin/content', label: 'Pipeline', icon: 'i-lucide-git-branch', accent: 'bg-white/10 text-white/60' },
         { to: '/admin/entitlements', label: 'Entitlements', icon: 'i-lucide-credit-card', accent: 'bg-white/10 text-white/60' },
         { to: '/admin/lab-templates', label: 'Lab Templates', icon: 'i-lucide-box', accent: 'bg-white/10 text-white/60' },
-        { to: '/admin/lab-sessions', label: 'Lab Sessions', icon: 'i-lucide-activity', accent: 'bg-white/10 text-white/60' },
+        { to: '/admin/lab-sessions', label: 'Lab Sessions', icon: 'i-lucide-activity', accent: 'bg-white/10 text-white/60' }
       ]
     })
   }
@@ -212,35 +214,66 @@ if (import.meta.client) {
 <template>
   <UApp>
     <!-- Top header bar -->
-    <header class="fixed top-0 left-0 right-0 z-50 h-16 bg-black/95 backdrop-blur-md flex items-center px-4" style="border-bottom: 1px solid rgba(255,255,255,0.06); box-shadow: 0 1px 12px rgba(0,0,0,0.5), 0 1px 3px rgba(255,255,255,0.02);">
+    <header
+      class="fixed top-0 left-0 right-0 z-50 h-16 bg-black/95 backdrop-blur-md flex items-center px-4"
+      style="border-bottom: 1px solid rgba(255,255,255,0.06); box-shadow: 0 1px 12px rgba(0,0,0,0.5), 0 1px 3px rgba(255,255,255,0.02);"
+    >
       <div class="flex items-center gap-3">
         <button
           v-if="showSidebar"
           class="text-white/42 hover:text-white transition-colors lg:block hidden"
           @click="sidebarOpen = !sidebarOpen"
         >
-          <UIcon name="i-lucide-panel-left" class="w-5 h-5" />
+          <UIcon
+            name="i-lucide-panel-left"
+            class="w-5 h-5"
+          />
         </button>
         <button
           v-if="showSidebar"
           class="text-white/42 hover:text-white transition-colors lg:hidden"
           @click="mobileSidebarOpen = !mobileSidebarOpen"
         >
-          <UIcon name="i-lucide-menu" class="w-5 h-5" />
+          <UIcon
+            name="i-lucide-menu"
+            class="w-5 h-5"
+          />
         </button>
-        <NuxtLink to="/" class="flex items-center gap-2">
-          <img src="/logos/effront-mark.png" alt="Effront" class="h-6 w-6 object-contain" />
-          <span class="font-bold text-base tracking-tight text-white" style="font-family: 'Bricolage Grotesque', sans-serif;">
+        <NuxtLink
+          to="/"
+          class="flex items-center gap-2"
+        >
+          <img
+            src="/logos/effront-mark.png"
+            alt="Effront"
+            class="h-6 w-6 object-contain"
+          >
+          <span
+            class="font-bold text-base tracking-tight text-white"
+            style="font-family: 'Bricolage Grotesque', sans-serif;"
+          >
             Academy
           </span>
         </NuxtLink>
       </div>
 
       <!-- Global search -->
-      <div v-if="!hideHeaderExtras" class="flex-1 flex justify-center px-4">
-        <div class="relative w-full max-w-md" data-search-box>
-          <form @submit.prevent="submitSearch" class="relative">
-            <UIcon name="i-lucide-search" class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/20" />
+      <div
+        v-if="!hideHeaderExtras"
+        class="flex-1 flex justify-center px-4"
+      >
+        <div
+          class="relative w-full max-w-md"
+          data-search-box
+        >
+          <form
+            class="relative"
+            @submit.prevent="submitSearch"
+          >
+            <UIcon
+              name="i-lucide-search"
+              class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/20"
+            />
             <input
               v-model="searchQuery"
               type="text"
@@ -249,8 +282,11 @@ if (import.meta.client) {
               @input="onSearchInput"
               @focus="searchQuery.trim() && searchResults ? searchOpen = true : null"
               @blur="closeSearch"
-            />
-            <kbd v-if="!searchQuery" class="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-white/15 border border-white/[0.08] rounded px-1 py-0.5 leading-none hidden sm:inline">/</kbd>
+            >
+            <kbd
+              v-if="!searchQuery"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-white/15 border border-white/[0.08] rounded px-1 py-0.5 leading-none hidden sm:inline"
+            >/</kbd>
           </form>
 
           <Transition name="dropdown">
@@ -259,41 +295,71 @@ if (import.meta.client) {
               class="absolute left-0 right-0 top-full mt-2 rounded-xl shadow-2xl shadow-black/60 overflow-hidden max-h-80 overflow-y-auto"
               style="background: linear-gradient(150deg, rgba(20,20,20,0.98), rgba(10,10,10,0.98)); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(16px);"
             >
-              <div v-if="searchLoading" class="flex items-center justify-center py-6">
-                <UIcon name="i-lucide-loader-2" class="w-4 h-4 animate-spin text-white/20" />
+              <div
+                v-if="searchLoading"
+                class="flex items-center justify-center py-6"
+              >
+                <UIcon
+                  name="i-lucide-loader-2"
+                  class="w-4 h-4 animate-spin text-white/20"
+                />
               </div>
 
               <template v-else-if="searchResults">
-                <div v-if="searchResults.learning_paths?.length" class="p-2">
-                  <p class="text-[9px] font-bold tracking-widest uppercase text-white/20 px-2 mb-1">Trilhas</p>
+                <div
+                  v-if="searchResults.learning_paths?.length"
+                  class="p-2"
+                >
+                  <p class="text-[9px] font-bold tracking-widest uppercase text-white/20 px-2 mb-1">
+                    Trilhas
+                  </p>
                   <button
                     v-for="p in searchResults.learning_paths.slice(0, 4)"
                     :key="p.hashid"
                     class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors"
                     @mousedown.prevent="goToResult(`/trilhas/${p.slug}`)"
                   >
-                    <UIcon name="i-lucide-map" class="w-3.5 h-3.5 text-white/25 shrink-0" />
+                    <UIcon
+                      name="i-lucide-map"
+                      class="w-3.5 h-3.5 text-white/25 shrink-0"
+                    />
                     <span class="text-xs text-white/70 truncate">{{ p.title }}</span>
                   </button>
                 </div>
 
-                <div v-if="searchResults.learning_paths?.length && searchResults.lessons?.length" class="mx-3 border-t border-white/[0.04]" />
+                <div
+                  v-if="searchResults.learning_paths?.length && searchResults.lessons?.length"
+                  class="mx-3 border-t border-white/[0.04]"
+                />
 
-                <div v-if="searchResults.lessons?.length" class="p-2">
-                  <p class="text-[9px] font-bold tracking-widest uppercase text-white/20 px-2 mb-1">Aulas</p>
+                <div
+                  v-if="searchResults.lessons?.length"
+                  class="p-2"
+                >
+                  <p class="text-[9px] font-bold tracking-widest uppercase text-white/20 px-2 mb-1">
+                    Aulas
+                  </p>
                   <button
                     v-for="l in searchResults.lessons.slice(0, 5)"
                     :key="l.hashid"
                     class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors"
                     @mousedown.prevent="goToResult(`/aulas/${l.hashid}`)"
                   >
-                    <UIcon name="i-lucide-file-text" class="w-3.5 h-3.5 text-white/25 shrink-0" />
+                    <UIcon
+                      name="i-lucide-file-text"
+                      class="w-3.5 h-3.5 text-white/25 shrink-0"
+                    />
                     <span class="text-xs text-white/70 truncate">{{ l.title }}</span>
                   </button>
                 </div>
 
-                <div v-if="!searchResults.lessons?.length && !searchResults.learning_paths?.length" class="py-6 text-center">
-                  <p class="text-xs text-white/25">Nenhum resultado para "{{ searchQuery }}"</p>
+                <div
+                  v-if="!searchResults.lessons?.length && !searchResults.learning_paths?.length"
+                  class="py-6 text-center"
+                >
+                  <p class="text-xs text-white/25">
+                    Nenhum resultado para "{{ searchQuery }}"
+                  </p>
                 </div>
 
                 <div class="border-t border-white/[0.04] p-2">
@@ -301,7 +367,10 @@ if (import.meta.client) {
                     class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs text-white/30 hover:text-white/50 hover:bg-white/[0.03] transition-colors"
                     @mousedown.prevent="submitSearch"
                   >
-                    <UIcon name="i-lucide-arrow-right" class="w-3 h-3" />
+                    <UIcon
+                      name="i-lucide-arrow-right"
+                      class="w-3 h-3"
+                    />
                     Ver todos os resultados
                   </button>
                 </div>
@@ -327,7 +396,10 @@ if (import.meta.client) {
               :class="streakFireClass"
               :style="streakFireStyle"
             >
-              <source src="/icons/fire-streak.webm" type="video/webm" />
+              <source
+                src="/icons/fire-streak.webm"
+                type="video/webm"
+              >
             </video>
             <span
               class="text-xs font-bold tabular-nums transition-colors duration-300"
@@ -335,17 +407,33 @@ if (import.meta.client) {
             >{{ user?.current_streak || 0 }}</span>
           </div>
 
-          <div class="relative" data-user-menu>
+          <div
+            class="relative"
+            data-user-menu
+          >
             <button
               class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm text-white/60 hover:text-white hover:bg-white/5 transition-all"
               @click.stop="userMenuOpen = !userMenuOpen"
             >
               <div class="w-7 h-7 rounded-full bg-white/8 overflow-hidden flex items-center justify-center">
-                <img v-if="user?.avatar_url" :src="user.avatar_url" alt="" class="w-full h-full object-cover" />
-                <UIcon v-else name="i-lucide-user" class="w-3.5 h-3.5 text-white/50" />
+                <img
+                  v-if="user?.avatar_url"
+                  :src="user.avatar_url"
+                  alt=""
+                  class="w-full h-full object-cover"
+                >
+                <UIcon
+                  v-else
+                  name="i-lucide-user"
+                  class="w-3.5 h-3.5 text-white/50"
+                />
               </div>
               <span class="hidden sm:inline text-xs font-medium">{{ user?.name?.split(' ')[0] }}</span>
-              <UIcon name="i-lucide-chevron-down" class="w-3 h-3 text-white/30 transition-transform" :class="userMenuOpen ? 'rotate-180' : ''" />
+              <UIcon
+                name="i-lucide-chevron-down"
+                class="w-3 h-3 text-white/30 transition-transform"
+                :class="userMenuOpen ? 'rotate-180' : ''"
+              />
             </button>
 
             <Transition name="dropdown">
@@ -359,7 +447,10 @@ if (import.meta.client) {
                   class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/50 hover:text-white hover:bg-white/[0.05] transition-all"
                   @click="userMenuOpen = false"
                 >
-                  <UIcon name="i-lucide-home" class="w-4 h-4" />
+                  <UIcon
+                    name="i-lucide-home"
+                    class="w-4 h-4"
+                  />
                   Inicio
                 </NuxtLink>
                 <NuxtLink
@@ -367,7 +458,10 @@ if (import.meta.client) {
                   class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/50 hover:text-white hover:bg-white/[0.05] transition-all"
                   @click="userMenuOpen = false"
                 >
-                  <UIcon name="i-lucide-user" class="w-4 h-4" />
+                  <UIcon
+                    name="i-lucide-user"
+                    class="w-4 h-4"
+                  />
                   Perfil
                 </NuxtLink>
                 <div class="mx-3 my-1 border-t border-white/[0.06]" />
@@ -376,14 +470,20 @@ if (import.meta.client) {
                   class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/50 hover:text-white hover:bg-white/[0.05] transition-all"
                   @click="userMenuOpen = false"
                 >
-                  <UIcon name="i-lucide-settings" class="w-4 h-4" />
+                  <UIcon
+                    name="i-lucide-settings"
+                    class="w-4 h-4"
+                  />
                   Conta
                 </NuxtLink>
                 <button
                   class="w-full flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/35 hover:text-white/60 hover:bg-white/[0.05] transition-all"
                   @click="logout"
                 >
-                  <UIcon name="i-lucide-log-out" class="w-4 h-4" />
+                  <UIcon
+                    name="i-lucide-log-out"
+                    class="w-4 h-4"
+                  />
                   Sair
                 </button>
               </div>
@@ -425,13 +525,20 @@ if (import.meta.client) {
         'translate-x-0': sidebarOpen || mobileSidebarOpen,
         '-translate-x-full': !sidebarOpen && !mobileSidebarOpen,
         'lg:translate-x-0': sidebarOpen,
-        'lg:-translate-x-full': !sidebarOpen,
+        'lg:-translate-x-full': !sidebarOpen
       }"
     >
       <!-- Nav sections -->
       <nav class="flex-1 py-2 px-3">
-        <div v-for="(section, si) in navSections" :key="section.label" class="mb-1">
-          <div v-if="si > 0" class="mx-3 my-2 border-t border-white/[0.04]" />
+        <div
+          v-for="(section, si) in navSections"
+          :key="section.label"
+          class="mb-1"
+        >
+          <div
+            v-if="si > 0"
+            class="mx-3 my-2 border-t border-white/[0.04]"
+          />
           <p class="text-[9px] font-bold tracking-[0.25em] uppercase text-white/15 px-3 mb-1.5 mt-2">
             {{ section.label }}
           </p>
@@ -457,7 +564,6 @@ if (import.meta.client) {
           </NuxtLink>
         </div>
       </nav>
-
     </aside>
 
     <!-- Main content area -->
@@ -474,17 +580,33 @@ if (import.meta.client) {
         <div class="max-w-6xl mx-auto px-6 py-8">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2">
-              <img src="/logos/effront-mark.png" alt="Effront" class="h-5 w-5 object-contain opacity-40" />
-              <span class="text-xs font-semibold text-white/25" style="font-family: 'Bricolage Grotesque', sans-serif;">
+              <img
+                src="/logos/effront-mark.png"
+                alt="Effront"
+                class="h-5 w-5 object-contain opacity-40"
+              >
+              <span
+                class="text-xs font-semibold text-white/25"
+                style="font-family: 'Bricolage Grotesque', sans-serif;"
+              >
                 Effront Academy
               </span>
               <span class="text-xs text-white/15">&middot;</span>
               <span class="text-xs text-white/15">{{ new Date().getFullYear() }}</span>
             </div>
             <div class="flex items-center gap-5">
-              <a href="#" class="text-[11px] text-white/20 hover:text-white/40 transition-colors">Termos</a>
-              <a href="#" class="text-[11px] text-white/20 hover:text-white/40 transition-colors">Privacidade</a>
-              <a href="#" class="text-[11px] text-white/20 hover:text-white/40 transition-colors">Contato</a>
+              <a
+                href="#"
+                class="text-[11px] text-white/20 hover:text-white/40 transition-colors"
+              >Termos</a>
+              <a
+                href="#"
+                class="text-[11px] text-white/20 hover:text-white/40 transition-colors"
+              >Privacidade</a>
+              <a
+                href="#"
+                class="text-[11px] text-white/20 hover:text-white/40 transition-colors"
+              >Contato</a>
             </div>
           </div>
         </div>

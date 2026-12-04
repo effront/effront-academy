@@ -71,10 +71,20 @@ useHead({
 <template>
   <div class="py-16 px-6">
     <div class="max-w-4xl mx-auto">
-      <div v-if="error" class="text-center py-20">
-        <p class="text-5xl font-extrabold text-white/10 mb-4">404</p>
-        <p class="text-sm text-white/40">Perfil nao encontrado</p>
-        <NuxtLink to="/" class="text-sm text-white/50 hover:text-white mt-4 inline-block">
+      <div
+        v-if="error"
+        class="text-center py-20"
+      >
+        <p class="text-5xl font-extrabold text-white/10 mb-4">
+          404
+        </p>
+        <p class="text-sm text-white/40">
+          Perfil nao encontrado
+        </p>
+        <NuxtLink
+          to="/"
+          class="text-sm text-white/50 hover:text-white mt-4 inline-block"
+        >
           Voltar ao inicio
         </NuxtLink>
       </div>
@@ -98,10 +108,16 @@ useHead({
             <h1 class="text-2xl font-bold tracking-tight text-white">
               {{ profile.user.username }}
             </h1>
-            <p v-if="profile.user.name" class="text-sm text-neutral-500 mt-0.5">
+            <p
+              v-if="profile.user.name"
+              class="text-sm text-neutral-500 mt-0.5"
+            >
               {{ profile.user.name }}
             </p>
-            <p v-if="profile.user.bio" class="text-sm text-neutral-400 mt-2 max-w-lg">
+            <p
+              v-if="profile.user.bio"
+              class="text-sm text-neutral-400 mt-2 max-w-lg"
+            >
               {{ profile.user.bio }}
             </p>
             <div class="flex items-center gap-4 mt-3">
@@ -121,32 +137,42 @@ useHead({
             <p class="text-2xl font-extrabold tracking-tight text-white tabular-nums">
               {{ profile.user.total_xp.toLocaleString('pt-BR') }}
             </p>
-            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">XP total</p>
+            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">
+              XP total
+            </p>
           </div>
           <div class="p-5 bg-white/[0.03] border border-white/[0.08] rounded-md text-center">
             <p class="text-2xl font-extrabold tracking-tight text-white tabular-nums">
               {{ profile.stats.lessons_completed }}
             </p>
-            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">Aulas</p>
+            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">
+              Aulas
+            </p>
           </div>
           <div class="p-5 bg-white/[0.03] border border-white/[0.08] rounded-md text-center">
             <p class="text-2xl font-extrabold tracking-tight text-white tabular-nums">
               {{ profile.stats.paths_completed }}
             </p>
-            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">Trilhas</p>
+            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">
+              Trilhas
+            </p>
           </div>
           <div class="p-5 bg-white/[0.03] border border-white/[0.08] rounded-md text-center">
             <p class="text-2xl font-extrabold tracking-tight text-white tabular-nums">
               {{ profile.stats.certificates }}
             </p>
-            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">Certificados</p>
+            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">
+              Certificados
+            </p>
           </div>
           <div class="p-5 bg-white/[0.03] border border-white/[0.08] rounded-md text-center">
             <p class="text-2xl font-extrabold tracking-tight text-white tabular-nums">
               {{ profile.stats.current_streak }}
               <span class="text-sm">dias</span>
             </p>
-            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">Streak</p>
+            <p class="text-[10.5px] font-bold tracking-widest uppercase text-white/42 mt-1">
+              Streak
+            </p>
           </div>
         </div>
 
@@ -161,7 +187,10 @@ useHead({
         </section>
 
         <!-- Paths -->
-        <section v-if="profile.paths.length" class="mb-10">
+        <section
+          v-if="profile.paths.length"
+          class="mb-10"
+        >
           <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-4">
             Trilhas
           </p>
@@ -173,7 +202,9 @@ useHead({
             >
               <div class="flex items-center justify-between mb-3">
                 <div>
-                  <p class="text-sm font-bold text-white">{{ path.title }}</p>
+                  <p class="text-sm font-bold text-white">
+                    {{ path.title }}
+                  </p>
                   <p class="text-xs text-neutral-500 mt-0.5">
                     {{ path.completed_lessons }} / {{ path.total_lessons }} aulas
                   </p>
@@ -204,7 +235,10 @@ useHead({
         </section>
 
         <!-- Certificates -->
-        <section v-if="profile.certificates.length" class="mb-10">
+        <section
+          v-if="profile.certificates.length"
+          class="mb-10"
+        >
           <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-4">
             Certificados
           </p>
@@ -215,8 +249,12 @@ useHead({
               class="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.08] rounded-md"
             >
               <div>
-                <p class="text-sm font-bold text-white">{{ cert.path_title }}</p>
-                <p class="text-xs text-neutral-500 font-mono mt-1">{{ cert.code }}</p>
+                <p class="text-sm font-bold text-white">
+                  {{ cert.path_title }}
+                </p>
+                <p class="text-xs text-neutral-500 font-mono mt-1">
+                  {{ cert.code }}
+                </p>
               </div>
               <span class="text-xs text-neutral-500 tabular-nums">{{ formatDate(cert.issued_at) }}</span>
             </div>

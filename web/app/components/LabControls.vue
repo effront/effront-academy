@@ -10,7 +10,7 @@ const toast = useToast()
 
 interface LabSession {
   id: string
-  template: { id: string; name: string; exposed_ports: number[] }
+  template: { id: string, name: string, exposed_ports: number[] }
   target_ip: string
   status: 'provisioning' | 'running' | 'expired' | 'terminated'
   started_at: string
@@ -47,10 +47,10 @@ async function resolveTemplate() {
   if (resolvedTemplateId.value) return
   if (!props.labType) return
   try {
-    const res = await $api<{ templates: { id: string; name: string }[] }>('/v1/labs/templates')
+    const res = await $api<{ templates: { id: string, name: string }[] }>('/v1/labs/templates')
     const match = res.templates.find(t => t.name.toLowerCase() === props.labType!.toLowerCase())
     if (match) resolvedTemplateId.value = match.id
-  } catch {}
+  } catch { /* template resolution is best-effort */ }
 }
 
 async function checkVpn() {
@@ -74,8 +74,9 @@ async function checkActiveSession() {
         startPolling()
       }
     }
-  } catch (e: any) {
-    if (e?.status !== 401 && e?.statusCode !== 401) {
+  } catch (e: unknown) {
+    const err = e as Record<string, unknown>
+    if (err?.status !== 401 && err?.statusCode !== 401) {
       console.warn('[LabControls] checkActiveSession failed:', e)
     }
   }
@@ -110,9 +111,10 @@ async function startLab() {
       startTimer()
       toast.add({ title: 'Lab iniciado', color: 'success' })
     }
-  } catch (e: any) {
+  } catch (e: unknown) {
     loading.value = false
-    const msg = e?.data?.error?.message || 'Erro ao iniciar lab'
+    const err = e as Record<string, Record<string, Record<string, string>>>
+    const msg = err?.data?.error?.message || 'Erro ao iniciar lab'
     toast.add({ title: msg, color: 'error' })
   }
 }
@@ -140,7 +142,7 @@ function startPolling() {
         startTimer()
         toast.add({ title: 'Lab pronto', color: 'success' })
       }
-    } catch {}
+    } catch { /* polling failure is retried automatically */ }
   }, 3000)
 }
 
@@ -194,8 +196,9 @@ async function extendLab() {
     session.value = data.session
     updateRemaining()
     toast.add({ title: '+1 hora adicionada', color: 'success' })
-  } catch (e: any) {
-    const msg = e?.data?.error?.message || 'Erro ao estender'
+  } catch (e: unknown) {
+    const err = e as Record<string, Record<string, Record<string, string>>>
+    const msg = err?.data?.error?.message || 'Erro ao estender'
     toast.add({ title: msg, color: 'error' })
   }
 }
@@ -204,7 +207,9 @@ function copyIp() {
   if (!session.value?.target_ip) return
   navigator.clipboard.writeText(session.value.target_ip)
   copied.value = true
-  setTimeout(() => { copied.value = false }, 2000)
+  setTimeout(() => {
+    copied.value = false
+  }, 2000)
 }
 
 onMounted(async () => {
@@ -221,7 +226,10 @@ onUnmounted(() => {
 <template>
   <div class="mt-8">
     <!-- Loading initial state -->
-    <div v-if="initialLoading" class="p-5 ef-card">
+    <div
+      v-if="initialLoading"
+      class="p-5 ef-card"
+    >
       <div class="flex items-center gap-3">
         <div class="w-8 h-8 rounded-lg bg-white/[0.06] animate-pulse" />
         <div class="space-y-1.5 flex-1">
@@ -232,52 +240,87 @@ onUnmounted(() => {
     </div>
 
     <!-- No VPN configured -->
-    <div v-else-if="!vpnConfig" class="p-5 ef-card">
+    <div
+      v-else-if="!vpnConfig"
+      class="p-5 ef-card"
+    >
       <div class="flex items-center gap-3 mb-3">
         <div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center">
-          <UIcon name="i-lucide-wifi-off" class="w-4 h-4 text-orange-400" />
+          <UIcon
+            name="i-lucide-wifi-off"
+            class="w-4 h-4 text-orange-400"
+          />
         </div>
         <div>
-          <p class="text-sm font-bold text-white">VPN nao configurada</p>
-          <p class="text-xs text-white/35">Configure sua VPN para acessar os laboratorios</p>
+          <p class="text-sm font-bold text-white">
+            VPN nao configurada
+          </p>
+          <p class="text-xs text-white/35">
+            Configure sua VPN para acessar os laboratorios
+          </p>
         </div>
       </div>
       <NuxtLink
         to="/conectividade"
         class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.06] border border-white/[0.08] text-xs font-bold text-white/70 hover:text-white hover:border-white/[0.14] transition-all"
       >
-        <UIcon name="i-lucide-settings" class="w-3.5 h-3.5" />
+        <UIcon
+          name="i-lucide-settings"
+          class="w-3.5 h-3.5"
+        />
         Configurar VPN
       </NuxtLink>
     </div>
 
     <!-- Idle state - start lab -->
-    <div v-else-if="!session && !loading" class="relative overflow-hidden rounded-xl" style="background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(16,185,129,0.02) 50%, rgba(0,0,0,0) 100%); border: 1px solid rgba(16,185,129,0.15);">
+    <div
+      v-else-if="!session && !loading"
+      class="relative overflow-hidden rounded-xl"
+      style="background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(16,185,129,0.02) 50%, rgba(0,0,0,0) 100%); border: 1px solid rgba(16,185,129,0.15);"
+    >
       <div class="p-5">
         <div class="flex items-center gap-3 mb-4">
           <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-            <UIcon name="i-lucide-server" class="w-4 h-4 text-emerald-400" />
+            <UIcon
+              name="i-lucide-server"
+              class="w-4 h-4 text-emerald-400"
+            />
           </div>
           <div>
-            <p class="text-sm font-bold text-white">Laboratorio disponivel</p>
-            <p class="text-xs text-white/35">Inicie uma maquina-alvo isolada para praticar</p>
+            <p class="text-sm font-bold text-white">
+              Laboratorio disponivel
+            </p>
+            <p class="text-xs text-white/35">
+              Inicie uma maquina-alvo isolada para praticar
+            </p>
           </div>
         </div>
         <button
           class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg bg-emerald-500 text-black font-bold text-sm transition-all duration-300 hover:bg-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:-translate-y-0.5"
           @click="startLab"
         >
-          <UIcon name="i-lucide-play" class="w-4 h-4" />
+          <UIcon
+            name="i-lucide-play"
+            class="w-4 h-4"
+          />
           Iniciar Lab
         </button>
       </div>
     </div>
 
     <!-- Provisioning -->
-    <div v-else-if="loading" class="p-5 ef-card">
+    <div
+      v-else-if="loading"
+      class="p-5 ef-card"
+    >
       <div class="flex items-center gap-3 mb-4">
-        <UIcon name="i-lucide-loader-2" class="w-5 h-5 text-emerald-400 animate-spin" />
-        <p class="text-sm font-bold text-white">{{ provisionMessage }}</p>
+        <UIcon
+          name="i-lucide-loader-2"
+          class="w-5 h-5 text-emerald-400 animate-spin"
+        />
+        <p class="text-sm font-bold text-white">
+          {{ provisionMessage }}
+        </p>
       </div>
       <div class="w-full bg-white/[0.06] rounded-full h-2 overflow-hidden">
         <div
@@ -285,39 +328,62 @@ onUnmounted(() => {
           :style="{ width: `${provisionProgress}%` }"
         />
       </div>
-      <p class="text-xs text-white/25 mt-2 tabular-nums">{{ provisionProgress }}%</p>
+      <p class="text-xs text-white/25 mt-2 tabular-nums">
+        {{ provisionProgress }}%
+      </p>
     </div>
 
     <!-- Running -->
-    <div v-else-if="session?.status === 'running'" class="relative overflow-hidden rounded-xl" style="background: linear-gradient(150deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015)); border: 1px solid rgba(255,255,255,0.08);">
+    <div
+      v-else-if="session?.status === 'running'"
+      class="relative overflow-hidden rounded-xl"
+      style="background: linear-gradient(150deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015)); border: 1px solid rgba(255,255,255,0.08);"
+    >
       <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-500/50 via-emerald-500/20 to-transparent" />
       <div class="p-5">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2">
             <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <p class="text-xs font-bold tracking-widest uppercase text-emerald-400/70">Lab ativo</p>
+            <p class="text-xs font-bold tracking-widest uppercase text-emerald-400/70">
+              Lab ativo
+            </p>
           </div>
-          <span class="text-sm font-mono tabular-nums" :class="timerColor">{{ timerDisplay }}</span>
+          <span
+            class="text-sm font-mono tabular-nums"
+            :class="timerColor"
+          >{{ timerDisplay }}</span>
         </div>
 
         <!-- Target info -->
         <div class="space-y-3 mb-4">
           <div class="flex items-center justify-between p-3 rounded-lg bg-white/[0.03] border border-white/[0.06]">
             <div>
-              <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-0.5">Target IP</p>
-              <p class="text-sm font-mono font-bold text-white">{{ session.target_ip }}</p>
+              <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-0.5">
+                Target IP
+              </p>
+              <p class="text-sm font-mono font-bold text-white">
+                {{ session.target_ip }}
+              </p>
             </div>
             <button
               class="flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-xs text-white/50 hover:text-white hover:border-white/[0.14] transition-all"
               @click="copyIp"
             >
-              <UIcon :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" class="w-3 h-3" />
+              <UIcon
+                :name="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+                class="w-3 h-3"
+              />
               {{ copied ? 'Copiado' : 'Copiar' }}
             </button>
           </div>
 
-          <div v-if="session.template?.exposed_ports?.length" class="flex items-center gap-2">
-            <p class="text-[10px] font-bold tracking-widest uppercase text-white/25">Portas:</p>
+          <div
+            v-if="session.template?.exposed_ports?.length"
+            class="flex items-center gap-2"
+          >
+            <p class="text-[10px] font-bold tracking-widest uppercase text-white/25">
+              Portas:
+            </p>
             <span
               v-for="port in session.template.exposed_ports"
               :key="port"
@@ -332,14 +398,20 @@ onUnmounted(() => {
             class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-xs font-bold text-white/50 hover:text-white hover:border-white/[0.14] transition-all"
             @click="extendLab"
           >
-            <UIcon name="i-lucide-clock" class="w-3.5 h-3.5" />
+            <UIcon
+              name="i-lucide-clock"
+              class="w-3.5 h-3.5"
+            />
             +1 hora
           </button>
           <button
             class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs font-bold text-red-400/70 hover:text-red-400 hover:border-red-500/30 transition-all"
             @click="stopLab"
           >
-            <UIcon name="i-lucide-square" class="w-3.5 h-3.5" />
+            <UIcon
+              name="i-lucide-square"
+              class="w-3.5 h-3.5"
+            />
             Encerrar
           </button>
         </div>
@@ -347,21 +419,34 @@ onUnmounted(() => {
     </div>
 
     <!-- Expired -->
-    <div v-else-if="session?.status === 'expired'" class="p-5 ef-card">
+    <div
+      v-else-if="session?.status === 'expired'"
+      class="p-5 ef-card"
+    >
       <div class="flex items-center gap-3 mb-4">
         <div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center">
-          <UIcon name="i-lucide-timer-off" class="w-4 h-4 text-orange-400" />
+          <UIcon
+            name="i-lucide-timer-off"
+            class="w-4 h-4 text-orange-400"
+          />
         </div>
         <div>
-          <p class="text-sm font-bold text-white">Lab expirado</p>
-          <p class="text-xs text-white/35">O tempo da sessao acabou</p>
+          <p class="text-sm font-bold text-white">
+            Lab expirado
+          </p>
+          <p class="text-xs text-white/35">
+            O tempo da sessao acabou
+          </p>
         </div>
       </div>
       <button
         class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-xs font-bold text-white/60 hover:text-white hover:border-white/[0.14] transition-all"
         @click="session = null"
       >
-        <UIcon name="i-lucide-rotate-cw" class="w-3.5 h-3.5" />
+        <UIcon
+          name="i-lucide-rotate-cw"
+          class="w-3.5 h-3.5"
+        />
         Iniciar novamente
       </button>
     </div>

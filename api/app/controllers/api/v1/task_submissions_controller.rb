@@ -46,32 +46,31 @@ module Api
 
       def progress
         lesson = Lesson.find_by!(hashid: params.expect(:hashid))
-        version = lesson.current_version
-        fm = version&.front_matter || {}
+        fm = lesson.current_version&.front_matter || {}
 
         return render json: { room_mode: false } unless fm["room_mode"]
 
+        tasks = build_task_progress(lesson, fm)
+        render json: {
+          room_mode: true,
+          total_questions: tasks.sum { |t| t[:questions].size },
+          correct_count: tasks.sum { |t| t[:questions].count { |q| q[:correct] } },
+          tasks: tasks
+        }
+      end
+
+      private
+
+      def build_task_progress(lesson, fm)
         submissions = current_user.task_submissions.for_lesson(lesson.id).index_by(&:question_id)
-        tasks = (fm["tasks"] || []).map do |task|
+        (fm["tasks"] || []).map do |task|
           questions = (task["questions"] || []).map do |q|
             sub = submissions[q["id"]]
             { id: q["id"], correct: sub&.correct || false, answered: sub.present? }
           end
           { id: task["id"], title: task["title"], questions: questions }
         end
-
-        total = tasks.sum { |t| t[:questions].size }
-        correct_count = tasks.sum { |t| t[:questions].count { |q| q[:correct] } }
-
-        render json: {
-          room_mode: true,
-          total_questions: total,
-          correct_count: correct_count,
-          tasks: tasks
-        }
       end
-
-      private
 
       def find_question(fm, task_id, question_id)
         task = (fm["tasks"] || []).find { |t| t["id"] == task_id }

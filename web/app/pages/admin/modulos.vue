@@ -100,15 +100,42 @@ async function doDelete() {
       </h1>
 
       <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8">
-        <NuxtLink to="/admin" class="hover:text-white/60">Dashboard</NuxtLink>
-        <NuxtLink to="/admin/users" class="hover:text-white/60">Users</NuxtLink>
-        <NuxtLink to="/admin/trilhas" class="hover:text-white/60">Trilhas</NuxtLink>
-        <NuxtLink to="/admin/modulos" class="text-white">Módulos</NuxtLink>
-        <NuxtLink to="/admin/aulas" class="hover:text-white/60">Aulas</NuxtLink>
-        <NuxtLink to="/admin/imports" class="hover:text-white/60">Imports</NuxtLink>
-        <NuxtLink to="/admin/entitlements" class="hover:text-white/60">Entitlements</NuxtLink>
-        <NuxtLink to="/admin/lab-templates" class="hover:text-white/60">Lab Templates</NuxtLink>
-        <NuxtLink to="/admin/lab-sessions" class="hover:text-white/60">Lab Sessions</NuxtLink>
+        <NuxtLink
+          to="/admin"
+          class="hover:text-white/60"
+        >Dashboard</NuxtLink>
+        <NuxtLink
+          to="/admin/users"
+          class="hover:text-white/60"
+        >Users</NuxtLink>
+        <NuxtLink
+          to="/admin/trilhas"
+          class="hover:text-white/60"
+        >Trilhas</NuxtLink>
+        <NuxtLink
+          to="/admin/modulos"
+          class="text-white"
+        >Módulos</NuxtLink>
+        <NuxtLink
+          to="/admin/aulas"
+          class="hover:text-white/60"
+        >Aulas</NuxtLink>
+        <NuxtLink
+          to="/admin/imports"
+          class="hover:text-white/60"
+        >Imports</NuxtLink>
+        <NuxtLink
+          to="/admin/entitlements"
+          class="hover:text-white/60"
+        >Entitlements</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-templates"
+          class="hover:text-white/60"
+        >Lab Templates</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-sessions"
+          class="hover:text-white/60"
+        >Lab Sessions</NuxtLink>
       </nav>
 
       <USeparator class="mb-6" />
@@ -117,18 +144,34 @@ async function doDelete() {
         <p class="text-xs text-white/42 tabular-nums">
           {{ modules?.length || 0 }} modulos cadastrados
         </p>
-        <UButton label="Novo modulo" color="neutral" variant="outline" size="sm" @click="openCreate" />
+        <UButton
+          label="Novo modulo"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          @click="openCreate"
+        />
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03] w-16">#</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Título</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Slug</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Descrição</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Ações</th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03] w-16">
+                #
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Título
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Slug
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Descrição
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Ações
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -137,14 +180,34 @@ async function doDelete() {
               :key="m.hashid"
               class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
             >
-              <td class="p-3 text-neutral-500 tabular-nums font-mono text-xs">{{ m.position }}</td>
-              <td class="p-3 text-white font-medium">{{ m.title }}</td>
-              <td class="p-3 text-neutral-500 font-mono text-xs">{{ m.slug }}</td>
-              <td class="p-3 text-neutral-400 max-w-xs truncate">{{ m.description || '-' }}</td>
+              <td class="p-3 text-neutral-500 tabular-nums font-mono text-xs">
+                {{ m.position }}
+              </td>
+              <td class="p-3 text-white font-medium">
+                {{ m.title }}
+              </td>
+              <td class="p-3 text-neutral-500 font-mono text-xs">
+                {{ m.slug }}
+              </td>
+              <td class="p-3 text-neutral-400 max-w-xs truncate">
+                {{ m.description || '-' }}
+              </td>
               <td class="p-3">
                 <div class="flex gap-2">
-                  <UButton label="Editar" size="xs" color="neutral" variant="ghost" @click="openEdit(m)" />
-                  <UButton label="Excluir" size="xs" color="error" variant="ghost" @click="confirmDelete = m" />
+                  <UButton
+                    label="Editar"
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    @click="openEdit(m)"
+                  />
+                  <UButton
+                    label="Excluir"
+                    size="xs"
+                    color="error"
+                    variant="ghost"
+                    @click="confirmDelete = m"
+                  />
                 </div>
               </td>
             </tr>
@@ -152,7 +215,10 @@ async function doDelete() {
         </table>
       </div>
 
-      <p v-if="!modules?.length" class="text-sm text-white/42 mt-4">
+      <p
+        v-if="!modules?.length"
+        class="text-sm text-white/42 mt-4"
+      >
         Nenhum modulo cadastrado.
       </p>
     </div>
@@ -168,27 +234,64 @@ async function doDelete() {
           {{ editing ? 'Editar modulo' : 'Novo modulo' }}
         </h2>
 
-        <form class="space-y-4" @submit.prevent="save">
+        <form
+          class="space-y-4"
+          @submit.prevent="save"
+        >
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Título</label>
-            <UInput v-model="form.title" placeholder="Título do módulo" size="sm" class="w-full" />
+            <UInput
+              v-model="form.title"
+              placeholder="Título do módulo"
+              size="sm"
+              class="w-full"
+            />
           </div>
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Slug</label>
-            <UInput v-model="form.slug" placeholder="slug-do-modulo" size="sm" class="w-full font-mono" />
+            <UInput
+              v-model="form.slug"
+              placeholder="slug-do-modulo"
+              size="sm"
+              class="w-full font-mono"
+            />
           </div>
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Descrição</label>
-            <UInput v-model="form.description" placeholder="Descrição..." size="sm" class="w-full" />
+            <UInput
+              v-model="form.description"
+              placeholder="Descrição..."
+              size="sm"
+              class="w-full"
+            />
           </div>
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Posição</label>
-            <UInput v-model.number="form.position" type="number" placeholder="1" size="sm" class="w-full max-w-[120px]" />
+            <UInput
+              v-model.number="form.position"
+              type="number"
+              placeholder="1"
+              size="sm"
+              class="w-full max-w-[120px]"
+            />
           </div>
 
           <div class="flex justify-end gap-3 pt-2">
-            <UButton label="Cancelar" color="neutral" variant="ghost" size="sm" @click="showForm = false" />
-            <UButton type="submit" :label="editing ? 'Salvar' : 'Criar'" color="neutral" variant="outline" size="sm" :loading="saving" />
+            <UButton
+              label="Cancelar"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              @click="showForm = false"
+            />
+            <UButton
+              type="submit"
+              :label="editing ? 'Salvar' : 'Criar'"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              :loading="saving"
+            />
           </div>
         </form>
       </div>
@@ -208,8 +311,21 @@ async function doDelete() {
           Tem certeza que deseja excluir <span class="text-white font-medium">{{ confirmDelete.title }}</span>? Essa ação não pode ser desfeita.
         </p>
         <div class="flex justify-end gap-3">
-          <UButton label="Cancelar" color="neutral" variant="ghost" size="sm" @click="confirmDelete = null" />
-          <UButton label="Excluir" color="error" variant="outline" size="sm" :loading="deleting" @click="doDelete" />
+          <UButton
+            label="Cancelar"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            @click="confirmDelete = null"
+          />
+          <UButton
+            label="Excluir"
+            color="error"
+            variant="outline"
+            size="sm"
+            :loading="deleting"
+            @click="doDelete"
+          />
         </div>
       </div>
     </div>

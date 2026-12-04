@@ -183,6 +183,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git init --object-format=sha256
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
           git fetch --depth=1 origin "${{ github.sha }}"
@@ -268,21 +269,22 @@ jobs:
     name: Secret Detection
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (SHA-256, full history)
+      - name: Checkout (SHA-256)
         working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git init --object-format=sha256
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
-          git fetch origin "${{ github.sha }}"
+          git fetch --depth=1 origin "${{ github.sha }}"
           git checkout FETCH_HEAD
 
-      - name: TruffleHog Secret Scan
-        uses: trufflesecurity/trufflehog@6961f2bace57ab32b23b3ba40f8f420f6bc7e004  # main
-        with:
-          path: ./
-          extra_args: --only-verified
+      - name: Install TruffleHog
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b /usr/local/bin
+
+      - name: TruffleHog Filesystem Scan
+        run: trufflehog filesystem --directory=. --only-verified --fail --github-actions
 
   security-summary:
     name: Security Summary

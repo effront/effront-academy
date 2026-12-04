@@ -2,7 +2,6 @@
 definePageMeta({ middleware: 'auth' })
 
 const { $api } = useApi()
-const progressStore = useProgressStore()
 
 interface LearningPath {
   hashid: string
@@ -38,8 +37,8 @@ const loading = ref(true)
 const paths = ref<PathWithProgress[]>([])
 
 const { data: xpEvents } = await useAsyncData('progress-xp', () =>
-  $api<Array<{ id: string; event_type: string; points: number }>>('/v1/xp_events').catch(() => []),
-  { default: () => [] }
+  $api<Array<{ id: string, event_type: string, points: number }>>('/v1/xp_events').catch(() => []),
+{ default: () => [] }
 )
 
 const totalLessonsCompleted = computed(() => {
@@ -70,7 +69,7 @@ async function loadProgress() {
           total: number
           completed: number
           percentage: number
-          lessons: Array<{ lesson_id: string; lesson_title: string; status: string; completed_at: string | null }>
+          lessons: Array<{ lesson_id: string, lesson_title: string, status: string, completed_at: string | null }>
         }>(`/v1/progress?learning_path_id=${enrollment.learning_path.hashid}`)
 
         result.push({
@@ -126,16 +125,28 @@ function formatDate(iso: string) {
       <!-- Stats cards -->
       <div class="grid grid-cols-3 gap-4 mb-8">
         <div class="p-5 bg-white/[0.03] border border-white/[0.08] rounded-md">
-          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">Aulas concluídas</p>
-          <p class="text-2xl font-extrabold text-white tabular-nums">{{ totalLessonsCompleted }}</p>
+          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">
+            Aulas concluídas
+          </p>
+          <p class="text-2xl font-extrabold text-white tabular-nums">
+            {{ totalLessonsCompleted }}
+          </p>
         </div>
         <div class="p-5 bg-white/[0.03] border border-white/[0.08] rounded-md">
-          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">Quizzes aprovados</p>
-          <p class="text-2xl font-extrabold text-white tabular-nums">{{ quizzesPassed }}</p>
+          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">
+            Quizzes aprovados
+          </p>
+          <p class="text-2xl font-extrabold text-white tabular-nums">
+            {{ quizzesPassed }}
+          </p>
         </div>
         <div class="p-5 bg-white/[0.03] border border-white/[0.08] rounded-md">
-          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">XP total</p>
-          <p class="text-2xl font-extrabold text-white tabular-nums">{{ totalXp }}</p>
+          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">
+            XP total
+          </p>
+          <p class="text-2xl font-extrabold text-white tabular-nums">
+            {{ totalXp }}
+          </p>
         </div>
       </div>
 
@@ -145,11 +156,17 @@ function formatDate(iso: string) {
         Progresso por trilha
       </p>
 
-      <div v-if="loading" class="text-sm text-white/42">
+      <div
+        v-if="loading"
+        class="text-sm text-white/42"
+      >
         Carregando...
       </div>
 
-      <div v-else-if="paths.length" class="flex flex-col gap-6">
+      <div
+        v-else-if="paths.length"
+        class="flex flex-col gap-6"
+      >
         <div
           v-for="item in paths"
           :key="item.enrollment.hashid"
@@ -193,17 +210,29 @@ function formatDate(iso: string) {
             </div>
           </div>
 
-          <p v-else class="text-sm text-white/30">
+          <p
+            v-else
+            class="text-sm text-white/30"
+          >
             Nenhuma aula concluída nesta trilha.
           </p>
         </div>
       </div>
 
-      <div v-else class="border border-dashed border-white/[0.08] rounded-md p-8 text-center">
+      <div
+        v-else
+        class="border border-dashed border-white/[0.08] rounded-md p-8 text-center"
+      >
         <p class="text-sm text-white/42 mb-4">
           Você ainda não está matriculado em nenhuma trilha.
         </p>
-        <UButton to="/trilhas" label="Ver trilhas disponíveis" color="neutral" variant="outline" size="sm" />
+        <UButton
+          to="/trilhas"
+          label="Ver trilhas disponíveis"
+          color="neutral"
+          variant="outline"
+          size="sm"
+        />
       </div>
     </div>
   </div>

@@ -259,15 +259,42 @@ async function doDelete() {
       </h1>
 
       <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8">
-        <NuxtLink to="/admin" class="hover:text-white/60">Dashboard</NuxtLink>
-        <NuxtLink to="/admin/users" class="hover:text-white/60">Users</NuxtLink>
-        <NuxtLink to="/admin/trilhas" class="hover:text-white/60">Trilhas</NuxtLink>
-        <NuxtLink to="/admin/modulos" class="hover:text-white/60">Módulos</NuxtLink>
-        <NuxtLink to="/admin/aulas" class="text-white">Aulas</NuxtLink>
-        <NuxtLink to="/admin/imports" class="hover:text-white/60">Imports</NuxtLink>
-        <NuxtLink to="/admin/entitlements" class="hover:text-white/60">Entitlements</NuxtLink>
-        <NuxtLink to="/admin/lab-templates" class="hover:text-white/60">Lab Templates</NuxtLink>
-        <NuxtLink to="/admin/lab-sessions" class="hover:text-white/60">Lab Sessions</NuxtLink>
+        <NuxtLink
+          to="/admin"
+          class="hover:text-white/60"
+        >Dashboard</NuxtLink>
+        <NuxtLink
+          to="/admin/users"
+          class="hover:text-white/60"
+        >Users</NuxtLink>
+        <NuxtLink
+          to="/admin/trilhas"
+          class="hover:text-white/60"
+        >Trilhas</NuxtLink>
+        <NuxtLink
+          to="/admin/modulos"
+          class="hover:text-white/60"
+        >Módulos</NuxtLink>
+        <NuxtLink
+          to="/admin/aulas"
+          class="text-white"
+        >Aulas</NuxtLink>
+        <NuxtLink
+          to="/admin/imports"
+          class="hover:text-white/60"
+        >Imports</NuxtLink>
+        <NuxtLink
+          to="/admin/entitlements"
+          class="hover:text-white/60"
+        >Entitlements</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-templates"
+          class="hover:text-white/60"
+        >Lab Templates</NuxtLink>
+        <NuxtLink
+          to="/admin/lab-sessions"
+          class="hover:text-white/60"
+        >Lab Sessions</NuxtLink>
       </nav>
 
       <USeparator class="mb-6" />
@@ -276,20 +303,40 @@ async function doDelete() {
         <p class="text-xs text-white/42 tabular-nums">
           {{ lessons?.length || 0 }} aulas cadastradas
         </p>
-        <UButton label="Nova aula" color="neutral" variant="outline" size="sm" @click="openCreate" />
+        <UButton
+          label="Nova aula"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          @click="openCreate"
+        />
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Título</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Slug</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Status</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Acesso</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Duração</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">XP</th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">Ações</th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Título
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Slug
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Status
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Acesso
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Duração
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                XP
+              </th>
+              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+                Ações
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -298,25 +345,57 @@ async function doDelete() {
               :key="l.hashid"
               class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
             >
-              <td class="p-3 text-white font-medium">{{ l.title }}</td>
-              <td class="p-3 text-neutral-500 font-mono text-xs">{{ l.slug }}</td>
+              <td class="p-3 text-white font-medium">
+                {{ l.title }}
+              </td>
+              <td class="p-3 text-neutral-500 font-mono text-xs">
+                {{ l.slug }}
+              </td>
               <td class="p-3">
-                <span class="text-[10.5px] font-bold tracking-widest uppercase" :class="statusColor[l.status] || 'text-white/45'">
+                <span
+                  class="text-[10.5px] font-bold tracking-widest uppercase"
+                  :class="statusColor[l.status] || 'text-white/45'"
+                >
                   {{ l.status }}
                 </span>
               </td>
               <td class="p-3">
-                <span class="text-[10.5px] font-bold tracking-widest uppercase" :class="accessColor[l.access_level] || 'text-white/45'">
+                <span
+                  class="text-[10.5px] font-bold tracking-widest uppercase"
+                  :class="accessColor[l.access_level] || 'text-white/45'"
+                >
                   {{ l.access_level }}
                 </span>
               </td>
-              <td class="p-3 text-neutral-400 tabular-nums">{{ l.duration_minutes ? `${l.duration_minutes}min` : '-' }}</td>
-              <td class="p-3 text-neutral-400 tabular-nums">{{ l.xp || '-' }}</td>
+              <td class="p-3 text-neutral-400 tabular-nums">
+                {{ l.duration_minutes ? `${l.duration_minutes}min` : '-' }}
+              </td>
+              <td class="p-3 text-neutral-400 tabular-nums">
+                {{ l.xp || '-' }}
+              </td>
               <td class="p-3">
                 <div class="flex gap-2">
-                  <UButton label="Ver" size="xs" color="neutral" variant="ghost" @click="viewContent(l)" />
-                  <UButton label="Editar" size="xs" color="neutral" variant="ghost" @click="openEdit(l)" />
-                  <UButton label="Excluir" size="xs" color="error" variant="ghost" @click="confirmDelete = l" />
+                  <UButton
+                    label="Ver"
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    @click="viewContent(l)"
+                  />
+                  <UButton
+                    label="Editar"
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    @click="openEdit(l)"
+                  />
+                  <UButton
+                    label="Excluir"
+                    size="xs"
+                    color="error"
+                    variant="ghost"
+                    @click="confirmDelete = l"
+                  />
                 </div>
               </td>
             </tr>
@@ -324,7 +403,10 @@ async function doDelete() {
         </table>
       </div>
 
-      <p v-if="!lessons?.length" class="text-sm text-white/42 mt-4">
+      <p
+        v-if="!lessons?.length"
+        class="text-sm text-white/42 mt-4"
+      >
         Nenhuma aula cadastrada.
       </p>
     </div>
@@ -340,14 +422,27 @@ async function doDelete() {
           {{ editing ? 'Editar aula' : 'Nova aula' }}
         </h2>
 
-        <form class="space-y-4" @submit.prevent="save">
+        <form
+          class="space-y-4"
+          @submit.prevent="save"
+        >
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Título</label>
-            <UInput v-model="form.title" placeholder="Título da aula" size="sm" class="w-full" />
+            <UInput
+              v-model="form.title"
+              placeholder="Título da aula"
+              size="sm"
+              class="w-full"
+            />
           </div>
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Slug</label>
-            <UInput v-model="form.slug" placeholder="slug-da-aula" size="sm" class="w-full font-mono" />
+            <UInput
+              v-model="form.slug"
+              placeholder="slug-da-aula"
+              size="sm"
+              class="w-full font-mono"
+            />
           </div>
           <div v-if="!editing">
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Modulo</label>
@@ -355,7 +450,11 @@ async function doDelete() {
               v-model="form.course_module_id"
               class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
             >
-              <option v-for="m in modules" :key="m.hashid" :value="m.hashid">
+              <option
+                v-for="m in modules"
+                :key="m.hashid"
+                :value="m.hashid"
+              >
                 {{ m.position }}. {{ m.title }}
               </option>
             </select>
@@ -367,9 +466,15 @@ async function doDelete() {
                 v-model="form.status"
                 class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
               >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
+                <option value="draft">
+                  Draft
+                </option>
+                <option value="published">
+                  Published
+                </option>
+                <option value="archived">
+                  Archived
+                </option>
               </select>
             </div>
             <div>
@@ -378,46 +483,88 @@ async function doDelete() {
                 v-model="form.access_level"
                 class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
               >
-                <option value="free">Free</option>
-                <option value="essential">Essential</option>
-                <option value="complete">Complete</option>
+                <option value="free">
+                  Free
+                </option>
+                <option value="essential">
+                  Essential
+                </option>
+                <option value="complete">
+                  Complete
+                </option>
               </select>
             </div>
           </div>
           <div class="grid grid-cols-3 gap-4">
             <div v-if="!editing">
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Posição</label>
-              <UInput v-model.number="form.position" type="number" placeholder="1" size="sm" class="w-full" />
+              <UInput
+                v-model.number="form.position"
+                type="number"
+                placeholder="1"
+                size="sm"
+                class="w-full"
+              />
             </div>
             <div>
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Duração (min)</label>
-              <UInput v-model.number="form.duration_minutes" type="number" placeholder="0" size="sm" class="w-full" />
+              <UInput
+                v-model.number="form.duration_minutes"
+                type="number"
+                placeholder="0"
+                size="sm"
+                class="w-full"
+              />
             </div>
             <div>
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">XP</label>
-              <UInput v-model.number="form.xp" type="number" placeholder="0" size="sm" class="w-full" />
+              <UInput
+                v-model.number="form.xp"
+                type="number"
+                placeholder="0"
+                size="sm"
+                class="w-full"
+              />
             </div>
           </div>
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Lab type</label>
-            <UInput v-model="form.lab_type" placeholder="docker, browser, none..." size="sm" class="w-full" />
+            <UInput
+              v-model="form.lab_type"
+              placeholder="docker, browser, none..."
+              size="sm"
+              class="w-full"
+            />
           </div>
 
           <!-- Room Mode -->
-          <div v-if="editing" class="border border-white/[0.08] rounded-lg p-4 space-y-3">
+          <div
+            v-if="editing"
+            class="border border-white/[0.08] rounded-lg p-4 space-y-3"
+          >
             <div class="flex items-center gap-3">
               <label class="relative inline-flex items-center cursor-pointer">
-                <input v-model="form.room_mode" type="checkbox" class="sr-only peer">
+                <input
+                  v-model="form.room_mode"
+                  type="checkbox"
+                  class="sr-only peer"
+                >
                 <div class="w-9 h-5 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-white/20 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500/60" />
               </label>
               <span class="text-xs font-bold tracking-widest uppercase text-white/60">Room Mode</span>
-              <span v-if="form.room_mode" class="text-[10px] font-bold tracking-widest uppercase text-green-400">ativo</span>
+              <span
+                v-if="form.room_mode"
+                class="text-[10px] font-bold tracking-widest uppercase text-green-400"
+              >ativo</span>
             </div>
             <p class="text-xs text-white/30">
               Ativa verificacao de tasks inline no estilo TryHackMe. Requer ao menos uma versao publicada da aula.
             </p>
 
-            <div v-if="form.room_mode" class="space-y-2">
+            <div
+              v-if="form.room_mode"
+              class="space-y-2"
+            >
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Tasks (JSON)</label>
               <textarea
                 v-model="form.tasksJson"
@@ -425,7 +572,10 @@ async function doDelete() {
                 rows="14"
                 class="w-full bg-black/50 border border-[#27272a] rounded-md px-3 py-2 text-xs text-neutral-300 font-mono focus:outline-none focus:border-white/40 resize-y"
               />
-              <p v-if="tasksJsonError" class="text-xs text-red-400">
+              <p
+                v-if="tasksJsonError"
+                class="text-xs text-red-400"
+              >
                 {{ tasksJsonError }}
               </p>
               <p class="text-[10px] text-white/25">
@@ -435,8 +585,21 @@ async function doDelete() {
           </div>
 
           <div class="flex justify-end gap-3 pt-2">
-            <UButton label="Cancelar" color="neutral" variant="ghost" size="sm" @click="showForm = false" />
-            <UButton type="submit" :label="editing ? 'Salvar' : 'Criar'" color="neutral" variant="outline" size="sm" :loading="saving" />
+            <UButton
+              label="Cancelar"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              @click="showForm = false"
+            />
+            <UButton
+              type="submit"
+              :label="editing ? 'Salvar' : 'Criar'"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              :loading="saving"
+            />
           </div>
         </form>
       </div>
@@ -453,28 +616,56 @@ async function doDelete() {
           <h2 class="text-lg font-bold text-white">
             {{ viewingContent.title }}
           </h2>
-          <UButton label="Fechar" color="neutral" variant="ghost" size="xs" @click="viewingContent = null" />
+          <UButton
+            label="Fechar"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            @click="viewingContent = null"
+          />
         </div>
 
         <div class="flex gap-4 mb-4">
-          <span class="text-[10.5px] font-bold tracking-widest uppercase" :class="statusColor[viewingContent.status] || 'text-white/45'">
+          <span
+            class="text-[10.5px] font-bold tracking-widest uppercase"
+            :class="statusColor[viewingContent.status] || 'text-white/45'"
+          >
             {{ viewingContent.status }}
           </span>
-          <span class="text-[10.5px] font-bold tracking-widest uppercase" :class="accessColor[viewingContent.access_level] || 'text-white/45'">
+          <span
+            class="text-[10.5px] font-bold tracking-widest uppercase"
+            :class="accessColor[viewingContent.access_level] || 'text-white/45'"
+          >
             {{ viewingContent.access_level }}
           </span>
         </div>
 
-        <div v-if="viewingContent.front_matter" class="mb-4">
-          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">Front matter</p>
+        <div
+          v-if="viewingContent.front_matter"
+          class="mb-4"
+        >
+          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">
+            Front matter
+          </p>
           <pre class="text-xs text-neutral-400 bg-black/50 rounded p-3 overflow-x-auto font-mono">{{ JSON.stringify(viewingContent.front_matter, null, 2) }}</pre>
         </div>
 
-        <div v-if="viewingContent.content_html" class="prose prose-invert prose-sm max-w-none">
-          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">Conteúdo (versão atual)</p>
-          <div class="bg-black/50 rounded p-4 text-sm text-neutral-300 overflow-x-auto" v-html="sanitize(viewingContent.content_html)" />
+        <div
+          v-if="viewingContent.content_html"
+          class="prose prose-invert prose-sm max-w-none"
+        >
+          <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">
+            Conteúdo (versão atual)
+          </p>
+          <div
+            class="bg-black/50 rounded p-4 text-sm text-neutral-300 overflow-x-auto"
+            v-html="sanitize(viewingContent.content_html)"
+          />
         </div>
-        <p v-else class="text-sm text-white/42">
+        <p
+          v-else
+          class="text-sm text-white/42"
+        >
           Nenhuma versão publicada.
         </p>
       </div>
@@ -494,8 +685,21 @@ async function doDelete() {
           Tem certeza que deseja excluir <span class="text-white font-medium">{{ confirmDelete.title }}</span>? Essa ação não pode ser desfeita.
         </p>
         <div class="flex justify-end gap-3">
-          <UButton label="Cancelar" color="neutral" variant="ghost" size="sm" @click="confirmDelete = null" />
-          <UButton label="Excluir" color="error" variant="outline" size="sm" :loading="deleting" @click="doDelete" />
+          <UButton
+            label="Cancelar"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            @click="confirmDelete = null"
+          />
+          <UButton
+            label="Excluir"
+            color="error"
+            variant="outline"
+            size="sm"
+            :loading="deleting"
+            @click="doDelete"
+          />
         </div>
       </div>
     </div>

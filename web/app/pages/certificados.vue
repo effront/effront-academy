@@ -7,12 +7,12 @@ interface Certificate {
   id: string
   code: string
   issued_at: string
-  learning_path?: { title: string; slug: string }
+  learning_path?: { title: string, slug: string }
 }
 
 const { data: certificates } = await useAsyncData('my-certificates', () =>
   $api<Certificate[]>('/v1/certificates').catch(() => []),
-  { default: () => [] }
+{ default: () => [] }
 )
 
 function formatDate(iso: string) {
@@ -23,11 +23,17 @@ function formatDate(iso: string) {
 <template>
   <div class="py-10 px-6">
     <div class="max-w-4xl mx-auto">
+      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">
+        Certificados
+      </h1>
+      <p class="text-sm text-white/30 mb-8">
+        Seus certificados de conclusão de trilha.
+      </p>
 
-      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">Certificados</h1>
-      <p class="text-sm text-white/30 mb-8">Seus certificados de conclusão de trilha.</p>
-
-      <div v-if="certificates?.length" class="space-y-3">
+      <div
+        v-if="certificates?.length"
+        class="space-y-3"
+      >
         <div
           v-for="cert in certificates"
           :key="cert.id"
@@ -35,7 +41,10 @@ function formatDate(iso: string) {
         >
           <div class="flex items-center gap-4 min-w-0">
             <div class="w-12 h-12 rounded-md bg-white/5 border border-white/[0.08] flex items-center justify-center shrink-0">
-              <UIcon name="i-lucide-award" class="w-6 h-6 text-white/40" />
+              <UIcon
+                name="i-lucide-award"
+                class="w-6 h-6 text-white/40"
+              />
             </div>
             <div class="min-w-0">
               <NuxtLink
@@ -45,7 +54,12 @@ function formatDate(iso: string) {
               >
                 {{ cert.learning_path.title }}
               </NuxtLink>
-              <p v-else class="text-sm font-bold text-white">Certificado</p>
+              <p
+                v-else
+                class="text-sm font-bold text-white"
+              >
+                Certificado
+              </p>
               <div class="flex items-center gap-3 mt-1">
                 <span class="text-[10px] text-white/25 tabular-nums">{{ formatDate(cert.issued_at) }}</span>
                 <span class="text-[10px] text-white/20 font-mono">{{ cert.code }}</span>
@@ -59,18 +73,37 @@ function formatDate(iso: string) {
               size="xs"
               @click="navigator.clipboard.writeText(cert.code)"
             >
-              <UIcon name="i-lucide-copy" class="w-3.5 h-3.5" />
+              <UIcon
+                name="i-lucide-copy"
+                class="w-3.5 h-3.5"
+              />
               Copiar código
             </UButton>
           </div>
         </div>
       </div>
 
-      <div v-else class="border border-dashed border-white/[0.08] rounded-md p-12 text-center">
-        <UIcon name="i-lucide-award" class="w-10 h-10 text-white/15 mx-auto mb-4" />
-        <p class="text-sm text-white/42 mb-2">Nenhum certificado ainda</p>
-        <p class="text-xs text-white/25 mb-6">Complete uma trilha para ganhar seu primeiro certificado.</p>
-        <UButton to="/trilhas" label="Ver trilhas" color="neutral" variant="outline" size="sm" />
+      <div
+        v-else
+        class="border border-dashed border-white/[0.08] rounded-md p-12 text-center"
+      >
+        <UIcon
+          name="i-lucide-award"
+          class="w-10 h-10 text-white/15 mx-auto mb-4"
+        />
+        <p class="text-sm text-white/42 mb-2">
+          Nenhum certificado ainda
+        </p>
+        <p class="text-xs text-white/25 mb-6">
+          Complete uma trilha para ganhar seu primeiro certificado.
+        </p>
+        <UButton
+          to="/trilhas"
+          label="Ver trilhas"
+          color="neutral"
+          variant="outline"
+          size="sm"
+        />
       </div>
     </div>
   </div>

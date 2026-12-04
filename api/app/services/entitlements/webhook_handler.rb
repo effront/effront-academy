@@ -37,12 +37,7 @@ module Entitlements
       secret = webhook_secret
       return true if secret.blank? # skip if secret not configured (dev/test)
 
-      expected = case provider
-                 when "hotmart"
-                   OpenSSL::HMAC.hexdigest("SHA256", secret, payload.to_json)
-                 when "kiwify"
-                   OpenSSL::HMAC.hexdigest("SHA256", secret, payload.to_json)
-                 end
+      expected = OpenSSL::HMAC.hexdigest("SHA256", secret, payload.to_json)
 
       unless ActiveSupport::SecurityUtils.secure_compare(expected.to_s, signature.to_s)
         raise ArgumentError, "Invalid webhook signature for #{provider}"

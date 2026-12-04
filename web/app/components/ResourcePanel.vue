@@ -18,7 +18,7 @@ const hints = computed<string[]>(() => {
   return Array.isArray(items) ? items : []
 })
 
-const resources = computed<Array<{ title: string; url: string }>>(() => {
+const resources = computed<Array<{ title: string, url: string }>>(() => {
   const items = props.frontMatter?.resources
   return Array.isArray(items) ? items : []
 })
@@ -35,7 +35,7 @@ const tabs = computed<Tab[]>(() => [
   { key: 'notepad', icon: 'i-lucide-pencil', label: 'Notas', show: false },
   { key: 'checklist', icon: 'i-lucide-list-checks', label: 'Checklist', show: checklist.value.length > 0 },
   { key: 'hints', icon: 'i-lucide-lightbulb', label: 'Dicas', show: hints.value.length > 0 },
-  { key: 'links', icon: 'i-lucide-link', label: 'Links', show: resources.value.length > 0 },
+  { key: 'links', icon: 'i-lucide-link', label: 'Links', show: resources.value.length > 0 }
 ].filter(t => t.show))
 
 const activeTab = ref('')
@@ -56,7 +56,7 @@ onMounted(() => {
   try {
     const stored = localStorage.getItem(`effront-hints-${props.lessonHashid}`)
     if (stored) revealedHints.value = parseInt(stored) || 0
-  } catch {}
+  } catch { /* localStorage may be unavailable */ }
 })
 
 function revealNextHint() {
@@ -81,37 +81,57 @@ function revealNextHint() {
         :title="tab.label"
         @click="activeTab = tab.key"
       >
-        <UIcon :name="tab.icon" class="w-4 h-4" />
+        <UIcon
+          :name="tab.icon"
+          class="w-4 h-4"
+        />
       </button>
     </div>
 
     <!-- Tab content -->
     <div class="p-4 max-h-[calc(100vh-10rem)] overflow-y-auto">
-
       <!-- Lab tab -->
-      <div v-if="activeTab === 'lab'" class="resource-lab-controls">
-        <LabControls :lesson-hashid="lessonHashid" :lab-type="labType || undefined" />
+      <div
+        v-if="activeTab === 'lab'"
+        class="resource-lab-controls"
+      >
+        <LabControls
+          :lesson-hashid="lessonHashid"
+          :lab-type="labType || undefined"
+        />
       </div>
 
       <!-- Notepad tab -->
       <div v-else-if="activeTab === 'notepad'">
-        <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-3">Anotacoes</p>
+        <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-3">
+          Anotacoes
+        </p>
         <textarea
           v-model="noteContent"
           placeholder="Suas anotacoes desta aula..."
           class="w-full h-64 bg-white/[0.03] border border-white/[0.08] rounded-lg p-3 text-xs text-white/70 placeholder-white/20 resize-none focus:outline-none focus:border-white/[0.15] transition-colors font-mono"
         />
-        <p class="text-[10px] text-white/15 mt-1.5">Salvo automaticamente</p>
+        <p class="text-[10px] text-white/15 mt-1.5">
+          Salvo automaticamente
+        </p>
       </div>
 
       <!-- Checklist tab -->
       <div v-else-if="activeTab === 'checklist'">
         <div class="flex items-center justify-between mb-3">
-          <p class="text-[10px] font-bold tracking-widest uppercase text-white/25">Checklist</p>
+          <p class="text-[10px] font-bold tracking-widest uppercase text-white/25">
+            Checklist
+          </p>
           <span class="text-[10px] font-mono text-white/25 tabular-nums">{{ progress }}%</span>
         </div>
-        <div v-if="progress > 0" class="w-full bg-white/[0.06] rounded-full h-1 mb-3">
-          <div class="bg-emerald-500 h-1 rounded-full transition-all" :style="{ width: `${progress}%` }" />
+        <div
+          v-if="progress > 0"
+          class="w-full bg-white/[0.06] rounded-full h-1 mb-3"
+        >
+          <div
+            class="bg-emerald-500 h-1 rounded-full transition-all"
+            :style="{ width: `${progress}%` }"
+          />
         </div>
         <div class="space-y-1">
           <button
@@ -126,7 +146,11 @@ function revealNextHint() {
                 ? 'border-emerald-500 bg-emerald-500/20'
                 : 'border-white/[0.15]'"
             >
-              <UIcon v-if="checked.has(i)" name="i-lucide-check" class="w-2.5 h-2.5 text-emerald-400" />
+              <UIcon
+                v-if="checked.has(i)"
+                name="i-lucide-check"
+                class="w-2.5 h-2.5 text-emerald-400"
+              />
             </div>
             <span
               class="text-xs leading-relaxed transition-colors"
@@ -153,7 +177,10 @@ function revealNextHint() {
             <template v-if="i < revealedHints">
               {{ hint }}
             </template>
-            <span v-else class="text-white/15 italic">Dica {{ i + 1 }} oculta</span>
+            <span
+              v-else
+              class="text-white/15 italic"
+            >Dica {{ i + 1 }} oculta</span>
           </div>
         </div>
         <button
@@ -161,14 +188,19 @@ function revealNextHint() {
           class="flex items-center justify-center gap-2 w-full mt-3 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/[0.08] text-xs font-bold text-white/40 hover:text-white/70 hover:border-white/[0.14] transition-all"
           @click="revealNextHint"
         >
-          <UIcon name="i-lucide-eye" class="w-3.5 h-3.5" />
+          <UIcon
+            name="i-lucide-eye"
+            class="w-3.5 h-3.5"
+          />
           Revelar dica
         </button>
       </div>
 
       <!-- Links tab -->
       <div v-else-if="activeTab === 'links'">
-        <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-3">Recursos</p>
+        <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-3">
+          Recursos
+        </p>
         <div class="space-y-1.5">
           <a
             v-for="(res, i) in resources"
@@ -178,7 +210,10 @@ function revealNextHint() {
             rel="noopener noreferrer"
             class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] transition-colors group"
           >
-            <UIcon name="i-lucide-external-link" class="w-3.5 h-3.5 text-white/20 group-hover:text-white/50 shrink-0" />
+            <UIcon
+              name="i-lucide-external-link"
+              class="w-3.5 h-3.5 text-white/20 group-hover:text-white/50 shrink-0"
+            />
             <span class="text-xs text-white/50 group-hover:text-white/80 truncate">{{ res.title }}</span>
           </a>
         </div>

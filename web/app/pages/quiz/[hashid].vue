@@ -52,7 +52,7 @@ if (error.value || !quiz.value) {
 
 const { data: pastAttempts } = await useAsyncData(`quiz-attempts-${hashid}`, () =>
   $api<Attempt[]>(`/v1/quizzes/${hashid}/attempts`),
-  { default: () => [] }
+{ default: () => [] }
 )
 
 const selectedAnswers = ref<Record<string, string>>({})
@@ -85,8 +85,9 @@ async function submitQuiz() {
       title: attempt.passed ? 'Aprovado!' : 'Não atingiu a nota mínima',
       color: attempt.passed ? 'success' : 'error'
     })
-  } catch (e: any) {
-    toast.add({ title: e?.data?.error?.message || 'Erro ao enviar', color: 'error' })
+  } catch (e: unknown) {
+    const err = e as Record<string, Record<string, Record<string, string>>>
+    toast.add({ title: err?.data?.error?.message || 'Erro ao enviar', color: 'error' })
   } finally {
     submitting.value = false
   }
@@ -116,7 +117,10 @@ function formatDate(iso: string) {
       <h1 class="text-3xl font-bold tracking-tight text-white mb-2">
         {{ quiz?.title }}
       </h1>
-      <p v-if="quiz?.description" class="text-sm text-neutral-500 max-w-prose leading-relaxed mb-3">
+      <p
+        v-if="quiz?.description"
+        class="text-sm text-neutral-500 max-w-prose leading-relaxed mb-3"
+      >
         {{ quiz.description }}
       </p>
       <div class="flex items-center gap-3 mb-8">
@@ -130,13 +134,23 @@ function formatDate(iso: string) {
 
       <USeparator class="mb-8" />
 
-      <div v-if="result" class="mb-8 p-6 rounded-md border" :class="result.passed ? 'bg-green-950/30 border-green-800' : 'bg-red-950/30 border-red-800'">
+      <div
+        v-if="result"
+        class="mb-8 p-6 rounded-md border"
+        :class="result.passed ? 'bg-green-950/30 border-green-800' : 'bg-red-950/30 border-red-800'"
+      >
         <div class="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <p class="text-2xl font-extrabold tabular-nums" :class="result.passed ? 'text-green-400' : 'text-red-400'">
+            <p
+              class="text-2xl font-extrabold tabular-nums"
+              :class="result.passed ? 'text-green-400' : 'text-red-400'"
+            >
               {{ result.score }}%
             </p>
-            <p class="text-sm mt-1" :class="result.passed ? 'text-green-400/70' : 'text-red-400/70'">
+            <p
+              class="text-sm mt-1"
+              :class="result.passed ? 'text-green-400/70' : 'text-red-400/70'"
+            >
               {{ result.passed ? 'Aprovado!' : 'Tente novamente' }}
             </p>
           </div>
@@ -194,7 +208,7 @@ function formatDate(iso: string) {
                 :value="choice.id"
                 :disabled="!!result"
                 class="accent-white"
-              />
+              >
               <span class="text-sm text-neutral-300">{{ choice.text }}</span>
             </label>
           </div>
@@ -215,7 +229,10 @@ function formatDate(iso: string) {
             @click="submitQuiz"
           />
         </div>
-        <div v-else class="flex items-center gap-3 ml-auto">
+        <div
+          v-else
+          class="flex items-center gap-3 ml-auto"
+        >
           <UButton
             label="Voltar para a aula"
             color="neutral"
@@ -226,7 +243,10 @@ function formatDate(iso: string) {
         </div>
       </div>
 
-      <div v-if="pastAttempts?.length" class="mt-12">
+      <div
+        v-if="pastAttempts?.length"
+        class="mt-12"
+      >
         <USeparator class="mb-6" />
         <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-4">
           Tentativas anteriores
@@ -237,10 +257,16 @@ function formatDate(iso: string) {
             :key="attempt.id"
             class="flex items-center justify-between p-3 bg-white/[0.03] border border-white/[0.08] rounded-md"
           >
-            <span class="text-sm tabular-nums" :class="attempt.passed ? 'text-green-400' : 'text-red-400'">
+            <span
+              class="text-sm tabular-nums"
+              :class="attempt.passed ? 'text-green-400' : 'text-red-400'"
+            >
               {{ attempt.score }}%
             </span>
-            <span class="text-[10.5px] font-bold tracking-widest uppercase" :class="attempt.passed ? 'text-green-400' : 'text-red-400'">
+            <span
+              class="text-[10.5px] font-bold tracking-widest uppercase"
+              :class="attempt.passed ? 'text-green-400' : 'text-red-400'"
+            >
               {{ attempt.passed ? 'Aprovado' : 'Reprovado' }}
             </span>
             <span class="text-xs text-neutral-500 tabular-nums">

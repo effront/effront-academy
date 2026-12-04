@@ -12,9 +12,32 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  ui: {
+    eslint: {
+      rules: {
+        'no-unknown-classes': 'error',
+        'no-conflicting-classes': 'error',
+        'no-palette-colors': 'error'
+      }
+    }
+  },
+
+  runtimeConfig: {
+    apiInternal: process.env.API_INTERNAL_URL || 'http://localhost:3001/api',
+    public: {
+      apiBase: '/api'
+    }
+  },
+
+  routeRules: {
+    '/': { prerender: false }
+  },
+
   devServer: {
     port: 3002
   },
+
+  compatibilityDate: '2026-06-30',
 
   nitro: {
     devProxy: {
@@ -30,10 +53,12 @@ export default defineNuxtConfig({
     }
   },
 
-  runtimeConfig: {
-    apiInternal: process.env.API_INTERNAL_URL || 'http://localhost:3001/api',
-    public: {
-      apiBase: '/api'
+  eslint: {
+    config: {
+      stylistic: {
+        commaDangle: 'never',
+        braceStyle: '1tbs'
+      }
     }
   },
 
@@ -41,31 +66,6 @@ export default defineNuxtConfig({
     serverBundle: 'remote',
     clientBundle: {
       scan: true
-    }
-  },
-
-  ui: {
-    eslint: {
-      rules: {
-        'no-unknown-classes': 'error',
-        'no-conflicting-classes': 'error',
-        'no-palette-colors': 'error'
-      }
-    }
-  },
-
-  routeRules: {
-    '/': { prerender: false }
-  },
-
-  compatibilityDate: '2026-06-30',
-
-  eslint: {
-    config: {
-      stylistic: {
-        commaDangle: 'never',
-        braceStyle: '1tbs'
-      }
     }
   }
 })
