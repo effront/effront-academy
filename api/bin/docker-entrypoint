@@ -1,0 +1,68 @@
+#!/bin/bash
+set -e
+
+echo "========================================"
+echo "Effront Academy API - Docker Entrypoint"
+echo "========================================"
+
+echo "[1/5] Removing stale PID files..."
+rm -f /app/tmp/pids/server.pid
+
+echo "[2/5] Checking database connection..."
+DB_URL="${DATABASE_URL}"
+if [ -n "$DB_URL" ]; then
+  DB_HOST=$(echo "$DB_URL" | sed -E 's|.*@([^@/]+):[0-9]+/.*|\1|')
+  DB_PORT=$(echo "$DB_URL" | sed -E 's|.*@[^@/]+:([0-9]+)/.*|\1|')
+  echo "  -> Host: ${DB_HOST}:${DB_PORT}"
+
+  MAX_RETRIES=30
+  RETRY_COUNT=0
+  until pg_isready -h "$DB_HOST" -p "$DB_PORT" > /dev/null 2>&1; do
+    RETRY_COUNT=$((RETRY_COUNT + 1))
+    if [ $RETRY_COUNT -ge $MAX_RETRIES ]; then
+      echo "  [ERROR] Database connection timeout after ${MAX_RETRIES} attempts"
+      exit 1
+    fi
+    echo "  [WAIT] Waiting for database (attempt ${RETRY_COUNT}/${MAX_RETRIES})..."
+    sleep 2
+  done
+  echo "  [OK] Database is ready"
+else
+  echo "  [WARNING] No DATABASE_URL configured, skipping database check"
+fi
+
+echo "[3/5] Checking Redis connection..."
+REDIS_URL="${REDIS_URL:-redis://localhost:6379/0}"
+REDIS_HOST=$(echo "$REDIS_URL" | sed -E 's|redis://([^:@]+@)?([^:/@]+).*|\2|')
+REDIS_PORT=$(echo "$REDIS_URL" | sed -E 's|redis://[^:]*:([0-9]+).*|\1|')
+REDIS_PORT="${REDIS_PORT:-6379}"
+
+if command -v redis-cli > /dev/null 2>&1; then
+  if redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" ping > /dev/null 2>&1; then
+    echo "  [OK] Redis is reachable at ${REDIS_HOST}:${REDIS_PORT}"
+  else
+    echo "  [WARNING] Redis is not reachable at ${REDIS_HOST}:${REDIS_PORT} - background jobs and caching may be unavailable"
+  fi
+else
+  # Fallback: try a raw TCP check if redis-cli is not installed
+  if (echo PING | timeout 3 bash -c "cat < /dev/tcp/${REDIS_HOST}/${REDIS_PORT}" 2>/dev/null | grep -q PONG); then
+    echo "  [OK] Redis is reachable at ${REDIS_HOST}:${REDIS_PORT}"
+  else
+    echo "  [WARNING] Redis is not reachable at ${REDIS_HOST}:${REDIS_PORT} - background jobs and caching may be unavailable"
+  fi
+fi
+
+echo "[4/5] Running database migrations..."
+if bundle exec rails db:prepare 2>&1 | tee /tmp/migration.log; then
+  echo "  [OK] Migrations completed"
+else
+  echo "  [ERROR] Migration failed - aborting startup"
+  exit 1
+fi
+
+echo "[5/5] Starting application..."
+echo "  -> Port: ${PORT:-3000}"
+echo "  -> Environment: ${RAILS_ENV:-development}"
+echo "========================================"
+
+exec "$@"

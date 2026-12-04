@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="UTF-8">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <![endif]-->
+  <title>Effront Academy</title>
+</head>
+<body bgcolor="#050505" style="margin:0;padding:0;background-color:#050505;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+<% if content_for?(:preheader) %>
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#050505;">
+    <%= yield :preheader %>
+  </div>
+<% end %>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#050505" style="background-color:#050505;">
+    <tr>
+      <td align="center" bgcolor="#050505" style="padding:32px 16px 48px;background-color:#050505;">
+
+        <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;">
+
+          <!-- HEADER -->
+          <tr>
+            <td bgcolor="#0a0a0a" style="background-color:#0a0a0a;border:1px solid #2a2a2a;border-bottom:none;padding:0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td bgcolor="#0a0a0a" style="width:14px;height:14px;background-color:#0a0a0a;border-top:2px solid #333333;border-left:2px solid #333333;font-size:0;line-height:0;">&nbsp;</td>
+                  <td bgcolor="#0a0a0a" style="font-size:0;line-height:0;background-color:#0a0a0a;">&nbsp;</td>
+                  <td bgcolor="#0a0a0a" style="width:14px;height:14px;background-color:#0a0a0a;border-top:2px solid #333333;border-right:2px solid #333333;font-size:0;line-height:0;">&nbsp;</td>
+                </tr>
+                <tr>
+                  <td colspan="3" align="center" bgcolor="#0a0a0a" style="padding:18px 48px 22px;background-color:#0a0a0a;">
+                    <span style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">
+                      Effront Academy
+                    </span>
+                    <div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:9px;color:#666666;letter-spacing:4px;text-transform:uppercase;margin-top:10px;">
+                      Plataforma de Aprendizado em Seguranca
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td bgcolor="#0a0a0a" style="width:14px;height:14px;font-size:0;line-height:0;background-color:#0a0a0a;">&nbsp;</td>
+                  <td bgcolor="#0a0a0a" style="font-size:0;line-height:0;background-color:#0a0a0a;">&nbsp;</td>
+                  <td bgcolor="#0a0a0a" style="width:14px;height:14px;font-size:0;line-height:0;background-color:#0a0a0a;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- accent divider -->
+          <tr>
+            <td bgcolor="#333333" style="height:2px;font-size:0;line-height:0;background-color:#333333;">&nbsp;</td>
+          </tr>
+
+          <!-- CATEGORY BAR -->
+          <tr>
+            <td bgcolor="#0a0a0a" style="background-color:#0a0a0a;border-left:1px solid #2a2a2a;border-right:1px solid #2a2a2a;padding:9px 48px;">
+              <span style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:9px;color:#777777;letter-spacing:3px;text-transform:uppercase;font-weight:700;">
+                <% if content_for?(:category_bar) %>
+                  <%= yield :category_bar %>
+                <% else %>
+                  &#9670; Effront Academy
+                <% end %>
+              </span>
+            </td>
+          </tr>
+
+          <!-- BODY -->
+          <tr>
+            <td bgcolor="#111111" style="background-color:#111111;border-left:1px solid #2a2a2a;border-right:1px solid #2a2a2a;padding:0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td bgcolor="#333333" style="width:3px;background-color:#333333;font-size:0;line-height:0;">&nbsp;</td>
+                  <td bgcolor="#111111" style="padding:32px 44px 28px;background-color:#111111;">
+                    <%= yield %>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td bgcolor="#0a0a0a" style="background-color:#0a0a0a;border:1px solid #2a2a2a;border-top:none;padding:0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" bgcolor="#0a0a0a" style="padding:18px 48px 6px;background-color:#0a0a0a;">
+                    <span style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:#555555;vertical-align:middle;">EFFRONT ACADEMY</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" bgcolor="#0a0a0a" style="padding:0 48px 4px;background-color:#0a0a0a;">
+                    <span style="color:#444444;font-size:7px;">&#9670;</span>
+                    <span style="display:inline-block;width:120px;height:1px;background-color:#2a2a2a;vertical-align:middle;margin:0 6px;">&nbsp;</span>
+                    <span style="color:#444444;font-size:7px;">&#9670;</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" bgcolor="#0a0a0a" style="padding:6px 48px 20px;background-color:#0a0a0a;">
+                    <p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:11px;color:#777777;margin:0 0 8px;line-height:1.6;">
+                      <% if content_for?(:footer_note) %>
+                        <%= yield :footer_note %>
+                      <% else %>
+                        Mensagem gerada automaticamente pela Effront Academy.
+                      <% end %>
+                    </p>
+                    <p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:10px;color:#444444;margin:0;letter-spacing:0.5px;">
+                      &copy; <%= Date.current.year %> Effront Academy &nbsp;&middot;&nbsp; Nao responda a este e-mail
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

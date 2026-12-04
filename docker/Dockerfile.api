@@ -1,0 +1,75 @@
+# syntax=docker/dockerfile:1
+
+############################
+# Base
+############################
+FROM ruby:3.4.13-slim AS base
+
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+      curl \
+      libpq-dev \
+      libyaml-dev \
+      postgresql-client \
+      tzdata && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+ENV RAILS_ENV=production \
+    BUNDLE_DEPLOYMENT=1 \
+    BUNDLE_PATH=/usr/local/bundle \
+    BUNDLE_WITHOUT=development:test \
+    MAKEFLAGS="-j2"
+
+WORKDIR /app
+
+############################
+# Build
+############################
+FROM base AS build
+
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+      build-essential \
+      git && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+COPY api/Gemfile api/Gemfile.lock ./
+
+RUN gem install bundler -v "$(grep -A1 'BUNDLED WITH' Gemfile.lock | tail -1 | tr -d ' ')" --no-document
+
+RUN --mount=type=cache,id=academy-bundle,target=/usr/local/bundle/cache \
+    bundle install --jobs 4 --retry 3 && \
+    rm -rf /usr/local/bundle/ruby/*/bundler/gems/*/.git
+
+COPY api/ .
+
+RUN bundle exec bootsnap precompile --gemfile app/ lib/
+
+############################
+# Final
+############################
+FROM base
+
+COPY --from=build /usr/local/bundle /usr/local/bundle
+COPY --from=build /app /app
+
+RUN groupadd --system --gid 1000 rails && \
+    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
+    chown -R rails:rails /app /usr/local/bundle
+
+RUN mkdir -p /app/tmp/pids /app/tmp/cache /app/tmp/sockets /app/log && \
+    chown -R rails:rails /app/tmp /app/log
+
+USER rails:rails
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:3000/up || exit 1
+
+COPY --chown=rails:rails api/bin/docker-entrypoint /usr/local/bin/docker-entrypoint
+RUN chmod +x /usr/local/bin/docker-entrypoint
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint"]
+
+CMD ["bundle", "exec", "puma", "-C", "config/puma.rb"]
