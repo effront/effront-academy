@@ -1,0 +1,135 @@
+# ============================================
+# Dependencies
+# ============================================
+api/vendor/bundle
+web/node_modules
+
+# ============================================
+# Environment
+# ============================================
+.env
+.env.*
+!.env.example
+api/.env
+api/.env.*
+!api/.env.example
+
+# ============================================
+# Docker
+# ============================================
+docker/.env
+docker/.env.*
+!docker/.env.example
+
+# ============================================
+# Rails (api/)
+# ============================================
+api/tmp/
+api/log/
+api/storage/
+api/.bundle/
+api/db/*.sqlite3
+api/db/*.sqlite3-journal
+
+# Bootsnap cache
+api/tmp/bootsnap-*
+
+# Pidfiles
+api/tmp/pids/*
+!api/tmp/pids/
+!api/tmp/pids/.keep
+
+# Master key and credentials
+api/config/master.key
+api/config/credentials/*.key
+
+# ============================================
+# Nuxt (web/)
+# ============================================
+web/.nuxt/
+web/.output/
+web/.next/
+web/out/
+
+# ============================================
+# Security scan reports
+# ============================================
+brakeman-report.json
+brakeman-report.html
+semgrep-report.json
+bundle-audit.txt
+
+# ============================================
+# Coverage
+# ============================================
+coverage/
+.coverage/
+coverage.data
+
+# ============================================
+# Redis
+# ============================================
+dump.rdb
+
+# ============================================
+# Devdocs
+# ============================================
+/Devdocs
+# ============================================
+# Logs and temp files
+# ============================================
+*.log
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# ============================================
+# OS
+# ============================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ============================================
+# IDE and editor
+# ============================================
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+\#*\#
+
+# ============================================
+# Mise / asdf (local configs)
+# ============================================
+mise.toml
+.tool-versions
+
+# ============================================
+# Claude (internal dev tooling)
+# ============================================
+.claude/
+
+# ============================================
+# Lab server (deploys separately)
+# ============================================
+lab-server/
+
+# ============================================
+# Internal docs (not published)
+# ============================================
+PLANO-ROOMS.md
+MELHORIAS-UX.md
+INFRA-LABS.md
+REQUISITOS.md
+Effront-Academy-ARQ.md
+Effront-Academy-Arquitetura-PRD.md
+RoadMapPentest-Proposta-Curso.pptx
+.git-old-sha1/

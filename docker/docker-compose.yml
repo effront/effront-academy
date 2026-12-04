@@ -1,0 +1,52 @@
+services:
+  academy-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5435:5432"
+    networks:
+      internal:
+        aliases:
+          - academy-postgres
+    volumes:
+      - academy-pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: '${POSTGRES_DB:-effront_academy_development}'
+      POSTGRES_USER: '${POSTGRES_USER:-academy}'
+      POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:-academy_dev}'
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-academy} -d ${POSTGRES_DB:-effront_academy_development}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  academy-redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    command: redis-server /usr/local/etc/redis/redis.conf
+    ports:
+      - "127.0.0.1:6382:6379"
+    networks:
+      internal:
+        aliases:
+          - academy-redis
+    volumes:
+      - academy-redis:/data
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  academy-pgdata:
+    driver: local
+  academy-redis:
+    driver: local
+
+networks:
+  internal:
+    driver: bridge
