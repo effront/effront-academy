@@ -97,8 +97,9 @@ async function save() {
     showForm.value = false
     await refresh()
   } catch (e: unknown) {
-    const err = e as Record<string, Record<string, string>>
-    const msg = err?.data?.error?.message || err?.data?.error || 'Erro ao salvar'
+    const err = e as Record<string, Record<string, Record<string, string> | string>>
+    const errData = err?.data?.error
+    const msg = (typeof errData === 'object' ? errData?.message : errData) || 'Erro ao salvar'
     toast.add({ title: msg, color: 'error' })
   } finally {
     saving.value = false

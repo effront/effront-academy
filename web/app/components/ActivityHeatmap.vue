@@ -17,8 +17,8 @@ const weeks = computed(() => {
   }
 
   for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
-    const dateStr = d.toISOString().split('T')[0]
-    const count = props.activity[dateStr] || 0
+    const dateStr = d.toISOString().split('T')[0]!
+    const count = props.activity[dateStr] ?? 0
     currentWeek.push({ date: dateStr, count, day: d.getDay() })
 
     if (d.getDay() === 6 || d.getTime() === today.getTime()) {

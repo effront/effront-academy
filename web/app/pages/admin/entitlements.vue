@@ -68,8 +68,8 @@ function openEdit(e: Entitlement) {
   editing.value = e
   form.user_email = e.user.email
   form.tier = e.tier
-  form.starts_at = e.starts_at ? e.starts_at.split('T')[0] : ''
-  form.expires_at = e.expires_at ? e.expires_at.split('T')[0] : ''
+  form.starts_at = e.starts_at ? e.starts_at.split('T')[0]! : ''
+  form.expires_at = e.expires_at ? e.expires_at.split('T')[0]! : ''
   form.source = e.source || 'manual'
   showForm.value = true
 }
@@ -96,8 +96,9 @@ async function save() {
     showForm.value = false
     await refresh()
   } catch (e: unknown) {
-    const err = e as Record<string, Record<string, string>>
-    const msg = err?.data?.error?.message || err?.data?.error || 'Erro ao salvar'
+    const err = e as Record<string, Record<string, Record<string, string> | string>>
+    const errData = err?.data?.error
+    const msg = (typeof errData === 'object' ? errData?.message : errData) || 'Erro ao salvar'
     toast.add({ title: msg, color: 'error' })
   } finally {
     saving.value = false

@@ -15,6 +15,10 @@ const { data: certificates } = await useAsyncData('my-certificates', () =>
 { default: () => [] }
 )
 
+function copyToClipboard(text: string) {
+  globalThis.navigator.clipboard.writeText(text)
+}
+
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
@@ -71,7 +75,7 @@ function formatDate(iso: string) {
               color="neutral"
               variant="ghost"
               size="xs"
-              @click="window.navigator.clipboard.writeText(cert.code)"
+              @click="copyToClipboard(cert.code)"
             >
               <UIcon
                 name="i-lucide-copy"
