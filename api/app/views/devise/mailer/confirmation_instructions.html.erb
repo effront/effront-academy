@@ -1,0 +1,77 @@
+<% content_for :preheader do %>
+  Confirme seu e-mail para acessar a Effront Academy.
+<% end %>
+
+<% content_for :category_bar do %>
+  &#9670; Conta &middot; Confirmacao de E-mail
+<% end %>
+
+<div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:9px;color:#666666;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;">
+  Acesso liberado
+</div>
+
+<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;color:#FFFFFF;margin:0 0 6px;line-height:1.6;font-weight:500;">
+  Bem-vindo, <strong style="color:#FFFFFF;"><%= @resource.name || @email %></strong>.
+</p>
+<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;color:#999999;margin:0 0 24px;line-height:1.6;">
+  Sua conta na Effront Academy foi criada. Confirme seu e-mail para comecar a estudar seguranca ofensiva.
+</p>
+
+<!-- Features card -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0a0a0a" style="background-color:#0a0a0a;border:1px solid #2a2a2a;margin-bottom:28px;">
+  <tr>
+    <td bgcolor="#0a0a0a" style="padding:22px 26px;background-color:#0a0a0a;">
+      <div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:8px;color:#666666;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;">Na Effront Academy voce pode</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td bgcolor="#0a0a0a" style="padding:5px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#999999;background-color:#0a0a0a;">
+            <span style="color:#555555;margin-right:8px;">&#9670;</span> Seguir trilhas guiadas do zero ao pentest
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#0a0a0a" style="padding:5px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#999999;background-color:#0a0a0a;">
+            <span style="color:#555555;margin-right:8px;">&#9670;</span> Praticar em laboratorios com cenarios reais
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#0a0a0a" style="padding:5px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#999999;background-color:#0a0a0a;">
+            <span style="color:#555555;margin-right:8px;">&#9670;</span> Acompanhar seu progresso e ganhar XP
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#0a0a0a" style="padding:5px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#999999;background-color:#0a0a0a;">
+            <span style="color:#555555;margin-right:8px;">&#9670;</span> Conquistar certificados ao completar trilhas
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- CTA button -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
+  <tr>
+    <td align="center" bgcolor="#111111" style="background-color:#111111;">
+      <!--[if mso]>
+      <v:rect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+        href="<%= confirmation_url(@resource, confirmation_token: @token) %>" style="height:46px;v-text-anchor:middle;width:220px;" stroke="t" strokecolor="#333333" fillcolor="#FFFFFF">
+        <w:anchorlock/>
+        <center style="color:#0a0a0a;font-family:system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;">CONFIRMAR E-MAIL</center>
+      </v:rect>
+      <![endif]-->
+      <!--[if !mso]><!-->
+      <a href="<%= confirmation_url(@resource, confirmation_token: @token) %>"
+         style="background-color:#FFFFFF;color:#0a0a0a;display:inline-block;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:12px;font-weight:700;line-height:1;padding:16px 38px;text-decoration:none;letter-spacing:2px;text-transform:uppercase;border:1px solid #333333;">
+        Confirmar E-mail
+      </a>
+      <!--<![endif]-->
+    </td>
+  </tr>
+</table>
+
+<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:12px;color:#666666;margin:0 0 6px;text-align:center;">Ou copie e cole este link:</p>
+<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:11px;color:#888888;word-break:break-all;margin:0 0 24px;text-align:center;"><%= confirmation_url(@resource, confirmation_token: @token) %></p>
+
+<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:12px;color:#666666;margin:0;text-align:center;">
+  Se voce nao criou esta conta, ignore este e-mail.
+</p>

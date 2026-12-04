@@ -1,0 +1,378 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_050000) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+  enable_extension "pgcrypto"
+
+  create_table "answers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "quiz_attempt_id", null: false
+    t.uuid "question_id", null: false
+    t.uuid "choice_id"
+    t.text "text_answer"
+    t.boolean "correct", default: false, null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["choice_id"], name: "index_answers_on_choice_id"
+    t.index ["question_id"], name: "index_answers_on_question_id"
+    t.index ["quiz_attempt_id"], name: "index_answers_on_quiz_attempt_id"
+  end
+
+  create_table "audit_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id"
+    t.string "action", null: false
+    t.string "auditable_type"
+    t.uuid "auditable_id"
+    t.jsonb "metadata", default: {}
+    t.string "ip_address"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["action"], name: "index_audit_events_on_action"
+    t.index ["auditable_type", "auditable_id"], name: "index_audit_events_on_auditable"
+    t.index ["created_at"], name: "index_audit_events_on_created_at"
+    t.index ["user_id"], name: "index_audit_events_on_user_id"
+  end
+
+  create_table "certificates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "learning_path_id", null: false
+    t.string "code", null: false
+    t.datetime "issued_at", precision: nil, null: false
+    t.string "pdf_url"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["code"], name: "index_certificates_on_code", unique: true
+    t.index ["learning_path_id"], name: "index_certificates_on_learning_path_id"
+    t.index ["user_id", "learning_path_id"], name: "index_certificates_on_user_id_and_learning_path_id", unique: true
+    t.index ["user_id"], name: "index_certificates_on_user_id"
+  end
+
+  create_table "choices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "question_id", null: false
+    t.text "body", null: false
+    t.boolean "correct", default: false, null: false
+    t.integer "position", null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["question_id"], name: "index_choices_on_question_id"
+  end
+
+  create_table "course_modules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.integer "position", null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["slug"], name: "index_course_modules_on_slug", unique: true
+  end
+
+  create_table "enrollments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "learning_path_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "completed_at", precision: nil
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["learning_path_id"], name: "index_enrollments_on_learning_path_id"
+    t.index ["user_id", "learning_path_id"], name: "index_enrollments_on_user_id_and_learning_path_id", unique: true
+    t.index ["user_id"], name: "index_enrollments_on_user_id"
+  end
+
+  create_table "entitlements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.integer "tier", default: 0, null: false
+    t.datetime "starts_at", precision: nil, null: false
+    t.datetime "expires_at", precision: nil
+    t.string "source"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["user_id", "tier"], name: "index_entitlements_on_user_id_and_tier"
+    t.index ["user_id"], name: "index_entitlements_on_user_id"
+  end
+
+  create_table "import_runs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "git_sha", null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "logs", default: []
+    t.datetime "started_at", precision: nil
+    t.datetime "finished_at", precision: nil
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["git_sha"], name: "index_import_runs_on_git_sha"
+  end
+
+  create_table "lab_sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "lab_template_id", null: false
+    t.uuid "lesson_id"
+    t.string "container_id"
+    t.string "target_ip"
+    t.integer "status", default: 0, null: false
+    t.datetime "started_at"
+    t.datetime "expires_at"
+    t.string "server_region", default: "sa-east-1", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_lab_sessions_on_created_at"
+    t.index ["expires_at"], name: "index_lab_sessions_on_expires_at"
+    t.index ["lab_template_id"], name: "index_lab_sessions_on_lab_template_id"
+    t.index ["lesson_id"], name: "index_lab_sessions_on_lesson_id"
+    t.index ["user_id", "status"], name: "index_lab_sessions_on_user_id_and_status"
+    t.index ["user_id"], name: "index_lab_sessions_on_user_id"
+  end
+
+  create_table "lab_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "docker_image", null: false
+    t.integer "ram_limit", default: 300, null: false
+    t.jsonb "exposed_ports", default: [], null: false
+    t.text "description"
+    t.string "difficulty", default: "beginner", null: false
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["docker_image"], name: "index_lab_templates_on_docker_image", unique: true
+  end
+
+  create_table "learning_path_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "learning_path_id", null: false
+    t.jsonb "snapshot", default: {}, null: false
+    t.datetime "published_at", precision: nil
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["learning_path_id", "published_at"], name: "idx_lpv_path_published"
+    t.index ["learning_path_id"], name: "index_learning_path_versions_on_learning_path_id"
+  end
+
+  create_table "learning_paths", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.integer "difficulty", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.integer "estimated_hours"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.integer "position", default: 0, null: false
+    t.index ["slug"], name: "index_learning_paths_on_slug", unique: true
+  end
+
+  create_table "lesson_progress", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "lesson_id", null: false
+    t.uuid "lesson_version_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "completed_at", precision: nil
+    t.jsonb "checklist_state", default: {}
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["lesson_id"], name: "index_lesson_progress_on_lesson_id"
+    t.index ["lesson_version_id"], name: "index_lesson_progress_on_lesson_version_id"
+    t.index ["user_id", "lesson_id"], name: "index_lesson_progress_on_user_id_and_lesson_id", unique: true
+    t.index ["user_id"], name: "index_lesson_progress_on_user_id"
+  end
+
+  create_table "lesson_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "lesson_id", null: false
+    t.string "git_sha", null: false
+    t.string "checksum", null: false
+    t.text "content_html", null: false
+    t.text "content_raw", null: false
+    t.jsonb "front_matter", default: {}
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["lesson_id", "git_sha"], name: "index_lesson_versions_on_lesson_id_and_git_sha", unique: true
+    t.index ["lesson_id"], name: "index_lesson_versions_on_lesson_id"
+  end
+
+  create_table "lessons", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "course_module_id", null: false
+    t.string "slug", null: false
+    t.string "title", null: false
+    t.integer "access_level", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.integer "duration_minutes"
+    t.integer "xp", default: 0
+    t.string "lab_type"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["course_module_id", "slug"], name: "index_lessons_on_course_module_id_and_slug", unique: true
+    t.index ["course_module_id"], name: "index_lessons_on_course_module_id"
+  end
+
+  create_table "path_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "learning_path_id", null: false
+    t.uuid "lesson_id", null: false
+    t.integer "position", null: false
+    t.boolean "required", default: true, null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["learning_path_id", "lesson_id"], name: "index_path_items_on_learning_path_id_and_lesson_id", unique: true
+    t.index ["learning_path_id"], name: "index_path_items_on_learning_path_id"
+    t.index ["lesson_id"], name: "index_path_items_on_lesson_id"
+  end
+
+  create_table "prerequisites", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "lesson_id", null: false
+    t.uuid "required_lesson_id", null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["lesson_id", "required_lesson_id"], name: "index_prerequisites_on_lesson_id_and_required_lesson_id", unique: true
+    t.index ["lesson_id"], name: "index_prerequisites_on_lesson_id"
+    t.index ["required_lesson_id"], name: "index_prerequisites_on_required_lesson_id"
+  end
+
+  create_table "questions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "quiz_id", null: false
+    t.text "body", null: false
+    t.integer "question_type", default: 0, null: false
+    t.integer "position", null: false
+    t.text "explanation"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["quiz_id"], name: "index_questions_on_quiz_id"
+  end
+
+  create_table "quiz_attempts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "quiz_id", null: false
+    t.integer "score"
+    t.boolean "passed", default: false, null: false
+    t.datetime "submitted_at", precision: nil
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["quiz_id"], name: "index_quiz_attempts_on_quiz_id"
+    t.index ["user_id"], name: "index_quiz_attempts_on_user_id"
+  end
+
+  create_table "quizzes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "lesson_id", null: false
+    t.integer "version", default: 1, null: false
+    t.integer "passing_score", default: 70, null: false
+    t.integer "max_attempts", default: 3, null: false
+    t.integer "cooldown_hours", default: 24, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["lesson_id", "version"], name: "index_quizzes_on_lesson_id_and_version", unique: true
+    t.index ["lesson_id"], name: "index_quizzes_on_lesson_id"
+  end
+
+  create_table "task_submissions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "lesson_id", null: false
+    t.string "task_id", null: false
+    t.string "question_id", null: false
+    t.string "submitted_answer"
+    t.boolean "correct", default: false, null: false
+    t.datetime "answered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "lesson_id", "question_id"], name: "idx_task_subs_unique", unique: true
+    t.index ["user_id", "lesson_id"], name: "index_task_submissions_on_user_id_and_lesson_id"
+  end
+
+  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.string "reset_password_token"
+    t.datetime "reset_password_sent_at", precision: nil
+    t.datetime "remember_created_at", precision: nil
+    t.string "confirmation_token"
+    t.datetime "confirmed_at", precision: nil
+    t.datetime "confirmation_sent_at", precision: nil
+    t.string "name"
+    t.integer "role", default: 0, null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.string "unconfirmed_email"
+    t.string "username"
+    t.string "avatar_url"
+    t.text "bio"
+    t.string "theme", default: "dark", null: false
+    t.string "locale", default: "pt-BR", null: false
+    t.boolean "notify_progress", default: false, null: false
+    t.boolean "notify_new_content", default: false, null: false
+    t.string "vm_region", default: "sa-east-1", null: false
+    t.boolean "vm_persistence", default: false, null: false
+    t.integer "current_streak", default: 0, null: false
+    t.integer "longest_streak", default: 0, null: false
+    t.date "last_activity_date"
+    t.integer "streak_freezes_available", default: 2, null: false
+    t.date "streak_freeze_used_on"
+    t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["username"], name: "index_users_on_username", unique: true
+  end
+
+  create_table "vpn_configs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "public_key", null: false
+    t.text "private_key_encrypted", null: false
+    t.string "assigned_ip", null: false
+    t.text "config_data", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assigned_ip"], name: "index_vpn_configs_on_assigned_ip", unique: true
+    t.index ["user_id"], name: "index_vpn_configs_on_user_id", unique: true
+  end
+
+  create_table "xp_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.integer "event_type", default: 0, null: false
+    t.integer "points", null: false
+    t.string "source_type"
+    t.uuid "source_id"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["source_type", "source_id"], name: "index_xp_events_on_source"
+    t.index ["user_id", "created_at"], name: "index_xp_events_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_xp_events_on_user_id"
+  end
+
+  add_foreign_key "answers", "choices", name: "fk_answers_choices"
+  add_foreign_key "answers", "questions", name: "fk_answers_questions"
+  add_foreign_key "answers", "quiz_attempts", name: "fk_answers_quiz_attempts"
+  add_foreign_key "audit_events", "users", name: "fk_audit_events_users"
+  add_foreign_key "certificates", "learning_paths", name: "fk_certificates_learning_paths"
+  add_foreign_key "certificates", "users", name: "fk_certificates_users"
+  add_foreign_key "choices", "questions", name: "fk_choices_questions"
+  add_foreign_key "enrollments", "learning_paths", name: "fk_enrollments_learning_paths"
+  add_foreign_key "enrollments", "users", name: "fk_enrollments_users"
+  add_foreign_key "entitlements", "users", name: "fk_entitlements_users"
+  add_foreign_key "lab_sessions", "lab_templates"
+  add_foreign_key "lab_sessions", "lessons"
+  add_foreign_key "lab_sessions", "users"
+  add_foreign_key "learning_path_versions", "learning_paths", name: "fk_lpv_learning_paths"
+  add_foreign_key "lesson_progress", "lesson_versions", name: "fk_lesson_progress_lesson_versions"
+  add_foreign_key "lesson_progress", "lessons", name: "fk_lesson_progress_lessons"
+  add_foreign_key "lesson_progress", "users", name: "fk_lesson_progress_users"
+  add_foreign_key "lesson_versions", "lessons", name: "fk_lesson_versions_lessons"
+  add_foreign_key "lessons", "course_modules", name: "fk_lessons_course_modules"
+  add_foreign_key "path_items", "learning_paths", name: "fk_path_items_learning_paths"
+  add_foreign_key "path_items", "lessons", name: "fk_path_items_lessons"
+  add_foreign_key "prerequisites", "lessons", column: "required_lesson_id", name: "fk_prerequisites_required_lessons"
+  add_foreign_key "prerequisites", "lessons", name: "fk_prerequisites_lessons"
+  add_foreign_key "questions", "quizzes", name: "fk_questions_quizzes"
+  add_foreign_key "quiz_attempts", "quizzes", name: "fk_quiz_attempts_quizzes"
+  add_foreign_key "quiz_attempts", "users", name: "fk_quiz_attempts_users"
+  add_foreign_key "quizzes", "lessons", name: "fk_quizzes_lessons"
+  add_foreign_key "task_submissions", "lessons"
+  add_foreign_key "task_submissions", "users"
+  add_foreign_key "vpn_configs", "users"
+  add_foreign_key "xp_events", "users", name: "fk_xp_events_users"
+end
