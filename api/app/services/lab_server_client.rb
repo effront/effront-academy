@@ -1,0 +1,80 @@
+# frozen_string_literal: true
+
+class LabServerClient
+  class RequestError < StandardError; end
+
+  def self.request(method, path, body = nil)
+    new.request(method, path, body)
+  end
+
+  def request(method, path, body = nil)
+    uri = URI("#{base_url}#{path}")
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = uri.scheme == "https"
+    http.open_timeout = 5
+    http.read_timeout = 30
+
+    req = build_request(method, uri.path, body)
+    response = http.request(req)
+
+    raise RequestError, "Lab server error (#{response.code}): #{response.body}" unless response.is_a?(Net::HTTPSuccess)
+
+    JSON.parse(response.body)
+  end
+
+  def generate_keypair
+    request(:post, "/api/wireguard/keypair")
+  end
+
+  def add_peer(public_key:, user_id:)
+    request(:post, "/api/wireguard/peers", { public_key: public_key, user_id: user_id })
+  end
+
+  def remove_peer_by_user(user_id:)
+    request(:delete, "/api/wireguard/peers/#{user_id}")
+  end
+
+  def create_session(user_id:, template_image:, template_ram:, template_ports:, public_key:)
+    request(:post, "/api/sessions", {
+              user_id: user_id,
+              template_image: template_image,
+              template_ram: template_ram,
+              template_ports: template_ports,
+              public_key: public_key
+            })
+  end
+
+  def destroy_session(user_id)
+    request(:delete, "/api/sessions/#{user_id}")
+  end
+
+  def session_status(user_id)
+    request(:get, "/api/sessions/#{user_id}")
+  end
+
+  private
+
+  def base_url
+    ENV.fetch("LAB_SERVER_URL")
+  end
+
+  def auth_headers
+    {
+      "Authorization" => "Bearer #{ENV.fetch('LAB_SERVER_TOKEN')}",
+      "Content-Type" => "application/json"
+    }
+  end
+
+  def build_request(method, path, body)
+    klass = case method
+            when :post then Net::HTTP::Post
+            when :delete then Net::HTTP::Delete
+            when :get then Net::HTTP::Get
+            when :put then Net::HTTP::Put
+            end
+
+    req = klass.new(path, auth_headers)
+    req.body = body.to_json if body && method != :get
+    req
+  end
+end

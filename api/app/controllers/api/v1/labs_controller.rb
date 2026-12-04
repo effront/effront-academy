@@ -1,0 +1,264 @@
+# frozen_string_literal: true
+
+module Api
+  module V1
+    class LabsController < BaseController
+      skip_before_action :authenticate_user!, only: [:templates]
+
+      MAX_SUBNET = 254
+
+      def templates
+        templates = LabTemplate.order(:difficulty, :name)
+        render json: {
+          templates: templates.map { |t| template_json(t) }
+        }
+      end
+
+      def show
+        session = find_user_session!(params.expect(:id))
+        render json: { session: session_json(session) }
+      end
+
+      def create
+        template = LabTemplate.find_by_hashid!(params.expect(:template_id))
+
+        if current_user.vpn_config.blank?
+          return render json: {
+            error: { code: "VPN_REQUIRED", message: "Configure sua VPN antes de iniciar um lab" }
+          }, status: :unprocessable_content
+        end
+
+        if over_session_limit?
+          return render json: {
+            error: { code: "SESSION_LIMIT", message: session_limit_message }
+          }, status: :unprocessable_content
+        end
+
+        subnet = current_user.vpn_config.assigned_ip.split(".")[2].to_i
+
+        session = current_user.lab_sessions.create!(
+          lab_template: template,
+          lesson_id: resolve_lesson_id,
+          status: :provisioning,
+          started_at: Time.current,
+          expires_at: 1.hour.from_now,
+          server_region: "sa-east-1",
+          target_ip: "10.13.#{subnet}.10"
+        )
+
+        LabProvisionJob.perform_later(session.id)
+
+        render json: { session: session_json(session) }, status: :created
+      end
+
+      def active
+        sessions = current_user.lab_sessions.active.includes(:lab_template)
+        render json: {
+          sessions: sessions.map { |s| session_json(s) }
+        }
+      end
+
+      def extend_time
+        session = find_user_session!(params.expect(:id))
+
+        unless session.running?
+          return render json: {
+            error: { code: "NOT_RUNNING", message: "Sessao nao esta ativa" }
+          }, status: :unprocessable_content
+        end
+
+        session.extend_time!
+        render json: { session: session_json(session) }
+      end
+
+      def destroy
+        session = find_user_session!(params.expect(:id))
+
+        unless session.provisioning? || session.running?
+          return render json: {
+            error: { code: "NOT_ACTIVE", message: "Sessao ja foi encerrada" }
+          }, status: :unprocessable_content
+        end
+
+        session.terminate!
+        render json: { session: session_json(session) }
+      end
+
+      def vpn_setup
+        current_user.reload_vpn_config
+        if current_user.vpn_config.present?
+          return render json: {
+            vpn: vpn_json(current_user.vpn_config),
+            config: current_user.vpn_config.config_data,
+            filename: "effront-labs.conf"
+          }
+        end
+
+        keypair = generate_wireguard_keypair
+        subnet = next_available_subnet
+        assigned_ip = "10.13.#{subnet}.1"
+        config_data = build_vpn_config(keypair[:private_key], assigned_ip)
+
+        vpn = current_user.create_vpn_config!(
+          public_key: keypair[:public_key],
+          private_key_encrypted: keypair[:private_key],
+          assigned_ip: assigned_ip,
+          config_data: config_data
+        )
+
+        register_wireguard_peer(keypair[:public_key], subnet)
+
+        render json: {
+          vpn: vpn_json(vpn),
+          config: config_data,
+          filename: "effront-labs.conf"
+        }, status: :created
+      rescue ActiveRecord::RecordNotUnique
+        retry if (retries = (retries || 0) + 1) <= 3
+        render json: {
+          error: { code: "VPN_CONFLICT", message: "Erro ao gerar VPN, tente novamente" }
+        }, status: :conflict
+      rescue LabServerClient::RequestError => e
+        Rails.logger.error "[VPN Setup] Failed to register peer: #{e.message}"
+        render json: {
+          error: { code: "VPN_SERVER_ERROR", message: "Erro ao configurar VPN no servidor" }
+        }, status: :service_unavailable
+      end
+
+      def vpn_config
+        vpn = current_user.vpn_config
+
+        unless vpn
+          return render json: {
+            error: { code: "NO_VPN", message: "Configure sua VPN primeiro" }
+          }, status: :not_found
+        end
+
+        render json: {
+          config: vpn.config_data,
+          filename: "effront-labs.conf"
+        }
+      end
+
+      def vpn_status
+        vpn = current_user.vpn_config
+        render json: {
+          configured: vpn.present?,
+          active: vpn&.active || false,
+          assigned_ip: vpn&.assigned_ip
+        }
+      end
+
+      private
+
+      def find_user_session!(hashid)
+        session = LabSession.find_by_hashid!(hashid)
+        raise ActiveRecord::RecordNotFound unless session.user_id == current_user.id
+
+        session
+      end
+
+      def template_json(t)
+        {
+          id: t.hashid,
+          name: t.name,
+          docker_image: t.docker_image,
+          ram_limit: t.ram_limit,
+          exposed_ports: t.exposed_ports,
+          description: t.description,
+          difficulty: t.difficulty,
+          category: t.category
+        }
+      end
+
+      def session_json(s)
+        {
+          id: s.hashid,
+          template: {
+            id: s.lab_template.hashid,
+            name: s.lab_template.name,
+            exposed_ports: s.lab_template.exposed_ports
+          },
+          target_ip: s.target_ip,
+          status: s.status,
+          started_at: s.started_at,
+          expires_at: s.expires_at,
+          server_region: s.server_region
+        }
+      end
+
+      def vpn_json(vpn)
+        {
+          id: vpn.hashid,
+          assigned_ip: vpn.assigned_ip,
+          active: vpn.active,
+          created_at: vpn.created_at
+        }
+      end
+
+      def over_session_limit?
+        active_count = current_user.lab_sessions.active.count
+        active_count >= max_sessions
+      end
+
+      def max_sessions
+        case current_user.tier
+        when "premium", "max" then 3
+        else 1
+        end
+      end
+
+      def session_limit_message
+        limit = max_sessions
+        "Limite de #{limit} lab(s) simultaneo(s) atingido. Encerre um lab ativo antes de iniciar outro."
+      end
+
+      def resolve_lesson_id
+        return nil if params[:lesson_id].blank?
+
+        Lesson.find_by_hashid(params[:lesson_id])&.id
+      end
+
+      def next_available_subnet
+        last = VpnConfig.order(created_at: :desc).lock.first
+        last_num = last ? last.assigned_ip.split(".")[2].to_i : 0
+        next_num = last_num + 1
+
+        if next_num > MAX_SUBNET
+          taken = VpnConfig.pluck(:assigned_ip).to_set { |ip| ip.split(".")[2].to_i }
+          next_num = (1..MAX_SUBNET).find { |n| taken.exclude?(n) }
+          raise "No available subnets" unless next_num
+        end
+
+        next_num
+      end
+
+      def generate_wireguard_keypair
+        response = LabServerClient.new.generate_keypair
+        { private_key: response["private_key"], public_key: response["public_key"] }
+      end
+
+      def register_wireguard_peer(public_key, user_id)
+        LabServerClient.new.add_peer(public_key: public_key, user_id: user_id)
+      end
+
+      def build_vpn_config(private_key, assigned_ip)
+        server_pubkey = ENV.fetch("WIREGUARD_SERVER_PUBLIC_KEY", "PLACEHOLDER_SERVER_PUBLIC_KEY")
+        endpoint = ENV.fetch("WIREGUARD_ENDPOINT", "labs.effront.gg:51820")
+
+        <<~CONF
+          [Interface]
+          PrivateKey = #{private_key}
+          Address = #{assigned_ip}/32
+          DNS = 1.1.1.1
+
+          [Peer]
+          PublicKey = #{server_pubkey}
+          Endpoint = #{endpoint}
+          AllowedIPs = 10.13.0.0/16
+          PersistentKeepalive = 25
+        CONF
+      end
+    end
+  end
+end

@@ -1,0 +1,887 @@
+<script setup lang="ts">
+definePageMeta({ middleware: 'auth' })
+
+const { user, logout, updateMe, sendPasswordReset, updateEmail, uploadAvatar, removeAvatar } = useAuth()
+
+const avatarLoading = ref(false)
+const avatarError = ref('')
+const avatarInput = ref<HTMLInputElement | null>(null)
+
+function triggerAvatarUpload() {
+  avatarInput.value?.click()
+}
+
+async function onAvatarChange(e: Event) {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  avatarError.value = ''
+  avatarLoading.value = true
+  try {
+    await uploadAvatar(file)
+  } catch (err: unknown) {
+    const e = err as Record<string, Record<string, Record<string, string>>>
+    avatarError.value = e?.data?.error?.message || 'Erro ao enviar avatar.'
+  } finally {
+    avatarLoading.value = false
+    if (avatarInput.value) avatarInput.value.value = ''
+  }
+}
+
+async function onRemoveAvatar() {
+  avatarLoading.value = true
+  try {
+    await removeAvatar()
+  } finally {
+    avatarLoading.value = false
+  }
+}
+const { $api } = useApi()
+
+const { data: certificates } = await useAsyncData('profile-certs', () =>
+  $api<Array<{ code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates'),
+{ default: () => [] }
+)
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString('pt-BR')
+}
+
+function memberSince() {
+  if (!user.value?.created_at) return ''
+  return new Date(user.value.created_at).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+}
+
+const roleLabel: Record<string, string> = {
+  student: 'Estudante',
+  editor: 'Editor',
+  admin: 'Administrador'
+}
+
+const sections = [
+  { key: 'details', label: 'Detalhes da conta', icon: 'i-lucide-user' },
+  { key: 'preferences', label: 'Preferencias', icon: 'i-lucide-sliders-horizontal' },
+  { key: 'subscription', label: 'Assinatura', icon: 'i-lucide-credit-card' },
+  { key: 'ctf', label: 'Times CTF', icon: 'i-lucide-swords' },
+  { key: 'rooms', label: 'Desenvolver rooms', icon: 'i-lucide-box' },
+  { key: 'vm-vpn', label: 'VMs e VPN', icon: 'i-lucide-server' }
+]
+
+const activeSection = ref('details')
+
+// Email change
+const emailForm = ref('')
+const emailMsg = ref('')
+const emailError = ref('')
+const emailLoading = ref(false)
+const editingEmail = ref(false)
+
+function startEditEmail() {
+  emailForm.value = user.value?.email || ''
+  editingEmail.value = true
+  emailMsg.value = ''
+  emailError.value = ''
+}
+
+async function submitEmail() {
+  emailMsg.value = ''
+  emailError.value = ''
+  if (!emailForm.value.trim()) {
+    emailError.value = 'Email nao pode ser vazio.'
+    return
+  }
+  try {
+    emailLoading.value = true
+    const res = await updateEmail(emailForm.value.trim())
+    emailMsg.value = res.message || 'Email alterado.'
+    editingEmail.value = false
+  } catch (e: unknown) {
+    const err = e as Record<string, Record<string, Record<string, string>>>
+    emailError.value = err?.data?.error?.message || 'Erro ao alterar email.'
+  } finally {
+    emailLoading.value = false
+  }
+}
+
+// Password magic link
+const passwordMsg = ref('')
+const passwordError = ref('')
+const passwordLoading = ref(false)
+
+async function requestPasswordReset() {
+  passwordMsg.value = ''
+  passwordError.value = ''
+  try {
+    passwordLoading.value = true
+    const res = await sendPasswordReset()
+    passwordMsg.value = res.message || 'Link enviado para seu email.'
+  } catch (e: unknown) {
+    const err = e as Record<string, Record<string, Record<string, string>>>
+    passwordError.value = err?.data?.error?.message || 'Erro ao enviar link.'
+  } finally {
+    passwordLoading.value = false
+  }
+}
+
+// Preferences toggles
+const saving = ref<string | null>(null)
+
+async function togglePref(key: string, value: unknown) {
+  saving.value = key
+  try {
+    await updateMe({ [key]: value })
+  } catch { /* silently fail */ } finally {
+    saving.value = null
+  }
+}
+
+// VM Region
+const vmRegions = [
+  { value: 'sa-east-1', label: 'America do Sul (Sao Paulo)' },
+  { value: 'us-east-1', label: 'America do Norte (Virginia)' },
+  { value: 'eu-central-1', label: 'Europa (Frankfurt)' }
+]
+
+async function setVmRegion(region: string) {
+  await togglePref('vm_region', region)
+}
+
+// Voucher
+const voucherCode = ref('')
+const voucherMsg = ref('')
+const voucherError = ref('')
+
+async function redeemVoucher() {
+  voucherMsg.value = ''
+  voucherError.value = ''
+  if (!voucherCode.value.trim()) {
+    voucherError.value = 'Insira um codigo.'
+    return
+  }
+  // TODO: backend endpoint for vouchers
+  voucherError.value = 'Sistema de vouchers em implementacao.'
+}
+</script>
+
+<template>
+  <div class="min-h-screen bg-white/[0.02]">
+    <div class="max-w-6xl mx-auto px-6 py-12">
+      <h1 class="text-2xl font-bold tracking-tight text-white mb-8">
+        Gerenciar conta
+      </h1>
+
+      <div class="flex gap-8">
+        <!-- Side nav -->
+        <nav class="w-56 shrink-0">
+          <div class="sticky top-20 flex flex-col gap-0.5">
+            <button
+              v-for="s in sections"
+              :key="s.key"
+              class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-sm transition-all"
+              :class="activeSection === s.key
+                ? 'bg-white/[0.06] text-white font-bold'
+                : 'text-white/40 hover:text-white/60 hover:bg-white/[0.03]'"
+              @click="activeSection = s.key"
+            >
+              <UIcon
+                :name="s.icon"
+                class="w-4 h-4 shrink-0"
+              />
+              {{ s.label }}
+            </button>
+
+            <div class="border-t border-white/[0.08] my-3" />
+
+            <button
+              class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-sm text-white/30 hover:text-white/50 hover:bg-white/[0.03] transition-all"
+              @click="logout"
+            >
+              <UIcon
+                name="i-lucide-log-out"
+                class="w-4 h-4 shrink-0"
+              />
+              Sair da conta
+            </button>
+          </div>
+        </nav>
+
+        <!-- Content -->
+        <div class="flex-1 min-w-0">
+          <!-- Detalhes da conta -->
+          <div v-if="activeSection === 'details'">
+            <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-6">
+              Detalhes da conta
+            </p>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <div class="flex items-start gap-6">
+                <!-- Avatar -->
+                <div class="relative group shrink-0">
+                  <div
+                    class="w-20 h-20 rounded-full overflow-hidden bg-white/[0.06] flex items-center justify-center cursor-pointer"
+                    @click="triggerAvatarUpload"
+                  >
+                    <img
+                      v-if="user?.avatar_url"
+                      :src="user.avatar_url"
+                      alt="Avatar"
+                      class="w-full h-full object-cover"
+                    >
+                    <UIcon
+                      v-else
+                      name="i-lucide-user"
+                      class="w-8 h-8 text-white/20"
+                    />
+                    <div class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                      <UIcon
+                        v-if="avatarLoading"
+                        name="i-lucide-loader-2"
+                        class="w-5 h-5 text-white animate-spin"
+                      />
+                      <UIcon
+                        v-else
+                        name="i-lucide-camera"
+                        class="w-5 h-5 text-white/70"
+                      />
+                    </div>
+                  </div>
+                  <input
+                    ref="avatarInput"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    class="hidden"
+                    @change="onAvatarChange"
+                  >
+                  <button
+                    v-if="user?.avatar_url"
+                    class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white/[0.03] border border-[#2a2a2a] flex items-center justify-center hover:bg-red-500/20 hover:border-red-500/30 transition-colors"
+                    @click.stop="onRemoveAvatar"
+                  >
+                    <UIcon
+                      name="i-lucide-x"
+                      class="w-3 h-3 text-white/40"
+                    />
+                  </button>
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <p class="text-lg font-bold text-white">
+                        {{ user?.name }}
+                      </p>
+                      <p
+                        v-if="user?.username"
+                        class="text-sm text-white/30 font-mono mt-1"
+                      >
+                        @{{ user.username }}
+                      </p>
+                      <div class="flex items-center gap-4 mt-3">
+                        <span class="text-[10.5px] font-bold tracking-widest uppercase text-white/45">
+                          {{ roleLabel[user?.role || ''] || user?.role }}
+                        </span>
+                        <span
+                          v-if="memberSince()"
+                          class="text-[10.5px] text-white/30"
+                        >
+                          Membro desde {{ memberSince() }}
+                        </span>
+                      </div>
+                    </div>
+                    <NuxtLink
+                      v-if="user?.username"
+                      :to="`/u/${user.username}`"
+                      class="text-xs font-medium text-white/40 hover:text-white/70 border border-white/[0.08] hover:border-white/[0.1] rounded-lg px-3 py-1.5 transition-colors"
+                    >
+                      Ver perfil publico
+                    </NuxtLink>
+                  </div>
+                  <p
+                    v-if="avatarError"
+                    class="text-xs text-red-400 mt-2"
+                  >
+                    {{ avatarError }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mudar email -->
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-4">
+                Mudar email
+              </p>
+              <div
+                v-if="!editingEmail"
+                class="flex items-center justify-between"
+              >
+                <p class="text-sm text-white/50">
+                  {{ user?.email }}
+                </p>
+                <button
+                  class="text-xs font-medium text-white/40 hover:text-white/70 border border-white/[0.08] hover:border-white/[0.1] rounded-lg px-3 py-1.5 transition-colors"
+                  @click="startEditEmail"
+                >
+                  Alterar
+                </button>
+              </div>
+              <form
+                v-else
+                class="flex flex-col gap-3 max-w-sm"
+                @submit.prevent="submitEmail"
+              >
+                <UInput
+                  v-model="emailForm"
+                  type="email"
+                  placeholder="Novo email"
+                  size="sm"
+                  autofocus
+                />
+                <div class="flex items-center gap-2">
+                  <UButton
+                    type="submit"
+                    label="Salvar"
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                    :loading="emailLoading"
+                  />
+                  <button
+                    type="button"
+                    class="text-xs text-white/30 hover:text-white/50"
+                    @click="editingEmail = false"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+                <p
+                  v-if="emailMsg"
+                  class="text-xs text-green-400"
+                >
+                  {{ emailMsg }}
+                </p>
+                <p
+                  v-if="emailError"
+                  class="text-xs text-red-400"
+                >
+                  {{ emailError }}
+                </p>
+              </form>
+            </div>
+
+            <!-- Mudar senha via magic link -->
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-2">
+                Mudar senha
+              </p>
+              <p class="text-xs text-white/30 mb-4">
+                Enviaremos um link de redefinicao para seu email.
+              </p>
+              <div class="flex items-center gap-3">
+                <UButton
+                  label="Enviar link de redefinicao"
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                  :loading="passwordLoading"
+                  @click="requestPasswordReset"
+                />
+                <p
+                  v-if="passwordMsg"
+                  class="text-xs text-green-400"
+                >
+                  {{ passwordMsg }}
+                </p>
+                <p
+                  v-if="passwordError"
+                  class="text-xs text-red-400"
+                >
+                  {{ passwordError }}
+                </p>
+              </div>
+            </div>
+
+            <section v-if="certificates?.length">
+              <p class="text-sm font-bold text-white mb-4">
+                Certificados
+              </p>
+              <div class="flex flex-col gap-2">
+                <div
+                  v-for="cert in certificates"
+                  :key="cert.code"
+                  class="flex items-center justify-between p-4 ef-card ef-card-line"
+                >
+                  <div>
+                    <p class="text-sm font-bold text-white">
+                      {{ cert.learning_path?.title || 'Trilha' }}
+                    </p>
+                    <p class="text-xs text-white/30 font-mono mt-1">
+                      {{ cert.code }}
+                    </p>
+                  </div>
+                  <span class="text-xs text-white/30 tabular-nums">{{ formatDate(cert.issued_at) }}</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Preferencias -->
+          <div v-if="activeSection === 'preferences'">
+            <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-6">
+              Preferencias
+            </p>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-4">
+                Aparencia
+              </p>
+              <div class="flex items-center justify-between p-3 border border-white/[0.08] rounded-lg">
+                <div>
+                  <p class="text-sm text-white/60">
+                    Tema
+                  </p>
+                  <p class="text-xs text-white/25">
+                    Escolha entre tema escuro ou claro.
+                  </p>
+                </div>
+                <div class="flex gap-1">
+                  <button
+                    class="text-xs px-3 py-1.5 rounded border transition-all"
+                    :class="user?.theme === 'dark'
+                      ? 'bg-white/[0.08] text-white border-[#2a2a2a] font-bold'
+                      : 'text-white/30 border-white/[0.08] hover:border-white/[0.1]'"
+                    @click="togglePref('theme', 'dark')"
+                  >
+                    Dark
+                  </button>
+                  <button
+                    class="text-xs px-3 py-1.5 rounded border transition-all"
+                    :class="user?.theme === 'light'
+                      ? 'bg-white/[0.08] text-white border-[#2a2a2a] font-bold'
+                      : 'text-white/30 border-white/[0.08] hover:border-white/[0.1]'"
+                    @click="togglePref('theme', 'light')"
+                  >
+                    Light
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-4">
+                Notificacoes
+              </p>
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between p-3 border border-white/[0.08] rounded-lg">
+                  <div>
+                    <p class="text-sm text-white/60">
+                      Email de progresso
+                    </p>
+                    <p class="text-xs text-white/25">
+                      Resumo semanal do seu progresso.
+                    </p>
+                  </div>
+                  <button
+                    class="relative w-9 h-5 rounded-full transition-colors"
+                    :class="user?.notify_progress ? 'bg-white/30' : 'bg-white/10'"
+                    @click="togglePref('notify_progress', !user?.notify_progress)"
+                  >
+                    <span
+                      class="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform"
+                      :class="user?.notify_progress ? 'left-[18px]' : 'left-0.5'"
+                    />
+                  </button>
+                </div>
+                <div class="flex items-center justify-between p-3 border border-white/[0.08] rounded-lg">
+                  <div>
+                    <p class="text-sm text-white/60">
+                      Novos labs e trilhas
+                    </p>
+                    <p class="text-xs text-white/25">
+                      Aviso quando houver conteudo novo.
+                    </p>
+                  </div>
+                  <button
+                    class="relative w-9 h-5 rounded-full transition-colors"
+                    :class="user?.notify_new_content ? 'bg-white/30' : 'bg-white/10'"
+                    @click="togglePref('notify_new_content', !user?.notify_new_content)"
+                  >
+                    <span
+                      class="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform"
+                      :class="user?.notify_new_content ? 'left-[18px]' : 'left-0.5'"
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line">
+              <p class="text-sm font-bold text-white mb-4">
+                Idioma
+              </p>
+              <div class="flex items-center justify-between p-3 border border-white/[0.08] rounded-lg">
+                <div>
+                  <p class="text-sm text-white/60">
+                    Idioma da plataforma
+                  </p>
+                  <p class="text-xs text-white/25">
+                    Muda o idioma da interface.
+                  </p>
+                </div>
+                <div class="flex gap-1">
+                  <button
+                    class="text-xs px-3 py-1.5 rounded border transition-all"
+                    :class="user?.locale === 'pt-BR'
+                      ? 'bg-white/[0.08] text-white border-[#2a2a2a] font-bold'
+                      : 'text-white/30 border-white/[0.08] hover:border-white/[0.1]'"
+                    @click="togglePref('locale', 'pt-BR')"
+                  >
+                    PT-BR
+                  </button>
+                  <button
+                    class="text-xs px-3 py-1.5 rounded border transition-all"
+                    :class="user?.locale === 'en'
+                      ? 'bg-white/[0.08] text-white border-[#2a2a2a] font-bold'
+                      : 'text-white/30 border-white/[0.08] hover:border-white/[0.1]'"
+                    @click="togglePref('locale', 'en')"
+                  >
+                    EN
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assinatura -->
+          <div v-if="activeSection === 'subscription'">
+            <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-6">
+              Assinatura
+            </p>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-sm font-bold text-white">
+                  Plano atual
+                </p>
+                <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">
+                  Free
+                </span>
+              </div>
+              <p class="text-sm text-white/40 mb-6">
+                Acesso limitado a trilhas e labs gratuitos.
+              </p>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div class="p-4 border border-white/[0.08] rounded-lg">
+                  <p class="text-sm font-bold text-white mb-1">
+                    Premium
+                  </p>
+                  <p class="text-xs text-white/30 mb-3">
+                    Labs ilimitados, maquinas mais rapidas, acesso a todas as trilhas.
+                  </p>
+                  <button
+                    disabled
+                    class="text-xs font-bold text-white/30 px-3 py-1.5 rounded bg-white/[0.04] border border-white/[0.08] cursor-not-allowed"
+                  >
+                    Em breve
+                  </button>
+                </div>
+                <div class="p-4 border border-white/[0.08] rounded-lg">
+                  <p class="text-sm font-bold text-white mb-1">
+                    Max
+                  </p>
+                  <p class="text-xs text-white/30 mb-3">
+                    Tudo do Premium + mentoria, certificados avancados e prioridade em labs.
+                  </p>
+                  <button
+                    disabled
+                    class="text-xs font-bold text-white/30 px-3 py-1.5 rounded bg-white/[0.04] border border-white/[0.08] cursor-not-allowed"
+                  >
+                    Em breve
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-2">
+                Historico de cobranca
+              </p>
+              <p class="text-xs text-white/30">
+                Nenhuma cobranca registrada.
+              </p>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line">
+              <p class="text-sm font-bold text-white mb-2">
+                Vouchers
+              </p>
+              <p class="text-xs text-white/30 mb-4">
+                Resgate vouchers para estender seu acesso ou compartilhe com outros.
+              </p>
+              <form
+                class="flex gap-2 max-w-sm"
+                @submit.prevent="redeemVoucher"
+              >
+                <UInput
+                  v-model="voucherCode"
+                  placeholder="Codigo do voucher"
+                  size="sm"
+                  class="flex-1"
+                />
+                <UButton
+                  type="submit"
+                  label="Resgatar"
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                />
+              </form>
+              <p
+                v-if="voucherMsg"
+                class="text-xs text-green-400 mt-2"
+              >
+                {{ voucherMsg }}
+              </p>
+              <p
+                v-if="voucherError"
+                class="text-xs text-red-400 mt-2"
+              >
+                {{ voucherError }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Times CTF -->
+          <div v-if="activeSection === 'ctf'">
+            <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-6">
+              Times CTF
+            </p>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-2">
+                Seus times
+              </p>
+              <p class="text-xs text-white/30 mb-6">
+                Crie ou entre em times para competir em CTFs juntos.
+              </p>
+              <div class="p-8 border border-dashed border-white/[0.08] rounded-lg flex flex-col items-center gap-3">
+                <UIcon
+                  name="i-lucide-users"
+                  class="w-8 h-8 text-white/15"
+                />
+                <p class="text-sm text-white/30">
+                  Voce nao faz parte de nenhum time.
+                </p>
+                <button
+                  disabled
+                  class="text-xs font-bold text-white/30 px-4 py-2 rounded-lg bg-white/[0.04] border border-white/[0.08] cursor-not-allowed"
+                >
+                  Criar time - Em breve
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line">
+              <p class="text-sm font-bold text-white mb-2">
+                Convites
+              </p>
+              <p class="text-xs text-white/30">
+                Nenhum convite pendente.
+              </p>
+            </div>
+          </div>
+
+          <!-- Desenvolver rooms -->
+          <div v-if="activeSection === 'rooms'">
+            <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-6">
+              Desenvolver rooms
+            </p>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-2">
+                Suas rooms
+              </p>
+              <p class="text-xs text-white/30 mb-6">
+                Crie rooms com desafios, maquinas e perguntas para a comunidade.
+              </p>
+              <div class="p-8 border border-dashed border-white/[0.08] rounded-lg flex flex-col items-center gap-3">
+                <UIcon
+                  name="i-lucide-box"
+                  class="w-8 h-8 text-white/15"
+                />
+                <p class="text-sm text-white/30">
+                  Voce ainda nao criou nenhuma room.
+                </p>
+                <button
+                  disabled
+                  class="text-xs font-bold text-white/30 px-4 py-2 rounded-lg bg-white/[0.04] border border-white/[0.08] cursor-not-allowed"
+                >
+                  Criar room - Em breve
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line">
+              <p class="text-sm font-bold text-white mb-4">
+                Como funciona
+              </p>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-start gap-3">
+                  <span class="text-xs font-mono text-white/20 mt-0.5 w-4 shrink-0">1.</span>
+                  <p class="text-sm text-white/40">
+                    Defina o cenario, objetivo e dificuldade da room.
+                  </p>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="text-xs font-mono text-white/20 mt-0.5 w-4 shrink-0">2.</span>
+                  <p class="text-sm text-white/40">
+                    Configure as maquinas, servicos e vulnerabilidades.
+                  </p>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="text-xs font-mono text-white/20 mt-0.5 w-4 shrink-0">3.</span>
+                  <p class="text-sm text-white/40">
+                    Adicione perguntas, hints e flags de validacao.
+                  </p>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="text-xs font-mono text-white/20 mt-0.5 w-4 shrink-0">4.</span>
+                  <p class="text-sm text-white/40">
+                    Publique e acompanhe metricas de completude.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VMs e VPN -->
+          <div v-if="activeSection === 'vm-vpn'">
+            <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-6">
+              Maquinas virtuais e VPN
+            </p>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-2">
+                Regiao da maquina virtual
+              </p>
+              <p class="text-xs text-white/30 mb-4">
+                Selecione a regiao mais proxima para melhor desempenho e menor latencia.
+              </p>
+              <div class="flex flex-col gap-2">
+                <button
+                  v-for="r in vmRegions"
+                  :key="r.value"
+                  class="flex items-center gap-3 p-3 border rounded-lg transition-all"
+                  :class="user?.vm_region === r.value
+                    ? 'border-[#2a2a2a] bg-white/[0.04]'
+                    : 'border-white/[0.08] hover:border-white/[0.1]'"
+                  @click="setVmRegion(r.value)"
+                >
+                  <span
+                    class="w-3 h-3 rounded-full border-2 shrink-0 transition-colors"
+                    :class="user?.vm_region === r.value
+                      ? 'border-white bg-white'
+                      : 'border-white/20'"
+                  />
+                  <span
+                    class="text-sm"
+                    :class="user?.vm_region === r.value ? 'text-white' : 'text-white/50'"
+                  >
+                    {{ r.label }}
+                  </span>
+                  <span
+                    v-if="saving === 'vm_region' && user?.vm_region === r.value"
+                    class="ml-auto text-[10px] text-white/30"
+                  >
+                    Salvando...
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-2">
+                Persistencia
+              </p>
+              <p class="text-xs text-white/30 mb-3">
+                Salve seu progresso e retome de onde parou. Aplica-se a proxima sessao.
+              </p>
+              <div class="flex items-center gap-3">
+                <button
+                  class="relative w-9 h-5 rounded-full transition-colors"
+                  :class="user?.vm_persistence ? 'bg-white/30' : 'bg-white/10'"
+                  @click="togglePref('vm_persistence', !user?.vm_persistence)"
+                >
+                  <span
+                    class="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform"
+                    :class="user?.vm_persistence ? 'left-[18px]' : 'left-0.5'"
+                  />
+                </button>
+                <span
+                  class="text-xs"
+                  :class="user?.vm_persistence ? 'text-white/60' : 'text-white/30'"
+                >
+                  {{ user?.vm_persistence ? 'Persistencia ativada' : 'Persistencia desativada' }}
+                </span>
+              </div>
+              <p
+                v-if="user?.vm_persistence"
+                class="text-xs text-white/20 mt-2"
+              >
+                Updates podem ser limitados com a persistencia ativada.
+              </p>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <div class="flex items-center justify-between mb-3">
+                <p class="text-sm font-bold text-white">
+                  Maquinas em execucao
+                </p>
+                <span class="text-xs text-white/30 font-mono">0 / 5</span>
+              </div>
+              <p class="text-xs text-white/30">
+                Nenhuma maquina em execucao no momento.
+              </p>
+            </div>
+
+            <div class="p-6 ef-card ef-card-line">
+              <p class="text-sm font-bold text-white mb-4">
+                Configuracao VPN
+              </p>
+              <p class="text-xs text-white/30 mb-4">
+                Conecte sua VPN para acessar os laboratorios.
+              </p>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <NuxtLink
+                  to="/ferramentas/bullet-vpn"
+                  class="p-4 border border-white/[0.08] rounded-lg hover:border-white/[0.1] transition-colors block"
+                >
+                  <div class="flex items-center gap-2 mb-2">
+                    <UIcon
+                      name="i-lucide-shield-check"
+                      class="w-4 h-4 text-white/40"
+                    />
+                    <p class="text-sm font-bold text-white">Bullet VPN</p>
+                  </div>
+                  <p class="text-xs text-white/30">App desktop que configura a VPN automaticamente.</p>
+                </NuxtLink>
+                <NuxtLink
+                  to="/ferramentas/bullet-vpn"
+                  class="p-4 border border-white/[0.08] rounded-lg hover:border-white/[0.1] transition-colors block"
+                >
+                  <div class="flex items-center gap-2 mb-2">
+                    <UIcon
+                      name="i-lucide-terminal"
+                      class="w-4 h-4 text-white/40"
+                    />
+                    <p class="text-sm font-bold text-white">OpenVPN</p>
+                  </div>
+                  <p class="text-xs text-white/30">Use seu proprio client com arquivo de configuracao.</p>
+                </NuxtLink>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

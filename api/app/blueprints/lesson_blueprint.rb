@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+class LessonBlueprint < Blueprinter::Base
+  identifier :hashid
+
+  fields :slug, :title, :duration_minutes, :xp, :lab_type
+  field :access_level, name: :access_level
+  field :status, name: :status
+
+  view :detail do
+    field :content_html do |_lesson, options|
+      options[:lesson_version]&.content_html
+    end
+    field :front_matter do |_lesson, options|
+      options[:lesson_version]&.front_matter
+    end
+    field :learning_path do |lesson, _options|
+      lp = lesson.learning_paths.first
+      lp ? { hashid: lp.hashid, title: lp.title, slug: lp.slug } : nil
+    end
+    field :room_mode do |_lesson, options|
+      fm = options[:lesson_version]&.front_matter || {}
+      fm["room_mode"] == true
+    end
+    field :tasks do |_lesson, options|
+      fm = options[:lesson_version]&.front_matter || {}
+      next nil unless fm["room_mode"]
+
+      (fm["tasks"] || []).map do |task|
+        {
+          id: task["id"],
+          title: task["title"],
+          questions: (task["questions"] || []).map do |q|
+            { id: q["id"], text: q["text"], type: q["type"] }
+          end
+        }
+      end
+    end
+  end
+end

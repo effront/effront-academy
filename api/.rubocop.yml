@@ -1,0 +1,192 @@
+# RuboCop Configuration for Effront Academy API
+# Rails 8.1+ API with Ruby 3.4
+
+require:
+  - rubocop-rails
+
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 3.4
+  SuggestExtensions: false
+  Exclude:
+    - 'bin/**/*'
+    - 'vendor/**/*'
+    - 'node_modules/**/*'
+    - 'db/schema.rb'
+    - 'tmp/**/*'
+    - 'log/**/*'
+    - 'storage/**/*'
+    - 'spec/**/*'
+    - 'test/**/*'
+
+# ============================================
+# METRICS
+# ============================================
+
+Metrics/BlockLength:
+  Exclude:
+    - 'config/routes.rb'
+    - 'config/routes/**/*'
+    - 'db/migrate/*'
+    - 'db/seeds.rb'
+    - 'lib/tasks/**/*'
+  Max: 50
+
+Metrics/MethodLength:
+  Max: 15
+  Exclude:
+    - 'db/migrate/*'
+    - 'db/seeds/**/*'
+    - 'app/services/**/*'
+    - 'app/controllers/**/*'
+    - 'app/jobs/**/*'
+    - 'lib/tasks/**/*'
+
+Metrics/ClassLength:
+  Max: 150
+  Exclude:
+    - 'app/services/**/*'
+    - 'app/controllers/**/*'
+    - 'app/jobs/**/*'
+
+Metrics/AbcSize:
+  Max: 20
+  Exclude:
+    - 'db/migrate/*'
+    - 'app/services/**/*'
+    - 'app/controllers/**/*'
+    - 'app/jobs/**/*'
+    - 'lib/tasks/**/*'
+
+Metrics/CyclomaticComplexity:
+  Max: 10
+
+Metrics/PerceivedComplexity:
+  Max: 10
+
+Metrics/ModuleLength:
+  Max: 250
+
+Metrics/ParameterLists:
+  Max: 5
+  CountKeywordArgs: false
+
+# ============================================
+# NAMING
+# ============================================
+
+Naming/PredicatePrefix:
+  Enabled: false
+
+Naming/PredicateMethod:
+  Enabled: false
+
+Naming/VariableNumber:
+  Enabled: false
+
+Naming/MethodParameterName:
+  MinNameLength: 1
+
+# ============================================
+# STYLE
+# ============================================
+
+Style/Documentation:
+  Enabled: false
+
+Style/MultilineBlockChain:
+  Enabled: false
+
+Style/SymbolProc:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  Enabled: true
+  EnforcedStyle: always
+  Exclude:
+    - 'db/schema.rb'
+
+Style/FormatStringToken:
+  EnforcedStyle: template
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/WordArray:
+  MinSize: 3
+
+Style/FetchEnvVar:
+  Enabled: false
+
+# ============================================
+# LAYOUT
+# ============================================
+
+Layout/LineLength:
+  Max: 120
+  Exclude:
+    - 'config/**/*'
+    - 'db/**/*'
+
+Layout/EmptyLinesAroundBlockBody:
+  Enabled: true
+
+Layout/EndOfLine:
+  EnforcedStyle: lf
+
+# ============================================
+# LINT
+# ============================================
+
+Lint/UnusedMethodArgument:
+  AllowUnusedKeywordArguments: true
+  IgnoreEmptyMethods: true
+
+Lint/DuplicateBranch:
+  Enabled: true
+
+# ============================================
+# BUNDLER
+# ============================================
+
+Bundler/OrderedGems:
+  Enabled: false
+
+# ============================================
+# RAILS
+# ============================================
+
+Rails/LexicallyScopedActionFilter:
+  Enabled: false
+
+Rails/SkipsModelValidations:
+  Exclude:
+    - 'app/jobs/**/*'
+    - 'app/services/**/*'
+    - 'lib/tasks/**/*'
+    - 'db/seeds/**/*'
+    - 'db/seeds.rb'
+
+Rails/BulkChangeTable:
+  Enabled: false
+
+Rails/I18nLocaleTexts:
+  Enabled: false
+
+Rails/DynamicFindBy:
+  AllowedMethods:
+    - find_by_hashid
+    - find_by_hashid!
+
+Rails/FindById:
+  Enabled: false
+
+Rails/HttpStatusNameConsistency:
+  Enabled: false
+
+Style/SafeNavigationChainLength:
+  Enabled: false
+
+Style/OneClassPerFile:
+  Exclude:
+    - 'config/initializers/**/*'

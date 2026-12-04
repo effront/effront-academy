@@ -1,0 +1,22 @@
+# Semgrep ignore file
+
+# Generated files
+vendor/
+node_modules/
+tmp/
+log/
+coverage/
+
+# Database schema (generated)
+db/schema.rb
+
+# Documentation
+*.md
+
+# Test/dev configs (intentional detailed-exceptions)
+config/environments/development.rb
+config/environments/test.rb
+
+# Test files
+spec/
+test/
