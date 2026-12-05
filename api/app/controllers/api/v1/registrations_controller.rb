@@ -22,9 +22,7 @@ module Api
         build_resource(sign_up_params.except(:invite_code))
         resource.save
 
-        if resource.persisted?
-          invite.mark_used!(resource)
-        end
+        invite.mark_used!(resource) if resource.persisted?
 
         respond_with(resource)
       end

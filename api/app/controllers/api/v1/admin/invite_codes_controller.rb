@@ -16,7 +16,7 @@ module Api
         end
 
         def revoke
-          code = InviteCode.find(params[:id])
+          code = InviteCode.find(params.expect(:id))
           code.revoke!
           render json: serialize(code)
         end

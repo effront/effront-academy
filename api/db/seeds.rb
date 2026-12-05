@@ -246,8 +246,6 @@ end
 
 all_infra = Lesson.where(course_module: mod_infra).order(:slug)
 all_post = Lesson.where(course_module: mod_post).order(:slug)
-all_net = Lesson.where(course_module: mod_net).order(:slug)
-all_dfir = Lesson.where(course_module: mod_dfir).order(:slug)
 
 # Red Team Fundamentals: infra + pos-exploracao
 position = 0

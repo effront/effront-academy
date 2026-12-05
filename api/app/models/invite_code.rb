@@ -47,7 +47,7 @@ class InviteCode < ApplicationRecord
                     .active
                     .where(id: id)
                     .where("uses_count < max_uses")
-                    .update_all("uses_count = uses_count + 1") == 1
+                    .update_all("uses_count = uses_count + 1") == 1 # rubocop:disable Rails/SkipsModelValidations
 
     user.update!(invite_code: self) if consumido
     consumido
@@ -55,10 +55,10 @@ class InviteCode < ApplicationRecord
 
   private
 
-    def generate_token
-      loop do
-        self.token = SecureRandom.hex(4)
-        break token unless self.class.exists?(token: token)
-      end
+  def generate_token
+    loop do
+      self.token = SecureRandom.hex(4)
+      break token unless self.class.exists?(token: token)
     end
+  end
 end
