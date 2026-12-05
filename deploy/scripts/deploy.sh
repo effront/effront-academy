@@ -25,22 +25,30 @@ rsync -avz --delete \
   --exclude='lab-server' \
   "$PROJECT_DIR/" "$SERVER:$DEPLOY_DIR/src/"
 
-REMOTE_DIR="$DEPLOY_DIR/src"
-COMPOSE="docker compose -f docker/docker-compose.production.yml --env-file $DEPLOY_DIR/.env"
-
 echo "[2/5] Building containers on server..."
-ssh "$SERVER" "cd '$REMOTE_DIR' && $COMPOSE build --no-cache"
+ssh "$SERVER" <<'REMOTE'
+cd /opt/effront-academy/src
+docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env build --no-cache
+REMOTE
 
 echo "[3/5] Stopping old containers (if any)..."
-ssh "$SERVER" "cd '$REMOTE_DIR' && $COMPOSE down --remove-orphans 2>/dev/null || true"
+ssh "$SERVER" <<'REMOTE'
+cd /opt/effront-academy/src
+docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env down --remove-orphans 2>/dev/null || true
+REMOTE
 
 echo "[4/5] Starting containers..."
-ssh "$SERVER" "cd '$REMOTE_DIR' && $COMPOSE up -d"
+ssh "$SERVER" <<'REMOTE'
+cd /opt/effront-academy/src
+docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env up -d
+REMOTE
 
 echo "[5/5] Waiting for health checks..."
 sleep 10
 
-ssh "$SERVER" 'docker ps --format "table {{.Names}}\t{{.Status}}" | grep academy'
+ssh "$SERVER" <<'REMOTE'
+docker ps --format 'table {{.Names}}\t{{.Status}}' | grep academy
+REMOTE
 
 echo ""
 echo "========================================"
