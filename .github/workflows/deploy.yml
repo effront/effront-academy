@@ -74,11 +74,11 @@ jobs:
           docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env down --remove-orphans 2>/dev/null || true
           REMOTE
 
-      - name: Run migrations
+      - name: Run migrations and seed
         run: |
           ssh root@***REDACTED*** <<'REMOTE'
           cd /opt/effront-academy/src
-          docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env run --rm academy-api bundle exec rails db:migrate
+          docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env run --rm academy-api bundle exec rails db:migrate db:seed
           REMOTE
 
       - name: Start containers
