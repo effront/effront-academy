@@ -257,6 +257,69 @@ position = 0
   end
 end
 
+mod_crypto = CourseModule.find_or_create_by!(slug: "criptografia-tls-pqc") do |m|
+  m.title = "Criptografia, TLS e PQC"
+  m.position = 7
+end
+
+[
+  { slug: "entropia-e-aleatoriedade", title: "Entropia e aleatoriedade", xp: 30, duration_minutes: 25 },
+  { slug: "aes-modos-operacao", title: "AES e modos de operacao", xp: 35, duration_minutes: 30 },
+  { slug: "hashing-hmac-prng", title: "Hashing, HMAC e PRNG", xp: 30, duration_minutes: 25 },
+  { slug: "lab-ecb-vs-cbc", title: "Lab: ECB vs CBC na pratica", xp: 40, duration_minutes: 20, lab: true },
+  { slug: "rsa-em-detalhe", title: "RSA em detalhe", xp: 35, duration_minutes: 30 },
+  { slug: "diffie-hellman", title: "Diffie-Hellman", xp: 30, duration_minutes: 25 },
+  { slug: "curvas-elipticas", title: "Curvas elipticas (ECC)", xp: 35, duration_minutes: 30 },
+  { slug: "assinaturas-digitais", title: "Assinaturas digitais", xp: 30, duration_minutes: 25 },
+  { slug: "lab-rsa-ecc", title: "Lab: RSA e ECC com OpenSSL", xp: 40, duration_minutes: 20, lab: true },
+  { slug: "pki-cadeia-confianca", title: "PKI e cadeia de confianca", xp: 35, duration_minutes: 30 },
+  { slug: "handshake-tls", title: "Handshake TLS 1.2 e 1.3", xp: 35, duration_minutes: 30 },
+  { slug: "cipher-suites-auditoria", title: "Cipher suites e auditoria", xp: 30, duration_minutes: 25 },
+  { slug: "ferramentas-auditoria-tls", title: "Ferramentas de auditoria TLS", xp: 30, duration_minutes: 25 },
+  { slug: "tls-fora-do-http", title: "TLS fora do HTTP", xp: 30, duration_minutes: 25 },
+  { slug: "lab-auditoria-tls", title: "Lab: Auditoria TLS completa", xp: 40, duration_minutes: 20, lab: true },
+  { slug: "padding-oracle-bleichenbacher", title: "Padding oracle e Bleichenbacher", xp: 40, duration_minutes: 30 },
+  { slug: "downgrade-freak-logjam", title: "Downgrade, FREAK e Logjam", xp: 35, duration_minutes: 25 },
+  { slug: "side-channel-timing", title: "Side-channel e timing attacks", xp: 35, duration_minutes: 25 },
+  { slug: "beast-crime-breach", title: "BEAST, CRIME e BREACH", xp: 35, duration_minutes: 25 },
+  { slug: "colisao-hash-jwt", title: "Colisao de hash e JWT attacks", xp: 40, duration_minutes: 30 },
+  { slug: "lab-padding-oracle", title: "Lab: Padding Oracle Attack", xp: 40, duration_minutes: 20, lab: true },
+  { slug: "shor-grover-ameaca-quantica", title: "Shor, Grover e a ameaca quantica", xp: 35, duration_minutes: 25 },
+  { slug: "harvest-now-decrypt-later", title: "Harvest Now, Decrypt Later", xp: 30, duration_minutes: 20 },
+  { slug: "padroes-nist-pqc", title: "Padroes NIST PQC", xp: 35, duration_minutes: 25 },
+  { slug: "migracao-hibrida-pqc", title: "Migracao hibrida PQC", xp: 35, duration_minutes: 25 },
+  { slug: "pentester-pqc", title: "O pentester e o PQC", xp: 30, duration_minutes: 20 },
+  { slug: "lab-handshake-hibrido", title: "Lab: Handshake Hibrido com OpenSSL", xp: 40, duration_minutes: 20, lab: true }
+].each do |attrs|
+  Lesson.find_or_create_by!(course_module: mod_crypto, slug: attrs[:slug]) do |l|
+    l.title = attrs[:title]
+    l.access_level = :free
+    l.duration_minutes = attrs[:duration_minutes]
+    l.xp = attrs[:xp]
+    l.lesson_type = attrs[:lab] ? :lab : :theory
+    l.status = :published
+  end
+end
+
+path_crypto = LearningPath.find_or_create_by!(slug: "criptografia-tls-pqc") do |p|
+  p.title = "Criptografia, TLS e PQC"
+  p.description = "Da entropia ate criptografia pos-quantica. Modos de operacao, RSA, curvas elipticas, TLS, ataques criptograficos reais e migracao PQC com labs praticos usando openssl e Python."
+  p.difficulty = :advanced
+  p.estimated_hours = 20
+  p.position = 6
+  p.status = :published
+end
+
+all_crypto = Lesson.where(course_module: mod_crypto).order(:slug)
+position = 0
+all_crypto.each do |lesson|
+  position += 1
+  PathItem.find_or_create_by!(learning_path: path_crypto, lesson: lesson) do |pi|
+    pi.position = position
+    pi.required = true
+  end
+end
+
 LabTemplate.find_or_create_by!(docker_image: "vulnerables/web-dvwa") do |t|
   t.name = "DVWA"
   t.ram_limit = 200
