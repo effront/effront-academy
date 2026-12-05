@@ -106,17 +106,29 @@ const filteredTemplates = computed(() => {
         <p class="text-sm text-white/35 max-w-md mx-auto leading-relaxed mb-6">
           Estamos configurando os ambientes de laboratório com máquinas vulneráveis como DVWA, WebGoat e Juice Shop, em breve você poderá praticar diretamente na plataforma.
         </p>
-        <div class="flex items-center justify-center gap-6 text-[11px] text-white/25" style="font-family: 'JetBrains Mono', monospace;">
+        <div
+          class="flex items-center justify-center gap-6 text-[11px] text-white/25"
+          style="font-family: 'JetBrains Mono', monospace;"
+        >
           <div class="flex items-center gap-1.5">
-            <UIcon name="i-lucide-container" class="w-3.5 h-3.5" />
+            <UIcon
+              name="i-lucide-container"
+              class="w-3.5 h-3.5"
+            />
             <span>Containers isolados</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <UIcon name="i-lucide-shield" class="w-3.5 h-3.5" />
+            <UIcon
+              name="i-lucide-shield"
+              class="w-3.5 h-3.5"
+            />
             <span>Rede VPN dedicada</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <UIcon name="i-lucide-terminal" class="w-3.5 h-3.5" />
+            <UIcon
+              name="i-lucide-terminal"
+              class="w-3.5 h-3.5"
+            />
             <span>Acesso root</span>
           </div>
         </div>

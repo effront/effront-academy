@@ -477,7 +477,6 @@ const stats = computed(() => [
               </NuxtLink>
             </div>
           </section>
-
         </div>
 
         <!-- Sidebar (1/3) -->

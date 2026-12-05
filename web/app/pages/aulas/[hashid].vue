@@ -1,7 +1,7 @@
 <script setup lang="ts">
-definePageMeta({ middleware: 'auth' })
-
 import { marked } from 'marked'
+
+definePageMeta({ middleware: 'auth' })
 
 type QuestionType = 'text' | 'flag' | 'no_answer'
 

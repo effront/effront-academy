@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 const features = [
   { tag: 'Labs', icon: '/icons/terminal.svg', title: 'Conteúdo prático', desc: 'Laboratório em cada aula com comandos reais, ferramentas reais e verificação de execução.' },
   { tag: 'Trilhas', icon: '/icons/radar.svg', title: 'Do zero ao pentest', desc: 'Trilhas estruturadas que levam de fundamentos de redes até red team e bug bounty.' },
@@ -31,7 +30,6 @@ const steps = [
       <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
     </section>
 
-
     <!-- ==================== FEATURES (puzzle grid) ==================== -->
     <section class="py-24 px-6 relative border-t border-white/[0.08]">
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.015)_0%,transparent_70%)] pointer-events-none" />
@@ -50,7 +48,7 @@ const steps = [
 
         <div class="puzzle-grid">
           <article
-            v-for="(feature, i) in features"
+            v-for="feature in features"
             :key="feature.title"
             class="puzzle-piece group"
           >
@@ -137,9 +135,6 @@ const steps = [
         </div>
       </div>
     </section>
-
-
-
   </div>
 </template>
 
