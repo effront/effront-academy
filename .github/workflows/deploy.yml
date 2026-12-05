@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  deployments: write
 
 concurrency:
   group: deploy-production
@@ -18,7 +19,9 @@ jobs:
     name: Deploy to Production
     runs-on: ubuntu-latest
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    environment: production
+    environment:
+      name: production
+      url: https://academy.effront.gg
     steps:
       - name: Checkout (SHA-256)
         env:
@@ -28,6 +31,13 @@ jobs:
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
           git fetch --depth=1 origin "${{ github.event.workflow_run.head_sha }}"
           git checkout FETCH_HEAD
+
+      - name: Deploy info
+        run: |
+          echo "## Deploy triggered" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit:** \`$(git log -1 --format='%h')\` - $(git log -1 --format='%s')" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Author:** $(git log -1 --format='%an')" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Date:** $(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Setup SSH key
         run: |
@@ -82,7 +92,25 @@ jobs:
         run: |
           sleep 15
           ssh root@***REDACTED*** <<'REMOTE'
-          curl -sf http://127.0.0.1:3001/up || exit 1
-          curl -sf http://127.0.0.1:3002/ || exit 1
-          docker ps --format 'table {{.Names}}\t{{.Status}}' | grep academy
+          echo "=== Container status ==="
+          docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' | grep academy
+          echo ""
+          echo "=== API health ==="
+          curl -sf http://127.0.0.1:3001/up && echo " OK" || { echo " FAIL"; exit 1; }
+          echo "=== Web health ==="
+          curl -sf -o /dev/null -w "HTTP %{http_code}" http://127.0.0.1:3002/ && echo " OK" || { echo " FAIL"; exit 1; }
           REMOTE
+
+      - name: Deploy summary
+        if: success()
+        run: |
+          echo "## Deploy successful" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Target:** production (***REDACTED***)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **URL:** https://academy.effront.gg" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Completed:** $(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy failed
+        if: failure()
+        run: |
+          echo "## Deploy FAILED" >> "$GITHUB_STEP_SUMMARY"
+          echo "Check the logs above for details." >> "$GITHUB_STEP_SUMMARY"
