@@ -301,6 +301,23 @@ end
   end
 end
 
+crypto_json = File.join(__dir__, "seeds", "crypto_content.json")
+if File.exist?(crypto_json)
+  require "json"
+  JSON.parse(File.read(crypto_json)).each do |entry|
+    lesson = Lesson.find_by(course_module: mod_crypto, slug: entry["slug"])
+    next unless lesson
+
+    LessonVersion.find_or_create_by!(lesson: lesson, git_sha: entry["git_sha"]) do |v|
+      v.checksum = entry["checksum"]
+      v.content_raw = entry["content_raw"]
+      v.content_html = entry["content_html"]
+      v.front_matter = entry["front_matter"] || {}
+      v.status = :published
+    end
+  end
+end
+
 path_crypto = LearningPath.find_or_create_by!(slug: "criptografia-tls-pqc") do |p|
   p.title = "Criptografia, TLS e PQC"
   p.description = "Da entropia ate criptografia pos-quantica. Modos de operacao, RSA, curvas elipticas, TLS, ataques criptograficos reais e migracao PQC com labs praticos usando openssl e Python."
