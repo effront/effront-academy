@@ -18,13 +18,14 @@ async function onSubmit() {
     const redirect = (route.query.redirect as string) || '/dashboard'
     await navigateTo(redirect, { replace: true })
   } catch (e: unknown) {
-    const err = e as Record<string, Record<string, Record<string, string>>> & Record<string, unknown>
-    if (err?.data?.error?.message) {
-      error.value = err.data.error.message
-    } else if (err?.status) {
-      error.value = 'Email ou senha incorretos'
-    } else {
+    const err = e as { status?: number, statusCode?: number, data?: { error?: { message?: string } } }
+    const status = err?.status || err?.statusCode || 0
+    if (status >= 500 || status === 0) {
       error.value = 'Servidor indisponível, tente novamente em instantes'
+    } else if (err?.data?.error?.message) {
+      error.value = err.data.error.message
+    } else {
+      error.value = 'Email ou senha incorretos'
     }
     toast.add({ title: error.value, color: 'error' })
   } finally {
