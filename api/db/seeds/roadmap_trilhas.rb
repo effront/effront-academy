@@ -173,7 +173,7 @@ Rails.logger.debug { "Aulas: #{Lesson.count}" }
 # 1. Do Zero ao Pentest (complete path, modules 00-07)
 path_zero = LearningPath.find_or_create_by!(slug: "do-zero-ao-pentest") do |p|
   p.title = "Do Zero ao Pentest"
-  p.description = "O caminho completo: de fundamentos de redes ate relatorio de pentest. Todos os modulos do roadmap em ordem, com laboratorio e criterio de conclusao em cada etapa. Para quem quer construir a base inteira antes de se especializar."
+  p.description = "O caminho completo: de fundamentos de redes ate relatorio de pentest. Todos os modulos em ordem, com laboratorio e criterio de conclusao em cada etapa. Para quem quer construir a base inteira antes de se especializar."
   p.difficulty = :beginner
   p.estimated_hours = 120
   p.status = :published

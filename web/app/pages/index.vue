@@ -2,7 +2,7 @@
 const features = [
   { tag: 'Labs', icon: '/icons/terminal.svg', title: 'Conteúdo prático', desc: 'Laboratório em cada aula com comandos reais, ferramentas reais e verificação de execução.' },
   { tag: 'Trilhas', icon: '/icons/radar.svg', title: 'Do zero ao pentest', desc: 'Trilhas estruturadas que levam de fundamentos de redes até red team e bug bounty.' },
-  { tag: 'Comunidade', icon: '/icons/shield-check.svg', title: 'Fonte verificada', desc: 'Baseado no RoadMapPentest, com fontes primárias e conteúdo verificado pela comunidade.' },
+  { tag: 'Comunidade', icon: '/icons/shield-check.svg', title: 'Fonte verificada', desc: 'Baseado em experiência prática, fontes primárias (RFCs, NIST, OWASP, MITRE) e conteúdo validado pela comunidade.' },
   { tag: 'Certificação', icon: '/icons/graduation-cap.svg', title: 'Certificados', desc: 'Comprove seu conhecimento ao completar cada trilha com certificado verificável.' },
   { tag: 'Prática', icon: '/icons/target.svg', title: 'Aprenda fazendo', desc: 'Cada módulo tem desafios práticos que simulam cenários reais de segurança ofensiva.' },
   { tag: 'Progressão', icon: '/icons/flag.svg', title: 'Seu ritmo', desc: 'Avance no seu tempo com checkpoints claros e acompanhamento de progresso em cada trilha.' }
