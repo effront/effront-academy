@@ -121,11 +121,12 @@ function fixMarkdownTables(html: string): string {
   let i = 0
 
   while (i < lines.length) {
-    const stripped = lines[i].replace(/<\/?p>/g, '').trim()
+    const line = lines[i]!
+    const stripped = line.replace(/<\/?p>/g, '').trim()
     if (stripped.startsWith('|') && stripped.endsWith('|')) {
       const tableLines: string[] = []
       while (i < lines.length) {
-        const raw = lines[i].replace(/<\/?p>/g, '').trim()
+        const raw = lines[i]!.replace(/<\/?p>/g, '').trim()
         if (!raw.startsWith('|')) break
         tableLines.push(raw)
         i++
@@ -137,7 +138,7 @@ function fixMarkdownTables(html: string): string {
         result.push(...tableLines.map(l => `<p>${l}</p>`))
       }
     } else {
-      result.push(lines[i])
+      result.push(line)
       i++
     }
   }
