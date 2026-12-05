@@ -49,7 +49,7 @@ async function doTerminate() {
     confirmTerminate.value = null
     await refresh()
   } catch {
-    toast.add({ title: 'Erro ao encerrar sessao', color: 'error' })
+    toast.add({ title: 'Erro ao encerrar sessão', color: 'error' })
   } finally {
     terminating.value = false
   }
@@ -58,10 +58,10 @@ async function doTerminate() {
 function timeAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime()
   const mins = Math.floor(diff / 60000)
-  if (mins < 60) return `${mins}min atras`
+  if (mins < 60) return `${mins}min atrás`
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h atras`
-  return `${Math.floor(hours / 24)}d atras`
+  if (hours < 24) return `${hours}h atrás`
+  return `${Math.floor(hours / 24)}d atrás`
 }
 
 function timeRemaining(dateStr: string): string {
@@ -259,7 +259,7 @@ onUnmounted(() => {
         v-if="!filtered.length"
         class="text-sm text-white/42 mt-4"
       >
-        Nenhuma sessao encontrada.
+        Nenhuma sessão encontrada.
       </p>
     </div>
 
@@ -271,7 +271,7 @@ onUnmounted(() => {
     >
       <div class="bg-white/[0.03] border border-white/[0.08] rounded-lg p-6 w-full max-w-sm mx-4">
         <h2 class="text-lg font-bold text-white mb-2">
-          Encerrar sessao
+          Encerrar sessão
         </h2>
         <p class="text-sm text-neutral-400 mb-6">
           Encerrar lab de <span class="text-white font-medium">{{ confirmTerminate.user.name }}</span>

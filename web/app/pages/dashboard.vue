@@ -92,7 +92,8 @@ const pathImages: Record<string, string> = {
   'fundamentos-ti-seguranca': '/images/threat-hunting-detection.png',
   'pentest-web': '/images/web-api-pentesting.png',
   'red-team-fundamentals': '/images/reverse-engineering.png',
-  'seguranca-ofensiva-essencial': '/images/vulnerability-assessment.png'
+  'seguranca-ofensiva-essencial': '/images/vulnerability-assessment.png',
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.png'
 }
 
 function progressBarColor(pct: number): string {
@@ -104,11 +105,11 @@ function relativeTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
   const mins = Math.floor(diff / 60000)
   if (mins < 1) return 'agora'
-  if (mins < 60) return `${mins}min atras`
+  if (mins < 60) return `${mins}min atrás`
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h atras`
+  if (hours < 24) return `${hours}h atrás`
   const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d atras`
+  if (days < 7) return `${days}d atrás`
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 }
 
@@ -130,12 +131,22 @@ function eventColor(type: string): string {
   return 'text-purple-400'
 }
 
+const skillLabels: Record<string, string> = {
+  'fundamentos-ti-seguranca': 'Fundamentos',
+  'seguranca-ofensiva-essencial': 'Ofensiva',
+  'do-zero-ao-pentest': 'Pentest',
+  'pentest-web': 'Web Security',
+  'red-team-fundamentals': 'Red Team',
+  'criptografia-tls-pqc': 'Criptografia'
+}
+
 const skillIcons: Record<string, string> = {
   'do-zero-ao-pentest': 'i-lucide-target',
   'fundamentos-ti-seguranca': 'i-lucide-shield',
   'pentest-web': 'i-lucide-globe',
   'red-team-fundamentals': 'i-lucide-skull',
-  'seguranca-ofensiva-essencial': 'i-lucide-sword'
+  'seguranca-ofensiva-essencial': 'i-lucide-sword',
+  'criptografia-tls-pqc': 'i-lucide-lock'
 }
 
 const skillColors: Record<string, { bg: string, text: string, bar: string }> = {}
@@ -182,9 +193,9 @@ function radarRingPoints(level: number) {
 }
 
 function skillLevel(pct: number): string {
-  if (pct >= 75) return 'Avancado'
-  if (pct >= 50) return 'Intermediario'
-  if (pct >= 25) return 'Basico'
+  if (pct >= 75) return 'Avançado'
+  if (pct >= 50) return 'Intermediário'
+  if (pct >= 25) return 'Básico'
   return 'Iniciante'
 }
 
@@ -199,7 +210,7 @@ const skills = computed(() => {
     const colors = skillColors[path.slug] || defaultSkillColor
     return {
       slug: path.slug,
-      title: path.title,
+      title: skillLabels[path.slug] || path.title,
       icon: skillIcons[path.slug] || 'i-lucide-book-open',
       percentage: pct,
       level: skillLevel(pct),
@@ -212,7 +223,7 @@ const skills = computed(() => {
 })
 
 const stats = computed(() => [
-  { label: 'Aulas concluidas', value: lessonsCompleted.value, icon: 'i-lucide-terminal', iconBg: 'bg-white/[0.04] text-white/50' },
+  { label: 'Aulas concluídas', value: lessonsCompleted.value, icon: 'i-lucide-terminal', iconBg: 'bg-white/[0.04] text-white/50' },
   { label: 'Quizzes aprovados', value: quizzesPassed.value, icon: 'i-lucide-check-circle', iconBg: 'bg-white/[0.04] text-white/50' },
   { label: 'Certificados', value: certificates.value?.length || 0, icon: 'i-lucide-award', iconBg: 'bg-white/[0.04] text-white/50' },
   { label: 'XP Total', value: totalXp.value, icon: 'i-lucide-zap', iconBg: 'bg-white/[0.04] text-white/50' }
@@ -234,7 +245,7 @@ const stats = computed(() => [
             </div>
             <div>
               <h1 class="text-xl font-bold tracking-tight text-white">
-                Ola, {{ user?.name?.split(' ')[0] || 'aluno' }}
+                Olá, {{ user?.name?.split(' ')[0] || 'aluno' }}
               </h1>
             </div>
           </div>
@@ -242,14 +253,14 @@ const stats = computed(() => [
           <!-- Right: level + XP bar -->
           <div class="flex items-center gap-4">
             <div class="w-14 h-14 rounded-lg bg-white/[0.03] border border-white/[0.08] flex flex-col items-center justify-center">
-              <span class="text-[9px] font-bold tracking-widest uppercase text-white/30">Nivel</span>
+              <span class="text-[9px] font-bold tracking-widest uppercase text-white/30">Nível</span>
               <span class="text-xl font-extrabold text-white tabular-nums leading-none mt-0.5">{{ level }}</span>
             </div>
 
             <div class="min-w-[180px]">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="text-xs font-medium text-white/40">{{ xpInLevel }} / 1000 XP</span>
-                <span class="text-[10px] text-white/25">Nivel {{ level + 1 }}</span>
+                <span class="text-[10px] text-white/25">Nível {{ level + 1 }}</span>
               </div>
               <div class="w-full bg-[#1a1a1a] rounded-full h-2 overflow-hidden">
                 <div
@@ -258,7 +269,7 @@ const stats = computed(() => [
                 />
               </div>
               <p class="text-[10px] text-white/20 mt-1 tabular-nums">
-                Faltam {{ xpToNext }} XP para o proximo nivel
+                Faltam {{ xpToNext }} XP para o próximo nível
               </p>
             </div>
           </div>
@@ -466,100 +477,6 @@ const stats = computed(() => [
               </NuxtLink>
             </div>
           </section>
-
-          <!-- Skill Matrix - Radar -->
-          <section
-            v-if="allPaths?.length"
-            class="ef-card p-6"
-          >
-            <div class="flex items-center gap-2 mb-5">
-              <UIcon
-                name="i-lucide-radar"
-                class="w-4 h-4 text-white/25"
-              />
-              <p class="text-xs font-bold tracking-widest uppercase text-white/35">
-                Skill Matrix
-              </p>
-            </div>
-
-            <div class="flex justify-center">
-              <svg
-                :width="radarSize"
-                :height="radarSize"
-                class="overflow-visible"
-              >
-                <!-- Grid rings -->
-                <polygon
-                  v-for="level in [25, 50, 75, 100]"
-                  :key="level"
-                  :points="radarRingPoints(level)"
-                  fill="none"
-                  :stroke="level === 100 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)'"
-                  stroke-width="1"
-                />
-
-                <!-- Axis lines -->
-                <line
-                  v-for="(skill, i) in skills"
-                  :key="'axis-' + i"
-                  :x1="radarCenter"
-                  :y1="radarCenter"
-                  :x2="radarPoint(i, skills.length, 100).x"
-                  :y2="radarPoint(i, skills.length, 100).y"
-                  stroke="rgba(255,255,255,0.04)"
-                  stroke-width="1"
-                />
-
-                <!-- Data polygon -->
-                <polygon
-                  :points="radarPolygon"
-                  fill="rgba(255,255,255,0.06)"
-                  stroke="rgba(255,255,255,0.35)"
-                  stroke-width="1.5"
-                  stroke-linejoin="round"
-                />
-
-                <!-- Data points -->
-                <circle
-                  v-for="(skill, i) in skills"
-                  :key="'dot-' + i"
-                  :cx="radarPoint(i, skills.length, Math.max(skill.percentage, 3)).x"
-                  :cy="radarPoint(i, skills.length, Math.max(skill.percentage, 3)).y"
-                  r="3"
-                  fill="white"
-                  opacity="0.7"
-                />
-
-                <!-- Labels -->
-                <text
-                  v-for="(skill, i) in skills"
-                  :key="'label-' + i"
-                  :x="radarLabelPos(i, skills.length).x"
-                  :y="radarLabelPos(i, skills.length).y"
-                  text-anchor="middle"
-                  dominant-baseline="central"
-                  class="fill-white/40 text-[9px] font-bold tracking-wider uppercase"
-                  style="font-family: Inter, sans-serif;"
-                >
-                  {{ skill.title.length > 16 ? skill.title.slice(0, 14) + '...' : skill.title }}
-                </text>
-
-                <!-- Percentage labels -->
-                <text
-                  v-for="(skill, i) in skills"
-                  :key="'pct-' + i"
-                  :x="radarLabelPos(i, skills.length).x"
-                  :y="radarLabelPos(i, skills.length).y + 12"
-                  text-anchor="middle"
-                  dominant-baseline="central"
-                  class="fill-white/20 text-[8px] tabular-nums"
-                  style="font-family: Inter, sans-serif;"
-                >
-                  {{ skill.percentage }}%
-                </text>
-              </svg>
-            </div>
-          </section>
         </div>
 
         <!-- Sidebar (1/3) -->
@@ -683,6 +600,100 @@ const stats = computed(() => [
               </span>
             </div>
           </NuxtLink>
+
+          <!-- Skill Matrix - Radar -->
+          <section
+            v-if="allPaths?.length"
+            class="ef-card ef-card-line p-5"
+          >
+            <div class="flex items-center gap-2 mb-5">
+              <UIcon
+                name="i-lucide-radar"
+                class="w-4 h-4 text-white/25"
+              />
+              <p class="text-[10px] font-bold tracking-widest uppercase text-white/35">
+                Skill Matrix
+              </p>
+            </div>
+
+            <div class="flex justify-center">
+              <svg
+                :width="radarSize"
+                :height="radarSize"
+                class="overflow-visible"
+              >
+                <!-- Grid rings -->
+                <polygon
+                  v-for="level in [25, 50, 75, 100]"
+                  :key="level"
+                  :points="radarRingPoints(level)"
+                  fill="none"
+                  :stroke="level === 100 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)'"
+                  stroke-width="1"
+                />
+
+                <!-- Axis lines -->
+                <line
+                  v-for="(skill, i) in skills"
+                  :key="'axis-' + i"
+                  :x1="radarCenter"
+                  :y1="radarCenter"
+                  :x2="radarPoint(i, skills.length, 100).x"
+                  :y2="radarPoint(i, skills.length, 100).y"
+                  stroke="rgba(255,255,255,0.04)"
+                  stroke-width="1"
+                />
+
+                <!-- Data polygon -->
+                <polygon
+                  :points="radarPolygon"
+                  fill="rgba(255,255,255,0.06)"
+                  stroke="rgba(255,255,255,0.35)"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+
+                <!-- Data points -->
+                <circle
+                  v-for="(skill, i) in skills"
+                  :key="'dot-' + i"
+                  :cx="radarPoint(i, skills.length, Math.max(skill.percentage, 3)).x"
+                  :cy="radarPoint(i, skills.length, Math.max(skill.percentage, 3)).y"
+                  r="3"
+                  fill="white"
+                  opacity="0.7"
+                />
+
+                <!-- Labels -->
+                <text
+                  v-for="(skill, i) in skills"
+                  :key="'label-' + i"
+                  :x="radarLabelPos(i, skills.length).x"
+                  :y="radarLabelPos(i, skills.length).y"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  class="fill-white/40 text-[9px] font-bold tracking-wider uppercase"
+                  style="font-family: Inter, sans-serif;"
+                >
+                  {{ skill.title }}
+                </text>
+
+                <!-- Percentage labels -->
+                <text
+                  v-for="(skill, i) in skills"
+                  :key="'pct-' + i"
+                  :x="radarLabelPos(i, skills.length).x"
+                  :y="radarLabelPos(i, skills.length).y + 12"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  class="fill-white/20 text-[8px] tabular-nums"
+                  style="font-family: Inter, sans-serif;"
+                >
+                  {{ skill.percentage }}%
+                </text>
+              </svg>
+            </div>
+          </section>
         </div>
       </div>
     </div>

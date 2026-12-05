@@ -9,6 +9,8 @@ class User < ApplicationRecord
 
   enum :role, { student: 0, editor: 1, admin: 2 }
 
+  belongs_to :invite_code, optional: true
+
   has_many :enrollments, dependent: :destroy
   has_many :learning_paths, through: :enrollments
   has_many :lesson_progress, dependent: :destroy

@@ -21,8 +21,8 @@ const { data: templates, status } = await useAsyncData('lab-templates', async ()
 
 const difficultyConfig: Record<string, { label: string, color: string, bg: string, border: string }> = {
   beginner: { label: 'Iniciante', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-  intermediate: { label: 'Intermediario', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20' },
-  advanced: { label: 'Avancado', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' }
+  intermediate: { label: 'Intermediário', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20' },
+  advanced: { label: 'Avançado', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' }
 }
 
 const selectedDifficulty = ref<string | null>(null)
@@ -44,11 +44,11 @@ const filteredTemplates = computed(() => {
           class="w-6 h-6 text-white/50"
         />
         <h1 class="text-2xl font-bold tracking-tight text-white">
-          Laboratorios
+          Laboratórios
         </h1>
       </div>
       <p class="text-sm text-white/30 mb-8">
-        Maquinas vulneraveis para praticar. Cada lab sobe um container isolado na sua rede VPN.
+        Máquinas vulneráveis para praticar, cada lab sobe um container isolado na sua rede VPN.
       </p>
 
       <!-- Filters -->
@@ -86,18 +86,52 @@ const filteredTemplates = computed(() => {
         />
       </div>
 
-      <!-- Empty -->
+      <!-- Empty / Coming soon -->
       <div
         v-else-if="!filteredTemplates.length"
-        class="text-center py-20"
+        class="rounded-xl border border-dashed border-white/[0.08] p-12 text-center"
       >
-        <UIcon
-          name="i-lucide-flask-conical"
-          class="w-10 h-10 text-white/10 mx-auto mb-4"
-        />
-        <p class="text-sm text-white/30">
-          Nenhum laboratorio encontrado
+        <div class="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto mb-5">
+          <UIcon
+            name="i-lucide-flask-conical"
+            class="w-8 h-8 text-white/15"
+          />
+        </div>
+        <h3
+          class="text-lg font-bold text-white mb-2"
+          style="font-family: 'Bricolage Grotesque', sans-serif;"
+        >
+          Laboratórios em preparação
+        </h3>
+        <p class="text-sm text-white/35 max-w-md mx-auto leading-relaxed mb-6">
+          Estamos configurando os ambientes de laboratório com máquinas vulneráveis como DVWA, WebGoat e Juice Shop, em breve você poderá praticar diretamente na plataforma.
         </p>
+        <div
+          class="flex items-center justify-center gap-6 text-[11px] text-white/25"
+          style="font-family: 'JetBrains Mono', monospace;"
+        >
+          <div class="flex items-center gap-1.5">
+            <UIcon
+              name="i-lucide-container"
+              class="w-3.5 h-3.5"
+            />
+            <span>Containers isolados</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <UIcon
+              name="i-lucide-shield"
+              class="w-3.5 h-3.5"
+            />
+            <span>Rede VPN dedicada</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <UIcon
+              name="i-lucide-terminal"
+              class="w-3.5 h-3.5"
+            />
+            <span>Acesso root</span>
+          </div>
+        </div>
       </div>
 
       <!-- Grid -->
@@ -174,11 +208,11 @@ const filteredTemplates = computed(() => {
           />
           <div>
             <p class="text-xs text-white/40">
-              Os labs requerem conexao VPN via WireGuard. Se ainda nao configurou,
+              Os labs requerem conexão VPN via WireGuard, se ainda não configurou
               <NuxtLink
                 to="/conectividade"
                 class="text-white/60 underline underline-offset-2 hover:text-white transition-colors"
-              >acesse a pagina de conectividade</NuxtLink>.
+              >acesse a página de conectividade</NuxtLink>.
             </p>
           </div>
         </div>

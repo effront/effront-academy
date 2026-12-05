@@ -7,7 +7,7 @@ const coreFeatures = [
   'Status real-time RX/TX de /proc/net/dev',
   'Config store: SQLite + AES-256-GCM',
   'Import .conf (WG) ou .ovpn (OpenVPN)',
-  'Auto-connect no startup com perfil padrao',
+  'Auto-connect no startup com perfil padrão',
   'Custom MTU e DNS por perfil',
   'Server health com ping a cada 30s'
 ]
@@ -15,10 +15,10 @@ const coreFeatures = [
 const securityFeatures = [
   { name: 'Kill Switch', desc: 'iptables OUTPUT chain bloqueando trafego fora do tunnel' },
   { name: 'Lockdown Mode', desc: 'Firewall persistente bloqueando TODO trafego non-VPN' },
-  { name: 'DNS Protection', desc: 'iptables DNAT forcando DNS pelo tunnel' },
+  { name: 'DNS Protection', desc: 'iptables DNAT forçando DNS pelo tunnel' },
   { name: 'Content Blockers', desc: 'Ads, trackers, malware via AdGuard DNS' },
   { name: 'PresharedKey', desc: 'PSK quantum-resistant por perfil (WireGuard)' },
-  { name: 'DAITA', desc: 'Traffic padding contra analise de padrao' },
+  { name: 'DAITA', desc: 'Traffic padding contra análise de padrão' },
   { name: 'Split Tunneling', desc: 'Routing per-app via cgroup (Linux)' }
 ]
 

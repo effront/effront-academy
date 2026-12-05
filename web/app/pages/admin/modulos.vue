@@ -142,10 +142,10 @@ async function doDelete() {
 
       <div class="flex items-center justify-between mb-6">
         <p class="text-xs text-white/42 tabular-nums">
-          {{ modules?.length || 0 }} modulos cadastrados
+          {{ modules?.length || 0 }} módulos cadastrados
         </p>
         <UButton
-          label="Novo modulo"
+          label="Novo módulo"
           color="neutral"
           variant="outline"
           size="sm"
@@ -219,7 +219,7 @@ async function doDelete() {
         v-if="!modules?.length"
         class="text-sm text-white/42 mt-4"
       >
-        Nenhum modulo cadastrado.
+        Nenhum módulo cadastrado.
       </p>
     </div>
 
@@ -231,7 +231,7 @@ async function doDelete() {
     >
       <div class="bg-white/[0.03] border border-white/[0.08] rounded-lg p-6 w-full max-w-lg mx-4">
         <h2 class="text-lg font-bold text-white mb-6">
-          {{ editing ? 'Editar modulo' : 'Novo modulo' }}
+          {{ editing ? 'Editar módulo' : 'Novo módulo' }}
         </h2>
 
         <form
