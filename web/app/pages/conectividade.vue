@@ -91,7 +91,7 @@ const osTabs = [
         </h1>
       </div>
       <p class="text-sm text-white/30 mb-10">
-        Configure sua VPN para acessar os laboratorios da plataforma.
+        Configure sua VPN para acessar os laboratórios da plataforma.
       </p>
 
       <!-- Loading -->
@@ -127,7 +127,7 @@ const osTabs = [
               Configure sua VPN
             </h2>
             <p class="text-sm text-white/40 mb-6 max-w-md mx-auto">
-              A VPN conecta sua maquina a rede de laboratorios. Voce recebe um IP privado e acesso
+              A VPN conecta sua máquina à rede de laboratórios. Você recebe um IP privado e acesso
               direto aos targets isolados, tudo criptografado via WireGuard.
             </p>
             <button
@@ -145,7 +145,7 @@ const osTabs = [
                 name="i-lucide-key-round"
                 class="w-4 h-4"
               />
-              {{ setupLoading ? 'Gerando chaves...' : 'Gerar configuracao VPN' }}
+              {{ setupLoading ? 'Gerando chaves...' : 'Gerar configuração VPN' }}
             </button>
           </div>
 
@@ -157,10 +157,10 @@ const osTabs = [
             <div class="grid gap-3">
               <div
                 v-for="(step, i) in [
-                  { icon: 'i-lucide-key-round', title: 'Gere suas chaves', desc: 'Clique no botao acima. O servidor cria um par de chaves WireGuard unico pra voce.' },
-                  { icon: 'i-lucide-download', title: 'Baixe a config', desc: 'Faca download do arquivo .conf e importe no WireGuard do seu sistema.' },
-                  { icon: 'i-lucide-wifi', title: 'Conecte', desc: 'Ative a conexao VPN. Voce recebe um IP na rede 10.13.x.x.' },
-                  { icon: 'i-lucide-target', title: 'Ataque', desc: 'Inicie um lab em qualquer aula. O target fica acessivel na sua rede VPN.' }
+                  { icon: 'i-lucide-key-round', title: 'Gere suas chaves', desc: 'Clique no botão acima, o servidor cria um par de chaves WireGuard único pra você.' },
+                  { icon: 'i-lucide-download', title: 'Baixe a config', desc: 'Faça download do arquivo .conf e importe no WireGuard do seu sistema.' },
+                  { icon: 'i-lucide-wifi', title: 'Conecte', desc: 'Ative a conexão VPN, você recebe um IP na rede 10.13.x.x.' },
+                  { icon: 'i-lucide-target', title: 'Ataque', desc: 'Inicie um lab em qualquer aula, o target fica acessível na sua rede VPN.' }
                 ]"
                 :key="i"
                 class="flex items-start gap-4 p-4 ef-card"
@@ -271,9 +271,9 @@ const osTabs = [
               <div
                 v-for="(step, i) in [
                   { title: 'Instale o WireGuard', desc: 'Baixe e instale em wireguard.com/install. Execute o instalador .msi.' },
-                  { title: 'Importe a configuracao', desc: 'Abra o WireGuard, clique em Import tunnel(s) from file e selecione o arquivo effront-labs.conf que voce baixou.' },
-                  { title: 'Ative a conexao', desc: 'Clique em Activate no tunnel importado. O status deve mudar para Active.' },
-                  { title: 'Teste a conexao', desc: 'Abra o PowerShell e rode: ping 10.13.0.1. Se responder, esta conectado.' }
+                  { title: 'Importe a configuração', desc: 'Abra o WireGuard, clique em Import tunnel(s) from file e selecione o arquivo effront-labs.conf que você baixou.' },
+                  { title: 'Ative a conexão', desc: 'Clique em Activate no tunnel importado, o status deve mudar para Active.' },
+                  { title: 'Teste a conexão', desc: 'Abra o PowerShell e rode: ping 10.13.0.1. Se responder, está conectado.' }
                 ]"
                 :key="i"
                 class="flex items-start gap-3 p-4 ef-card"
@@ -298,9 +298,9 @@ const osTabs = [
               <div
                 v-for="(step, i) in [
                   { title: 'Instale o WireGuard', desc: 'Via Homebrew: brew install wireguard-tools. Ou baixe o app na App Store buscando WireGuard.' },
-                  { title: 'Importe a configuracao', desc: 'App Store: abra o app, clique em + > Import tunnel(s) from file. CLI: copie effront-labs.conf para /etc/wireguard/.' },
-                  { title: 'Ative a conexao', desc: 'App: clique Activate. CLI: sudo wg-quick up effront-labs' },
-                  { title: 'Teste a conexao', desc: 'No Terminal: ping 10.13.0.1' }
+                  { title: 'Importe a configuração', desc: 'App Store: abra o app, clique em + > Import tunnel(s) from file. CLI: copie effront-labs.conf para /etc/wireguard/.' },
+                  { title: 'Ative a conexão', desc: 'App: clique Activate. CLI: sudo wg-quick up effront-labs' },
+                  { title: 'Teste a conexão', desc: 'No Terminal: ping 10.13.0.1' }
                 ]"
                 :key="i"
                 class="flex items-start gap-3 p-4 ef-card"
@@ -325,9 +325,9 @@ const osTabs = [
               <div
                 v-for="(step, i) in [
                   { title: 'Instale o WireGuard', desc: 'sudo apt install wireguard (Debian/Ubuntu) ou sudo pacman -S wireguard-tools (Arch)' },
-                  { title: 'Copie a configuracao', desc: 'sudo cp effront-labs.conf /etc/wireguard/effront-labs.conf' },
-                  { title: 'Ative a conexao', desc: 'sudo wg-quick up effront-labs' },
-                  { title: 'Teste a conexao', desc: 'ping 10.13.0.1. Para desconectar: sudo wg-quick down effront-labs' }
+                  { title: 'Copie a configuração', desc: 'sudo cp effront-labs.conf /etc/wireguard/effront-labs.conf' },
+                  { title: 'Ative a conexão', desc: 'sudo wg-quick up effront-labs' },
+                  { title: 'Teste a conexão', desc: 'ping 10.13.0.1. Para desconectar: sudo wg-quick down effront-labs' }
                 ]"
                 :key="i"
                 class="flex items-start gap-3 p-4 ef-card"
@@ -353,7 +353,7 @@ const osTabs = [
                   Pronto pra praticar?
                 </p>
                 <p class="text-xs text-white/35">
-                  Explore os laboratorios disponiveis
+                  Explore os laboratórios disponíveis
                 </p>
               </div>
               <NuxtLink

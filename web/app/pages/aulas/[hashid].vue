@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ middleware: 'auth' })
+
 import { marked } from 'marked'
 
 type QuestionType = 'text' | 'flag' | 'no_answer'
@@ -113,10 +115,40 @@ if (isLoggedIn.value && lesson.value?.front_matter?.room_mode) {
   await loadRoomProgress()
 }
 
+function fixMarkdownTables(html: string): string {
+  const lines = html.split('\n')
+  const result: string[] = []
+  let i = 0
+
+  while (i < lines.length) {
+    const stripped = lines[i].replace(/<\/?p>/g, '').trim()
+    if (stripped.startsWith('|') && stripped.endsWith('|')) {
+      const tableLines: string[] = []
+      while (i < lines.length) {
+        const raw = lines[i].replace(/<\/?p>/g, '').trim()
+        if (!raw.startsWith('|')) break
+        tableLines.push(raw)
+        i++
+      }
+      if (tableLines.length >= 2) {
+        const md = tableLines.join('\n')
+        result.push(marked.parse(md) as string)
+      } else {
+        result.push(...tableLines.map(l => `<p>${l}</p>`))
+      }
+    } else {
+      result.push(lines[i])
+      i++
+    }
+  }
+  return result.join('\n')
+}
+
 const renderedContent = computed(() => {
   const raw = lesson.value?.content_html
   if (!raw) return null
   let html = raw.trim().startsWith('<') ? raw : (marked.parse(raw) as string)
+  html = fixMarkdownTables(html)
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"')
   return html
 })

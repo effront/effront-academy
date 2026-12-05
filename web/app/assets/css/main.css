@@ -212,6 +212,26 @@ html {
   background-clip: text;
 }
 
+/* Kicker label - section pre-title */
+.ef-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ef-kicker::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1));
+  flex-shrink: 0;
+}
+
 /* Animated gradient */
 @keyframes gradient-shift {
   0% { background-position: 0% 50%; }
@@ -221,6 +241,22 @@ html {
 .animate-gradient {
   background-size: 200% 200%;
   animation: gradient-shift 6s ease infinite;
+}
+
+/* Reveal animation with stagger */
+.ef-reveal-stagger > .ef-reveal:nth-child(1) { transition-delay: 0ms; }
+.ef-reveal-stagger > .ef-reveal:nth-child(2) { transition-delay: 80ms; }
+.ef-reveal-stagger > .ef-reveal:nth-child(3) { transition-delay: 160ms; }
+.ef-reveal-stagger > .ef-reveal:nth-child(4) { transition-delay: 240ms; }
+.ef-reveal-stagger > .ef-reveal:nth-child(5) { transition-delay: 320ms; }
+.ef-reveal-stagger > .ef-reveal:nth-child(6) { transition-delay: 400ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Subtle noise texture overlay */

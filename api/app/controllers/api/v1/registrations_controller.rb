@@ -7,6 +7,28 @@ module Api
 
       respond_to :json
 
+      def create
+        invite = InviteCode.claimable(sign_up_params[:invite_code])
+        unless invite
+          render json: {
+            error: {
+              code: "INVALID_INVITE",
+              message: "Código de convite inválido ou esgotado"
+            }
+          }, status: :unprocessable_content
+          return
+        end
+
+        build_resource(sign_up_params.except(:invite_code))
+        resource.save
+
+        if resource.persisted?
+          invite.mark_used!(resource)
+        end
+
+        respond_with(resource)
+      end
+
       private
 
       def respond_with(resource, _opts = {})
@@ -32,7 +54,7 @@ module Api
       end
 
       def sign_up_params
-        params.expect(user: %i[email password password_confirmation name])
+        params.expect(user: %i[email password password_confirmation name invite_code])
       end
     end
   end

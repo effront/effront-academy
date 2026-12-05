@@ -7,9 +7,7 @@ class LearningPathBlueprint < Blueprinter::Base
   field :difficulty, name: :difficulty
   field :status, name: :status
 
-  view :detail do
-    association :lessons, blueprint: LessonBlueprint do |path, _options|
-      path.path_items.includes(:lesson).order(:position).map(&:lesson)
-    end
+  association :lessons, blueprint: LessonBlueprint do |path, _options|
+    path.path_items.includes(:lesson).order(:position).map(&:lesson)
   end
 end

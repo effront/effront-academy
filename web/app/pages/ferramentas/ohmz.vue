@@ -2,7 +2,7 @@
 definePageMeta({ middleware: 'auth' })
 
 const scanTypes = [
-  { flag: '-sS', name: 'SYN', desc: 'Half-open scan, rapido e stealth (padrao)' },
+  { flag: '-sS', name: 'SYN', desc: 'Half-open scan, rápido e stealth (padrão)' },
   { flag: '-sT', name: 'Connect', desc: 'Handshake completo, sem root' },
   { flag: '-sF', name: 'FIN', desc: 'Evita firewalls stateless' },
   { flag: '-sX', name: 'XMAS', desc: 'FIN+PSH+URG, evita firewalls stateless' },

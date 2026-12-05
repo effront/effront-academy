@@ -59,7 +59,7 @@ const roleLabel: Record<string, string> = {
 
 const sections = [
   { key: 'details', label: 'Detalhes da conta', icon: 'i-lucide-user' },
-  { key: 'preferences', label: 'Preferencias', icon: 'i-lucide-sliders-horizontal' },
+  { key: 'preferences', label: 'Preferências', icon: 'i-lucide-sliders-horizontal' },
   { key: 'subscription', label: 'Assinatura', icon: 'i-lucide-credit-card' },
   { key: 'ctf', label: 'Times CTF', icon: 'i-lucide-swords' },
   { key: 'rooms', label: 'Desenvolver rooms', icon: 'i-lucide-box' },
@@ -424,10 +424,10 @@ async function redeemVoucher() {
             </section>
           </div>
 
-          <!-- Preferencias -->
+          <!-- Preferências -->
           <div v-if="activeSection === 'preferences'">
             <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-6">
-              Preferencias
+              Preferências
             </p>
 
             <div class="p-6 ef-card ef-card-line mb-6">
@@ -497,7 +497,7 @@ async function redeemVoucher() {
                       Novos labs e trilhas
                     </p>
                     <p class="text-xs text-white/25">
-                      Aviso quando houver conteudo novo.
+                      Aviso quando houver conteúdo novo.
                     </p>
                   </div>
                   <button
@@ -575,7 +575,7 @@ async function redeemVoucher() {
                     Premium
                   </p>
                   <p class="text-xs text-white/30 mb-3">
-                    Labs ilimitados, maquinas mais rapidas, acesso a todas as trilhas.
+                    Labs ilimitados, máquinas mais rápidas, acesso a todas as trilhas.
                   </p>
                   <button
                     disabled
@@ -701,7 +701,7 @@ async function redeemVoucher() {
                 Suas rooms
               </p>
               <p class="text-xs text-white/30 mb-6">
-                Crie rooms com desafios, maquinas e perguntas para a comunidade.
+                Crie rooms com desafios, máquinas e perguntas para a comunidade.
               </p>
               <div class="p-8 border border-dashed border-white/[0.08] rounded-lg flex flex-col items-center gap-3">
                 <UIcon
@@ -734,7 +734,7 @@ async function redeemVoucher() {
                 <div class="flex items-start gap-3">
                   <span class="text-xs font-mono text-white/20 mt-0.5 w-4 shrink-0">2.</span>
                   <p class="text-sm text-white/40">
-                    Configure as maquinas, servicos e vulnerabilidades.
+                    Configure as máquinas, serviços e vulnerabilidades.
                   </p>
                 </div>
                 <div class="flex items-start gap-3">
@@ -761,10 +761,10 @@ async function redeemVoucher() {
 
             <div class="p-6 ef-card ef-card-line mb-6">
               <p class="text-sm font-bold text-white mb-2">
-                Regiao da maquina virtual
+                Região da máquina virtual
               </p>
               <p class="text-xs text-white/30 mb-4">
-                Selecione a regiao mais proxima para melhor desempenho e menor latencia.
+                Selecione a região mais próxima para melhor desempenho e menor latência.
               </p>
               <div class="flex flex-col gap-2">
                 <button
@@ -803,7 +803,7 @@ async function redeemVoucher() {
                 Persistencia
               </p>
               <p class="text-xs text-white/30 mb-3">
-                Salve seu progresso e retome de onde parou. Aplica-se a proxima sessao.
+                Salve seu progresso e retome de onde parou, aplica-se à próxima sessão.
               </p>
               <div class="flex items-center gap-3">
                 <button
@@ -839,7 +839,7 @@ async function redeemVoucher() {
                 <span class="text-xs text-white/30 font-mono">0 / 5</span>
               </div>
               <p class="text-xs text-white/30">
-                Nenhuma maquina em execucao no momento.
+                Nenhuma máquina em execução no momento.
               </p>
             </div>
 
@@ -848,7 +848,7 @@ async function redeemVoucher() {
                 Configuracao VPN
               </p>
               <p class="text-xs text-white/30 mb-4">
-                Conecte sua VPN para acessar os laboratorios.
+                Conecte sua VPN para acessar os laboratórios.
               </p>
               <div class="grid sm:grid-cols-2 gap-4">
                 <NuxtLink
@@ -875,7 +875,7 @@ async function redeemVoucher() {
                     />
                     <p class="text-sm font-bold text-white">OpenVPN</p>
                   </div>
-                  <p class="text-xs text-white/30">Use seu proprio client com arquivo de configuracao.</p>
+                  <p class="text-xs text-white/30">Use seu próprio client com arquivo de configuração.</p>
                 </NuxtLink>
               </div>
             </div>

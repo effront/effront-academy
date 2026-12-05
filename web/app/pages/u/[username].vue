@@ -85,7 +85,7 @@ useHead({
           to="/"
           class="text-sm text-white/50 hover:text-white mt-4 inline-block"
         >
-          Voltar ao inicio
+          Voltar ao início
         </NuxtLink>
       </div>
 
@@ -217,7 +217,7 @@ useHead({
                       : 'bg-blue-500/10 text-blue-400'
                   ]"
                 >
-                  {{ path.status === 'completed' ? 'Concluida' : 'Em progresso' }}
+                  {{ path.status === 'completed' ? 'Concluída' : 'Em progresso' }}
                 </span>
               </div>
               <div class="w-full h-2 bg-[#1a1a1a] rounded-full overflow-hidden">

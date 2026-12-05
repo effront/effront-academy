@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ middleware: 'auth' })
+
 const route = useRoute()
 const { $api } = useApi()
 const { isLoggedIn } = useAuth()
@@ -97,6 +99,11 @@ const totalDuration = computed(() =>
   (path.value?.lessons || []).reduce((sum, l) => sum + (l.duration_minutes || 0), 0)
 )
 
+const hasMultipleAccessLevels = computed(() => {
+  const levels = new Set((path.value?.lessons || []).map(l => l.access_level))
+  return levels.size > 1
+})
+
 const filter = ref<'all' | 'todo' | 'done'>('all')
 
 const filteredLessons = computed(() => {
@@ -119,7 +126,8 @@ const pathImages: Record<string, string> = {
   'seguranca-ofensiva-essencial': '/images/attack-surface-mapping.png',
   'do-zero-ao-pentest': '/images/web-api-pentesting.png',
   'pentest-web': '/images/threat-hunting-detection.png',
-  'red-team-fundamentals': '/images/reverse-engineering.png'
+  'red-team-fundamentals': '/images/reverse-engineering.png',
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.png'
 }
 
 const pathAccentGradient: Record<string, string> = {
@@ -127,7 +135,8 @@ const pathAccentGradient: Record<string, string> = {
   'seguranca-ofensiva-essencial': 'from-cyan-500/20',
   'do-zero-ao-pentest': 'from-blue-500/20',
   'pentest-web': 'from-orange-500/20',
-  'red-team-fundamentals': 'from-red-500/20'
+  'red-team-fundamentals': 'from-red-500/20',
+  'criptografia-tls-pqc': 'from-violet-500/20'
 }
 
 const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficulty || ''] ?? difficultyConfig.beginner)
@@ -314,7 +323,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                 Comece esta trilha e <span class="text-white/60">domine {{ path?.title }}</span>
               </h3>
               <p class="text-sm text-white/35 leading-relaxed max-w-lg">
-                {{ path?.lessons?.length || 0 }} aulas praticas com laboratorio, {{ totalXp || 0 }} XP para ganhar e certificado ao concluir.
+                {{ path?.lessons?.length || 0 }} aulas práticas com laboratório, {{ totalXp || 0 }} XP para ganhar e certificado ao concluir.
               </p>
             </div>
             <div class="flex items-center gap-3">
@@ -341,10 +350,9 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                     name="i-lucide-play"
                     class="w-4 h-4"
                   />
-                  Comecar gratis
+                  Iniciar trilha
                 </span>
               </button>
-              <span class="text-[10px] font-bold tracking-widest uppercase text-white/20">100% gratuito</span>
             </div>
           </div>
         </div>
@@ -356,6 +364,39 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
       <div class="grid lg:grid-cols-3 gap-8">
         <!-- Main: lesson list (2/3) -->
         <div class="lg:col-span-2">
+          <!-- Not enrolled: show teaser -->
+          <div
+            v-if="!enrolled"
+            class="rounded-xl border border-dashed border-white/[0.08] p-10 text-center"
+          >
+            <UIcon
+              name="i-lucide-lock"
+              class="w-10 h-10 text-white/15 mx-auto mb-4"
+            />
+            <h3
+              class="text-lg font-bold text-white mb-2"
+              style="font-family: 'Bricolage Grotesque', sans-serif;"
+            >
+              Inicie a trilha para ver as aulas
+            </h3>
+            <p class="text-sm text-white/35 mb-6 max-w-md mx-auto">
+              Clique em "Iniciar trilha" para desbloquear o conteúdo completo com {{ path?.lessons?.length || 0 }} aulas e acompanhar seu progresso.
+            </p>
+            <button
+              class="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-white text-black font-bold text-sm transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+              :disabled="enrolling"
+              @click="enroll"
+            >
+              <UIcon
+                name="i-lucide-play"
+                class="w-4 h-4"
+              />
+              {{ enrolling ? 'Matriculando...' : 'Iniciar trilha' }}
+            </button>
+          </div>
+
+          <!-- Enrolled: show lessons -->
+          <template v-else>
           <!-- Filter tabs + count -->
           <div class="flex items-center justify-between mb-6">
             <div
@@ -466,17 +507,17 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                     v-if="completedSet.has(lesson.hashid)"
                     class="text-[9px] font-bold tracking-wider uppercase text-green-400/60"
                   >
-                    Concluida
+                    Concluída
                   </span>
                 </div>
               </div>
 
-              <!-- Access badge -->
+              <!-- Access badge (only show when mixed access levels exist) -->
               <span
-                v-if="lesson.access_level === 'free'"
+                v-if="lesson.access_level === 'free' && hasMultipleAccessLevels"
                 class="text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-green-500/10 text-green-400 border border-green-500/15 shrink-0"
               >
-                Gratis
+                Grátis
               </span>
 
               <!-- Arrow -->
@@ -515,6 +556,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
               Aulas sendo adicionadas em breve.
             </p>
           </div>
+          </template>
         </div>
 
         <!-- Sidebar (1/3) -->
@@ -566,7 +608,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
 
           <!-- Next lesson card -->
           <div
-            v-if="nextLesson"
+            v-if="enrolled && nextLesson"
             class="relative overflow-hidden p-5 rounded-xl"
             style="background: linear-gradient(150deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.08);"
           >
@@ -574,7 +616,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
             <div class="flex items-center gap-2 mb-3">
               <div class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
               <p class="text-[10px] font-bold tracking-widest uppercase text-white/35">
-                {{ enrolled ? 'Proxima aula' : 'Primeira aula' }}
+                {{ enrolled ? 'Próxima aula' : 'Primeira aula' }}
               </p>
             </div>
             <NuxtLink
@@ -589,7 +631,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                   name="i-lucide-play"
                   class="w-3.5 h-3.5"
                 />
-                {{ enrolled ? 'Continuar' : 'Comecar' }}
+                {{ enrolled ? 'Continuar' : 'Começar' }}
               </button>
             </NuxtLink>
           </div>
@@ -671,7 +713,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                     name="i-lucide-calendar"
                     class="w-3.5 h-3.5"
                   />
-                  Duração
+                  Duração estimada
                 </span>
                 <span class="text-xs font-bold text-white tabular-nums">{{ path.estimated_hours }}h</span>
               </div>

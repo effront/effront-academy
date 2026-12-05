@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -110,6 +110,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_050000) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.index ["git_sha"], name: "index_import_runs_on_git_sha"
+  end
+
+  create_table "invite_codes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "token", null: false
+    t.integer "max_uses", default: 1, null: false
+    t.integer "uses_count", default: 0, null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_invite_codes_on_token", unique: true
   end
 
   create_table "lab_sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -312,8 +322,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_050000) do
     t.date "last_activity_date"
     t.integer "streak_freezes_available", default: 2, null: false
     t.date "streak_freeze_used_on"
+    t.uuid "invite_code_id"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["invite_code_id"], name: "index_users_on_invite_code_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
@@ -373,6 +385,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_050000) do
   add_foreign_key "quizzes", "lessons", name: "fk_quizzes_lessons"
   add_foreign_key "task_submissions", "lessons"
   add_foreign_key "task_submissions", "users"
+  add_foreign_key "users", "invite_codes"
   add_foreign_key "vpn_configs", "users"
   add_foreign_key "xp_events", "users", name: "fk_xp_events_users"
 end

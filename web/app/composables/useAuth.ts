@@ -46,10 +46,10 @@ export function useAuth() {
     return data.user
   }
 
-  async function register(name: string, email: string, password: string, passwordConfirmation: string) {
+  async function register(name: string, email: string, password: string, passwordConfirmation: string, inviteCode?: string) {
     const data = await $api<{ user: User, message: string }>('/v1/users', {
       method: 'POST',
-      body: { user: { name, email, password, password_confirmation: passwordConfirmation } }
+      body: { user: { name, email, password, password_confirmation: passwordConfirmation, invite_code: inviteCode } }
     })
     return data
   }
