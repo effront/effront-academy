@@ -296,7 +296,7 @@ end
     l.access_level = :free
     l.duration_minutes = attrs[:duration_minutes]
     l.xp = attrs[:xp]
-    l.lesson_type = attrs[:lab] ? :lab : :theory
+    l.lab_type = "guided" if attrs[:lab]
     l.status = :published
   end
 end
