@@ -77,6 +77,11 @@ Rails.application.routes.draw do
         resources :entitlements
         resources :lab_templates
         resources :lab_sessions, only: %i[index destroy]
+        resources :invite_codes, only: %i[index create] do
+          member do
+            patch :revoke
+          end
+        end
       end
 
       post "webhooks/github", to: "webhooks#github"

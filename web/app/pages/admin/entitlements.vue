@@ -226,7 +226,7 @@ async function doRevoke() {
                 Tier
               </th>
               <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Inicio
+                Início
               </th>
               <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
                 Expira
@@ -356,7 +356,7 @@ async function doRevoke() {
           </div>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Inicio</label>
+              <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Início</label>
               <UInput
                 v-model="form.starts_at"
                 type="date"

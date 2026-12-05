@@ -6,13 +6,13 @@ module Api
       skip_before_action :authenticate_user!, only: %i[index show]
 
       def index
-        paths = LearningPath.published.order(:title)
+        paths = LearningPath.published.includes(path_items: :lesson).order(:title)
         render json: LearningPathBlueprint.render(paths)
       end
 
       def show
         path = LearningPath.published.find_by!(slug: params.expect(:slug))
-        render json: LearningPathBlueprint.render(path, view: :detail)
+        render json: LearningPathBlueprint.render(path)
       end
 
       def enroll

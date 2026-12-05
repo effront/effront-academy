@@ -11,16 +11,20 @@ const { data: paths } = await useAsyncData('all-paths', () =>
     difficulty: string
     estimated_hours: number
     status: string
+    lessons?: Array<{ hashid: string, title: string, slug: string, access_level: string, duration_minutes: number | null, xp: number | null }>
   }>>('/v1/learning_paths')
 )
 
-const enrolledSlugs = ref<Set<string>>(new Set())
+const expandedSlug = ref<string | null>(null)
 
-if (isLoggedIn.value) {
-  try {
-    const enrollments = await $api<Array<{ learning_path: { slug: string } }>>('/v1/enrollments')
-    enrolledSlugs.value = new Set(enrollments.map(e => e.learning_path.slug))
-  } catch { /* enrollment check is best-effort */ }
+const router = useRouter()
+
+function handlePathClick(slug: string) {
+  if (isLoggedIn.value) {
+    router.push(`/trilhas/${slug}`)
+  } else {
+    expandedSlug.value = expandedSlug.value === slug ? null : slug
+  }
 }
 
 const difficultyFilter = ref<'all' | 'beginner' | 'intermediate' | 'advanced'>('all')
@@ -36,7 +40,8 @@ const pathImages: Record<string, string> = {
   'seguranca-ofensiva-essencial': '/images/attack-surface-mapping.png',
   'do-zero-ao-pentest': '/images/web-api-pentesting.png',
   'pentest-web': '/images/threat-hunting-detection.png',
-  'red-team-fundamentals': '/images/reverse-engineering.png'
+  'red-team-fundamentals': '/images/reverse-engineering.png',
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.png'
 }
 
 const pathAccents: Record<string, string> = {
@@ -44,15 +49,17 @@ const pathAccents: Record<string, string> = {
   'seguranca-ofensiva-essencial': 'from-cyan-500/30 to-blue-500/10',
   'do-zero-ao-pentest': 'from-blue-500/30 to-purple-500/10',
   'pentest-web': 'from-orange-500/30 to-red-500/10',
-  'red-team-fundamentals': 'from-red-500/30 to-pink-500/10'
+  'red-team-fundamentals': 'from-red-500/30 to-pink-500/10',
+  'criptografia-tls-pqc': 'from-violet-500/30 to-purple-500/10'
 }
 
 const pathAccentBorder: Record<string, string> = {
-  'fundamentos-ti-seguranca': 'hover:border-green-500/20',
-  'seguranca-ofensiva-essencial': 'hover:border-cyan-500/20',
-  'do-zero-ao-pentest': 'hover:border-blue-500/20',
-  'pentest-web': 'hover:border-orange-500/20',
-  'red-team-fundamentals': 'hover:border-red-500/20'
+  'fundamentos-ti-seguranca': 'border-green-500/20',
+  'seguranca-ofensiva-essencial': 'border-cyan-500/20',
+  'do-zero-ao-pentest': 'border-blue-500/20',
+  'pentest-web': 'border-orange-500/20',
+  'red-team-fundamentals': 'border-red-500/20',
+  'criptografia-tls-pqc': 'border-violet-500/20'
 }
 
 interface DifficultyStyle { label: string, color: string, bg: string }
@@ -83,32 +90,38 @@ const filters = [
       <div class="relative max-w-6xl mx-auto px-6 pt-12 pb-10">
         <div class="flex items-start justify-between flex-wrap gap-6">
           <div>
+            <div class="ef-kicker mb-3">
+              Trilhas de aprendizado
+            </div>
             <h1
               class="text-4xl font-extrabold tracking-tight text-white mb-3"
               style="font-family: 'Bricolage Grotesque', sans-serif;"
             >
-              Trilhas de Aprendizado
+              Escolha seu caminho
             </h1>
             <p class="text-base text-white/50 max-w-lg leading-relaxed">
               Percursos estruturados do básico ao avançado. Cada trilha tem
               objetivos claros, laboratórios práticos e certificado ao final.
             </p>
           </div>
-          <div class="flex items-center gap-6 mt-2">
+          <div
+            class="flex items-center gap-6 mt-2"
+            style="font-family: 'JetBrains Mono', monospace;"
+          >
             <div class="text-center">
-              <p class="text-2xl font-extrabold text-white tabular-nums">
+              <p class="text-2xl font-bold text-white tabular-nums">
                 {{ paths?.length || 0 }}
               </p>
-              <p class="text-[10px] font-bold tracking-widest uppercase text-white/30">
+              <p class="text-[10px] font-medium tracking-widest uppercase text-white/35">
                 Trilhas
               </p>
             </div>
-            <div class="w-px h-10 bg-[#1a1a1a]" />
+            <div class="w-px h-10 bg-white/[0.08]" />
             <div class="text-center">
-              <p class="text-2xl font-extrabold text-white tabular-nums">
+              <p class="text-2xl font-bold text-white tabular-nums">
                 {{ paths?.reduce((s, p) => s + p.estimated_hours, 0) || 0 }}h
               </p>
-              <p class="text-[10px] font-bold tracking-widest uppercase text-white/30">
+              <p class="text-[10px] font-medium tracking-widest uppercase text-white/35">
                 Conteúdo
               </p>
             </div>
@@ -133,100 +146,180 @@ const filters = [
         </button>
       </div>
 
-      <!-- Path cards -->
+      <!-- Path list -->
       <div
         v-if="filteredPaths.length"
-        class="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+        class="flex flex-col gap-4"
       >
-        <NuxtLink
+        <div
           v-for="path in filteredPaths"
           :key="path.hashid"
-          :to="`/trilhas/${path.slug}`"
-          class="group relative block ef-card ef-card-line overflow-hidden"
-          :class="pathAccentBorder[path.slug] || 'hover:border-white/[0.14]'"
+          class="ef-card ef-card-line overflow-hidden transition-all duration-300"
+          :class="expandedSlug === path.slug ? (pathAccentBorder[path.slug] || 'border-white/[0.14]') : ''"
         >
-          <!-- Image header -->
-          <div class="relative h-36 overflow-hidden">
-            <img
-              v-if="pathImages[path.slug]"
-              :src="pathImages[path.slug]"
-              :alt="path.title"
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            >
-            <div
-              v-else
-              class="w-full h-full bg-gradient-to-br"
-              :class="pathAccents[path.slug] || 'from-white/5 to-white/[0.02]'"
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent" />
-            <div
-              class="absolute inset-0 bg-gradient-to-br opacity-60"
-              :class="pathAccents[path.slug] || 'from-white/5 to-transparent'"
-            />
-
-            <!-- Enrolled badge -->
-            <div
-              v-if="enrolledSlugs.has(path.slug)"
-              class="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-md bg-black/60 backdrop-blur-sm border border-green-500/25"
-            >
-              <div class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-              <span class="text-[9px] font-bold tracking-wider uppercase text-green-400">Matriculado</span>
-            </div>
-
-            <!-- Difficulty badge floating -->
-            <div class="absolute bottom-3 left-4">
-              <span
-                class="inline-flex items-center px-2 py-0.5 rounded-md border text-[9px] font-bold tracking-wider uppercase backdrop-blur-sm bg-black/40"
-                :class="dc(path.difficulty).bg"
+          <!-- Clickable header -->
+          <button
+            class="w-full flex items-center gap-5 p-5 text-left group"
+            @click="handlePathClick(path.slug)"
+          >
+            <!-- Image thumbnail -->
+            <div class="w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-white/[0.08]">
+              <img
+                v-if="pathImages[path.slug]"
+                :src="pathImages[path.slug]"
+                :alt="path.title"
+                class="w-full h-full object-cover"
               >
-                <span :class="dc(path.difficulty).color">
-                  {{ dc(path.difficulty).label }}
+              <div
+                v-else
+                class="w-full h-full bg-gradient-to-br"
+                :class="pathAccents[path.slug] || 'from-white/5 to-white/[0.02]'"
+              />
+            </div>
+
+            <!-- Info -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-3 mb-1">
+                <h3
+                  class="text-lg font-bold text-white group-hover:text-white/90 transition-colors"
+                  style="font-family: 'Bricolage Grotesque', sans-serif;"
+                >
+                  {{ path.title }}
+                </h3>
+                <span
+                  class="inline-flex items-center px-2 py-0.5 rounded-md border text-[9px] font-bold tracking-wider uppercase"
+                  :class="dc(path.difficulty).bg"
+                >
+                  <span :class="dc(path.difficulty).color">{{ dc(path.difficulty).label }}</span>
                 </span>
-              </span>
+              </div>
+              <p class="text-sm text-white/40 line-clamp-1">
+                {{ path.description }}
+              </p>
             </div>
-          </div>
 
-          <!-- Content -->
-          <div class="p-5">
-            <h3
-              class="text-lg font-bold text-white mb-2 group-hover:text-white/90 transition-colors"
-              style="font-family: 'Bricolage Grotesque', sans-serif;"
+            <!-- Meta -->
+            <div
+              class="hidden sm:flex items-center gap-4 shrink-0"
+              style="font-family: 'JetBrains Mono', monospace;"
             >
-              {{ path.title }}
-            </h3>
+              <span class="text-[11px] text-white/30 tabular-nums">{{ path.estimated_hours }}h</span>
+            </div>
 
-            <p
-              v-if="path.description"
-              class="text-sm text-white/40 leading-relaxed line-clamp-2 mb-5"
+            <!-- Chevron (guests only - logged in users navigate directly) -->
+            <UIcon
+              v-if="!isLoggedIn"
+              name="i-lucide-chevron-down"
+              class="w-5 h-5 text-white/20 shrink-0 transition-transform duration-300"
+              :class="expandedSlug === path.slug ? 'rotate-180' : ''"
+            />
+            <UIcon
+              v-else
+              name="i-lucide-arrow-right"
+              class="w-4 h-4 text-white/20 shrink-0 group-hover:text-white/40 transition-colors"
+            />
+          </button>
+
+          <!-- Expanded content (guests only) -->
+          <Transition name="expand">
+            <div
+              v-if="!isLoggedIn && expandedSlug === path.slug"
+              class="border-t border-white/[0.06]"
             >
-              {{ path.description }}
-            </p>
+              <div class="p-6">
+                <p class="text-sm text-white/50 leading-relaxed mb-6 max-w-2xl">
+                  {{ path.description }}
+                </p>
 
-            <!-- Stats -->
-            <div class="flex items-center gap-4 pt-4 border-t border-white/[0.08]">
-              <div class="flex items-center gap-1.5">
-                <UIcon
-                  name="i-lucide-clock"
-                  class="w-3.5 h-3.5 text-white/20"
-                />
-                <span class="text-xs text-white/35 tabular-nums">{{ path.estimated_hours }}h</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <UIcon
-                  name="i-lucide-graduation-cap"
-                  class="w-3.5 h-3.5 text-white/20"
-                />
-                <span class="text-xs text-white/35">Certificado</span>
-              </div>
-              <div class="ml-auto">
-                <UIcon
-                  name="i-lucide-arrow-right"
-                  class="w-4 h-4 text-white/15 group-hover:text-white/40 transition-all duration-300 group-hover:translate-x-0.5"
-                />
+                <!-- Stats row -->
+                <div
+                  class="flex items-center gap-6 mb-6 flex-wrap"
+                  style="font-family: 'JetBrains Mono', monospace;"
+                >
+                  <div class="flex items-center gap-1.5">
+                    <UIcon
+                      name="i-lucide-clock"
+                      class="w-3.5 h-3.5 text-white/25"
+                    />
+                    <span class="text-[11px] text-white/40 tabular-nums">{{ path.estimated_hours }}h estimadas</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <UIcon
+                      name="i-lucide-graduation-cap"
+                      class="w-3.5 h-3.5 text-white/25"
+                    />
+                    <span class="text-[11px] text-white/40">Certificado ao concluir</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <UIcon
+                      name="i-lucide-book-open"
+                      class="w-3.5 h-3.5 text-white/25"
+                    />
+                    <span class="text-[11px] text-white/40 tabular-nums">{{ path.lessons?.length || 0 }} aulas</span>
+                  </div>
+                </div>
+
+                <!-- Lesson preview list -->
+                <div
+                  v-if="path.lessons?.length"
+                  class="space-y-1 mb-6"
+                >
+                  <div
+                    v-for="(lesson, i) in path.lessons.slice(0, 6)"
+                    :key="lesson.hashid"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]"
+                  >
+                    <span
+                      class="text-[10px] font-bold text-white/20 tabular-nums w-5 text-right shrink-0"
+                      style="font-family: 'JetBrains Mono', monospace;"
+                    >{{ String(i + 1).padStart(2, '0') }}</span>
+                    <span class="text-sm text-white/60 truncate flex-1">{{ lesson.title }}</span>
+                    <span
+                      v-if="lesson.duration_minutes"
+                      class="text-[10px] text-white/20 tabular-nums shrink-0"
+                    >{{ lesson.duration_minutes }}min</span>
+                    <span
+                      v-if="lesson.access_level === 'free'"
+                      class="text-[8px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/15 shrink-0"
+                    >Grátis</span>
+                  </div>
+                  <p
+                    v-if="(path.lessons?.length || 0) > 6"
+                    class="text-[10px] text-white/20 pl-3 pt-1"
+                  >
+                    + {{ (path.lessons?.length || 0) - 6 }} aulas
+                  </p>
+                </div>
+
+                <!-- CTA -->
+                <div class="flex items-center gap-3">
+                  <NuxtLink
+                    v-if="isLoggedIn"
+                    :to="`/trilhas/${path.slug}`"
+                    class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-black font-bold text-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+                  >
+                    <UIcon
+                      name="i-lucide-play"
+                      class="w-4 h-4"
+                    />
+                    Acessar trilha
+                  </NuxtLink>
+                  <NuxtLink
+                    v-else
+                    to="/register"
+                    class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-black font-bold text-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+                  >
+                    <UIcon
+                      name="i-lucide-play"
+                      class="w-4 h-4"
+                    />
+                    Criar conta para acessar
+                  </NuxtLink>
+                </div>
               </div>
             </div>
-          </div>
-        </NuxtLink>
+          </Transition>
+        </div>
       </div>
 
       <!-- Empty state -->
@@ -245,3 +338,21 @@ const filters = [
     </div>
   </div>
 </template>
+
+<style scoped>
+.expand-enter-active,
+.expand-leave-active {
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+.expand-enter-from,
+.expand-leave-to {
+  max-height: 0;
+  opacity: 0;
+}
+.expand-enter-to,
+.expand-leave-from {
+  max-height: 800px;
+  opacity: 1;
+}
+</style>

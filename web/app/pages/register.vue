@@ -4,7 +4,10 @@ definePageMeta({ middleware: 'guest' })
 const { register } = useAuth()
 const toast = useToast()
 
+const route = useRoute()
+
 const form = reactive({
+  inviteCode: (route.query.code as string) || '',
   name: '',
   email: '',
   password: '',
@@ -16,7 +19,7 @@ const success = ref(false)
 async function onSubmit() {
   loading.value = true
   try {
-    const data = await register(form.name, form.email, form.password, form.passwordConfirmation)
+    const data = await register(form.name, form.email, form.password, form.passwordConfirmation, form.inviteCode)
     success.value = true
     toast.add({ title: data.message || 'Conta criada! Verifique seu email.', color: 'success' })
   } catch (e: unknown) {
@@ -32,50 +35,18 @@ async function onSubmit() {
 
 <template>
   <div class="min-h-[calc(100vh-3.5rem)] flex">
-    <!-- Left: illustration -->
+    <!-- Left: banner background -->
     <div
-      class="hidden lg:flex lg:w-1/2 relative items-center justify-center border-r border-white/[0.06]"
-      style="background: linear-gradient(180deg, #030303 0%, #080808 100%);"
+      class="hidden lg:flex lg:w-1/2 relative items-end justify-start border-r border-white/[0.06] overflow-hidden"
     >
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.03)_0%,transparent_70%)]" />
-      <div class="relative w-72 opacity-40">
-        <img
-          src="/illustrations/penetration.svg"
-          alt=""
-          class="w-full"
-        >
-      </div>
-      <div class="absolute bottom-8 left-8 right-8">
-        <div class="flex items-center gap-4 mb-4">
-          <div class="flex items-center gap-2">
-            <img
-              src="/icons/terminal.svg"
-              alt=""
-              class="w-4 h-4 invert opacity-20"
-            >
-            <span class="text-[10px] text-white/20 uppercase tracking-wider">Labs práticos</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <img
-              src="/icons/shield-check.svg"
-              alt=""
-              class="w-4 h-4 invert opacity-20"
-            >
-            <span class="text-[10px] text-white/20 uppercase tracking-wider">Certificados</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <img
-              src="/icons/gauge.svg"
-              alt=""
-              class="w-4 h-4 invert opacity-20"
-            >
-            <span class="text-[10px] text-white/20 uppercase tracking-wider">XP e ranking</span>
-          </div>
-        </div>
-        <p class="text-xs text-white/15">
-          62 aulas, 10 módulos, 5 trilhas
-        </p>
-      </div>
+      <img
+        src="/images/auth-banner.png"
+        alt=""
+        class="absolute inset-0 w-full h-full object-cover"
+        draggable="false"
+      >
+      <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/30" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
     </div>
 
     <!-- Right: form -->
@@ -96,7 +67,7 @@ async function onSubmit() {
               Conta criada
             </h1>
             <p class="text-sm text-white/40 mb-8">
-              Enviamos um email de confirmação. Verifique sua caixa de entrada.
+              Enviamos um email de confirmação, verifique sua caixa de entrada.
             </p>
             <NuxtLink to="/login">
               <button class="px-8 py-3 rounded-lg bg-white text-black font-bold text-sm transition-all duration-200 hover:bg-white/90">
@@ -123,7 +94,7 @@ async function onSubmit() {
             Criar conta
           </h1>
           <p class="text-sm text-white/40 mb-8">
-            Comece grátis e tenha acesso a todas as aulas livres
+            Cadastro por convite, insira seu código para criar uma conta
           </p>
 
           <form
@@ -131,12 +102,22 @@ async function onSubmit() {
             @submit.prevent="onSubmit"
           >
             <div>
+              <label class="block text-xs font-bold text-white/50 mb-2">Código de convite</label>
+              <input
+                v-model="form.inviteCode"
+                placeholder="Ex: a1b2c3d4"
+                required
+                autofocus
+                class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all font-mono tracking-widest"
+              >
+            </div>
+
+            <div>
               <label class="block text-xs font-bold text-white/50 mb-2">Nome</label>
               <input
                 v-model="form.name"
                 placeholder="Seu nome"
                 required
-                autofocus
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
               >
             </div>
@@ -189,7 +170,7 @@ async function onSubmit() {
                 />
                 Criando...
               </span>
-              <span v-else>Criar conta grátis</span>
+              <span v-else>Criar conta</span>
             </button>
           </form>
 

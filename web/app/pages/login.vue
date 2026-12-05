@@ -35,30 +35,18 @@ async function onSubmit() {
 
 <template>
   <div class="min-h-[calc(100vh-3.5rem)] flex">
-    <!-- Left: illustration -->
+    <!-- Left: banner background -->
     <div
-      class="hidden lg:flex lg:w-1/2 relative items-center justify-center border-r border-white/[0.06]"
-      style="background: linear-gradient(180deg, #030303 0%, #080808 100%);"
+      class="hidden lg:flex lg:w-1/2 relative items-end justify-start border-r border-white/[0.06] overflow-hidden"
     >
-      <div
-        class="absolute inset-0"
-        style="background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.04) 0%, transparent 60%), radial-gradient(circle 500px at 30% 80%, rgba(255,255,255,0.02) 0%, transparent 70%);"
-      />
-      <div class="relative w-80 opacity-40">
-        <img
-          src="/illustrations/servicehero.svg"
-          alt=""
-          class="w-full"
-        >
-      </div>
-      <div class="absolute bottom-8 left-8 right-8">
-        <p class="text-sm text-white/20 leading-relaxed">
-          "Segurança não é um produto, é um processo."
-        </p>
-        <p class="text-xs text-white/10 mt-1">
-          Bruce Schneier
-        </p>
-      </div>
+      <img
+        src="/images/auth-banner.png"
+        alt=""
+        class="absolute inset-0 w-full h-full object-cover"
+        draggable="false"
+      >
+      <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/30" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
     </div>
 
     <!-- Right: form -->

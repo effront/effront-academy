@@ -16,7 +16,7 @@ const tools = [
     slug: 'bullet-vpn',
     name: 'Bullet VPN',
     tagline: 'Client VPN self-hosted',
-    description: 'Desktop VPN client para sua propria infraestrutura. Perfis WireGuard e OpenVPN, SSH tunnel manager, kill switch e gerenciamento de conexoes.',
+    description: 'Desktop VPN client para sua própria infraestrutura, perfis WireGuard e OpenVPN, SSH tunnel manager, kill switch e gerenciamento de conexões.',
     logo: '/logos/bullet-vpn.webp',
     tags: ['Rust + Tauri 2', 'React 19', 'Linux / Windows / macOS', 'AGPL-3.0'],
     repo: 'https://github.com/bulletdev/bullet-vpn',

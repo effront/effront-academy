@@ -62,7 +62,7 @@ useHead({
     { rel: 'icon', href: '/logos/effront-mark.png' },
     { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
     { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-    { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap' }
+    { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap' }
   ],
   htmlAttrs: {
     lang: 'pt-BR',
@@ -71,7 +71,7 @@ useHead({
 })
 
 const title = 'Effront Academy'
-const description = 'Plataforma de formação técnica em segurança cibernética.'
+const description = 'Plataforma de formação técnica em segurança cibernética'
 
 useSeoMeta({
   title,
@@ -87,6 +87,7 @@ const fullWidthPages = ['/', '/login', '/register', '/forgot-password', '/conta'
 const showSidebar = computed(() => isLoggedIn.value && !fullWidthPages.includes(route.path))
 const authPages = ['/login', '/register', '/forgot-password']
 const hideHeaderExtras = computed(() => authPages.includes(route.path) || route.path === '/')
+const hideNavLinks = computed(() => authPages.includes(route.path))
 
 const streakStatus = computed(() => user.value?.streak_status || 'inactive')
 
@@ -257,9 +258,9 @@ if (import.meta.client) {
         </NuxtLink>
       </div>
 
-      <!-- Global search -->
+      <!-- Global search (authenticated only) -->
       <div
-        v-if="!hideHeaderExtras"
+        v-if="isLoggedIn && !hideHeaderExtras"
         class="flex-1 flex justify-center px-4"
       >
         <div
@@ -380,6 +381,8 @@ if (import.meta.client) {
         </div>
       </div>
 
+      <div class="flex-1" />
+
       <div class="flex items-center gap-1.5">
         <template v-if="isLoggedIn">
           <!-- Streak badge -->
@@ -451,7 +454,7 @@ if (import.meta.client) {
                     name="i-lucide-home"
                     class="w-4 h-4"
                   />
-                  Inicio
+                  Início
                 </NuxtLink>
                 <NuxtLink
                   :to="user?.username ? `/u/${user.username}` : '/conta'"
@@ -490,7 +493,13 @@ if (import.meta.client) {
             </Transition>
           </div>
         </template>
-        <template v-else-if="!hideHeaderExtras">
+        <template v-else-if="!hideNavLinks">
+          <NuxtLink
+            to="/trilhas"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium text-white/40 hover:text-white hover:bg-white/5 transition-all"
+          >
+            Trilhas
+          </NuxtLink>
           <NuxtLink
             to="/login"
             class="px-3 py-1.5 rounded-lg text-xs font-medium text-white/50 hover:text-white hover:bg-white/5 transition-all"
@@ -576,37 +585,183 @@ if (import.meta.client) {
       </UMain>
 
       <!-- Footer -->
-      <footer class="border-t border-white/[0.04] mt-12">
-        <div class="max-w-6xl mx-auto px-6 py-8">
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-2">
-              <img
-                src="/logos/effront-mark.png"
-                alt="Effront"
-                class="h-5 w-5 object-contain opacity-40"
-              >
-              <span
-                class="text-xs font-semibold text-white/25"
-                style="font-family: 'Bricolage Grotesque', sans-serif;"
-              >
-                Effront Academy
-              </span>
-              <span class="text-xs text-white/15">&middot;</span>
-              <span class="text-xs text-white/15">{{ new Date().getFullYear() }}</span>
+      <footer class="border-t border-white/[0.06] mt-12">
+        <div class="max-w-6xl mx-auto px-6 py-12">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-10">
+            <!-- Brand -->
+            <div class="col-span-2 sm:col-span-1">
+              <div class="flex items-center gap-2 mb-3">
+                <img
+                  src="/logos/effront-mark.png"
+                  alt="Effront"
+                  class="h-6 w-6 object-contain opacity-50"
+                >
+                <span
+                  class="text-sm font-bold text-white/40"
+                  style="font-family: 'Bricolage Grotesque', sans-serif;"
+                >
+                  Academy
+                </span>
+              </div>
+              <p class="text-xs text-white/25 leading-relaxed max-w-[26ch]">
+                Formação prática em segurança ofensiva com labs reais.
+              </p>
             </div>
-            <div class="flex items-center gap-5">
+
+            <!-- Plataforma -->
+            <div>
+              <p
+                class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/30 mb-3"
+                style="font-family: 'JetBrains Mono', monospace;"
+              >
+                Plataforma
+              </p>
+              <div class="flex flex-col gap-2">
+                <NuxtLink
+                  to="/trilhas"
+                  class="text-xs text-white/25 hover:text-white/50 transition-colors"
+                >
+                  Trilhas
+                </NuxtLink>
+                <NuxtLink
+                  to="/dashboard"
+                  class="text-xs text-white/25 hover:text-white/50 transition-colors"
+                >
+                  Dashboard
+                </NuxtLink>
+                <a
+                  href="https://labs.effront.gg"
+                  target="_blank"
+                  class="text-xs text-white/25 hover:text-white/50 transition-colors"
+                >
+                  Labs
+                </a>
+              </div>
+            </div>
+
+            <!-- Recursos (autenticado) -->
+            <div v-if="isLoggedIn">
+              <p
+                class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/30 mb-3"
+                style="font-family: 'JetBrains Mono', monospace;"
+              >
+                Recursos
+              </p>
+              <div class="flex flex-col gap-2">
+                <NuxtLink
+                  to="/ferramentas"
+                  class="text-xs text-white/25 hover:text-white/50 transition-colors"
+                >
+                  Ferramentas
+                </NuxtLink>
+                <NuxtLink
+                  to="/certificados"
+                  class="text-xs text-white/25 hover:text-white/50 transition-colors"
+                >
+                  Certificados
+                </NuxtLink>
+                <NuxtLink
+                  to="/ranking"
+                  class="text-xs text-white/25 hover:text-white/50 transition-colors"
+                >
+                  Ranking
+                </NuxtLink>
+              </div>
+            </div>
+
+            <!-- Legal -->
+            <div>
+              <p
+                class="text-[10px] font-bold tracking-[0.15em] uppercase text-white/30 mb-3"
+                style="font-family: 'JetBrains Mono', monospace;"
+              >
+                Legal
+              </p>
+              <div class="flex flex-col gap-2">
+                <a
+                  href="https://effront.gg/privacy"
+                  target="_blank"
+                  class="text-xs text-white/25 hover:text-white/50 transition-colors"
+                >
+                  Privacidade
+                </a>
+                <a
+                  href="https://effront.gg/#contato"
+                  target="_blank"
+                  class="text-xs text-white/25 hover:text-white/50 transition-colors"
+                >
+                  Contato
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom bar -->
+          <div class="pt-6 border-t border-white/[0.04] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="text-[11px] text-white/15">
+              {{ new Date().getFullYear() }} Effront Cybersecurity. Todos os direitos reservados.
+            </p>
+            <div class="flex items-center gap-4">
               <a
-                href="#"
-                class="text-[11px] text-white/20 hover:text-white/40 transition-colors"
-              >Termos</a>
+                href="https://github.com/effront"
+                target="_blank"
+                class="text-white/15 hover:text-white/35 transition-colors"
+              >
+                <UIcon
+                  name="i-lucide-github"
+                  class="w-4 h-4"
+                />
+              </a>
               <a
-                href="#"
-                class="text-[11px] text-white/20 hover:text-white/40 transition-colors"
-              >Privacidade</a>
+                href="https://x.com/effrontgg"
+                target="_blank"
+                class="text-white/15 hover:text-white/35 transition-colors"
+              >
+                <UIcon
+                  name="i-lucide-twitter"
+                  class="w-4 h-4"
+                />
+              </a>
               <a
-                href="#"
-                class="text-[11px] text-white/20 hover:text-white/40 transition-colors"
-              >Contato</a>
+                href="https://www.instagram.com/effront.gg/"
+                target="_blank"
+                class="text-white/15 hover:text-white/35 transition-colors"
+              >
+                <UIcon
+                  name="i-lucide-instagram"
+                  class="w-4 h-4"
+                />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/effront"
+                target="_blank"
+                class="text-white/15 hover:text-white/35 transition-colors"
+              >
+                <UIcon
+                  name="i-lucide-linkedin"
+                  class="w-4 h-4"
+                />
+              </a>
+              <a
+                href="https://www.youtube.com/@effront"
+                target="_blank"
+                class="text-white/15 hover:text-white/35 transition-colors"
+              >
+                <UIcon
+                  name="i-lucide-youtube"
+                  class="w-4 h-4"
+                />
+              </a>
+              <a
+                href="https://labs.effront.gg"
+                target="_blank"
+                class="text-white/15 hover:text-white/35 transition-colors"
+              >
+                <UIcon
+                  name="i-lucide-terminal"
+                  class="w-4 h-4"
+                />
+              </a>
             </div>
           </div>
         </div>
