@@ -151,10 +151,7 @@ module Api
       private
 
       def find_user_session!(hashid)
-        session = LabSession.find_by_hashid!(hashid)
-        raise ActiveRecord::RecordNotFound unless session.user_id == current_user.id
-
-        session
+        current_user.lab_sessions.find_by_hashid!(hashid)
       end
 
       def template_json(t)

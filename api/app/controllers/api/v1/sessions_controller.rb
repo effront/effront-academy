@@ -33,16 +33,19 @@ module Api
         end
       end
 
+      def destroy
+        signed_out = (Devise.sign_out_all_scopes ? sign_out : sign_out(resource_name))
+        reset_session
+        Rails.logger.info("[AUTH] Session destroyed, sign_out=#{signed_out}")
+        render json: { message: "Signed out" }, status: :ok
+      end
+
       private
 
       def respond_with(resource, _opts = {})
         render json: {
           user: JSON.parse(UserBlueprint.render(resource, view: :full))
         }, status: :ok
-      end
-
-      def respond_to_on_destroy(_opts = {})
-        render json: { message: "Signed out" }, status: :ok
       end
     end
   end

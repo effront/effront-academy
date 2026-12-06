@@ -22,6 +22,15 @@ module Api
           }, status: :unprocessable_content
         end
       end
+
+      # POST /api/v1/users/confirmation - resend confirmation instructions
+      # Always returns a generic message to prevent user enumeration (F-06).
+      def create
+        self.resource = resource_class.send_confirmation_instructions(resource_params)
+        render json: {
+          message: "Se o email existir no sistema, enviaremos instrucoes de confirmacao"
+        }, status: :ok
+      end
     end
   end
 end
