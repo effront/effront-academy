@@ -11,7 +11,8 @@ const xpEarned = ref(0)
 async function checkProgress() {
   if (!isLoggedIn.value) return
   try {
-    const progresses = await $api<Array<{ lesson: { hashid: string }, status: string }>>('/v1/progress')
+    const res = await $api<{ lessons: Array<{ lesson: { hashid: string }, status: string }> }>('/v1/progress')
+    const progresses = res?.lessons
     if (Array.isArray(progresses)) {
       completed.value = progresses.some(p => p.lesson?.hashid === props.hashid && p.status === 'completed')
     }
