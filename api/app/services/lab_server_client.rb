@@ -44,6 +44,10 @@ class LabServerClient
             })
   end
 
+  def extend_session(user_id, hours: 1)
+    request(:post, "/api/sessions/#{user_id}/extend", { hours: hours })
+  end
+
   def destroy_session(user_id)
     request(:delete, "/api/sessions/#{user_id}")
   end
@@ -55,7 +59,14 @@ class LabServerClient
   private
 
   def base_url
-    ENV.fetch("LAB_SERVER_URL")
+    url = ENV.fetch("LAB_SERVER_URL")
+    if Rails.env.production? && url.start_with?("http://")
+      Rails.logger.warn(
+        "[LabServerClient] SECURITY: LAB_SERVER_URL uses plain HTTP. " \
+        "Bearer token is transmitted in cleartext. Use HTTPS in production."
+      )
+    end
+    url
   end
 
   def auth_headers

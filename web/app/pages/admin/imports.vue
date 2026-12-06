@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth', 'admin'] })
+definePageMeta({ middleware: ['auth', 'admin'], layout: 'admin' })
 
 const { $api } = useApi()
 
@@ -67,155 +67,112 @@ function duration(run: ImportRun) {
 </script>
 
 <template>
-  <div class="py-12 px-6">
-    <div class="max-w-6xl mx-auto">
-      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">
-        Imports
-      </h1>
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-white mb-6">
+      Imports
+    </h1>
 
-      <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8">
-        <NuxtLink
-          to="/admin"
-          class="hover:text-white/60"
-        >Dashboard</NuxtLink>
-        <NuxtLink
-          to="/admin/users"
-          class="hover:text-white/60"
-        >Users</NuxtLink>
-        <NuxtLink
-          to="/admin/trilhas"
-          class="hover:text-white/60"
-        >Trilhas</NuxtLink>
-        <NuxtLink
-          to="/admin/modulos"
-          class="hover:text-white/60"
-        >Módulos</NuxtLink>
-        <NuxtLink
-          to="/admin/aulas"
-          class="hover:text-white/60"
-        >Aulas</NuxtLink>
-        <NuxtLink
-          to="/admin/imports"
-          class="text-white"
-        >Imports</NuxtLink>
-        <NuxtLink
-          to="/admin/entitlements"
-          class="hover:text-white/60"
-        >Entitlements</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-templates"
-          class="hover:text-white/60"
-        >Lab Templates</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-sessions"
-          class="hover:text-white/60"
-        >Lab Sessions</NuxtLink>
-      </nav>
+    <form
+      class="flex gap-3 mb-8"
+      @submit.prevent="triggerImport"
+    >
+      <UInput
+        v-model="gitSha"
+        placeholder="Git SHA do commit..."
+        size="sm"
+        class="max-w-xs font-mono"
+      />
+      <UButton
+        type="submit"
+        label="Importar"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        :loading="importing"
+      />
+      <UButton
+        label="Atualizar"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        @click="refresh()"
+      />
+    </form>
 
-      <USeparator class="mb-6" />
+    <p class="text-xs text-white/42 mb-4 tabular-nums">
+      {{ runs?.length || 0 }} imports registrados
+    </p>
 
-      <form
-        class="flex gap-3 mb-8"
-        @submit.prevent="triggerImport"
-      >
-        <UInput
-          v-model="gitSha"
-          placeholder="Git SHA do commit..."
-          size="sm"
-          class="max-w-xs font-mono"
-        />
-        <UButton
-          type="submit"
-          label="Importar"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          :loading="importing"
-        />
-        <UButton
-          label="Atualizar"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          @click="refresh()"
-        />
-      </form>
-
-      <p class="text-xs text-white/42 mb-4 tabular-nums">
-        {{ runs?.length || 0 }} imports registrados
-      </p>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                ID
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                SHA
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Status
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Duração
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Criado
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Ações
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="run in runs"
-              :key="run.id"
-              class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
-            >
-              <td class="p-3 text-neutral-500 font-mono text-xs">
-                {{ run.id }}
-              </td>
-              <td class="p-3 text-neutral-400 font-mono text-xs">
-                {{ run.git_sha?.slice(0, 8) || '-' }}
-              </td>
-              <td class="p-3">
-                <span
-                  class="text-[10.5px] font-bold tracking-widest uppercase"
-                  :class="statusColor[run.status] || 'text-white/45'"
-                >
-                  {{ run.status }}
-                </span>
-              </td>
-              <td class="p-3 text-neutral-500 tabular-nums text-xs">
-                {{ duration(run) }}
-              </td>
-              <td class="p-3 text-neutral-500 tabular-nums text-xs">
-                {{ formatDate(run.created_at) }}
-              </td>
-              <td class="p-3">
-                <UButton
-                  label="Detalhes"
-                  size="xs"
-                  color="neutral"
-                  variant="ghost"
-                  @click="viewDetail(run)"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p
-        v-if="!runs?.length"
-        class="text-sm text-white/42 mt-4"
-      >
-        Nenhum import realizado.
-      </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 border-[#27272a]">
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              ID
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              SHA
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Status
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Duração
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Criado
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Ações
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="run in runs"
+            :key="run.id"
+            class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
+          >
+            <td class="p-3 text-neutral-500 font-mono text-xs">
+              {{ run.id }}
+            </td>
+            <td class="p-3 text-neutral-400 font-mono text-xs">
+              {{ run.git_sha?.slice(0, 8) || '-' }}
+            </td>
+            <td class="p-3">
+              <span
+                class="text-[10.5px] font-bold tracking-widest uppercase"
+                :class="statusColor[run.status] || 'text-white/45'"
+              >
+                {{ run.status }}
+              </span>
+            </td>
+            <td class="p-3 text-neutral-500 tabular-nums text-xs">
+              {{ duration(run) }}
+            </td>
+            <td class="p-3 text-neutral-500 tabular-nums text-xs">
+              {{ formatDate(run.created_at) }}
+            </td>
+            <td class="p-3">
+              <UButton
+                label="Detalhes"
+                size="xs"
+                color="neutral"
+                variant="ghost"
+                @click="viewDetail(run)"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+
+    <p
+      v-if="!runs?.length"
+      class="text-sm text-white/42 mt-4"
+    >
+      Nenhum import realizado.
+    </p>
 
     <!-- Detail overlay -->
     <div

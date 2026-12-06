@@ -105,12 +105,12 @@ async function startLab() {
     } else if (data.session.status === 'running') {
       loading.value = false
       startTimer()
-      toast.add({ title: 'Maquina iniciada', color: 'success' })
+      toast.add({ title: 'Máquina iniciada', color: 'success' })
     }
   } catch (e: unknown) {
     loading.value = false
     const err = e as Record<string, Record<string, Record<string, string>>>
-    const msg = err?.data?.error?.message || 'Erro ao iniciar maquina'
+    const msg = err?.data?.error?.message || 'Erro ao iniciar máquina'
     toast.add({ title: msg, color: 'error' })
   }
 }
@@ -136,7 +136,7 @@ function startPolling() {
         session.value = data.session
         loading.value = false
         startTimer()
-        toast.add({ title: 'Maquina pronta', color: 'success' })
+        toast.add({ title: 'Máquina pronta', color: 'success' })
       }
     } catch { /* polling failure is retried automatically */ }
   }, 3000)
@@ -179,9 +179,9 @@ async function stopLab() {
     remainingSeconds.value = 0
     clearInterval(timerInterval!)
     timerInterval = null
-    toast.add({ title: 'Maquina encerrada', color: 'neutral' })
+    toast.add({ title: 'Máquina encerrada', color: 'neutral' })
   } catch {
-    toast.add({ title: 'Erro ao encerrar maquina', color: 'error' })
+    toast.add({ title: 'Erro ao encerrar máquina', color: 'error' })
   }
 }
 
@@ -249,10 +249,10 @@ onUnmounted(() => {
         </div>
         <div>
           <p class="text-sm font-bold text-white">
-            VPN nao configurada
+            VPN não configurada
           </p>
           <p class="text-xs text-white/35">
-            Configure sua VPN para acessar a maquina-alvo
+            Configure sua VPN para acessar a máquina-alvo
           </p>
         </div>
       </div>
@@ -285,7 +285,7 @@ onUnmounted(() => {
         </div>
         <div>
           <p class="text-sm font-bold text-white">
-            Maquina-alvo disponivel
+            Máquina-alvo disponível
           </p>
           <p class="text-xs text-white/35">
             Inicie o ambiente isolado para praticar
@@ -300,7 +300,7 @@ onUnmounted(() => {
           name="i-lucide-play"
           class="w-4 h-4"
         />
-        Iniciar Maquina
+        Iniciar Máquina
       </button>
     </div>
   </div>
@@ -426,10 +426,10 @@ onUnmounted(() => {
         </div>
         <div>
           <p class="text-sm font-bold text-white">
-            Maquina expirada
+            Máquina expirada
           </p>
           <p class="text-xs text-white/35">
-            O tempo da sessao acabou
+            O tempo da sessão acabou
           </p>
         </div>
       </div>

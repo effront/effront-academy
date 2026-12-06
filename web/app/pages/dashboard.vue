@@ -17,23 +17,34 @@ interface PathProgressData {
   lessons: Array<{ lesson_id: string, lesson_title: string, status: string, completed_at: string | null }>
 }
 
+const serverError = ref(false)
+
+function handleApiError(e: unknown): [] {
+  const err = e as { status?: number, statusCode?: number }
+  const status = err?.status || err?.statusCode || 0
+  if (status >= 500 || status === 0) {
+    serverError.value = true
+  }
+  return []
+}
+
 const { data: enrollments } = await useAsyncData('enrollments', () =>
-  $api<EnrollmentItem[]>('/v1/enrollments').catch(() => []),
+  $api<EnrollmentItem[]>('/v1/enrollments').catch(handleApiError),
 { default: () => [] }
 )
 
 const { data: allPaths } = await useAsyncData('all-paths', () =>
-  $api<Array<{ hashid: string, title: string, slug: string }>>('/v1/learning_paths').catch(() => []),
+  $api<Array<{ hashid: string, title: string, slug: string }>>('/v1/learning_paths').catch(handleApiError),
 { default: () => [] }
 )
 
 const { data: certificates } = await useAsyncData('certificates', () =>
-  $api<Array<{ id: string, code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates').catch(() => []),
+  $api<Array<{ id: string, code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates').catch(handleApiError),
 { default: () => [] }
 )
 
 const { data: xpEvents } = await useAsyncData('xp-events', () =>
-  $api<Array<{ id: string, event_type: string, points: number, created_at: string }>>('/v1/xp_events').catch(() => []),
+  $api<Array<{ id: string, event_type: string, points: number, created_at: string }>>('/v1/xp_events').catch(handleApiError),
 { default: () => [] }
 )
 
@@ -52,7 +63,7 @@ async function loadPathProgress() {
   if (!enrollments.value?.length) return
   const promises = enrollments.value.map(async (enrollment) => {
     try {
-      const data = await $api<PathProgressData>(`/v1/progress?learning_path_id=${enrollment.learning_path.hashid}`)
+      const data = await $api<PathProgressData>(`/v1/learning_paths/${enrollment.learning_path.slug}/progress`)
       const nextLesson = (data.lessons || []).find(l => l.status !== 'completed')
       pathProgressMap.value[enrollment.learning_path.hashid] = {
         total: data.total || 0,
@@ -60,7 +71,12 @@ async function loadPathProgress() {
         percentage: data.percentage || 0,
         nextLesson: nextLesson ? { id: nextLesson.lesson_id, title: nextLesson.lesson_title } : undefined
       }
-    } catch {
+    } catch (e: unknown) {
+      const err = e as { status?: number, statusCode?: number }
+      const status = err?.status || err?.statusCode || 0
+      if (status >= 500 || status === 0) {
+        serverError.value = true
+      }
       pathProgressMap.value[enrollment.learning_path.hashid] = { total: 0, completed: 0, percentage: 0 }
     }
   })
@@ -268,7 +284,7 @@ const stats = computed(() => [
                   :style="{ width: `${levelPercent}%` }"
                 />
               </div>
-              <p class="text-[10px] text-white/20 mt-1 tabular-nums">
+              <p class="text-[10px] text-white/40 mt-1 tabular-nums">
                 Faltam {{ xpToNext }} XP para o próximo nível
               </p>
             </div>
@@ -278,6 +294,20 @@ const stats = computed(() => [
     </div>
 
     <div class="max-w-6xl mx-auto px-6 py-8">
+      <!-- Server error banner -->
+      <div
+        v-if="serverError"
+        class="mb-6 p-4 rounded-lg border border-red-500/20 bg-red-500/5 flex items-center gap-3"
+      >
+        <UIcon
+          name="i-lucide-wifi-off"
+          class="w-5 h-5 text-red-400 shrink-0"
+        />
+        <p class="text-sm text-red-300">
+          Servidor indisponível, alguns dados podem estar incompletos
+        </p>
+      </div>
+
       <!-- Stats grid -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
         <div
@@ -432,7 +462,7 @@ const stats = computed(() => [
                         {{ pathProgressMap[enrollment.learning_path.hashid]?.percentage ?? 0 }}%
                       </span>
                     </div>
-                    <p class="text-[10px] text-white/20 tabular-nums">
+                    <p class="text-[10px] text-white/40 tabular-nums">
                       {{ pathProgressMap[enrollment.learning_path.hashid]?.completed ?? 0 }}/{{ pathProgressMap[enrollment.learning_path.hashid]?.total ?? 0 }} aulas
                     </p>
                   </template>
@@ -531,7 +561,7 @@ const stats = computed(() => [
                 name="i-lucide-lock"
                 class="w-6 h-6 text-white/10 mx-auto mb-2"
               />
-              <p class="text-[10px] text-white/20 leading-relaxed">
+              <p class="text-[10px] text-white/40 leading-relaxed">
                 Complete uma trilha para ganhar seu primeiro certificado.
               </p>
             </div>
@@ -562,7 +592,7 @@ const stats = computed(() => [
                   <p class="text-xs text-white/50 truncate">
                     {{ eventLabel(event.event_type) }}
                   </p>
-                  <p class="text-[10px] text-white/15">
+                  <p class="text-[10px] text-white/40">
                     {{ relativeTime(event.created_at) }}
                   </p>
                 </div>

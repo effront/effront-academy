@@ -3,4 +3,5 @@
 :queues:
   - [critical, 3]
   - [default, 2]
+  - [labs, 2]
   - [low, 1]

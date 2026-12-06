@@ -2,6 +2,8 @@
 const { $api } = useApi()
 const { user, isLoggedIn } = useAuth()
 
+const serverError = ref(false)
+
 interface RankEntry {
   id: string
   name: string
@@ -12,7 +14,14 @@ interface RankEntry {
 }
 
 const { data: ranking } = await useAsyncData('ranking', () =>
-  $api<RankEntry[]>('/v1/ranking').catch(() => []),
+  $api<RankEntry[]>('/v1/ranking').catch((e: unknown) => {
+    const err = e as { status?: number, statusCode?: number }
+    const status = err?.status || err?.statusCode || 0
+    if (status >= 500 || status === 0) {
+      serverError.value = true
+    }
+    return []
+  }),
 { default: () => [] }
 )
 
@@ -60,6 +69,20 @@ const medalColors: Record<number, { bg: string, text: string, border: string, ic
     </div>
 
     <div class="max-w-4xl mx-auto px-6 py-8">
+      <!-- Server error banner -->
+      <div
+        v-if="serverError"
+        class="mb-6 p-4 rounded-lg border border-red-500/20 bg-red-500/5 flex items-center gap-3"
+      >
+        <UIcon
+          name="i-lucide-wifi-off"
+          class="w-5 h-5 text-red-400 shrink-0"
+        />
+        <p class="text-sm text-red-300">
+          Servidor indisponível, tente novamente em instantes
+        </p>
+      </div>
+
       <!-- My position highlight -->
       <div
         v-if="myRank"
@@ -244,7 +267,7 @@ const medalColors: Record<number, { bg: string, text: string, border: string, ic
         <h3 class="text-lg font-bold text-white/40 mb-2">
           Ranking vazio
         </h3>
-        <p class="text-sm text-white/20">
+        <p class="text-sm text-white/40">
           Complete aulas para aparecer no ranking.
         </p>
       </div>

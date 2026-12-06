@@ -50,7 +50,7 @@ function segmentWidth(task: TaskProgress): string {
           class="w-4 h-4 text-emerald-400/60"
         />
         <span class="text-xs font-bold text-white/60">
-          {{ correctCount }}/{{ totalQuestions }} questoes respondidas
+          {{ correctCount }}/{{ totalQuestions }} questões respondidas
         </span>
       </div>
       <div class="flex items-center gap-2">

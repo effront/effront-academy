@@ -86,7 +86,7 @@ async function submitEmail() {
   emailMsg.value = ''
   emailError.value = ''
   if (!emailForm.value.trim()) {
-    emailError.value = 'Email nao pode ser vazio.'
+    emailError.value = 'Email não pode ser vazio.'
     return
   }
   try {
@@ -136,8 +136,8 @@ async function togglePref(key: string, value: unknown) {
 
 // VM Region
 const vmRegions = [
-  { value: 'sa-east-1', label: 'America do Sul (Sao Paulo)' },
-  { value: 'us-east-1', label: 'America do Norte (Virginia)' },
+  { value: 'sa-east-1', label: 'América do Sul (São Paulo)' },
+  { value: 'us-east-1', label: 'América do Norte (Virginia)' },
   { value: 'eu-central-1', label: 'Europa (Frankfurt)' }
 ]
 
@@ -154,11 +154,11 @@ async function redeemVoucher() {
   voucherMsg.value = ''
   voucherError.value = ''
   if (!voucherCode.value.trim()) {
-    voucherError.value = 'Insira um codigo.'
+    voucherError.value = 'Insira um código.'
     return
   }
   // TODO: backend endpoint for vouchers
-  voucherError.value = 'Sistema de vouchers em implementacao.'
+  voucherError.value = 'Sistema de vouchers em implementação.'
 }
 </script>
 
@@ -169,9 +169,38 @@ async function redeemVoucher() {
         Gerenciar conta
       </h1>
 
+      <!-- Mobile tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-4 mb-6 lg:hidden scrollbar-none">
+        <button
+          v-for="s in sections"
+          :key="s.key"
+          class="flex items-center gap-2 shrink-0 px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap"
+          :class="activeSection === s.key
+            ? 'bg-white/[0.08] text-white'
+            : 'text-white/40 hover:text-white/60 bg-white/[0.03]'"
+          @click="activeSection = s.key"
+        >
+          <UIcon
+            :name="s.icon"
+            class="w-3.5 h-3.5 shrink-0"
+          />
+          {{ s.label }}
+        </button>
+        <button
+          class="flex items-center gap-2 shrink-0 px-3 py-2 rounded-lg text-xs font-bold text-white/30 hover:text-white/50 bg-white/[0.03] transition-all whitespace-nowrap"
+          @click="logout"
+        >
+          <UIcon
+            name="i-lucide-log-out"
+            class="w-3.5 h-3.5 shrink-0"
+          />
+          Sair
+        </button>
+      </div>
+
       <div class="flex gap-8">
-        <!-- Side nav -->
-        <nav class="w-56 shrink-0">
+        <!-- Side nav (desktop only) -->
+        <nav class="hidden lg:block w-56 shrink-0">
           <div class="sticky top-20 flex flex-col gap-0.5">
             <button
               v-for="s in sections"
@@ -292,7 +321,7 @@ async function redeemVoucher() {
                       :to="`/u/${user.username}`"
                       class="text-xs font-medium text-white/40 hover:text-white/70 border border-white/[0.08] hover:border-white/[0.1] rounded-lg px-3 py-1.5 transition-colors"
                     >
-                      Ver perfil publico
+                      Ver perfil público
                     </NuxtLink>
                   </div>
                   <p
@@ -374,11 +403,11 @@ async function redeemVoucher() {
                 Mudar senha
               </p>
               <p class="text-xs text-white/30 mb-4">
-                Enviaremos um link de redefinicao para seu email.
+                Enviaremos um link de redefinição para seu email.
               </p>
               <div class="flex items-center gap-3">
                 <UButton
-                  label="Enviar link de redefinicao"
+                  label="Enviar link de redefinição"
                   color="neutral"
                   variant="outline"
                   size="sm"
@@ -432,7 +461,7 @@ async function redeemVoucher() {
 
             <div class="p-6 ef-card ef-card-line mb-6">
               <p class="text-sm font-bold text-white mb-4">
-                Aparencia
+                Aparência
               </p>
               <div class="flex items-center justify-between p-3 border border-white/[0.08] rounded-lg">
                 <div>
@@ -468,7 +497,7 @@ async function redeemVoucher() {
 
             <div class="p-6 ef-card ef-card-line mb-6">
               <p class="text-sm font-bold text-white mb-4">
-                Notificacoes
+                Notificações
               </p>
               <div class="flex flex-col gap-3">
                 <div class="flex items-center justify-between p-3 border border-white/[0.08] rounded-lg">
@@ -589,7 +618,7 @@ async function redeemVoucher() {
                     Max
                   </p>
                   <p class="text-xs text-white/30 mb-3">
-                    Tudo do Premium + mentoria, certificados avancados e prioridade em labs.
+                    Tudo do Premium + mentoria, certificados avançados e prioridade em labs.
                   </p>
                   <button
                     disabled
@@ -603,10 +632,10 @@ async function redeemVoucher() {
 
             <div class="p-6 ef-card ef-card-line mb-6">
               <p class="text-sm font-bold text-white mb-2">
-                Historico de cobranca
+                Histórico de cobrança
               </p>
               <p class="text-xs text-white/30">
-                Nenhuma cobranca registrada.
+                Nenhuma cobrança registrada.
               </p>
             </div>
 
@@ -623,7 +652,7 @@ async function redeemVoucher() {
               >
                 <UInput
                   v-model="voucherCode"
-                  placeholder="Codigo do voucher"
+                  placeholder="Código do voucher"
                   size="sm"
                   class="flex-1"
                 />
@@ -669,7 +698,7 @@ async function redeemVoucher() {
                   class="w-8 h-8 text-white/15"
                 />
                 <p class="text-sm text-white/30">
-                  Voce nao faz parte de nenhum time.
+                  Você não faz parte de nenhum time.
                 </p>
                 <button
                   disabled
@@ -709,7 +738,7 @@ async function redeemVoucher() {
                   class="w-8 h-8 text-white/15"
                 />
                 <p class="text-sm text-white/30">
-                  Voce ainda nao criou nenhuma room.
+                  Você ainda não criou nenhuma room.
                 </p>
                 <button
                   disabled
@@ -728,7 +757,7 @@ async function redeemVoucher() {
                 <div class="flex items-start gap-3">
                   <span class="text-xs font-mono text-white/20 mt-0.5 w-4 shrink-0">1.</span>
                   <p class="text-sm text-white/40">
-                    Defina o cenario, objetivo e dificuldade da room.
+                    Defina o cenário, objetivo e dificuldade da room.
                   </p>
                 </div>
                 <div class="flex items-start gap-3">
@@ -740,13 +769,13 @@ async function redeemVoucher() {
                 <div class="flex items-start gap-3">
                   <span class="text-xs font-mono text-white/20 mt-0.5 w-4 shrink-0">3.</span>
                   <p class="text-sm text-white/40">
-                    Adicione perguntas, hints e flags de validacao.
+                    Adicione perguntas, hints e flags de validação.
                   </p>
                 </div>
                 <div class="flex items-start gap-3">
                   <span class="text-xs font-mono text-white/20 mt-0.5 w-4 shrink-0">4.</span>
                   <p class="text-sm text-white/40">
-                    Publique e acompanhe metricas de completude.
+                    Publique e acompanhe métricas de completude.
                   </p>
                 </div>
               </div>
@@ -756,7 +785,7 @@ async function redeemVoucher() {
           <!-- VMs e VPN -->
           <div v-if="activeSection === 'vm-vpn'">
             <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-6">
-              Maquinas virtuais e VPN
+              Máquinas virtuais e VPN
             </p>
 
             <div class="p-6 ef-card ef-card-line mb-6">
@@ -800,7 +829,7 @@ async function redeemVoucher() {
 
             <div class="p-6 ef-card ef-card-line mb-6">
               <p class="text-sm font-bold text-white mb-2">
-                Persistencia
+                Persistência
               </p>
               <p class="text-xs text-white/30 mb-3">
                 Salve seu progresso e retome de onde parou, aplica-se à próxima sessão.
@@ -820,21 +849,21 @@ async function redeemVoucher() {
                   class="text-xs"
                   :class="user?.vm_persistence ? 'text-white/60' : 'text-white/30'"
                 >
-                  {{ user?.vm_persistence ? 'Persistencia ativada' : 'Persistencia desativada' }}
+                  {{ user?.vm_persistence ? 'Persistência ativada' : 'Persistência desativada' }}
                 </span>
               </div>
               <p
                 v-if="user?.vm_persistence"
                 class="text-xs text-white/20 mt-2"
               >
-                Updates podem ser limitados com a persistencia ativada.
+                Updates podem ser limitados com a persistência ativada.
               </p>
             </div>
 
             <div class="p-6 ef-card ef-card-line mb-6">
               <div class="flex items-center justify-between mb-3">
                 <p class="text-sm font-bold text-white">
-                  Maquinas em execucao
+                  Máquinas em execução
                 </p>
                 <span class="text-xs text-white/30 font-mono">0 / 5</span>
               </div>
@@ -845,7 +874,7 @@ async function redeemVoucher() {
 
             <div class="p-6 ef-card ef-card-line">
               <p class="text-sm font-bold text-white mb-4">
-                Configuracao VPN
+                Configuração VPN
               </p>
               <p class="text-xs text-white/30 mb-4">
                 Conecte sua VPN para acessar os laboratórios.

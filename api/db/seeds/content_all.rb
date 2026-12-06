@@ -119,7 +119,7 @@ Lesson.find_each do |lesson|
   end
 
   raw = File.read(full_path, encoding: "utf-8")
-  checksum = Digest::MD5.hexdigest(raw)
+  checksum = Digest::SHA256.hexdigest(raw)
 
   existing = lesson.lesson_versions.find_by(checksum: checksum)
   if existing

@@ -241,7 +241,7 @@ const osTabs = [
           <!-- OS Instructions -->
           <div>
             <h3 class="text-sm font-bold text-white/50 mb-4">
-              Instrucoes de instalacao
+              Instruções de instalação
             </h3>
 
             <!-- OS tabs -->

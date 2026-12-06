@@ -42,11 +42,11 @@ class S3UploadService
 
   def validate!(file)
     unless ALLOWED_IMAGE_TYPES.include?(file.content_type)
-      raise ArgumentError, "Tipo de arquivo nao permitido. Permitidos: #{ALLOWED_IMAGE_TYPES.join(', ')}"
+      raise ArgumentError, "Tipo de arquivo não permitido. Permitidos: #{ALLOWED_IMAGE_TYPES.join(', ')}"
     end
 
     return unless file.size > MAX_SIZE_BYTES
 
-    raise ArgumentError, "Arquivo muito grande. Maximo: #{MAX_SIZE_MB}MB"
+    raise ArgumentError, "Arquivo muito grande. Máximo: #{MAX_SIZE_MB}MB"
   end
 end

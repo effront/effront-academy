@@ -63,7 +63,7 @@ module Api
 
         unless session.running?
           return render json: {
-            error: { code: "NOT_RUNNING", message: "Sessao nao esta ativa" }
+            error: { code: "NOT_RUNNING", message: "Sessão não está ativa" }
           }, status: :unprocessable_content
         end
 
@@ -76,7 +76,7 @@ module Api
 
         unless session.provisioning? || session.running?
           return render json: {
-            error: { code: "NOT_ACTIVE", message: "Sessao ja foi encerrada" }
+            error: { code: "NOT_ACTIVE", message: "Sessão já foi encerrada" }
           }, status: :unprocessable_content
         end
 
@@ -210,7 +210,7 @@ module Api
 
       def session_limit_message
         limit = max_sessions
-        "Limite de #{limit} lab(s) simultaneo(s) atingido. Encerre um lab ativo antes de iniciar outro."
+        "Limite de #{limit} lab(s) simultâneo(s) atingido. Encerre um lab ativo antes de iniciar outro."
       end
 
       def resolve_lesson_id

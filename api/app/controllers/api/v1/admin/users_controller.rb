@@ -20,7 +20,7 @@ module Api
           allowed = params.expect(user: %i[name role])
 
           if allowed[:role].present? && !User.roles.key?(allowed[:role])
-            return render json: { error: "Role invalido" }, status: :unprocessable_entity
+            return render json: { error: "Role inválido" }, status: :unprocessable_entity
           end
 
           user.update!(allowed.to_h.compact_blank)

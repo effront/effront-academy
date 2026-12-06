@@ -6,7 +6,7 @@ const tools = [
     slug: 'ohmz',
     name: 'OhmZ',
     tagline: 'Network scanner de alta performance',
-    description: 'Scanner de rede assincrono e stateless escrito em Zig puro. Suporta TCP SYN, TCP Connect, UDP e service detection. Binario estatico, zero dependencias.',
+    description: 'Scanner de rede assíncrono e stateless escrito em Zig puro. Suporta TCP SYN, TCP Connect, UDP e service detection. Binário estático, zero dependências.',
     logo: '/logos/ohmz.png',
     tags: ['Zig 0.14', 'Linux / Windows / macOS', 'AGPL-3.0'],
     repo: 'https://github.com/effront/OhmZ',

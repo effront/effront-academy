@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth', 'admin'] })
+definePageMeta({ middleware: ['auth', 'admin'], layout: 'admin' })
 
 const { $api } = useApi()
 const toast = useToast()
@@ -122,195 +122,152 @@ async function doRevoke() {
 </script>
 
 <template>
-  <div class="py-12 px-6">
-    <div class="max-w-6xl mx-auto">
-      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">
-        Entitlements
-      </h1>
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-white mb-6">
+      Entitlements
+    </h1>
 
-      <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8 flex-wrap">
-        <NuxtLink
-          to="/admin"
-          class="hover:text-white/60"
-        >Dashboard</NuxtLink>
-        <NuxtLink
-          to="/admin/users"
-          class="hover:text-white/60"
-        >Users</NuxtLink>
-        <NuxtLink
-          to="/admin/trilhas"
-          class="hover:text-white/60"
-        >Trilhas</NuxtLink>
-        <NuxtLink
-          to="/admin/modulos"
-          class="hover:text-white/60"
-        >Modulos</NuxtLink>
-        <NuxtLink
-          to="/admin/aulas"
-          class="hover:text-white/60"
-        >Aulas</NuxtLink>
-        <NuxtLink
-          to="/admin/imports"
-          class="hover:text-white/60"
-        >Imports</NuxtLink>
-        <NuxtLink
-          to="/admin/entitlements"
-          class="text-white"
-        >Entitlements</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-templates"
-          class="hover:text-white/60"
-        >Lab Templates</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-sessions"
-          class="hover:text-white/60"
-        >Lab Sessions</NuxtLink>
-      </nav>
-
-      <USeparator class="mb-6" />
-
-      <div class="flex items-center justify-between mb-6 gap-4 flex-wrap">
-        <div class="flex items-center gap-3">
-          <p class="text-xs text-white/42 tabular-nums">
-            {{ filtered.length }} entitlements
-          </p>
-          <select
-            v-model="tierFilter"
-            class="bg-white/[0.03] border border-[#27272a] rounded-md px-2 py-1 text-xs text-white focus:outline-none"
-          >
-            <option value="">
-              Todos os tiers
-            </option>
-            <option value="free">
-              Free
-            </option>
-            <option value="essential">
-              Essential
-            </option>
-            <option value="complete">
-              Complete
-            </option>
-          </select>
-          <select
-            v-model="statusFilter"
-            class="bg-white/[0.03] border border-[#27272a] rounded-md px-2 py-1 text-xs text-white focus:outline-none"
-          >
-            <option value="">
-              Todos
-            </option>
-            <option value="active">
-              Ativos
-            </option>
-            <option value="expired">
-              Expirados
-            </option>
-          </select>
-        </div>
-        <UButton
-          label="Conceder Plano"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          @click="openCreate"
-        />
+    <div class="flex items-center justify-between mb-6 gap-4 flex-wrap">
+      <div class="flex items-center gap-3">
+        <p class="text-xs text-white/42 tabular-nums">
+          {{ filtered.length }} entitlements
+        </p>
+        <select
+          v-model="tierFilter"
+          class="bg-white/[0.03] border border-[#27272a] rounded-md px-2 py-1 text-xs text-white focus:outline-none"
+        >
+          <option value="">
+            Todos os tiers
+          </option>
+          <option value="free">
+            Free
+          </option>
+          <option value="essential">
+            Essential
+          </option>
+          <option value="complete">
+            Complete
+          </option>
+        </select>
+        <select
+          v-model="statusFilter"
+          class="bg-white/[0.03] border border-[#27272a] rounded-md px-2 py-1 text-xs text-white focus:outline-none"
+        >
+          <option value="">
+            Todos
+          </option>
+          <option value="active">
+            Ativos
+          </option>
+          <option value="expired">
+            Expirados
+          </option>
+        </select>
       </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Usuario
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Tier
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Início
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Expira
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Fonte
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Status
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Acoes
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="e in filtered"
-              :key="e.id"
-              class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
-            >
-              <td class="p-3">
-                <p class="text-white font-medium text-sm">
-                  {{ e.user.name }}
-                </p>
-                <p class="text-neutral-500 text-xs font-mono">
-                  {{ e.user.email }}
-                </p>
-              </td>
-              <td class="p-3">
-                <span
-                  class="text-[10.5px] font-bold tracking-widest uppercase"
-                  :class="tierColor[e.tier] || 'text-white/45'"
-                >
-                  {{ e.tier }}
-                </span>
-              </td>
-              <td class="p-3 text-neutral-400 text-xs tabular-nums">
-                {{ e.starts_at ? new Date(e.starts_at).toLocaleDateString('pt-BR') : '-' }}
-              </td>
-              <td class="p-3 text-neutral-400 text-xs tabular-nums">
-                {{ e.expires_at ? new Date(e.expires_at).toLocaleDateString('pt-BR') : 'Vitalicio' }}
-              </td>
-              <td class="p-3 text-neutral-500 text-xs">
-                {{ e.source || '-' }}
-              </td>
-              <td class="p-3">
-                <span
-                  class="text-[10.5px] font-bold tracking-widest uppercase"
-                  :class="e.active ? 'text-green-400' : 'text-red-400'"
-                >
-                  {{ e.active ? 'Ativo' : 'Expirado' }}
-                </span>
-              </td>
-              <td class="p-3">
-                <div class="flex gap-2">
-                  <UButton
-                    label="Editar"
-                    size="xs"
-                    color="neutral"
-                    variant="ghost"
-                    @click="openEdit(e)"
-                  />
-                  <UButton
-                    label="Revogar"
-                    size="xs"
-                    color="error"
-                    variant="ghost"
-                    @click="confirmRevoke = e"
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p
-        v-if="!filtered.length"
-        class="text-sm text-white/42 mt-4"
-      >
-        Nenhum entitlement encontrado.
-      </p>
+      <UButton
+        label="Conceder Plano"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        @click="openCreate"
+      />
     </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 border-[#27272a]">
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Usuário
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Tier
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Início
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Expira
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Fonte
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Status
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Ações
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="e in filtered"
+            :key="e.id"
+            class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
+          >
+            <td class="p-3">
+              <p class="text-white font-medium text-sm">
+                {{ e.user.name }}
+              </p>
+              <p class="text-neutral-500 text-xs font-mono">
+                {{ e.user.email }}
+              </p>
+            </td>
+            <td class="p-3">
+              <span
+                class="text-[10.5px] font-bold tracking-widest uppercase"
+                :class="tierColor[e.tier] || 'text-white/45'"
+              >
+                {{ e.tier }}
+              </span>
+            </td>
+            <td class="p-3 text-neutral-400 text-xs tabular-nums">
+              {{ e.starts_at ? new Date(e.starts_at).toLocaleDateString('pt-BR') : '-' }}
+            </td>
+            <td class="p-3 text-neutral-400 text-xs tabular-nums">
+              {{ e.expires_at ? new Date(e.expires_at).toLocaleDateString('pt-BR') : 'Vitalício' }}
+            </td>
+            <td class="p-3 text-neutral-500 text-xs">
+              {{ e.source || '-' }}
+            </td>
+            <td class="p-3">
+              <span
+                class="text-[10.5px] font-bold tracking-widest uppercase"
+                :class="e.active ? 'text-green-400' : 'text-red-400'"
+              >
+                {{ e.active ? 'Ativo' : 'Expirado' }}
+              </span>
+            </td>
+            <td class="p-3">
+              <div class="flex gap-2">
+                <UButton
+                  label="Editar"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="openEdit(e)"
+                />
+                <UButton
+                  label="Revogar"
+                  size="xs"
+                  color="error"
+                  variant="ghost"
+                  @click="confirmRevoke = e"
+                />
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p
+      v-if="!filtered.length"
+      class="text-sm text-white/42 mt-4"
+    >
+      Nenhum entitlement encontrado.
+    </p>
 
     <!-- Create / Edit overlay -->
     <div
@@ -328,7 +285,7 @@ async function doRevoke() {
           @submit.prevent="save"
         >
           <div>
-            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Email do usuario</label>
+            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Email do usuário</label>
             <UInput
               v-model="form.user_email"
               placeholder="email@exemplo.com"
@@ -365,7 +322,7 @@ async function doRevoke() {
               />
             </div>
             <div>
-              <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Expira (vazio = vitalicio)</label>
+              <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Expira (vazio = vitalício)</label>
               <UInput
                 v-model="form.expires_at"
                 type="date"

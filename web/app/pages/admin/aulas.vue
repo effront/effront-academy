@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth', 'admin'] })
+definePageMeta({ middleware: ['auth', 'admin'], layout: 'admin' })
 
 const { $api } = useApi()
 const { sanitize } = useSanitize()
@@ -86,7 +86,7 @@ const TASKS_TEMPLATE = JSON.stringify([
       },
       {
         id: 'q2',
-        text: 'Instrucao sem resposta',
+        text: 'Instrução sem resposta',
         type: 'no_answer',
         answer_hash: null
       }
@@ -176,7 +176,7 @@ function validateTasksJson(): boolean {
     }
     return true
   } catch (e) {
-    tasksJsonError.value = `JSON invalido: ${(e as Error).message}`
+    tasksJsonError.value = `JSON inválido: ${(e as Error).message}`
     return false
   }
 }
@@ -252,164 +252,121 @@ async function doDelete() {
 </script>
 
 <template>
-  <div class="py-12 px-6">
-    <div class="max-w-6xl mx-auto">
-      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">
-        Aulas
-      </h1>
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-white mb-6">
+      Aulas
+    </h1>
 
-      <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8">
-        <NuxtLink
-          to="/admin"
-          class="hover:text-white/60"
-        >Dashboard</NuxtLink>
-        <NuxtLink
-          to="/admin/users"
-          class="hover:text-white/60"
-        >Users</NuxtLink>
-        <NuxtLink
-          to="/admin/trilhas"
-          class="hover:text-white/60"
-        >Trilhas</NuxtLink>
-        <NuxtLink
-          to="/admin/modulos"
-          class="hover:text-white/60"
-        >Módulos</NuxtLink>
-        <NuxtLink
-          to="/admin/aulas"
-          class="text-white"
-        >Aulas</NuxtLink>
-        <NuxtLink
-          to="/admin/imports"
-          class="hover:text-white/60"
-        >Imports</NuxtLink>
-        <NuxtLink
-          to="/admin/entitlements"
-          class="hover:text-white/60"
-        >Entitlements</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-templates"
-          class="hover:text-white/60"
-        >Lab Templates</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-sessions"
-          class="hover:text-white/60"
-        >Lab Sessions</NuxtLink>
-      </nav>
-
-      <USeparator class="mb-6" />
-
-      <div class="flex items-center justify-between mb-6">
-        <p class="text-xs text-white/42 tabular-nums">
-          {{ lessons?.length || 0 }} aulas cadastradas
-        </p>
-        <UButton
-          label="Nova aula"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          @click="openCreate"
-        />
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Título
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Slug
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Status
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Acesso
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Duração
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                XP
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Ações
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="l in lessons"
-              :key="l.hashid"
-              class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
-            >
-              <td class="p-3 text-white font-medium">
-                {{ l.title }}
-              </td>
-              <td class="p-3 text-neutral-500 font-mono text-xs">
-                {{ l.slug }}
-              </td>
-              <td class="p-3">
-                <span
-                  class="text-[10.5px] font-bold tracking-widest uppercase"
-                  :class="statusColor[l.status] || 'text-white/45'"
-                >
-                  {{ l.status }}
-                </span>
-              </td>
-              <td class="p-3">
-                <span
-                  class="text-[10.5px] font-bold tracking-widest uppercase"
-                  :class="accessColor[l.access_level] || 'text-white/45'"
-                >
-                  {{ l.access_level }}
-                </span>
-              </td>
-              <td class="p-3 text-neutral-400 tabular-nums">
-                {{ l.duration_minutes ? `${l.duration_minutes}min` : '-' }}
-              </td>
-              <td class="p-3 text-neutral-400 tabular-nums">
-                {{ l.xp || '-' }}
-              </td>
-              <td class="p-3">
-                <div class="flex gap-2">
-                  <UButton
-                    label="Ver"
-                    size="xs"
-                    color="neutral"
-                    variant="ghost"
-                    @click="viewContent(l)"
-                  />
-                  <UButton
-                    label="Editar"
-                    size="xs"
-                    color="neutral"
-                    variant="ghost"
-                    @click="openEdit(l)"
-                  />
-                  <UButton
-                    label="Excluir"
-                    size="xs"
-                    color="error"
-                    variant="ghost"
-                    @click="confirmDelete = l"
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p
-        v-if="!lessons?.length"
-        class="text-sm text-white/42 mt-4"
-      >
-        Nenhuma aula cadastrada.
+    <div class="flex items-center justify-between mb-6">
+      <p class="text-xs text-white/42 tabular-nums">
+        {{ lessons?.length || 0 }} aulas cadastradas
       </p>
+      <UButton
+        label="Nova aula"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        @click="openCreate"
+      />
     </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 border-[#27272a]">
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Título
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Slug
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Status
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Acesso
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Duração
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              XP
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Ações
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="l in lessons"
+            :key="l.hashid"
+            class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
+          >
+            <td class="p-3 text-white font-medium">
+              {{ l.title }}
+            </td>
+            <td class="p-3 text-neutral-500 font-mono text-xs">
+              {{ l.slug }}
+            </td>
+            <td class="p-3">
+              <span
+                class="text-[10.5px] font-bold tracking-widest uppercase"
+                :class="statusColor[l.status] || 'text-white/45'"
+              >
+                {{ l.status }}
+              </span>
+            </td>
+            <td class="p-3">
+              <span
+                class="text-[10.5px] font-bold tracking-widest uppercase"
+                :class="accessColor[l.access_level] || 'text-white/45'"
+              >
+                {{ l.access_level }}
+              </span>
+            </td>
+            <td class="p-3 text-neutral-400 tabular-nums">
+              {{ l.duration_minutes ? `${l.duration_minutes}min` : '-' }}
+            </td>
+            <td class="p-3 text-neutral-400 tabular-nums">
+              {{ l.xp || '-' }}
+            </td>
+            <td class="p-3">
+              <div class="flex gap-2">
+                <UButton
+                  label="Ver"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="viewContent(l)"
+                />
+                <UButton
+                  label="Editar"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="openEdit(l)"
+                />
+                <UButton
+                  label="Excluir"
+                  size="xs"
+                  color="error"
+                  variant="ghost"
+                  @click="confirmDelete = l"
+                />
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p
+      v-if="!lessons?.length"
+      class="text-sm text-white/42 mt-4"
+    >
+      Nenhuma aula cadastrada.
+    </p>
 
     <!-- Create / Edit overlay -->
     <div
@@ -445,7 +402,7 @@ async function doDelete() {
             />
           </div>
           <div v-if="!editing">
-            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Modulo</label>
+            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Módulo</label>
             <select
               v-model="form.course_module_id"
               class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
@@ -558,7 +515,7 @@ async function doDelete() {
               >ativo</span>
             </div>
             <p class="text-xs text-white/30">
-              Ativa verificacao de tasks inline no estilo TryHackMe. Requer ao menos uma versao publicada da aula.
+              Ativa verificação de tasks inline no estilo TryHackMe. Requer ao menos uma versão publicada da aula.
             </p>
 
             <div

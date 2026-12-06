@@ -17,6 +17,11 @@ class LabCleanupJob < ApplicationJob
       Rails.logger.error "[LabCleanup] Failed to mark stale session #{session.id}: #{e.message}"
     end
   ensure
-    self.class.set(wait: 5.minutes).perform_later
+    begin
+      self.class.set(wait: 5.minutes).perform_later
+    rescue StandardError => e
+      Rails.logger.error "[LabCleanup] Requeue failed: #{e.class} - #{e.message}. " \
+                         "Run LabCleanupJob.perform_later manually to restart the cleanup loop."
+    end
   end
 end

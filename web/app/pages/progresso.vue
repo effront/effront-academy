@@ -70,7 +70,7 @@ async function loadProgress() {
           completed: number
           percentage: number
           lessons: Array<{ lesson_id: string, lesson_title: string, status: string, completed_at: string | null }>
-        }>(`/v1/progress?learning_path_id=${enrollment.learning_path.hashid}`)
+        }>(`/v1/learning_paths/${enrollment.learning_path.slug}/progress`)
 
         result.push({
           enrollment,

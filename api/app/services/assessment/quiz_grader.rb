@@ -38,11 +38,9 @@ module Assessment
     private
 
     def grant_xp(user, attempt)
-      XpEvent.create!(
-        user: user,
-        event_type: :quiz_pass,
-        points: 50,
-        source: attempt
+      XpGrantJob.perform_later(
+        user.id, :quiz_pass, 50,
+        source_type: "QuizAttempt", source_id: attempt.id
       )
     end
 

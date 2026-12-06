@@ -4,7 +4,7 @@ class User < ApplicationRecord
   include Hashable
 
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable, :confirmable,
+         :recoverable, :rememberable, :validatable, :confirmable, :lockable,
          :argon2, argon2_options: { t_cost: 3, m_cost: 16, p_cost: 2 }
 
   enum :role, { student: 0, editor: 1, admin: 2 }
