@@ -48,7 +48,7 @@ function formatDate(iso: string) {
 <template>
   <div>
     <h1 class="text-2xl font-bold tracking-tight text-white mb-6">
-      Usuarios
+      Usuários
     </h1>
 
     <form
@@ -58,7 +58,7 @@ function formatDate(iso: string) {
       <UInput
         v-model="search"
         placeholder="Buscar por email..."
-        aria-label="Buscar usuario por email"
+        aria-label="Buscar usuário por email"
         size="sm"
         class="max-w-xs"
       />
@@ -117,7 +117,7 @@ function formatDate(iso: string) {
                 :class="u.confirmed ? 'text-green-400' : 'text-red-400'"
                 class="text-[10.5px] font-bold tracking-widest uppercase"
               >
-                {{ u.confirmed ? 'Sim' : 'Nao' }}
+                {{ u.confirmed ? 'Sim' : 'Não' }}
               </span>
             </td>
             <td class="p-3 text-neutral-500 tabular-nums">
@@ -132,16 +132,16 @@ function formatDate(iso: string) {
       v-if="!paginatedUsers.length"
       class="text-sm text-white/42 mt-4"
     >
-      Nenhum usuario encontrado.
+      Nenhum usuário encontrado.
     </p>
 
-    <!-- Paginacao -->
+    <!-- Paginação -->
     <div
       v-if="totalPages > 1"
       class="flex items-center justify-between mt-6"
     >
       <p class="text-xs text-white/42 tabular-nums">
-        Pagina {{ page }} de {{ totalPages }} ({{ users?.length || 0 }} usuarios)
+        Página {{ page }} de {{ totalPages }} ({{ users?.length || 0 }} usuários)
       </p>
       <div class="flex gap-2">
         <UButton
@@ -153,7 +153,7 @@ function formatDate(iso: string) {
           @click="page--"
         />
         <UButton
-          label="Proxima"
+          label="Próxima"
           color="neutral"
           variant="ghost"
           size="xs"

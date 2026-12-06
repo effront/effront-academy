@@ -86,7 +86,7 @@ const TASKS_TEMPLATE = JSON.stringify([
       },
       {
         id: 'q2',
-        text: 'Instrucao sem resposta',
+        text: 'Instrução sem resposta',
         type: 'no_answer',
         answer_hash: null
       }
@@ -176,7 +176,7 @@ function validateTasksJson(): boolean {
     }
     return true
   } catch (e) {
-    tasksJsonError.value = `JSON invalido: ${(e as Error).message}`
+    tasksJsonError.value = `JSON inválido: ${(e as Error).message}`
     return false
   }
 }
@@ -402,7 +402,7 @@ async function doDelete() {
             />
           </div>
           <div v-if="!editing">
-            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Modulo</label>
+            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Módulo</label>
             <select
               v-model="form.course_module_id"
               class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
@@ -515,7 +515,7 @@ async function doDelete() {
               >ativo</span>
             </div>
             <p class="text-xs text-white/30">
-              Ativa verificacao de tasks inline no estilo TryHackMe. Requer ao menos uma versao publicada da aula.
+              Ativa verificação de tasks inline no estilo TryHackMe. Requer ao menos uma versão publicada da aula.
             </p>
 
             <div

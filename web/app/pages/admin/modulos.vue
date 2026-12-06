@@ -95,7 +95,7 @@ async function doDelete() {
 <template>
   <div>
     <h1 class="text-2xl font-bold tracking-tight text-white mb-6">
-      Modulos
+      Módulos
     </h1>
 
     <div class="flex items-center justify-between mb-6">
@@ -177,7 +177,7 @@ async function doDelete() {
       v-if="!modules?.length"
       class="text-sm text-white/42 mt-4"
     >
-      Nenhum modulo cadastrado.
+      Nenhum módulo cadastrado.
     </p>
 
     <!-- Create / Edit overlay -->

@@ -2,7 +2,7 @@
 definePageMeta({ middleware: 'auth' })
 
 const coreFeatures = [
-  'Perfis multiplos com switch em um clique',
+  'Perfis múltiplos com switch em um clique',
   'WireGuard (wg-quick) + OpenVPN (daemon)',
   'Status real-time RX/TX de /proc/net/dev',
   'Config store: SQLite + AES-256-GCM',
@@ -13,8 +13,8 @@ const coreFeatures = [
 ]
 
 const securityFeatures = [
-  { name: 'Kill Switch', desc: 'iptables OUTPUT chain bloqueando trafego fora do tunnel' },
-  { name: 'Lockdown Mode', desc: 'Firewall persistente bloqueando TODO trafego non-VPN' },
+  { name: 'Kill Switch', desc: 'iptables OUTPUT chain bloqueando tráfego fora do tunnel' },
+  { name: 'Lockdown Mode', desc: 'Firewall persistente bloqueando TODO tráfego non-VPN' },
   { name: 'DNS Protection', desc: 'iptables DNAT forçando DNS pelo tunnel' },
   { name: 'Content Blockers', desc: 'Ads, trackers, malware via AdGuard DNS' },
   { name: 'PresharedKey', desc: 'PSK quantum-resistant por perfil (WireGuard)' },
@@ -33,7 +33,7 @@ const sshFeatures = [
   'Local, remote e dynamic (SOCKS) port forwarding',
   'Tunnel profiles salvos (ex: "DBeaver:15432")',
   'Auto-start vinculado a perfis VPN',
-  'Auto-reconnect que sobrevive mudanca de rede'
+  'Auto-reconnect que sobrevive mudança de rede'
 ]
 
 const version = 'v3.2.6'
@@ -254,7 +254,7 @@ const downloads = [
       <!-- Security -->
       <div class="p-6 ef-card ef-card-line mb-6">
         <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
-          Seguranca
+          Segurança
         </p>
         <div class="flex flex-col gap-2">
           <div

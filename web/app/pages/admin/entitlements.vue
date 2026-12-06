@@ -178,7 +178,7 @@ async function doRevoke() {
         <thead>
           <tr class="border-b-2 border-[#27272a]">
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-              Usuario
+              Usuário
             </th>
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
               Tier
@@ -196,7 +196,7 @@ async function doRevoke() {
               Status
             </th>
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-              Acoes
+              Ações
             </th>
           </tr>
         </thead>
@@ -226,7 +226,7 @@ async function doRevoke() {
               {{ e.starts_at ? new Date(e.starts_at).toLocaleDateString('pt-BR') : '-' }}
             </td>
             <td class="p-3 text-neutral-400 text-xs tabular-nums">
-              {{ e.expires_at ? new Date(e.expires_at).toLocaleDateString('pt-BR') : 'Vitalicio' }}
+              {{ e.expires_at ? new Date(e.expires_at).toLocaleDateString('pt-BR') : 'Vitalício' }}
             </td>
             <td class="p-3 text-neutral-500 text-xs">
               {{ e.source || '-' }}
@@ -285,7 +285,7 @@ async function doRevoke() {
           @submit.prevent="save"
         >
           <div>
-            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Email do usuario</label>
+            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Email do usuário</label>
             <UInput
               v-model="form.user_email"
               placeholder="email@exemplo.com"
@@ -322,7 +322,7 @@ async function doRevoke() {
               />
             </div>
             <div>
-              <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Expira (vazio = vitalicio)</label>
+              <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Expira (vazio = vitalício)</label>
               <UInput
                 v-model="form.expires_at"
                 type="date"

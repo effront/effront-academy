@@ -113,7 +113,7 @@ async function onSubmit() {
               <label
                 for="register-invite"
                 class="block text-xs font-bold text-white/50 mb-2"
-              >Codigo de convite</label>
+              >Código de convite</label>
               <input
                 id="register-invite"
                 v-model="form.inviteCode"
@@ -149,7 +149,7 @@ async function onSubmit() {
                 id="register-email"
                 v-model="form.email"
                 type="email"
-                placeholder="voce@email.com"
+                placeholder="você@email.com"
                 required
                 autocomplete="email"
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
@@ -165,7 +165,7 @@ async function onSubmit() {
                 id="register-password"
                 v-model="form.password"
                 type="password"
-                placeholder="Minimo 6 caracteres"
+                placeholder="Mínimo 6 caracteres"
                 required
                 autocomplete="new-password"
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"

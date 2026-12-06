@@ -111,7 +111,7 @@ async function doDelete() {
   deleting.value = true
   try {
     await $api(`/v1/admin/lab_templates/${confirmDelete.value.id}`, { method: 'DELETE' })
-    toast.add({ title: 'Template excluido', color: 'neutral' })
+    toast.add({ title: 'Template excluído', color: 'neutral' })
     confirmDelete.value = null
     await refresh()
   } catch {
@@ -164,7 +164,7 @@ async function doDelete() {
               Categoria
             </th>
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-              Acoes
+              Ações
             </th>
           </tr>
         </thead>
@@ -288,10 +288,10 @@ async function doDelete() {
             </div>
           </div>
           <div>
-            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Descricao</label>
+            <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Descrição</label>
             <textarea
               v-model="form.description"
-              placeholder="Descricao do lab..."
+              placeholder="Descrição do lab..."
               rows="3"
               class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white/40 resize-none"
             />
@@ -358,7 +358,7 @@ async function doDelete() {
         </h2>
         <p class="text-sm text-neutral-400 mb-6">
           Excluir <span class="text-white font-medium">{{ confirmDelete.name }}</span>?
-          Labs ativos usando este template nao serao afetados.
+          Labs ativos usando este template não serão afetados.
         </p>
         <div class="flex justify-end gap-3">
           <UButton

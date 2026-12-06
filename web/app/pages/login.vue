@@ -85,7 +85,7 @@ async function onSubmit() {
               id="login-email"
               v-model="form.email"
               type="email"
-              placeholder="voce@email.com"
+              placeholder="você@email.com"
               required
               autofocus
               autocomplete="email"

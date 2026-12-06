@@ -9,7 +9,7 @@ module Api
         fm = version&.front_matter || {}
 
         unless fm["room_mode"]
-          return render json: { error: { code: "NOT_ROOM", message: "Esta aula nao e uma room" } },
+          return render json: { error: { code: "NOT_ROOM", message: "Esta aula não é uma room" } },
                         status: :unprocessable_content
         end
 
@@ -19,7 +19,7 @@ module Api
 
         question = find_question(fm, task_id, question_id)
         unless question
-          return render json: { error: { code: "QUESTION_NOT_FOUND", message: "Questao nao encontrada" } },
+          return render json: { error: { code: "QUESTION_NOT_FOUND", message: "Questão não encontrada" } },
                         status: :not_found
         end
 

@@ -5,9 +5,9 @@ const navLinks = [
   { to: '/admin', label: 'Dashboard', exact: true },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/trilhas', label: 'Trilhas' },
-  { to: '/admin/modulos', label: 'Modulos' },
+  { to: '/admin/modulos', label: 'Módulos' },
   { to: '/admin/aulas', label: 'Aulas' },
-  { to: '/admin/content', label: 'Conteudo' },
+  { to: '/admin/content', label: 'Conteúdo' },
   { to: '/admin/imports', label: 'Imports' },
   { to: '/admin/entitlements', label: 'Entitlements' },
   { to: '/admin/lab-templates', label: 'Lab Templates' },
@@ -25,7 +25,7 @@ function isActive(link: { to: string, exact?: boolean }) {
     <div class="max-w-6xl mx-auto">
       <nav
         class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold tracking-widest uppercase text-white/42 mb-8"
-        aria-label="Navegacao admin"
+        aria-label="Navegação admin"
       >
         <NuxtLink
           v-for="link in navLinks"

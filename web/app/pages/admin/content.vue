@@ -56,7 +56,7 @@ const statusColor: Record<string, string> = {
 <template>
   <div>
     <h1 class="text-2xl font-bold tracking-tight text-white mb-6">
-      Conteudo
+      Conteúdo
     </h1>
 
     <div class="flex flex-col sm:flex-row gap-3 mb-6">
@@ -139,7 +139,7 @@ const statusColor: Record<string, string> = {
                 class="text-[10.5px] font-bold tracking-widest uppercase"
                 :class="l.has_content ? 'text-green-400' : 'text-white/25'"
               >
-                {{ l.has_content ? 'Sim' : 'Nao' }}
+                {{ l.has_content ? 'Sim' : 'Não' }}
               </span>
             </td>
             <td class="p-3">

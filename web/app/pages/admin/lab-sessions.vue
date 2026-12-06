@@ -45,7 +45,7 @@ async function doTerminate() {
   terminating.value = true
   try {
     await $api(`/v1/admin/lab_sessions/${confirmTerminate.value.id}`, { method: 'DELETE' })
-    toast.add({ title: 'Sessao encerrada', color: 'neutral' })
+    toast.add({ title: 'Sessão encerrada', color: 'neutral' })
     confirmTerminate.value = null
     await refresh()
   } catch {
@@ -90,7 +90,7 @@ onUnmounted(() => {
     <div class="flex items-center justify-between mb-6 gap-4 flex-wrap">
       <div class="flex items-center gap-3">
         <p class="text-xs text-white/42 tabular-nums">
-          {{ filtered.length }} sessoes
+          {{ filtered.length }} sessões
         </p>
         <select
           v-model="statusFilter"
@@ -131,7 +131,7 @@ onUnmounted(() => {
         <thead>
           <tr class="border-b-2 border-[#27272a]">
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-              Usuario
+              Usuário
             </th>
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
               Template
@@ -149,7 +149,7 @@ onUnmounted(() => {
               Restante
             </th>
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-              Acoes
+              Ações
             </th>
           </tr>
         </thead>
@@ -217,7 +217,7 @@ onUnmounted(() => {
       v-if="!filtered.length"
       class="text-sm text-white/42 mt-4"
     >
-      Nenhuma sessao encontrada.
+      Nenhuma sessão encontrada.
     </p>
 
     <!-- Terminate confirmation -->
@@ -233,7 +233,7 @@ onUnmounted(() => {
         <p class="text-sm text-neutral-400 mb-6">
           Encerrar lab de <span class="text-white font-medium">{{ confirmTerminate.user.name }}</span>
           (<span class="font-mono text-xs">{{ confirmTerminate.target_ip }}</span>)?
-          O container sera destruido.
+          O container será destruído.
         </p>
         <div class="flex justify-end gap-3">
           <UButton
