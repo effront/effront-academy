@@ -10,23 +10,35 @@ module Learning
     end
 
     def call
-      lessons = learning_path.lessons
+      lessons = learning_path.lessons.joins(:path_items).order("path_items.position")
       total = lessons.count
-      return { total: 0, completed: 0, percentage: 0 } if total.zero?
+      return { total: 0, completed: 0, percentage: 0, lessons: [] } if total.zero?
 
-      completed = user.lesson_progress
-                      .where(lesson_id: lessons.select(:id))
-                      .where(status: :completed)
-                      .count
+      progress_map = user.lesson_progress
+                         .where(lesson_id: lessons.select(:id))
+                         .index_by(&:lesson_id)
 
-      percentage = ((completed.to_f / total) * 100).round
+      completed_count = progress_map.values.count(&:completed?)
+
+      percentage = ((completed_count.to_f / total) * 100).round
+
+      lesson_details = lessons.map do |lesson|
+        lp = progress_map[lesson.id]
+        {
+          lesson_id: lesson.hashid,
+          lesson_title: lesson.title,
+          status: lp&.status || "not_started",
+          completed_at: lp&.completed_at
+        }
+      end
 
       {
         total: total,
-        completed: completed,
-        in_progress: user.lesson_progress.where(lesson_id: lessons.select(:id), status: :in_progress).count,
+        completed: completed_count,
+        in_progress: progress_map.values.count { |p| p.status == "in_progress" },
         percentage: percentage,
-        completed_path: completed == total
+        completed_path: completed_count == total,
+        lessons: lesson_details
       }
     end
 
