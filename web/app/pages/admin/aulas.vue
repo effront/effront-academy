@@ -614,6 +614,7 @@ async function doDelete() {
           <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">
             Conteúdo (versão atual)
           </p>
+          <!-- nosemgrep: javascript.vue.security.vue-v-html.vue-v-html -->
           <div
             class="bg-black/50 rounded p-4 text-sm text-neutral-300 overflow-x-auto"
             v-html="sanitize(viewingContent.content_html)"
