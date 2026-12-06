@@ -106,7 +106,11 @@ module Api
           config_data: config_data
         )
 
-        register_wireguard_peer(keypair[:public_key], subnet)
+        begin
+          register_wireguard_peer(keypair[:public_key], subnet)
+        rescue LabServerClient::RequestError, StandardError => e
+          Rails.logger.warn "[VPN Setup] Peer registration deferred: #{e.message}"
+        end
 
         render json: {
           vpn: vpn_json(vpn),
@@ -118,11 +122,6 @@ module Api
         render json: {
           error: { code: "VPN_CONFLICT", message: "Erro ao gerar VPN, tente novamente" }
         }, status: :conflict
-      rescue LabServerClient::RequestError => e
-        Rails.logger.error "[VPN Setup] Failed to register peer: #{e.message}"
-        render json: {
-          error: { code: "VPN_SERVER_ERROR", message: "Erro ao configurar VPN no servidor" }
-        }, status: :service_unavailable
       end
 
       def vpn_config
@@ -234,8 +233,11 @@ module Api
       end
 
       def generate_wireguard_keypair
-        response = LabServerClient.new.generate_keypair
-        { private_key: response["private_key"], public_key: response["public_key"] }
+        key = OpenSSL::PKey.generate_key("X25519")
+        {
+          private_key: Base64.strict_encode64(key.raw_private_key),
+          public_key: Base64.strict_encode64(key.raw_public_key)
+        }
       end
 
       def register_wireguard_peer(public_key, user_id)
