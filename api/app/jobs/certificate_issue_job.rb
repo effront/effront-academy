@@ -12,6 +12,8 @@ class CertificateIssueJob < ApplicationJob
     progress = Learning::ProgressCalculator.call(user, learning_path)
     return unless progress[:completed_path]
 
+    return unless entitlement_covers_all_lessons?(user, learning_path)
+
     cert = Certificate.create!(
       user: user,
       learning_path: learning_path,
@@ -26,5 +28,16 @@ class CertificateIssueJob < ApplicationJob
 
     XpGrantJob.perform_later(user.id, :path_complete, 500,
                              source_type: "LearningPath", source_id: learning_path.id)
+  end
+
+  private
+
+  def entitlement_covers_all_lessons?(user, learning_path)
+    return true if user.admin? || user.editor?
+
+    paid_lessons = learning_path.lessons.where.not(access_level: :free)
+    return true if paid_lessons.empty?
+
+    paid_lessons.all? { |lesson| Entitlements::AccessChecker.can_access?(user: user, lesson: lesson) }
   end
 end

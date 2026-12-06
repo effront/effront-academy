@@ -77,6 +77,10 @@ module Rack
       end
     end
 
+    throttle("certificate_lookup/ip", limit: 10, period: 1.minute) do |req|
+      req.remote_ip if req.path.match?(%r{/api/v1/certificates/}) && req.get?
+    end
+
     blocklist("block no user-agent") do |req|
       req.user_agent.blank? && req.request_method != "OPTIONS" &&
         SAFELIST_PATHS.none? { |p| req.path == p }

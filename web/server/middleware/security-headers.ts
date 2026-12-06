@@ -1,0 +1,19 @@
+export default defineEventHandler((event) => {
+  if (event.path.startsWith('/api/')) {
+    return
+  }
+
+  const csp = [
+    'default-src \'self\'',
+    'script-src \'self\' \'unsafe-inline\'',
+    'style-src \'self\' \'unsafe-inline\'',
+    'img-src \'self\' data: https:',
+    'font-src \'self\' data:',
+    'connect-src \'self\''
+  ].join('; ')
+
+  setHeader(event, 'Content-Security-Policy', csp)
+  setHeader(event, 'Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+  setHeader(event, 'X-Content-Type-Options', 'nosniff')
+  setHeader(event, 'Referrer-Policy', 'strict-origin-when-cross-origin')
+})

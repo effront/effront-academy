@@ -10,7 +10,7 @@ module Learning
     end
 
     def call
-      lessons = learning_path.lessons.joins(:path_items).order("path_items.position")
+      lessons = learning_path.lessons.order("path_items.position")
       total = lessons.count
       return { total: 0, completed: 0, percentage: 0, lessons: [] } if total.zero?
 

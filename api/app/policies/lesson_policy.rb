@@ -9,6 +9,8 @@ class LessonPolicy < ApplicationPolicy
   end
 
   def complete?
-    user.present?
+    return false unless user
+
+    record.free? || user.admin? || user.editor? || Entitlements::AccessChecker.can_access?(user: user, lesson: record)
   end
 end
