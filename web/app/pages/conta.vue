@@ -169,9 +169,38 @@ async function redeemVoucher() {
         Gerenciar conta
       </h1>
 
+      <!-- Mobile tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-4 mb-6 lg:hidden scrollbar-none">
+        <button
+          v-for="s in sections"
+          :key="s.key"
+          class="flex items-center gap-2 shrink-0 px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap"
+          :class="activeSection === s.key
+            ? 'bg-white/[0.08] text-white'
+            : 'text-white/40 hover:text-white/60 bg-white/[0.03]'"
+          @click="activeSection = s.key"
+        >
+          <UIcon
+            :name="s.icon"
+            class="w-3.5 h-3.5 shrink-0"
+          />
+          {{ s.label }}
+        </button>
+        <button
+          class="flex items-center gap-2 shrink-0 px-3 py-2 rounded-lg text-xs font-bold text-white/30 hover:text-white/50 bg-white/[0.03] transition-all whitespace-nowrap"
+          @click="logout"
+        >
+          <UIcon
+            name="i-lucide-log-out"
+            class="w-3.5 h-3.5 shrink-0"
+          />
+          Sair
+        </button>
+      </div>
+
       <div class="flex gap-8">
-        <!-- Side nav -->
-        <nav class="w-56 shrink-0">
+        <!-- Side nav (desktop only) -->
+        <nav class="hidden lg:block w-56 shrink-0">
           <div class="sticky top-20 flex flex-col gap-0.5">
             <button
               v-for="s in sections"

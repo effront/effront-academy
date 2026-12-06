@@ -63,7 +63,7 @@ export function useHighlight() {
 
       const wrapper = document.createElement('div')
       wrapper.classList.add('code-block-wrapper')
-      wrapper.innerHTML = html
+      wrapper.innerHTML = html // eslint-disable-line vue/no-v-html -- trusted shiki output, not user input
 
       const copyBtn = document.createElement('button')
       copyBtn.className = 'code-copy-btn'

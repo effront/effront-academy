@@ -54,7 +54,7 @@ if (isLoggedIn.value) {
     if (match) {
       enrolled.value = true
       try {
-        progress.value = await $api<PathProgress>(`/v1/progress?learning_path_id=${match.learning_path.hashid}`)
+        progress.value = await $api<PathProgress>(`/v1/learning_paths/${slug}/progress`)
       } catch { /* progress loading is best-effort */ }
     }
   } catch { /* enrollment check is best-effort */ }
@@ -665,12 +665,12 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                   name="i-lucide-lock"
                   class="w-3.5 h-3.5 text-white/20"
                 />
-                <p class="text-xs text-white/30">
+                <p class="text-xs text-white/40">
                   Bloqueado
                 </p>
               </div>
-              <p class="text-[10px] text-white/20">
-                Faltam {{ (progress?.total || 0) - (progress?.completed || 0) }} aulas para desbloquear
+              <p class="text-[10px] text-white/40">
+                Faltam {{ (progress?.total || 0) - (progress?.completed || 0) }} {{ (progress?.total || 0) - (progress?.completed || 0) === 1 ? 'aula' : 'aulas' }} para desbloquear
               </p>
             </div>
           </div>

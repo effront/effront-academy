@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth', 'admin'] })
+definePageMeta({ middleware: ['auth', 'admin'], layout: 'admin' })
 
 const { $api } = useApi()
 const toast = useToast()
@@ -123,158 +123,115 @@ async function doDelete() {
 </script>
 
 <template>
-  <div class="py-12 px-6">
-    <div class="max-w-6xl mx-auto">
-      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">
-        Lab Templates
-      </h1>
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-white mb-6">
+      Lab Templates
+    </h1>
 
-      <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8 flex-wrap">
-        <NuxtLink
-          to="/admin"
-          class="hover:text-white/60"
-        >Dashboard</NuxtLink>
-        <NuxtLink
-          to="/admin/users"
-          class="hover:text-white/60"
-        >Users</NuxtLink>
-        <NuxtLink
-          to="/admin/trilhas"
-          class="hover:text-white/60"
-        >Trilhas</NuxtLink>
-        <NuxtLink
-          to="/admin/modulos"
-          class="hover:text-white/60"
-        >Modulos</NuxtLink>
-        <NuxtLink
-          to="/admin/aulas"
-          class="hover:text-white/60"
-        >Aulas</NuxtLink>
-        <NuxtLink
-          to="/admin/imports"
-          class="hover:text-white/60"
-        >Imports</NuxtLink>
-        <NuxtLink
-          to="/admin/entitlements"
-          class="hover:text-white/60"
-        >Entitlements</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-templates"
-          class="text-white"
-        >Lab Templates</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-sessions"
-          class="hover:text-white/60"
-        >Lab Sessions</NuxtLink>
-      </nav>
-
-      <USeparator class="mb-6" />
-
-      <div class="flex items-center justify-between mb-6">
-        <p class="text-xs text-white/42 tabular-nums">
-          {{ templates?.length || 0 }} templates
-        </p>
-        <UButton
-          label="Novo Template"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          @click="openCreate"
-        />
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Nome
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Docker Image
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                RAM
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Portas
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Dificuldade
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Categoria
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Acoes
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="t in templates"
-              :key="t.id"
-              class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
-            >
-              <td class="p-3 text-white font-medium">
-                {{ t.name }}
-              </td>
-              <td class="p-3 text-neutral-400 font-mono text-xs">
-                {{ t.docker_image }}
-              </td>
-              <td class="p-3 text-neutral-400 tabular-nums text-xs">
-                {{ t.ram_limit }}MB
-              </td>
-              <td class="p-3">
-                <div class="flex gap-1 flex-wrap">
-                  <span
-                    v-for="port in t.exposed_ports"
-                    :key="port"
-                    class="text-xs font-mono px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] text-white/50"
-                  >{{ port }}</span>
-                </div>
-              </td>
-              <td class="p-3">
-                <span
-                  class="text-[10.5px] font-bold tracking-widest uppercase"
-                  :class="difficultyColor[t.difficulty] || 'text-white/45'"
-                >
-                  {{ t.difficulty }}
-                </span>
-              </td>
-              <td class="p-3 text-neutral-500 text-xs">
-                {{ t.category || '-' }}
-              </td>
-              <td class="p-3">
-                <div class="flex gap-2">
-                  <UButton
-                    label="Editar"
-                    size="xs"
-                    color="neutral"
-                    variant="ghost"
-                    @click="openEdit(t)"
-                  />
-                  <UButton
-                    label="Excluir"
-                    size="xs"
-                    color="error"
-                    variant="ghost"
-                    @click="confirmDelete = t"
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p
-        v-if="!templates?.length"
-        class="text-sm text-white/42 mt-4"
-      >
-        Nenhum template cadastrado.
+    <div class="flex items-center justify-between mb-6">
+      <p class="text-xs text-white/42 tabular-nums">
+        {{ templates?.length || 0 }} templates
       </p>
+      <UButton
+        label="Novo Template"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        @click="openCreate"
+      />
     </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 border-[#27272a]">
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Nome
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Docker Image
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              RAM
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Portas
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Dificuldade
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Categoria
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Acoes
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="t in templates"
+            :key="t.id"
+            class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
+          >
+            <td class="p-3 text-white font-medium">
+              {{ t.name }}
+            </td>
+            <td class="p-3 text-neutral-400 font-mono text-xs">
+              {{ t.docker_image }}
+            </td>
+            <td class="p-3 text-neutral-400 tabular-nums text-xs">
+              {{ t.ram_limit }}MB
+            </td>
+            <td class="p-3">
+              <div class="flex gap-1 flex-wrap">
+                <span
+                  v-for="port in t.exposed_ports"
+                  :key="port"
+                  class="text-xs font-mono px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] text-white/50"
+                >{{ port }}</span>
+              </div>
+            </td>
+            <td class="p-3">
+              <span
+                class="text-[10.5px] font-bold tracking-widest uppercase"
+                :class="difficultyColor[t.difficulty] || 'text-white/45'"
+              >
+                {{ t.difficulty }}
+              </span>
+            </td>
+            <td class="p-3 text-neutral-500 text-xs">
+              {{ t.category || '-' }}
+            </td>
+            <td class="p-3">
+              <div class="flex gap-2">
+                <UButton
+                  label="Editar"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="openEdit(t)"
+                />
+                <UButton
+                  label="Excluir"
+                  size="xs"
+                  color="error"
+                  variant="ghost"
+                  @click="confirmDelete = t"
+                />
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p
+      v-if="!templates?.length"
+      class="text-sm text-white/42 mt-4"
+    >
+      Nenhum template cadastrado.
+    </p>
 
     <!-- Create / Edit overlay -->
     <div

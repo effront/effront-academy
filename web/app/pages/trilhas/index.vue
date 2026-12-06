@@ -2,6 +2,8 @@
 const { $api } = useApi()
 const { isLoggedIn } = useAuth()
 
+const serverError = ref(false)
+
 const { data: paths } = await useAsyncData('all-paths', () =>
   $api<Array<{
     hashid: string
@@ -12,7 +14,14 @@ const { data: paths } = await useAsyncData('all-paths', () =>
     estimated_hours: number
     status: string
     lessons?: Array<{ hashid: string, title: string, slug: string, access_level: string, duration_minutes: number | null, xp: number | null }>
-  }>>('/v1/learning_paths')
+  }>>('/v1/learning_paths').catch((e: unknown) => {
+    const err = e as { status?: number, statusCode?: number }
+    const status = err?.status || err?.statusCode || 0
+    if (status >= 500 || status === 0) {
+      serverError.value = true
+    }
+    return []
+  })
 )
 
 const expandedSlug = ref<string | null>(null)
@@ -131,6 +140,20 @@ const filters = [
     </div>
 
     <div class="max-w-6xl mx-auto px-6 py-8">
+      <!-- Server error banner -->
+      <div
+        v-if="serverError"
+        class="mb-6 p-4 rounded-lg border border-red-500/20 bg-red-500/5 flex items-center gap-3"
+      >
+        <UIcon
+          name="i-lucide-wifi-off"
+          class="w-5 h-5 text-red-400 shrink-0"
+        />
+        <p class="text-sm text-red-300">
+          Servidor indisponível, tente novamente em instantes
+        </p>
+      </div>
+
       <!-- Filters -->
       <div class="flex items-center gap-2 mb-8">
         <button

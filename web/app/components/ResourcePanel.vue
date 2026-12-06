@@ -32,7 +32,7 @@ interface Tab {
 
 const tabs = computed<Tab[]>(() => [
   { key: 'lab', icon: 'i-lucide-server', label: 'Lab', show: !!props.hasLab && isLoggedIn.value },
-  { key: 'notepad', icon: 'i-lucide-pencil', label: 'Notas', show: false },
+  { key: 'notepad', icon: 'i-lucide-pencil', label: 'Notas', show: isLoggedIn.value },
   { key: 'checklist', icon: 'i-lucide-list-checks', label: 'Checklist', show: checklist.value.length > 0 },
   { key: 'hints', icon: 'i-lucide-lightbulb', label: 'Dicas', show: hints.value.length > 0 },
   { key: 'links', icon: 'i-lucide-link', label: 'Links', show: resources.value.length > 0 }

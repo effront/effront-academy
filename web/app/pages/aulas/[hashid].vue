@@ -16,6 +16,7 @@ const { $api } = useApi()
 const { highlightAllBlocks } = useHighlight()
 const { isLoggedIn } = useAuth()
 
+const { sanitize } = useSanitize()
 const contentRef = ref<HTMLElement | null>(null)
 const hashid = route.params.hashid as string
 const toast = useToast()
@@ -77,7 +78,7 @@ const completedSet = ref(new Set<string>())
 async function loadProgress() {
   if (!isLoggedIn.value || !lesson.value?.learning_path) return
   try {
-    const data = await $api<{ lessons: Array<{ lesson_id: string, status: string }> }>(`/v1/progress?learning_path_id=${lesson.value.learning_path.hashid}`)
+    const data = await $api<{ lessons: Array<{ lesson_id: string, status: string }> }>(`/v1/learning_paths/${lesson.value.learning_path.slug}/progress`)
     completedSet.value = new Set((data.lessons || []).filter(l => l.status === 'completed').map(l => l.lesson_id))
   } catch { /* progress loading is best-effort */ }
 }
@@ -151,7 +152,7 @@ const renderedContent = computed(() => {
   let html = raw.trim().startsWith('<') ? raw : (marked.parse(raw) as string)
   html = fixMarkdownTables(html)
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"')
-  return html
+  return sanitize(html)
 })
 
 const hasLab = computed(() => {
