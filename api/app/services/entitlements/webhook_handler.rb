@@ -35,7 +35,7 @@ module Entitlements
 
     def validate_signature!
       secret = webhook_secret
-      return true if secret.blank? # skip if secret not configured (dev/test)
+      raise ArgumentError, "Webhook secret not configured for #{provider}" if secret.blank?
 
       expected = OpenSSL::HMAC.hexdigest("SHA256", secret, payload.to_json)
 

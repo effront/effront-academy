@@ -1,3 +1,8 @@
+# DNS pendente para labs:
+#   A record:  labs.effront.gg       -> ***REDACTED***
+#   Wildcard:  *.labs.effront.gg     -> ***REDACTED***
+# Adicionar ao Caddyfile quando DNS estiver configurado.
+
 services:
   academy-db:
     image: postgres:17-alpine
@@ -7,6 +12,11 @@ services:
       - internal
     volumes:
       - academy-pgdata:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
     environment:
       POSTGRES_DB: '${POSTGRES_DB:-effront_academy_production}'
       POSTGRES_USER: '${POSTGRES_USER:-academy}'
@@ -22,9 +32,14 @@ services:
     image: redis:7-alpine
     container_name: academy-redis
     restart: always
-    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 128mb --maxmemory-policy allkeys-lru --appendonly yes
+    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
     networks:
       - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
     volumes:
       - academy-redis:/data
     healthcheck:
@@ -45,6 +60,11 @@ services:
       - internal
     ports:
       - "127.0.0.1:3001:3000"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -100,6 +120,11 @@ services:
     restart: unless-stopped
     networks:
       - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -144,6 +169,11 @@ services:
       - internal
     ports:
       - "127.0.0.1:3002:3000"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
     environment:
       NODE_ENV: production
       NITRO_PORT: '3000'

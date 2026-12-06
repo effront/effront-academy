@@ -1,0 +1,70 @@
+# Staging override - run alongside production on the same server.
+#
+# Usage:
+#   docker compose \
+#     -f docker/docker-compose.production.yml \
+#     -f docker/docker-compose.staging.yml \
+#     --env-file /opt/effront-academy/.env.staging \
+#     up -d
+#
+# Requires a separate .env.staging with its own POSTGRES_PASSWORD,
+# SECRET_KEY_BASE, RAILS_MASTER_KEY, etc.
+
+services:
+  academy-db:
+    container_name: academy-postgres-staging
+    volumes:
+      - academy-pgdata-staging:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: effront_academy_staging
+
+  academy-redis:
+    container_name: academy-redis-staging
+    volumes:
+      - academy-redis-staging:/data
+
+  academy-api:
+    container_name: academy-api-staging
+    ports:
+      - "127.0.0.1:3011:3000"
+    environment:
+      RAILS_ENV: staging
+      DATABASE_URL: 'postgresql://${POSTGRES_USER:-academy}:${POSTGRES_PASSWORD}@academy-postgres-staging:5432/effront_academy_staging'
+      REDIS_URL: 'redis://default:${REDIS_PASSWORD}@academy-redis-staging:6379/0'
+      CORS_ORIGINS: 'https://staging.academy.effront.gg'
+    depends_on:
+      academy-db:
+        condition: service_healthy
+      academy-redis:
+        condition: service_healthy
+
+  academy-sidekiq:
+    container_name: academy-sidekiq-staging
+    environment:
+      RAILS_ENV: staging
+      DATABASE_URL: 'postgresql://${POSTGRES_USER:-academy}:${POSTGRES_PASSWORD}@academy-postgres-staging:5432/effront_academy_staging'
+      REDIS_URL: 'redis://default:${REDIS_PASSWORD}@academy-redis-staging:6379/0'
+    depends_on:
+      academy-db:
+        condition: service_healthy
+      academy-redis:
+        condition: service_healthy
+
+  academy-web:
+    container_name: academy-web-staging
+    ports:
+      - "127.0.0.1:3012:3000"
+    environment:
+      NODE_ENV: staging
+      API_URL: 'http://academy-api-staging:3000'
+    depends_on:
+      academy-api:
+        condition: service_healthy
+
+volumes:
+  academy-pgdata-staging:
+  academy-redis-staging:
+
+networks:
+  internal:
+    driver: bridge

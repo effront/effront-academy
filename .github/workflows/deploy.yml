@@ -60,32 +60,18 @@ jobs:
             --exclude='lab-server' \
             ./ root@***REDACTED***:/opt/effront-academy/src/
 
-      - name: Build containers
+      - name: Build and start containers (rolling replacement)
         run: |
           ssh root@***REDACTED*** <<'REMOTE'
           cd /opt/effront-academy/src
-          docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env build --no-cache
-          REMOTE
-
-      - name: Stop old containers
-        run: |
-          ssh root@***REDACTED*** <<'REMOTE'
-          cd /opt/effront-academy/src
-          docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env down --remove-orphans 2>/dev/null || true
+          docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env up -d --build --force-recreate --remove-orphans
           REMOTE
 
       - name: Run migrations and seed
         run: |
           ssh root@***REDACTED*** <<'REMOTE'
           cd /opt/effront-academy/src
-          docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env run --rm academy-api bundle exec rails db:migrate db:seed
-          REMOTE
-
-      - name: Start containers
-        run: |
-          ssh root@***REDACTED*** <<'REMOTE'
-          cd /opt/effront-academy/src
-          docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env up -d
+          docker compose -f docker/docker-compose.production.yml --env-file /opt/effront-academy/.env exec academy-api bundle exec rails db:migrate db:seed
           REMOTE
 
       - name: Health check

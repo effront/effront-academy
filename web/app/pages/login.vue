@@ -77,20 +77,28 @@ async function onSubmit() {
           @submit.prevent="onSubmit"
         >
           <div>
-            <label class="block text-xs font-bold text-white/50 mb-2">Email</label>
+            <label
+              for="login-email"
+              class="block text-xs font-bold text-white/50 mb-2"
+            >Email</label>
             <input
+              id="login-email"
               v-model="form.email"
               type="email"
               placeholder="você@email.com"
               required
               autofocus
+              autocomplete="email"
               class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
             >
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-2">
-              <label class="text-xs font-bold text-white/50">Senha</label>
+              <label
+                for="login-password"
+                class="text-xs font-bold text-white/50"
+              >Senha</label>
               <NuxtLink
                 to="/forgot-password"
                 class="text-[10px] text-white/25 hover:text-white/50 transition-colors"
@@ -99,10 +107,12 @@ async function onSubmit() {
               </NuxtLink>
             </div>
             <input
+              id="login-password"
               v-model="form.password"
               type="password"
               placeholder="Sua senha"
               required
+              autocomplete="current-password"
               class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
             >
           </div>

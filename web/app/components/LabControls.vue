@@ -253,10 +253,10 @@ onUnmounted(() => {
         </div>
         <div>
           <p class="text-sm font-bold text-white">
-            VPN nao configurada
+            VPN não configurada
           </p>
           <p class="text-xs text-white/35">
-            Configure sua VPN para acessar os laboratorios
+            Configure sua VPN para acessar os laboratórios
           </p>
         </div>
       </div>
@@ -288,10 +288,10 @@ onUnmounted(() => {
           </div>
           <div>
             <p class="text-sm font-bold text-white">
-              Laboratorio disponivel
+              Laboratório disponível
             </p>
             <p class="text-xs text-white/35">
-              Inicie uma maquina-alvo isolada para praticar
+              Inicie uma máquina-alvo isolada para praticar
             </p>
           </div>
         </div>
@@ -435,7 +435,7 @@ onUnmounted(() => {
             Lab expirado
           </p>
           <p class="text-xs text-white/35">
-            O tempo da sessao acabou
+            O tempo da sessão acabou
           </p>
         </div>
       </div>

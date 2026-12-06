@@ -3,6 +3,8 @@ definePageMeta({ middleware: 'auth' })
 
 const { $api } = useApi()
 
+const serverError = ref(false)
+
 interface Certificate {
   id: string
   code: string
@@ -11,7 +13,14 @@ interface Certificate {
 }
 
 const { data: certificates } = await useAsyncData('my-certificates', () =>
-  $api<Certificate[]>('/v1/certificates').catch(() => []),
+  $api<Certificate[]>('/v1/certificates').catch((e: unknown) => {
+    const err = e as { status?: number, statusCode?: number }
+    const status = err?.status || err?.statusCode || 0
+    if (status >= 500 || status === 0) {
+      serverError.value = true
+    }
+    return []
+  }),
 { default: () => [] }
 )
 
@@ -33,6 +42,20 @@ function formatDate(iso: string) {
       <p class="text-sm text-white/30 mb-8">
         Seus certificados de conclusão de trilha.
       </p>
+
+      <!-- Server error banner -->
+      <div
+        v-if="serverError"
+        class="mb-6 p-4 rounded-lg border border-red-500/20 bg-red-500/5 flex items-center gap-3"
+      >
+        <UIcon
+          name="i-lucide-wifi-off"
+          class="w-5 h-5 text-red-400 shrink-0"
+        />
+        <p class="text-sm text-red-300">
+          Servidor indisponível, tente novamente em instantes
+        </p>
+      </div>
 
       <div
         v-if="certificates?.length"
@@ -66,7 +89,7 @@ function formatDate(iso: string) {
               </p>
               <div class="flex items-center gap-3 mt-1">
                 <span class="text-[10px] text-white/25 tabular-nums">{{ formatDate(cert.issued_at) }}</span>
-                <span class="text-[10px] text-white/20 font-mono">{{ cert.code }}</span>
+                <span class="text-[10px] text-white/40 font-mono">{{ cert.code }}</span>
               </div>
             </div>
           </div>

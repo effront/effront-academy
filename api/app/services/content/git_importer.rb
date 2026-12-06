@@ -28,7 +28,7 @@ module Content
         next unless readme
 
         raw = File.read(readme, encoding: "utf-8")
-        checksum = Digest::MD5.hexdigest(raw)
+        checksum = Digest::SHA256.hexdigest(raw)
 
         if lesson.current_version&.checksum == checksum
           skipped += 1
@@ -66,7 +66,7 @@ module Content
     private
 
     def clone_or_fetch
-      repo_path = REPO_DIR.join(Digest::MD5.hexdigest(@repo_url))
+      repo_path = REPO_DIR.join(Digest::SHA256.hexdigest(@repo_url))
       FileUtils.mkdir_p(REPO_DIR)
 
       if Dir.exist?(repo_path.join(".git").to_s)

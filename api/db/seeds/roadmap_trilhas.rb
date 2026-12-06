@@ -11,7 +11,7 @@ mod_redes = CourseModule.find_or_create_by!(slug: "fundamentos-redes") do |m|
 end
 
 mod_fund = CourseModule.find_or_create_by!(slug: "fundamentos-seguranca") do |m|
-  m.title = "Fundamentos de Seguranca"
+  m.title = "Fundamentos de Segurança"
   m.position = 1
 end
 
@@ -21,7 +21,7 @@ mod_ambiente = CourseModule.find_or_create_by!(slug: "configurando-ambiente") do
 end
 
 mod_recon = CourseModule.find_or_create_by!(slug: "reconhecimento-enumeracao") do |m|
-  m.title = "Reconhecimento e Enumeracao"
+  m.title = "Reconhecimento e Enumeração"
   m.position = 3
 end
 
@@ -31,27 +31,27 @@ mod_web = CourseModule.find_or_create_by!(slug: "vulnerabilidades-web") do |m|
 end
 
 mod_auth = CourseModule.find_or_create_by!(slug: "autenticacao-sessao") do |m|
-  m.title = "Autenticacao, Sessao e Controle de Acesso"
+  m.title = "Autenticação, Sessão e Controle de Acesso"
   m.position = 5
 end
 
 mod_infra = CourseModule.find_or_create_by!(slug: "exploracao-infraestrutura") do |m|
-  m.title = "Exploracao de Infraestrutura"
+  m.title = "Exploração de Infraestrutura"
   m.position = 6
 end
 
 mod_pos = CourseModule.find_or_create_by!(slug: "pos-exploracao") do |m|
-  m.title = "Pos-Exploracao e Relatorios"
+  m.title = "Pós-Exploração e Relatórios"
   m.position = 7
 end
 
 mod_avancados = CourseModule.find_or_create_by!(slug: "topicos-avancados") do |m|
-  m.title = "Topicos Avancados"
+  m.title = "Tópicos Avançados"
   m.position = 8
 end
 
 mod_proximos = CourseModule.find_or_create_by!(slug: "proximos-passos") do |m|
-  m.title = "Proximos Passos"
+  m.title = "Próximos Passos"
   m.position = 9
 end
 
@@ -90,32 +90,32 @@ create_lessons(mod_redes, [
 # --- Module 02: Configurando o Ambiente ---
 
 create_lessons(mod_ambiente, [
-                 { slug: "kali-parrot-vms", title: "Kali, Parrot e Maquinas Virtuais", access_level: :free, duration_minutes: 40, xp: 60 },
-                 { slug: "docker-labs-vulneraveis", title: "Docker e Labs Vulneraveis", access_level: :free, duration_minutes: 35, xp: 50 },
+                 { slug: "kali-parrot-vms", title: "Kali, Parrot e Máquinas Virtuais", access_level: :free, duration_minutes: 40, xp: 60 },
+                 { slug: "docker-labs-vulneraveis", title: "Docker e Labs Vulneráveis", access_level: :free, duration_minutes: 35, xp: 50 },
                  { slug: "burp-suite-proxy", title: "Burp Suite e Proxy", access_level: :essential, duration_minutes: 50, xp: 80 },
                  { slug: "ferramentas-recon", title: "Ferramentas de Recon", access_level: :essential, duration_minutes: 40, xp: 60 },
-                 { slug: "notas-evidencias-organizacao", title: "Notas, Evidencias e Organizacao", access_level: :free, duration_minutes: 25, xp: 40 }
+                 { slug: "notas-evidencias-organizacao", title: "Notas, Evidências e Organização", access_level: :free, duration_minutes: 25, xp: 40 }
                ])
 
 # --- Module 03: Reconhecimento (add missing lessons from submodules) ---
 
 create_lessons(mod_recon, [
-                 { slug: "subdominios-superficie", title: "Subdominios e Superficie de Ataque", access_level: :essential, duration_minutes: 40, xp: 70 },
-                 { slug: "smb-ldap-snmp", title: "SMB, LDAP, SNMP e Outros Servicos", access_level: :essential, duration_minutes: 45, xp: 80 },
-                 { slug: "recon-continuo-automacao", title: "Recon Continuo e Automacao", access_level: :complete, duration_minutes: 50, xp: 90 },
-                 { slug: "information-disclosure", title: "Information Disclosure e Exposicao de Dados", access_level: :essential, duration_minutes: 35, xp: 60 }
+                 { slug: "subdominios-superficie", title: "Subdomínios e Superfície de Ataque", access_level: :essential, duration_minutes: 40, xp: 70 },
+                 { slug: "smb-ldap-snmp", title: "SMB, LDAP, SNMP e Outros Serviços", access_level: :essential, duration_minutes: 45, xp: 80 },
+                 { slug: "recon-continuo-automacao", title: "Recon Contínuo e Automação", access_level: :complete, duration_minutes: 50, xp: 90 },
+                 { slug: "information-disclosure", title: "Information Disclosure e Exposição de Dados", access_level: :essential, duration_minutes: 35, xp: 60 }
                ])
 
 # --- Module 05: Autenticacao, Sessao e Controle de Acesso ---
 
 create_lessons(mod_auth, [
-                 { slug: "autenticacao-gestao-sessao", title: "Autenticacao e Gestao de Sessao", access_level: :essential, duration_minutes: 45, xp: 80 },
+                 { slug: "autenticacao-gestao-sessao", title: "Autenticação e Gestão de Sessão", access_level: :essential, duration_minutes: 45, xp: 80 },
                  { slug: "jwt-oauth-oidc", title: "JWT e OAuth/OIDC", access_level: :essential, duration_minutes: 50, xp: 90 },
                  { slug: "idor-bola", title: "IDOR e BOLA", access_level: :essential, duration_minutes: 45, xp: 80 },
                  { slug: "csrf-cors-same-origin", title: "CSRF, CORS e Same-Origin", access_level: :essential, duration_minutes: 40, xp: 70 },
                  { slug: "mass-assignment-escalada", title: "Mass Assignment e Escalada Web", access_level: :complete, duration_minutes: 40, xp: 70 },
                  { slug: "account-takeover-reset", title: "Account Takeover e Reset de Senha", access_level: :complete, duration_minutes: 35, xp: 60 },
-                 { slug: "seguranca-api-key-leaks", title: "Seguranca de API e API Key Leaks", access_level: :essential, duration_minutes: 40, xp: 70 }
+                 { slug: "seguranca-api-key-leaks", title: "Segurança de API e API Key Leaks", access_level: :essential, duration_minutes: 40, xp: 70 }
                ])
 
 # --- Module 06: Exploracao de Infraestrutura (exists but no lessons) ---
@@ -125,7 +125,7 @@ create_lessons(mod_infra, [
                  { slug: "linux-privilege-escalation", title: "Linux Privilege Escalation", access_level: :essential, duration_minutes: 55, xp: 90 },
                  { slug: "windows-privilege-escalation", title: "Windows Privilege Escalation", access_level: :essential, duration_minutes: 55, xp: 90 },
                  { slug: "pivoting-movimento-lateral", title: "Pivoting e Movimento Lateral", access_level: :complete, duration_minutes: 50, xp: 80 },
-                 { slug: "buffer-overflow-binaria", title: "Buffer Overflow e Exploracao Binaria", access_level: :complete, duration_minutes: 60, xp: 100 },
+                 { slug: "buffer-overflow-binaria", title: "Buffer Overflow e Exploração Binária", access_level: :complete, duration_minutes: 60, xp: 100 },
                  { slug: "redes-wifi", title: "Redes e Wi-Fi", access_level: :complete, duration_minutes: 45, xp: 70 },
                  { slug: "cve-exploits-development", title: "CVE Exploits e Exploit Development", access_level: :complete, duration_minutes: 55, xp: 90 }
                ])
@@ -133,12 +133,12 @@ create_lessons(mod_infra, [
 # --- Module 07: Pos-Exploracao e Relatorios ---
 
 create_lessons(mod_pos, [
-                 { slug: "pos-exploracao-persistencia", title: "Pos-Exploracao e Persistencia", access_level: :essential, duration_minutes: 45, xp: 80 },
-                 { slug: "evidencias-cadeia-custodia", title: "Evidencias e Cadeia de Custodia", access_level: :essential, duration_minutes: 35, xp: 60 },
+                 { slug: "pos-exploracao-persistencia", title: "Pós-Exploração e Persistência", access_level: :essential, duration_minutes: 45, xp: 80 },
+                 { slug: "evidencias-cadeia-custodia", title: "Evidências e Cadeia de Custódia", access_level: :essential, duration_minutes: 35, xp: 60 },
                  { slug: "escrita-de-writeups", title: "Escrita de Writeups", access_level: :free, duration_minutes: 40, xp: 70 },
-                 { slug: "relatorio-pentest", title: "Relatorio de Pentest", access_level: :essential, duration_minutes: 50, xp: 90 },
-                 { slug: "cvss-priorizacao-remediacao", title: "CVSS, Priorizacao e Remediacao", access_level: :essential, duration_minutes: 40, xp: 70 },
-                 { slug: "bug-bounty-divulgacao", title: "Bug Bounty e Divulgacao Responsavel", access_level: :free, duration_minutes: 35, xp: 60 }
+                 { slug: "relatorio-pentest", title: "Relatório de Pentest", access_level: :essential, duration_minutes: 50, xp: 90 },
+                 { slug: "cvss-priorizacao-remediacao", title: "CVSS, Priorização e Remediação", access_level: :essential, duration_minutes: 40, xp: 70 },
+                 { slug: "bug-bounty-divulgacao", title: "Bug Bounty e Divulgação Responsável", access_level: :free, duration_minutes: 35, xp: 60 }
                ])
 
 # --- Module 08: Topicos Avancados ---
@@ -146,13 +146,13 @@ create_lessons(mod_pos, [
 create_lessons(mod_avancados, [
                  { slug: "cloud-aws-azure-gcp", title: "Cloud: AWS, Azure e GCP", access_level: :complete, duration_minutes: 60, xp: 100 },
                  { slug: "containers-kubernetes", title: "Containers e Kubernetes", access_level: :complete, duration_minutes: 55, xp: 90 },
-                 { slug: "api-graphql-avancado", title: "API e GraphQL Avancado", access_level: :complete, duration_minutes: 50, xp: 80 },
+                 { slug: "api-graphql-avancado", title: "API e GraphQL Avançado", access_level: :complete, duration_minutes: 50, xp: 80 },
                  { slug: "request-smuggling-cache-poisoning", title: "Request Smuggling e Cache Poisoning", access_level: :complete, duration_minutes: 55, xp: 90 },
                  { slug: "supply-chain-dependency-confusion", title: "Supply Chain e Dependency Confusion", access_level: :complete, duration_minutes: 45, xp: 70 },
                  { slug: "mobile-iot", title: "Mobile e IoT", access_level: :complete, duration_minutes: 50, xp: 80 },
                  { slug: "criptografia-tls-pqc", title: "Criptografia, TLS e PQC", access_level: :complete, duration_minutes: 45, xp: 70 },
-                 { slug: "automacao-ferramentas-proprias", title: "Automacao e Ferramentas Proprias", access_level: :essential, duration_minutes: 50, xp: 80 },
-                 { slug: "code-review-analise-codigo", title: "Code Review e Analise de Codigo", access_level: :complete, duration_minutes: 50, xp: 80 },
+                 { slug: "automacao-ferramentas-proprias", title: "Automação e Ferramentas Próprias", access_level: :essential, duration_minutes: 50, xp: 80 },
+                 { slug: "code-review-analise-codigo", title: "Code Review e Análise de Código", access_level: :complete, duration_minutes: 50, xp: 80 },
                  { slug: "llm-security-prompt-injection", title: "LLM Security e Prompt Injection", access_level: :complete, duration_minutes: 45, xp: 70 },
                  { slug: "engenharia-social-phishing", title: "Engenharia Social e Phishing", access_level: :complete, duration_minutes: 40, xp: 60 }
                ])
@@ -161,8 +161,8 @@ create_lessons(mod_avancados, [
 
 create_lessons(mod_proximos, [
                  { slug: "trilhas-de-carreira", title: "Trilhas de Carreira", access_level: :free, duration_minutes: 30, xp: 40 },
-                 { slug: "certificacoes", title: "Certificacoes", access_level: :free, duration_minutes: 25, xp: 30 },
-                 { slug: "laboratorios-permanentes", title: "Laboratorios Permanentes", access_level: :free, duration_minutes: 20, xp: 30 },
+                 { slug: "certificacoes", title: "Certificações", access_level: :free, duration_minutes: 25, xp: 30 },
+                 { slug: "laboratorios-permanentes", title: "Laboratórios Permanentes", access_level: :free, duration_minutes: 20, xp: 30 },
                  { slug: "rotina-e-comunidades", title: "Rotina e Comunidades", access_level: :free, duration_minutes: 20, xp: 30 }
                ])
 
@@ -173,7 +173,7 @@ Rails.logger.debug { "Aulas: #{Lesson.count}" }
 # 1. Do Zero ao Pentest (complete path, modules 00-07)
 path_zero = LearningPath.find_or_create_by!(slug: "do-zero-ao-pentest") do |p|
   p.title = "Do Zero ao Pentest"
-  p.description = "O caminho completo: de fundamentos de redes ate relatorio de pentest. Todos os modulos em ordem, com laboratorio e criterio de conclusao em cada etapa. Para quem quer construir a base inteira antes de se especializar."
+  p.description = "O caminho completo: de fundamentos de redes ate relatório de pentest. Todos os módulos em ordem, com laboratório e critério de conclusão em cada etapa. Para quem quer construir a base inteira antes de se especializar."
   p.difficulty = :beginner
   p.estimated_hours = 120
   p.status = :published
@@ -182,7 +182,7 @@ end
 # 2. Red Team Fundamentals (infra + post-exploitation)
 path_red = LearningPath.find_or_create_by!(slug: "red-team-fundamentals") do |p|
   p.title = "Red Team Fundamentals"
-  p.description = "Active Directory, escalada de privilegio, pivoting, pos-exploracao e relatorio. O caminho de quem quer red team ou pentest interno. Exige base solida nos modulos anteriores."
+  p.description = "Active Directory, escalada de privilégio, pivoting, pós-exploração e relatório. O caminho de quem quer red team ou pentest interno. Exige base sólida nos módulos anteriores."
   p.difficulty = :advanced
   p.estimated_hours = 50
   p.status = :published
@@ -190,8 +190,8 @@ end
 
 # 3. Fundamentos de TI para Seguranca (modules 00 + 02)
 path_ti = LearningPath.find_or_create_by!(slug: "fundamentos-ti-seguranca") do |p|
-  p.title = "Fundamentos de TI para Seguranca"
-  p.description = "Redes, protocolos, Linux, Windows, Docker, proxy e laboratorio. A base de TI que todo profissional de seguranca precisa antes de testar qualquer coisa."
+  p.title = "Fundamentos de TI para Segurança"
+  p.description = "Redes, protocolos, Linux, Windows, Docker, proxy e laboratório. A base de TI que todo profissional de segurança precisa antes de testar qualquer coisa."
   p.difficulty = :beginner
   p.estimated_hours = 20
   p.status = :published

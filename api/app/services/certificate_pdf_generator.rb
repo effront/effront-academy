@@ -57,7 +57,7 @@ class CertificatePdfGenerator
                  align: :center
 
     pdf.fill_color TEXT_MUTED
-    pdf.text_box "CERTIFICADO DE CONCLUSAO",
+    pdf.text_box "CERTIFICADO DE CONCLUSÃO",
                  at: [0, pdf.bounds.top - 70],
                  width: pdf.bounds.width,
                  size: 10,
@@ -109,7 +109,7 @@ class CertificatePdfGenerator
                  size: 11,
                  align: :center
 
-    pdf.text_box "em seguranca ofensiva e pratica em laboratorio.",
+    pdf.text_box "em segurança ofensiva e prática em laboratório.",
                  at: [0, pdf.bounds.top - 290],
                  width: pdf.bounds.width,
                  size: 11,

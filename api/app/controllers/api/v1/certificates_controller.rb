@@ -3,6 +3,8 @@
 module Api
   module V1
     class CertificatesController < BaseController
+      skip_before_action :authenticate_user!, only: [:show]
+
       def index
         certificates = current_user.certificates.includes(:learning_path)
         render json: CertificateBlueprint.render(certificates)

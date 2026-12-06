@@ -57,7 +57,7 @@ class InviteCode < ApplicationRecord
 
   def generate_token
     loop do
-      self.token = SecureRandom.hex(4)
+      self.token = SecureRandom.urlsafe_base64(16)
       break token unless self.class.exists?(token: token)
     end
   end

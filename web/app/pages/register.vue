@@ -15,18 +15,26 @@ const form = reactive({
 })
 const loading = ref(false)
 const success = ref(false)
+const error = ref('')
 
 async function onSubmit() {
+  error.value = ''
   loading.value = true
   try {
     const data = await register(form.name, form.email, form.password, form.passwordConfirmation, form.inviteCode)
     success.value = true
     toast.add({ title: data.message || 'Conta criada! Verifique seu email.', color: 'success' })
   } catch (e: unknown) {
-    const err = e as Record<string, Record<string, Record<string, string | string[]>>>
-    const details = err?.data?.error?.details as string[] | undefined
-    const msg = details?.join(', ') || (err?.data?.error?.message as string) || 'Erro ao criar conta'
-    toast.add({ title: msg, color: 'error' })
+    const err = e as { status?: number, statusCode?: number, data?: { error?: { message?: string, details?: string[] } } }
+    const status = err?.status || err?.statusCode || 0
+    if (status >= 500 || status === 0) {
+      error.value = 'Servidor indisponível, tente novamente em instantes'
+    } else {
+      const details = err?.data?.error?.details
+      const msg = details?.join(', ') || err?.data?.error?.message || 'Erro ao criar conta'
+      error.value = msg
+    }
+    toast.add({ title: error.value, color: 'error' })
   } finally {
     loading.value = false
   }
@@ -102,55 +110,80 @@ async function onSubmit() {
             @submit.prevent="onSubmit"
           >
             <div>
-              <label class="block text-xs font-bold text-white/50 mb-2">Código de convite</label>
+              <label
+                for="register-invite"
+                class="block text-xs font-bold text-white/50 mb-2"
+              >Código de convite</label>
               <input
+                id="register-invite"
                 v-model="form.inviteCode"
                 placeholder="Ex: a1b2c3d4"
                 required
                 autofocus
+                autocomplete="off"
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all font-mono tracking-widest"
               >
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-white/50 mb-2">Nome</label>
+              <label
+                for="register-name"
+                class="block text-xs font-bold text-white/50 mb-2"
+              >Nome</label>
               <input
+                id="register-name"
                 v-model="form.name"
                 placeholder="Seu nome"
                 required
+                autocomplete="name"
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
               >
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-white/50 mb-2">Email</label>
+              <label
+                for="register-email"
+                class="block text-xs font-bold text-white/50 mb-2"
+              >Email</label>
               <input
+                id="register-email"
                 v-model="form.email"
                 type="email"
                 placeholder="você@email.com"
                 required
+                autocomplete="email"
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
               >
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-white/50 mb-2">Senha</label>
+              <label
+                for="register-password"
+                class="block text-xs font-bold text-white/50 mb-2"
+              >Senha</label>
               <input
+                id="register-password"
                 v-model="form.password"
                 type="password"
                 placeholder="Mínimo 6 caracteres"
                 required
+                autocomplete="new-password"
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
               >
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-white/50 mb-2">Confirmar senha</label>
+              <label
+                for="register-password-confirm"
+                class="block text-xs font-bold text-white/50 mb-2"
+              >Confirmar senha</label>
               <input
+                id="register-password-confirm"
                 v-model="form.passwordConfirmation"
                 type="password"
                 placeholder="Repita a senha"
                 required
+                autocomplete="new-password"
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
               >
             </div>

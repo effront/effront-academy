@@ -71,6 +71,12 @@ module Rack
       end
     end
 
+    throttle("lesson_complete/user", limit: 30, period: 1.minute) do |req|
+      if req.path.match?(%r{/api/v1/lessons/.+/complete}) && req.post?
+        req.env["warden"]&.user&.id&.to_s || req.remote_ip
+      end
+    end
+
     blocklist("block no user-agent") do |req|
       req.user_agent.blank? && req.request_method != "OPTIONS" &&
         SAFELIST_PATHS.none? { |p| req.path == p }

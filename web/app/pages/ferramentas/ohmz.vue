@@ -122,7 +122,7 @@ const evasion = [
               Binary
             </p>
             <p class="text-sm text-white/60">
-              &lt; 5MB estatico, sem libc, sem libpcap
+              &lt; 5MB estático, sem libc, sem libpcap
             </p>
           </div>
           <div class="p-3 border border-white/[0.08] rounded-lg">
@@ -187,7 +187,7 @@ const evasion = [
       <!-- Install -->
       <div class="p-6 ef-card ef-card-line mb-6">
         <p class="text-xs font-bold tracking-widest uppercase text-white/30 mb-4">
-          Instalacao
+          Instalação
         </p>
         <div class="flex flex-col gap-3">
           <div class="p-3 bg-[#111111] border border-white/[0.08] rounded-lg font-mono text-xs text-white/50">
@@ -302,7 +302,7 @@ const evasion = [
               Resume
             </p>
             <p class="text-xs text-white/30">
-              Pause com Ctrl+C, resume do indice exato.
+              Pause com Ctrl+C, resume do índice exato.
             </p>
           </div>
           <div class="p-3 border border-white/[0.08] rounded-lg">
@@ -310,7 +310,7 @@ const evasion = [
               Sharding
             </p>
             <p class="text-xs text-white/30">
-              --shard N/M para scan distribuido, zero overlap.
+              --shard N/M para scan distribuído, zero overlap.
             </p>
           </div>
         </div>

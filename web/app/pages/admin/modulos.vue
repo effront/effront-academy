@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth', 'admin'] })
+definePageMeta({ middleware: ['auth', 'admin'], layout: 'admin' })
 
 const { $api } = useApi()
 
@@ -93,135 +93,92 @@ async function doDelete() {
 </script>
 
 <template>
-  <div class="py-12 px-6">
-    <div class="max-w-6xl mx-auto">
-      <h1 class="text-2xl font-bold tracking-tight text-white mb-2">
-        Módulos
-      </h1>
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-white mb-6">
+      Módulos
+    </h1>
 
-      <nav class="flex gap-4 text-xs font-bold tracking-widest uppercase text-white/42 mb-8">
-        <NuxtLink
-          to="/admin"
-          class="hover:text-white/60"
-        >Dashboard</NuxtLink>
-        <NuxtLink
-          to="/admin/users"
-          class="hover:text-white/60"
-        >Users</NuxtLink>
-        <NuxtLink
-          to="/admin/trilhas"
-          class="hover:text-white/60"
-        >Trilhas</NuxtLink>
-        <NuxtLink
-          to="/admin/modulos"
-          class="text-white"
-        >Módulos</NuxtLink>
-        <NuxtLink
-          to="/admin/aulas"
-          class="hover:text-white/60"
-        >Aulas</NuxtLink>
-        <NuxtLink
-          to="/admin/imports"
-          class="hover:text-white/60"
-        >Imports</NuxtLink>
-        <NuxtLink
-          to="/admin/entitlements"
-          class="hover:text-white/60"
-        >Entitlements</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-templates"
-          class="hover:text-white/60"
-        >Lab Templates</NuxtLink>
-        <NuxtLink
-          to="/admin/lab-sessions"
-          class="hover:text-white/60"
-        >Lab Sessions</NuxtLink>
-      </nav>
-
-      <USeparator class="mb-6" />
-
-      <div class="flex items-center justify-between mb-6">
-        <p class="text-xs text-white/42 tabular-nums">
-          {{ modules?.length || 0 }} módulos cadastrados
-        </p>
-        <UButton
-          label="Novo módulo"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          @click="openCreate"
-        />
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b-2 border-[#27272a]">
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03] w-16">
-                #
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Título
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Slug
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Descrição
-              </th>
-              <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
-                Ações
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="m in modules"
-              :key="m.hashid"
-              class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
-            >
-              <td class="p-3 text-neutral-500 tabular-nums font-mono text-xs">
-                {{ m.position }}
-              </td>
-              <td class="p-3 text-white font-medium">
-                {{ m.title }}
-              </td>
-              <td class="p-3 text-neutral-500 font-mono text-xs">
-                {{ m.slug }}
-              </td>
-              <td class="p-3 text-neutral-400 max-w-xs truncate">
-                {{ m.description || '-' }}
-              </td>
-              <td class="p-3">
-                <div class="flex gap-2">
-                  <UButton
-                    label="Editar"
-                    size="xs"
-                    color="neutral"
-                    variant="ghost"
-                    @click="openEdit(m)"
-                  />
-                  <UButton
-                    label="Excluir"
-                    size="xs"
-                    color="error"
-                    variant="ghost"
-                    @click="confirmDelete = m"
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p
-        v-if="!modules?.length"
-        class="text-sm text-white/42 mt-4"
-      >
-        Nenhum módulo cadastrado.
+    <div class="flex items-center justify-between mb-6">
+      <p class="text-xs text-white/42 tabular-nums">
+        {{ modules?.length || 0 }} módulos cadastrados
       </p>
+      <UButton
+        label="Novo módulo"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        @click="openCreate"
+      />
     </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 border-[#27272a]">
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03] w-16">
+              #
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Título
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Slug
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Descrição
+            </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
+              Ações
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="m in modules"
+            :key="m.hashid"
+            class="border-b border-white/[0.08] hover:bg-white/[0.03] transition-colors"
+          >
+            <td class="p-3 text-neutral-500 tabular-nums font-mono text-xs">
+              {{ m.position }}
+            </td>
+            <td class="p-3 text-white font-medium">
+              {{ m.title }}
+            </td>
+            <td class="p-3 text-neutral-500 font-mono text-xs">
+              {{ m.slug }}
+            </td>
+            <td class="p-3 text-neutral-400 max-w-xs truncate">
+              {{ m.description || '-' }}
+            </td>
+            <td class="p-3">
+              <div class="flex gap-2">
+                <UButton
+                  label="Editar"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="openEdit(m)"
+                />
+                <UButton
+                  label="Excluir"
+                  size="xs"
+                  color="error"
+                  variant="ghost"
+                  @click="confirmDelete = m"
+                />
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p
+      v-if="!modules?.length"
+      class="text-sm text-white/42 mt-4"
+    >
+      Nenhum módulo cadastrado.
+    </p>
 
     <!-- Create / Edit overlay -->
     <div

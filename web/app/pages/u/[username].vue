@@ -79,7 +79,7 @@ useHead({
           404
         </p>
         <p class="text-sm text-white/40">
-          Perfil nao encontrado
+          Perfil não encontrado
         </p>
         <NuxtLink
           to="/"
