@@ -53,8 +53,8 @@ LESSON_TO_FILE.each do |slug, relative_path|
 
   content_raw = File.read(filepath, encoding: "utf-8")
   content_html = markdown.render(content_raw)
-  checksum = Digest::MD5.hexdigest(content_raw)
-  git_sha = Digest::SHA1.hexdigest("seed:#{slug}:#{checksum}")
+  checksum = Digest::SHA256.hexdigest(content_raw)
+  git_sha = Digest::SHA256.hexdigest("seed:#{slug}:#{checksum}")
 
   existing = lesson.lesson_versions.find_by(checksum: checksum)
   if existing

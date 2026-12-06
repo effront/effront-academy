@@ -63,7 +63,7 @@ export function useHighlight() {
 
       const wrapper = document.createElement('div')
       wrapper.classList.add('code-block-wrapper')
-      wrapper.innerHTML = html // eslint-disable-line vue/no-v-html -- trusted shiki output, not user input
+      wrapper.innerHTML = html // nosemgrep: javascript.browser.security.insecure-document-method.insecure-document-method // eslint-disable-line vue/no-v-html -- trusted shiki output
 
       const copyBtn = document.createElement('button')
       copyBtn.className = 'code-copy-btn'

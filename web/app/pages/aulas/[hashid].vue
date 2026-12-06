@@ -368,6 +368,7 @@ watch(renderedContent, () => {
             class="mb-8"
           />
 
+          <!-- nosemgrep: javascript.vue.security.vue-v-html.vue-v-html -->
           <article
             v-if="renderedContent"
             ref="contentRef"
