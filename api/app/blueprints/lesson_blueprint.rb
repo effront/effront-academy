@@ -3,6 +3,21 @@
 class LessonBlueprint < Blueprinter::Base
   identifier :hashid
 
+  # Strips answer_hash from front_matter tasks to prevent offline cracking
+  def self.strip_answer_hashes(fm)
+    return fm unless fm["tasks"].is_a?(Array)
+
+    fm.merge(
+      "tasks" => fm["tasks"].map do |task|
+        next task unless task["questions"].is_a?(Array)
+
+        task.merge(
+          "questions" => task["questions"].map { |q| q.except("answer_hash") }
+        )
+      end
+    )
+  end
+
   fields :slug, :title, :duration_minutes, :xp, :lab_type
   field :access_level, name: :access_level
   field :status, name: :status
@@ -12,7 +27,10 @@ class LessonBlueprint < Blueprinter::Base
       options[:lesson_version]&.content_html
     end
     field :front_matter do |_lesson, options|
-      options[:lesson_version]&.front_matter
+      fm = options[:lesson_version]&.front_matter
+      next fm unless fm.is_a?(Hash)
+
+      strip_answer_hashes(fm)
     end
     field :learning_path do |lesson, _options|
       lp = lesson.learning_paths.first

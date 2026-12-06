@@ -30,17 +30,24 @@ module Entitlements
     private
 
     def validate_provider!
-      raise ArgumentError, "Unsupported provider: #{provider}" unless provider.in?(PROVIDERS)
+      return if provider.in?(PROVIDERS)
+
+      Rails.logger.warn("[WEBHOOK] Unsupported provider attempted: #{provider}")
+      raise ArgumentError, "Webhook configuration error"
     end
 
     def validate_signature!
       secret = webhook_secret
-      raise ArgumentError, "Webhook secret not configured for #{provider}" if secret.blank?
+      if secret.blank?
+        Rails.logger.warn("[WEBHOOK] Secret not configured for provider: #{provider}")
+        raise ArgumentError, "Webhook configuration error"
+      end
 
       expected = OpenSSL::HMAC.hexdigest("SHA256", secret, payload.to_json)
 
       unless ActiveSupport::SecurityUtils.secure_compare(expected.to_s, signature.to_s)
-        raise ArgumentError, "Invalid webhook signature for #{provider}"
+        Rails.logger.warn("[WEBHOOK] Invalid signature for provider: #{provider}")
+        raise ArgumentError, "Webhook configuration error"
       end
 
       true
