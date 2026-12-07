@@ -10,7 +10,9 @@ export function useNotepad(lessonHashid: string) {
 
   watch(content, (val) => {
     clearTimeout(timeout)
-    timeout = setTimeout(() => { localStorage.setItem(key, val) }, 500)
+    timeout = setTimeout(() => {
+      localStorage.setItem(key, val)
+    }, 500)
   })
 
   return { content }
