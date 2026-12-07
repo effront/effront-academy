@@ -118,7 +118,9 @@ function progressBarColor(pct: number): string {
 }
 
 function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime()
+  const date = new Date(iso)
+  if (isNaN(date.getTime())) return ''
+  const diff = Date.now() - date.getTime()
   const mins = Math.floor(diff / 60000)
   if (mins < 1) return 'agora'
   if (mins < 60) return `${mins}min atrás`
@@ -126,7 +128,7 @@ function relativeTime(iso: string): string {
   if (hours < 24) return `${hours}h atrás`
   const days = Math.floor(hours / 24)
   if (days < 7) return `${days}d atrás`
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 }
 
 function eventIcon(type: string): string {
@@ -596,7 +598,10 @@ const stats = computed(() => [
                     {{ relativeTime(event.created_at) }}
                   </p>
                 </div>
-                <span class="text-xs font-bold text-green-400 tabular-nums shrink-0">+{{ event.points }}</span>
+                <span
+                  v-if="event.points"
+                  class="text-xs font-bold text-green-400 tabular-nums shrink-0"
+                >+{{ event.points }}</span>
               </div>
             </div>
           </section>

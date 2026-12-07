@@ -169,11 +169,7 @@ const renderedContent = computed(() => {
   return sanitize(html)
 })
 
-const hasLab = computed(() => {
-  if (lesson.value?.lab_type) return true
-  const html = lesson.value?.content_html || ''
-  return /laborat[oó]rio/i.test(html)
-})
+const hasLab = computed(() => !!lesson.value?.lab_type)
 
 const accessLabel: Record<string, string> = {
   free: 'Grátis',
