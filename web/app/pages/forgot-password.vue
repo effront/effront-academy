@@ -7,6 +7,12 @@ const toast = useToast()
 const email = ref('')
 const loading = ref(false)
 const sent = ref(false)
+const emailInput = ref()
+
+onMounted(() => {
+  const el = emailInput.value?.$el?.querySelector('input')
+  el?.focus()
+})
 
 async function onSubmit() {
   loading.value = true
@@ -57,11 +63,11 @@ async function onSubmit() {
       >
         <UFormField label="Email">
           <UInput
+            ref="emailInput"
             v-model="email"
             type="email"
             placeholder="você@email.com"
             required
-            autofocus
             size="lg"
           />
         </UFormField>

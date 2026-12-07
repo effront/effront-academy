@@ -29,12 +29,39 @@ module Api
 
       def certificate
         path = LearningPath.published.find_by!(slug: params.expect(:slug))
+
+        return issue_certificate(path) if request.post?
+
         cert = Certificate.find_by(user: current_user, learning_path: path)
         if cert
           render json: CertificateBlueprint.render(cert, view: :detail)
         else
           render json: { certificate: nil }
         end
+      end
+
+      private
+
+      def issue_certificate(path)
+        enrollment = current_user.enrollments.find_by(learning_path: path)
+        unless enrollment
+          return render json: {
+            error: { code: "NOT_ENROLLED", message: "Voce precisa estar matriculado nesta trilha" }
+          }, status: :unprocessable_entity
+        end
+
+        progress = Learning::ProgressCalculator.call(current_user, path)
+        unless progress[:completed_path]
+          return render json: {
+            error: { code: "INCOMPLETE", message: "Complete todas as aulas para receber o certificado" }
+          }, status: :unprocessable_entity
+        end
+
+        existing = Certificate.find_by(user: current_user, learning_path: path)
+        return render json: CertificateBlueprint.render(existing, view: :detail) if existing
+
+        CertificateIssueJob.perform_later(current_user.id, path.id)
+        render json: { message: "Certificado sendo emitido, aguarde alguns segundos" }, status: :accepted
       end
     end
   end

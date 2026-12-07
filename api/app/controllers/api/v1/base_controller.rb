@@ -7,6 +7,7 @@ module Api
       include ForceJson
 
       before_action :authenticate_user!
+      before_action :validate_session_token!
 
       rescue_from Pundit::NotAuthorizedError, with: :forbidden
       rescue_from ActiveRecord::RecordNotFound, with: :not_found
@@ -19,6 +20,18 @@ module Api
 
       def not_found
         render json: { error: { code: "NOT_FOUND", message: "Resource not found" } }, status: :not_found
+      end
+
+      def validate_session_token!
+        return unless current_user
+        return if session[:session_token].blank?
+
+        return if session[:session_token] == current_user.session_token
+
+        sign_out(current_user)
+        reset_session
+        render json: { error: { code: "SESSION_EXPIRED", message: "Sessao expirada, faca login novamente" } },
+               status: :unauthorized
       end
     end
   end
