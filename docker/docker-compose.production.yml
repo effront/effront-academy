@@ -189,6 +189,38 @@ services:
       retries: 3
       start_period: 30s
 
+  lab-orchestrator:
+    build:
+      context: /opt/effront-lab
+      dockerfile: Dockerfile
+    container_name: lab-orchestrator
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/wireguard:/etc/wireguard
+    environment:
+      LAB_API_TOKEN: '${LAB_SERVER_TOKEN}'
+      LAB_WIREGUARD_INTERFACE: wg0
+      LAB_WIREGUARD_CONFIG_PATH: /etc/wireguard/wg0.conf
+      LAB_MAX_SESSIONS: '30'
+      LAB_LOG_LEVEL: info
+      LAB_HOST: '0.0.0.0'
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
 volumes:
   academy-pgdata:
   academy-redis:
