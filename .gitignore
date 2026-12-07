@@ -42,6 +42,7 @@ api/tmp/pids/*
 # Master key and credentials
 api/config/master.key
 api/config/credentials/*.key
+.secrets.local
 
 # ============================================
 # Nuxt (web/)

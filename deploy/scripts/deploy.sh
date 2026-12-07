@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-SERVER="root@***REDACTED***"
+SERVER="root@${DEPLOY_HOST:?Set DEPLOY_HOST}"
 DEPLOY_DIR="/opt/effront-academy"
 PROJECT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 

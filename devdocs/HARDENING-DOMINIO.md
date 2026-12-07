@@ -2,7 +2,7 @@
 
 **Status**: Plano (nenhuma alteração aplicada)
 **Domínio**: effront.gg
-**Servidor origem**: ***REDACTED*** (Hostinger KVM 2)
+**Servidor origem**: <ORIGIN_IP> (Hostinger KVM 2)
 **Data**: 2026-12-06
 
 ---
@@ -32,7 +32,7 @@ O TLD `.gg` (Guernsey) é gerenciado pela Island Networks, que permite redação
 ### Fluxo atual (sem CDN)
 
 ```
-Usuário --> DNS (A record direto) --> ***REDACTED*** (Caddy) --> Containers
+Usuário --> DNS (A record direto) --> <ORIGIN_IP> (Caddy) --> Containers
 ```
 
 O IP de origem está exposto diretamente no DNS, qualquer pessoa que resolva `effront.gg` ou `api.effront.gg` ve o IP real do servidor.
@@ -44,7 +44,7 @@ Usuário --> Cloudflare Edge (PoP global)
               |
               | (conexão encriptada, Cloudflare Origin Pull mTLS)
               v
-         ***REDACTED*** (Caddy - aceita APENAS IPs Cloudflare)
+         <ORIGIN_IP> (Caddy - aceita APENAS IPs Cloudflare)
               |
               v
          Containers (academy-web:3002, academy-api:3001)
@@ -52,7 +52,7 @@ Usuário --> Cloudflare Edge (PoP global)
 
 ### Camada 1 - Cloudflare Edge
 
-O Cloudflare atua como reverse proxy na borda, recebendo todo o tráfego do usuário e encaminhando para a origem. Com o modo proxy ativado (nuvem laranja nos registros DNS), o IP de origem fica completamente oculto, pois o DNS resolve para IPs do Cloudflare e nunca para `***REDACTED***`.
+O Cloudflare atua como reverse proxy na borda, recebendo todo o tráfego do usuário e encaminhando para a origem. Com o modo proxy ativado (nuvem laranja nos registros DNS), o IP de origem fica completamente oculto, pois o DNS resolve para IPs do Cloudflare e nunca para `<ORIGIN_IP>`.
 
 Benefícios incluidos:
 - **Cache de assets estáticos** (JS, CSS, imagens, fontes) reduz carga na origem
@@ -106,20 +106,20 @@ api.effront.gg {
 
 ### Registros A/AAAA
 
-Todos os registros A e AAAA que apontam para `***REDACTED***` devem estar com proxy ativado (nuvem laranja) no painel do Cloudflare, incluindo:
+Todos os registros A e AAAA que apontam para `<ORIGIN_IP>` devem estar com proxy ativado (nuvem laranja) no painel do Cloudflare, incluindo:
 
 | Registro | Tipo | Valor | Proxy |
 |----------|------|-------|-------|
-| `effront.gg` | A | ***REDACTED*** | Sim (proxied) |
-| `api.effront.gg` | A | ***REDACTED*** | Sim (proxied) |
-| `labs.effront.gg` | A | ***REDACTED*** | Sim (proxied) |
+| `effront.gg` | A | <ORIGIN_IP> | Sim (proxied) |
+| `api.effront.gg` | A | <ORIGIN_IP> | Sim (proxied) |
+| `labs.effront.gg` | A | <ORIGIN_IP> | Sim (proxied) |
 | `www.effront.gg` | CNAME | effront.gg | Sim (proxied) |
 
 Nenhum registro deve ficar em modo "DNS only" (nuvem cinza), pois isso expoe o IP real.
 
 ### Registros de email (MX, SPF, DMARC)
 
-Registros MX são a fonte mais comum de vazamento de IP de origem, pois não podem ser proxied pelo Cloudflare. Se o MX apontar para o mesmo servidor (`***REDACTED***`), qualquer pessoa pode descobrir o IP real fazendo `dig MX effront.gg`.
+Registros MX são a fonte mais comum de vazamento de IP de origem, pois não podem ser proxied pelo Cloudflare. Se o MX apontar para o mesmo servidor (`<ORIGIN_IP>`), qualquer pessoa pode descobrir o IP real fazendo `dig MX effront.gg`.
 
 **Regra absoluta**: nunca hospedar email no mesmo IP do servidor web.
 
@@ -151,7 +151,7 @@ Subdomínios como `mail.effront.gg`, `smtp.effront.gg`, `ftp.effront.gg` ou `dir
 
 ### Vazamento histórico de IP
 
-Mesmo após migrar para Cloudflare, o IP `***REDACTED***` pode já estár indexado em:
+Mesmo após migrar para Cloudflare, o IP `<ORIGIN_IP>` pode já estár indexado em:
 - **SecurityTrails** - histórico completo de DNS
 - **Shodan** - scan de portas e banners
 - **Censys** - certificados TLS emitidos (Let's Encrypt logs públicos incluem o IP)
@@ -445,7 +445,7 @@ Ordem de execução projetada para zero downtime, cada etapa e reversível.
 24. **Ativar** "Authenticated Origin Pulls" no painel Cloudflare (SSL/TLS -> Origin Server)
 25. **Atualizar Caddyfile** para exigir certificado cliente do Cloudflare (configuração `client_auth` da seção 2)
 26. **Recarregar Caddy** e verificar
-27. **Testar** acesso direto ao IP (`curl -k https://***REDACTED***`) - deve falhar com erro de certificado cliente
+27. **Testar** acesso direto ao IP (`curl -k https://<ORIGIN_IP>`) - deve falhar com erro de certificado cliente
 
 ### Etapa 8 - Bloquear firewall
 
@@ -459,7 +459,7 @@ Ordem de execução projetada para zero downtime, cada etapa e reversível.
 ### Etapa 9 - Configurar email (se aplicavel)
 
 34. **Configurar Cloudflare Email Routing** ou provedor externo de email
-35. **Remover** qualquer registro MX que aponte para `***REDACTED***`
+35. **Remover** qualquer registro MX que aponte para `<ORIGIN_IP>`
 36. **Adicionar** registros SPF, DKIM e DMARC conforme seção 3
 37. **Testar** envio e recebimento de email
 
