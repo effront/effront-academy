@@ -19,6 +19,7 @@ const { isLoggedIn } = useAuth()
 const { sanitize } = useSanitize()
 const contentRef = ref<HTMLElement | null>(null)
 const hashid = route.params.hashid as string
+const pathSlug = route.query.path as string | undefined
 const toast = useToast()
 
 interface LessonData {
@@ -43,19 +44,27 @@ interface SiblingLesson {
 }
 
 const needsAuth = ref(false)
+const needsEntitlement = ref(false)
 
+const { user } = useAuth()
+
+const lessonUrl = pathSlug ? `/v1/lessons/${hashid}?path=${pathSlug}` : `/v1/lessons/${hashid}`
 const { data: lesson, error } = await useAsyncData(`lesson-${hashid}`, () =>
-  $api<LessonData>(`/v1/lessons/${hashid}`).catch((e: unknown) => {
+  $api<LessonData>(lessonUrl).catch((e: unknown) => {
     const err = e as Record<string, unknown>
     if (err?.status === 403 || err?.statusCode === 403) {
-      needsAuth.value = true
+      if (user.value) {
+        needsEntitlement.value = true
+      } else {
+        needsAuth.value = true
+      }
       return null
     }
     throw e
   })
 )
 
-if (!needsAuth.value && (error.value || !lesson.value)) {
+if (!needsAuth.value && !needsEntitlement.value && (error.value || !lesson.value)) {
   throw createError({ statusCode: 404, message: 'Aula não encontrada' })
 }
 
@@ -72,6 +81,11 @@ if (lesson.value?.learning_path) {
 
 const prevLesson = computed(() => currentIndex.value > 0 ? siblings.value[currentIndex.value - 1] : null)
 const nextLesson = computed(() => currentIndex.value >= 0 && currentIndex.value < siblings.value.length - 1 ? siblings.value[currentIndex.value + 1] : null)
+
+const pathQuery = pathSlug || lesson.value?.learning_path?.slug
+function lessonLink(h: string) {
+  return pathQuery ? `/aulas/${h}?path=${pathQuery}` : `/aulas/${h}`
+}
 
 const completedSet = ref(new Set<string>())
 
@@ -229,7 +243,7 @@ watch(renderedContent, () => {
               <NuxtLink
                 v-for="(sib, i) in siblings"
                 :key="sib.hashid"
-                :to="`/aulas/${sib.hashid}`"
+                :to="lessonLink(sib.hashid)"
                 class="flex items-center gap-2 px-2.5 py-2 rounded-md text-xs transition-colors"
                 :class="sib.hashid === hashid
                   ? 'bg-white/8 text-white font-semibold'
@@ -284,7 +298,7 @@ watch(renderedContent, () => {
               <NuxtLink
                 v-for="(sib, i) in siblings"
                 :key="sib.hashid"
-                :to="`/aulas/${sib.hashid}`"
+                :to="lessonLink(sib.hashid)"
                 class="flex items-center gap-2 px-2.5 py-2 rounded-md text-xs transition-colors mb-0.5"
                 :class="sib.hashid === hashid
                   ? 'bg-white/8 text-white font-semibold'
@@ -377,6 +391,25 @@ watch(renderedContent, () => {
           />
 
           <div
+            v-else-if="needsEntitlement"
+            class="border border-dashed border-white/[0.08] rounded-md p-12 text-center"
+          >
+            <p class="text-lg font-bold text-white mb-2">
+              Conteúdo exclusivo
+            </p>
+            <p class="text-sm text-white/42 mb-6">
+              Esta aula faz parte de um plano pago. Atualize seu plano para acessar.
+            </p>
+            <UButton
+              to="/conta"
+              label="Ver planos"
+              color="neutral"
+              variant="solid"
+              size="md"
+            />
+          </div>
+
+          <div
             v-else-if="needsAuth"
             class="border border-dashed border-white/[0.08] rounded-md p-12 text-center"
           >
@@ -433,7 +466,7 @@ watch(renderedContent, () => {
           >
             <NuxtLink
               v-if="prevLesson"
-              :to="`/aulas/${prevLesson.hashid}`"
+              :to="lessonLink(prevLesson.hashid)"
               class="flex-1 p-4 bg-white/[0.03] border border-white/[0.08] rounded-md hover:border-white/[0.14] transition-colors"
             >
               <p class="text-[10px] text-white/25 uppercase tracking-wider mb-1">Anterior</p>
@@ -445,7 +478,7 @@ watch(renderedContent, () => {
             />
             <NuxtLink
               v-if="nextLesson"
-              :to="`/aulas/${nextLesson.hashid}`"
+              :to="lessonLink(nextLesson.hashid)"
               class="flex-1 p-4 bg-white/[0.03] border border-white/[0.08] rounded-md hover:border-white/[0.14] transition-colors text-right"
             >
               <p class="text-[10px] text-white/25 uppercase tracking-wider mb-1">Próxima</p>

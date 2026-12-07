@@ -104,12 +104,12 @@ const continueFrom = computed(() => {
 })
 
 const pathImages: Record<string, string> = {
-  'do-zero-ao-pentest': '/images/attack-surface-mapping.png',
-  'fundamentos-ti-seguranca': '/images/threat-hunting-detection.png',
-  'pentest-web': '/images/web-api-pentesting.png',
-  'red-team-fundamentals': '/images/reverse-engineering.png',
-  'seguranca-ofensiva-essencial': '/images/vulnerability-assessment.png',
-  'criptografia-tls-pqc': '/images/crypto-tls-pqc.png'
+  'do-zero-ao-pentest': '/images/attack-surface-mapping.webp',
+  'fundamentos-ti-seguranca': '/images/threat-hunting-detection.webp',
+  'pentest-web': '/images/web-api-pentesting.webp',
+  'red-team-fundamentals': '/images/reverse-engineering.webp',
+  'seguranca-ofensiva-essencial': '/images/vulnerability-assessment.webp',
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp'
 }
 
 function progressBarColor(pct: number): string {
@@ -336,7 +336,7 @@ const stats = computed(() => [
             <!-- Thumbnail -->
             <div class="hidden sm:block w-48 shrink-0 relative overflow-hidden">
               <img
-                :src="pathImages[continueFrom.pathSlug] || '/images/attack-surface-mapping.png'"
+                :src="pathImages[continueFrom.pathSlug] || '/images/attack-surface-mapping.webp'"
                 :alt="continueFrom.pathTitle"
                 class="absolute inset-0 w-full h-full object-cover opacity-60"
               >
@@ -372,7 +372,7 @@ const stats = computed(() => [
                 </div>
               </div>
 
-              <NuxtLink :to="`/aulas/${continueFrom.lessonId}`">
+              <NuxtLink :to="`/aulas/${continueFrom.lessonId}?path=${continueFrom.pathSlug}`">
                 <button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-bold text-sm transition-colors hover:bg-white/90">
                   <UIcon
                     name="i-lucide-play"
@@ -428,7 +428,7 @@ const stats = computed(() => [
                 <!-- Thumbnail -->
                 <div class="hidden sm:block w-20 shrink-0 relative overflow-hidden">
                   <img
-                    :src="pathImages[enrollment.learning_path.slug] || '/images/vulnerability-assessment.png'"
+                    :src="pathImages[enrollment.learning_path.slug] || '/images/vulnerability-assessment.webp'"
                     :alt="enrollment.learning_path.title"
                     class="absolute inset-0 w-full h-full object-cover opacity-40"
                   >

@@ -32,8 +32,9 @@ class LessonBlueprint < Blueprinter::Base
 
       strip_answer_hashes(fm)
     end
-    field :learning_path do |lesson, _options|
-      lp = lesson.learning_paths.first
+    field :learning_path do |lesson, options|
+      lp = lesson.learning_paths.find_by(slug: options[:path_slug]) if options[:path_slug].present?
+      lp ||= lesson.learning_paths.first
       lp ? { hashid: lp.hashid, title: lp.title, slug: lp.slug } : nil
     end
     field :room_mode do |_lesson, options|

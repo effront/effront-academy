@@ -74,7 +74,7 @@ export function useHighlight() {
           setTimeout(() => {
             copyBtn.textContent = 'Copiar'
           }, 1500)
-        })
+        }).catch(() => { /* clipboard access denied */ })
       })
 
       if (lang !== 'plaintext') {

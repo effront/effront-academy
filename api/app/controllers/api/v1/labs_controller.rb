@@ -249,6 +249,7 @@ module Api
           [Interface]
           PrivateKey = #{private_key}
           Address = #{assigned_ip}/32
+          ListenPort = 0
           DNS = 1.1.1.1
 
           [Peer]
