@@ -40,7 +40,7 @@ def seed_version(lesson, raw, renderer)
   lesson.lesson_versions.where(status: :published).update_all(status: :superseded)
 
   html = renderer.render(raw)
-  git_sha = Digest::SHA1.hexdigest("fix:#{lesson.slug}:#{checksum}")
+  git_sha = Digest::SHA256.hexdigest("fix:#{lesson.slug}:#{checksum}")
 
   LessonVersion.create!(
     lesson: lesson,
