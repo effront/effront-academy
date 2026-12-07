@@ -32,7 +32,6 @@ interface Tab {
 
 const tabs = computed<Tab[]>(() => [
   { key: 'lab', icon: 'i-lucide-server', label: 'Lab', show: !!props.hasLab && isLoggedIn.value },
-  { key: 'notepad', icon: 'i-lucide-pencil', label: 'Notas', show: isLoggedIn.value },
   { key: 'checklist', icon: 'i-lucide-list-checks', label: 'Checklist', show: checklist.value.length > 0 },
   { key: 'hints', icon: 'i-lucide-lightbulb', label: 'Dicas', show: hints.value.length > 0 },
   { key: 'links', icon: 'i-lucide-link', label: 'Links', show: resources.value.length > 0 }
@@ -47,7 +46,6 @@ watchEffect(() => {
   }
 })
 
-const { content: noteContent } = useNotepad(props.lessonHashid)
 const { checked, toggle, progress } = useChecklist(props.lessonHashid, checklist.value)
 
 const revealedHints = ref(0)
@@ -99,21 +97,6 @@ function revealNextHint() {
           :lesson-hashid="lessonHashid"
           :lab-type="labType || undefined"
         />
-      </div>
-
-      <!-- Notepad tab -->
-      <div v-else-if="activeTab === 'notepad'">
-        <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-3">
-          Anotacoes
-        </p>
-        <textarea
-          v-model="noteContent"
-          placeholder="Suas anotacoes desta aula..."
-          class="w-full h-64 bg-white/[0.03] border border-white/[0.08] rounded-lg p-3 text-xs text-white/70 placeholder-white/20 resize-none focus:outline-none focus:border-white/[0.15] transition-colors font-mono"
-        />
-        <p class="text-[10px] text-white/15 mt-1.5">
-          Salvo automaticamente
-        </p>
       </div>
 
       <!-- Checklist tab -->

@@ -37,6 +37,8 @@ module Api
           CertificateIssueJob.perform_later(current_user.id, path.id)
         end
 
+        current_user.bump_streak!
+
         render json: { status: "completed", xp_earned: xp_earned }
       end
     end
