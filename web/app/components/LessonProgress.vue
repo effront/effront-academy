@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{ hashid: string }>()
 const { $api } = useApi()
-const { isLoggedIn } = useAuth()
+const { isLoggedIn, fetchUser } = useAuth()
 const toast = useToast()
 
 const completed = ref(false)
@@ -30,6 +30,7 @@ async function markComplete() {
     completed.value = true
     xpEarned.value = res.xp_earned || 25
     toast.add({ title: `Aula concluída! +${xpEarned.value}xp`, color: 'success' })
+    fetchUser()
   } catch (e: unknown) {
     const err = e as Record<string, Record<string, string>>
     toast.add({ title: err?.data?.error || 'Erro ao marcar como concluída', color: 'error' })
