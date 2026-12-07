@@ -8,6 +8,9 @@ const toast = useToast()
 const form = reactive({ email: '', password: '' })
 const loading = ref(false)
 const error = ref('')
+const emailInput = ref<HTMLInputElement>()
+
+onMounted(() => emailInput.value?.focus())
 
 async function onSubmit() {
   error.value = ''
@@ -83,11 +86,11 @@ async function onSubmit() {
             >Email</label>
             <input
               id="login-email"
+              ref="emailInput"
               v-model="form.email"
               type="email"
               placeholder="você@email.com"
               required
-              autofocus
               autocomplete="email"
               class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all"
             >

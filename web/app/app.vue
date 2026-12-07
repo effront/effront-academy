@@ -457,6 +457,28 @@ if (import.meta.client) {
                   Início
                 </NuxtLink>
                 <NuxtLink
+                  to="/dashboard"
+                  class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/50 hover:text-white hover:bg-white/[0.05] transition-all"
+                  @click="userMenuOpen = false"
+                >
+                  <UIcon
+                    name="i-lucide-layout-dashboard"
+                    class="w-4 h-4"
+                  />
+                  Dashboard
+                </NuxtLink>
+                <NuxtLink
+                  to="/trilhas"
+                  class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/50 hover:text-white hover:bg-white/[0.05] transition-all"
+                  @click="userMenuOpen = false"
+                >
+                  <UIcon
+                    name="i-lucide-route"
+                    class="w-4 h-4"
+                  />
+                  Trilhas
+                </NuxtLink>
+                <NuxtLink
                   :to="user?.username ? `/u/${user.username}` : '/conta'"
                   class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/50 hover:text-white hover:bg-white/[0.05] transition-all"
                   @click="userMenuOpen = false"
