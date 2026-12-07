@@ -9,7 +9,7 @@ module Api
         lesson = Lesson.find_by_hashid!(params.expect(:hashid))
         authorize lesson
         version = lesson.current_version
-        render json: LessonBlueprint.render(lesson, view: :detail, lesson_version: version)
+        render json: LessonBlueprint.render(lesson, view: :detail, lesson_version: version, path_slug: params[:path])
       end
 
       def complete

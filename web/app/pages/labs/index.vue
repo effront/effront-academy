@@ -139,10 +139,11 @@ const filteredTemplates = computed(() => {
         v-else
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
       >
-        <div
+        <NuxtLink
           v-for="template in filteredTemplates"
           :key="template.id"
-          class="ef-card ef-card-line group"
+          :to="`/labs/${template.id}`"
+          class="ef-card ef-card-line group block"
         >
           <div class="p-5">
             <!-- Header -->
@@ -196,7 +197,7 @@ const filteredTemplates = computed(() => {
               </div>
             </div>
           </div>
-        </div>
+        </NuxtLink>
       </div>
 
       <!-- VPN notice -->

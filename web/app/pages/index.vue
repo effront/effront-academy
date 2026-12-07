@@ -21,7 +21,7 @@ const steps = [
     <section class="relative overflow-hidden min-h-[420px] lg:min-h-[520px] flex items-center">
       <!-- Background banner image -->
       <img
-        src="/images/hero-banner.png"
+        src="/images/hero-banner.webp"
         alt=""
         class="absolute inset-0 w-full h-full object-cover"
         draggable="false"

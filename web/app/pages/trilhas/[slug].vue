@@ -122,12 +122,12 @@ const difficultyConfig: { [k: string]: DifficultyStyle, beginner: DifficultyStyl
 }
 
 const pathImages: Record<string, string> = {
-  'fundamentos-ti-seguranca': '/images/vulnerability-assessment.png',
-  'seguranca-ofensiva-essencial': '/images/attack-surface-mapping.png',
-  'do-zero-ao-pentest': '/images/web-api-pentesting.png',
-  'pentest-web': '/images/threat-hunting-detection.png',
-  'red-team-fundamentals': '/images/reverse-engineering.png',
-  'criptografia-tls-pqc': '/images/crypto-tls-pqc.png'
+  'fundamentos-ti-seguranca': '/images/vulnerability-assessment.webp',
+  'seguranca-ofensiva-essencial': '/images/attack-surface-mapping.webp',
+  'do-zero-ao-pentest': '/images/web-api-pentesting.webp',
+  'pentest-web': '/images/threat-hunting-detection.webp',
+  'red-team-fundamentals': '/images/reverse-engineering.webp',
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp'
 }
 
 const pathAccentGradient: Record<string, string> = {
@@ -437,7 +437,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
               <NuxtLink
                 v-for="(lesson, i) in filteredLessons"
                 :key="lesson.hashid"
-                :to="'/aulas/' + lesson.hashid"
+                :to="`/aulas/${lesson.hashid}?path=${slug}`"
                 class="group relative flex items-center gap-4 p-5 rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.3)]"
                 :style="{
                   background: completedSet.has(lesson.hashid)
@@ -620,7 +620,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
               </p>
             </div>
             <NuxtLink
-              :to="`/aulas/${nextLesson.hashid}`"
+              :to="`/aulas/${nextLesson.hashid}?path=${slug}`"
               class="block group"
             >
               <p class="text-sm font-bold text-white mb-3 group-hover:text-white/80 transition-colors">

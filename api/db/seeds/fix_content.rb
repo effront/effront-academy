@@ -30,7 +30,7 @@ renderer = Redcarpet::Markdown.new(
 )
 
 def seed_version(lesson, raw, renderer)
-  checksum = Digest::MD5.hexdigest(raw)
+  checksum = Digest::SHA256.hexdigest(raw)
   existing = lesson.lesson_versions.find_by(checksum: checksum)
   if existing
     existing.update!(status: :published) unless existing.published?
@@ -40,7 +40,7 @@ def seed_version(lesson, raw, renderer)
   lesson.lesson_versions.where(status: :published).update_all(status: :superseded)
 
   html = renderer.render(raw)
-  git_sha = Digest::SHA1.hexdigest("fix:#{lesson.slug}:#{checksum}")
+  git_sha = Digest::SHA256.hexdigest("fix:#{lesson.slug}:#{checksum}")
 
   LessonVersion.create!(
     lesson: lesson,

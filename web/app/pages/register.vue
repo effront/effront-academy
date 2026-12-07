@@ -51,7 +51,7 @@ async function onSubmit() {
       class="hidden lg:flex lg:w-1/2 relative items-end justify-start border-r border-white/[0.06] overflow-hidden"
     >
       <img
-        src="/images/auth-banner.png"
+        src="/images/auth-banner.webp"
         alt=""
         class="absolute inset-0 w-full h-full object-cover"
         draggable="false"
