@@ -32,14 +32,14 @@ class User < ApplicationRecord
   before_create :generate_username, unless: -> { username.present? }
   before_create :generate_session_token, unless: -> { session_token.present? }
 
+  def rotate_session_token!
+    update_column(:session_token, SecureRandom.hex(16)) # rubocop:disable Rails/SkipsModelValidations
+  end
+
   private
 
   def generate_session_token
     self.session_token = SecureRandom.hex(16)
-  end
-
-  def rotate_session_token!
-    update_column(:session_token, SecureRandom.hex(16))
   end
 
   def generate_username
