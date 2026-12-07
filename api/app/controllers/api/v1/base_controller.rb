@@ -24,7 +24,7 @@ module Api
 
       def validate_session_token!
         return unless current_user
-        return if session[:session_token].blank? && current_user.session_token.blank?
+        return if session[:session_token].blank?
 
         return if session[:session_token] == current_user.session_token
 
