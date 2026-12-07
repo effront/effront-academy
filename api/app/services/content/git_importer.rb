@@ -9,6 +9,8 @@ module Content
     end
 
     def initialize(repo_url:, commit_sha:, import_run:)
+      raise ArgumentError, "Invalid commit SHA" unless commit_sha.match?(/\A[0-9a-f]{7,128}\z/i)
+
       @repo_url = repo_url
       @commit_sha = commit_sha
       @import_run = import_run

@@ -45,12 +45,12 @@ const filteredPaths = computed(() => {
 })
 
 const pathImages: Record<string, string> = {
-  'fundamentos-ti-seguranca': '/images/vulnerability-assessment.png',
-  'seguranca-ofensiva-essencial': '/images/attack-surface-mapping.png',
-  'do-zero-ao-pentest': '/images/web-api-pentesting.png',
-  'pentest-web': '/images/threat-hunting-detection.png',
-  'red-team-fundamentals': '/images/reverse-engineering.png',
-  'criptografia-tls-pqc': '/images/crypto-tls-pqc.png'
+  'fundamentos-ti-seguranca': '/images/vulnerability-assessment.webp',
+  'seguranca-ofensiva-essencial': '/images/attack-surface-mapping.webp',
+  'do-zero-ao-pentest': '/images/web-api-pentesting.webp',
+  'pentest-web': '/images/threat-hunting-detection.webp',
+  'red-team-fundamentals': '/images/reverse-engineering.webp',
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp'
 }
 
 const pathAccents: Record<string, string> = {
