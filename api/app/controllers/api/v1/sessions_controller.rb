@@ -19,7 +19,10 @@ module Api
             }, status: :unauthorized
           end
 
+          user.generate_session_token if user.session_token.blank?
+          user.save! if user.changed?
           sign_in(:user, user)
+          session[:session_token] = user.session_token
           respond_with(user)
         elsif user&.access_locked?
           render json: {
@@ -34,6 +37,7 @@ module Api
       end
 
       def destroy
+        current_user&.rotate_session_token!
         signed_out = (Devise.sign_out_all_scopes ? sign_out : sign_out(resource_name))
         reset_session
         Rails.logger.info("[AUTH] Session destroyed, sign_out=#{signed_out}")
