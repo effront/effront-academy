@@ -119,8 +119,9 @@
 |                                                                           |
 |  Browser --WireGuard (UDP)--> Lab Server (VPS)                            |
 |                                  |                                        |
-|                                  +---> FastAPI Orchestrator               |
-|                                  |       +-- Docker containers            |
+|                                  +---> Lab Orchestrator (FastAPI)         |
+|                                  |       +-- Docker containers (targets)  |
+|                                  |       +-- seccomp + no-new-privileges  |
 |                                  +---> WireGuard Server                   |
 |                                          (per-user /24 subnet)            |
 +---------------------------------------------------------------------------+
@@ -128,6 +129,56 @@
 
 Each user gets an isolated `/24` subnet. Lab containers run in Docker with
 dropped capabilities, `no-new-privileges`, and `pids_limit=256`.
+
+---
+
+## Security
+
+```
++---------------------------------------------------------------------------+
+|  Application Layer                                                        |
++---------------------------------------------------------------------------+
+|  [x] Argon2id password hashing     (Devise)                               |
+|  [x] HttpOnly session cookies      (no JWT, no localStorage)              |
+|  [x] Server-side session tokens    (revocable, invalidated on logout)     |
+|  [x] Invite-only registration      (atomic code consumption)              |
+|  [x] HashID URL obfuscation        (no sequential IDs exposed)            |
+|  [x] Rack::Attack rate limiting    (per-IP and per-user throttles)        |
+|  [x] Pundit authorization          (policy-based access control)          |
+|  [x] ActiveRecord Encryption       (WireGuard private keys at rest)       |
+|  [x] DOMPurify                     (HTML sanitization on v-html)          |
+|  [x] CORS origin whitelist         (single-origin policy)                 |
++---------------------------------------------------------------------------+
+|  Lab Isolation                                                            |
++---------------------------------------------------------------------------+
+|  [x] Per-user /24 subnet           (WireGuard network segmentation)       |
+|  [x] cap_drop ALL + minimal caps   (SETUID, SETGID, CHOWN, NET_BIND)      |
+|  [x] no-new-privileges             (blocks SUID/SGID escalation)          |
+|  [x] Custom seccomp profile        (blocks unshare, ptrace, kexec)        |
+|  [x] pids_limit 256                (fork bomb protection)                 |
+|  [x] Memory + CPU limits           (resource exhaustion prevention)       |
+|  [x] tmpfs /tmp noexec,nosuid      (blocks exploit staging in /tmp)       |
+|  [x] Network sysctls locked        (ip_forward=0, send_redirects=0)       |
+|  [x] iptables per-bridge rules     (no lateral movement between users)    |
++---------------------------------------------------------------------------+
+|  CI/CD Security                                                           |
++---------------------------------------------------------------------------+
+|  [x] Brakeman SAST                 (Rails-specific vulnerability scan)    |
+|  [x] Semgrep                       (cross-language static analysis)       |
+|  [x] Bundle Audit                  (Ruby dependency CVE check)            |
+|  [x] TruffleHog                    (secret detection in commits)          |
+|  [x] CodeQL                        (GitHub semantic analysis)             |
+|  [x] GitHub Actions SHA-pinned     (supply chain protection)              |
+|  [x] Dependabot with cooldown      (automated dependency updates)         |
++---------------------------------------------------------------------------+
+|  Infrastructure                                                           |
++---------------------------------------------------------------------------+
+|  [x] nftables firewall             (default-drop input policy)            |
+|  [x] Caddy auto-TLS                (HTTPS with auto-renewal)              |
+|  [x] Docker socket read-only       (orchestrator access)                  |
+|  [x] Lab API port blocked          (8000 unreachable from internet)       |
++---------------------------------------------------------------------------+
+```
 
 ---
 
@@ -222,10 +273,28 @@ cp .env.example .env
 docker compose -f docker-compose.production.yml up -d --build
 ```
 
-| Domain               | Service        |
-|----------------------|----------------|
-| `academy.effront.gg` | Nuxt frontend  |
-| `labs.effront.gg`    | Lab server     |
+Deployment is automatic: merge to `main` triggers CI, then the deploy
+workflow SSHs into the production server, pulls the latest code, rebuilds
+containers, and runs `db:migrate db:seed`.
+
+```
++---------------------------------------------------------------------------+
+|  Production Services                                                      |
++---------------------------------------------------------------------------+
+|  academy-api         Rails 8.1 (Puma, 2 workers)                          |
+|  academy-web         Nuxt 4 (Nitro SSR)                                   |
+|  academy-sidekiq     Background jobs (default, mailers, labs queues)      |
+|  academy-postgres    PostgreSQL 17 (UUID PKs, SHA-256 git format)         |
+|  academy-redis       Redis 7 (cache + Sidekiq broker)                     |
+|  lab-orchestrator    FastAPI (host networking, Docker socket, WireGuard)  |
+|  caddy               Reverse proxy + auto-TLS                             |
++---------------------------------------------------------------------------+
+```
+
+| Domain               | Service             |
+|----------------------|---------------------|
+| `academy.effront.gg` | Nuxt frontend (SSR) |
+| `labs.effront.gg`    | Lab orchestrator    |
 
 ---
 
