@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_212144) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -323,10 +323,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.integer "streak_freezes_available", default: 2, null: false
     t.date "streak_freeze_used_on"
     t.uuid "invite_code_id"
+    t.integer "failed_attempts", default: 0, null: false
+    t.datetime "locked_at"
+    t.string "session_token"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["invite_code_id"], name: "index_users_on_invite_code_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["session_token"], name: "index_users_on_session_token", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
@@ -353,6 +357,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["source_type", "source_id"], name: "index_xp_events_on_source"
     t.index ["user_id", "created_at"], name: "index_xp_events_on_user_id_and_created_at"
+    t.index ["user_id", "event_type", "source_type", "source_id"], name: "index_xp_events_unique_per_source", unique: true, where: "((source_type IS NOT NULL) AND (source_id IS NOT NULL))"
     t.index ["user_id"], name: "index_xp_events_on_user_id"
   end
 

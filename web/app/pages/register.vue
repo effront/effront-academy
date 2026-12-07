@@ -16,6 +16,9 @@ const form = reactive({
 const loading = ref(false)
 const success = ref(false)
 const error = ref('')
+const inviteInput = ref<HTMLInputElement>()
+
+onMounted(() => inviteInput.value?.focus())
 
 async function onSubmit() {
   error.value = ''
@@ -116,10 +119,10 @@ async function onSubmit() {
               >Código de convite</label>
               <input
                 id="register-invite"
+                ref="inviteInput"
                 v-model="form.inviteCode"
                 placeholder="Ex: a1b2c3d4"
                 required
-                autofocus
                 autocomplete="off"
                 class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/[0.15] focus:bg-white/[0.05] transition-all font-mono tracking-widest"
               >

@@ -22,6 +22,7 @@ Rails.application.routes.draw do
           post :enroll
           get :progress
           get :certificate
+          post :certificate
         end
       end
 

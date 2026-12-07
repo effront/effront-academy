@@ -43,8 +43,8 @@ class LabSession < ApplicationRecord
 
     subnet = vpn.assigned_ip.split(".")[2].to_i
     LabServerClient.new.destroy_session(subnet)
-  rescue LabServerClient::RequestError => e
-    Rails.logger.error "[LabSession] Server error destroying #{id}: #{e.message}"
+  rescue LabServerClient::RequestError, StandardError => e
+    Rails.logger.error "[LabSession] Server error destroying #{id}: #{e.class}: #{e.message}"
   end
 
   def fail!
