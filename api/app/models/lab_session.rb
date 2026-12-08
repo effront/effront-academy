@@ -31,8 +31,12 @@ class LabSession < ApplicationRecord
   def terminate!
     return if terminated? || expired?
 
-    destroy_on_server
+    destroy_on_server unless provisioning?
     update!(status: :terminated)
+  end
+
+  def fail!
+    update!(status: :failed)
   end
 
   private
@@ -45,9 +49,5 @@ class LabSession < ApplicationRecord
     LabServerClient.new.destroy_session(subnet)
   rescue LabServerClient::RequestError, StandardError => e
     Rails.logger.error "[LabSession] Server error destroying #{id}: #{e.class}: #{e.message}"
-  end
-
-  def fail!
-    update!(status: :failed)
   end
 end
