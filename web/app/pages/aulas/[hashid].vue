@@ -8,7 +8,7 @@ type QuestionType = 'text' | 'flag' | 'no_answer'
 interface RoomTaskType {
   id: string
   title: string
-  questions: Array<{ id: string, text: string, type: QuestionType }>
+  questions: Array<{ id: string, text: string, type: QuestionType, hint?: string }>
 }
 
 const route = useRoute()

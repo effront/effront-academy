@@ -34,14 +34,15 @@ class LabServerClient
     request(:delete, "/api/wireguard/peers/#{user_id}")
   end
 
-  def create_session(user_id:, template_image:, template_ram:, template_ports:, public_key:)
+  def create_session(user_id:, template_image:, template_ram:, template_ports:, public_key:, target_ip: nil)
     request(:post, "/api/sessions", {
-              user_id: user_id,
-              template_image: template_image,
-              template_ram: template_ram,
-              template_ports: template_ports,
-              public_key: public_key
-            })
+      user_id: user_id,
+      template_image: template_image,
+      template_ram: template_ram,
+      template_ports: template_ports,
+      public_key: public_key,
+      target_ip: target_ip
+    }.compact)
   end
 
   def extend_session(user_id, hours: 1)

@@ -50,7 +50,9 @@ class LessonBlueprint < Blueprinter::Base
           id: task["id"],
           title: task["title"],
           questions: (task["questions"] || []).map do |q|
-            { id: q["id"], text: q["text"], type: q["type"] }
+            out = { id: q["id"], text: q["text"], type: q["type"] }
+            out[:hint] = q["hint"] if q["hint"].present?
+            out
           end
         }
       end

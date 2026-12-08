@@ -35,6 +35,7 @@ module Api
         end
 
         subnet = current_user.vpn_config.assigned_ip.split(".")[2].to_i
+        target_octet = rand(2..254)
 
         session = current_user.lab_sessions.create!(
           lab_template: template,
@@ -43,7 +44,7 @@ module Api
           started_at: Time.current,
           expires_at: 1.hour.from_now,
           server_region: "sa-east-1",
-          target_ip: "10.13.#{subnet}.10"
+          target_ip: "10.13.#{subnet}.#{target_octet}"
         )
 
         LabProvisionJob.perform_later(session.id)
@@ -250,8 +251,6 @@ module Api
           [Interface]
           PrivateKey = #{private_key}
           Address = #{assigned_ip}/32
-          ListenPort = 0
-          DNS = 1.1.1.1
 
           [Peer]
           PublicKey = #{server_pubkey}
@@ -263,7 +262,10 @@ module Api
 
       def sanitize_vpn_config(vpn)
         subnet = vpn.assigned_ip.split(".")[2]
-        vpn.config_data.gsub("AllowedIPs = 10.13.0.0/16", "AllowedIPs = 10.13.#{subnet}.0/24")
+        config = vpn.config_data
+        config = config.gsub("AllowedIPs = 10.13.0.0/16", "AllowedIPs = 10.13.#{subnet}.0/24")
+        config = config.gsub(/^\s*ListenPort\s*=\s*\d+\n/, "")
+        config.gsub(/^\s*DNS\s*=\s*[^\n]+\n/, "")
       end
     end
   end

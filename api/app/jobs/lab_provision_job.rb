@@ -22,7 +22,8 @@ class LabProvisionJob < ApplicationJob
       template_image: template.docker_image,
       template_ram: template.ram_limit,
       template_ports: template.exposed_ports,
-      public_key: vpn.public_key
+      public_key: vpn.public_key,
+      target_ip: session.target_ip
     )
 
     session.update!(

@@ -3,6 +3,7 @@ interface RoomQuestion {
   id: string
   text: string
   type: 'text' | 'flag' | 'no_answer'
+  hint?: string
 }
 
 interface RoomTask {
@@ -36,6 +37,8 @@ const emit = defineEmits<{
   submit: [payload: { taskId: string, questionId: string, answer: string }]
 }>()
 
+const revealedHints = ref<Set<string>>(new Set())
+
 function getQuestionProgress(questionId: string): QuestionProgress | undefined {
   return props.taskProgress?.questions.find(q => q.id === questionId)
 }
@@ -55,43 +58,70 @@ function handleSubmit(question: RoomQuestion) {
   emit('submit', { taskId: props.task.id, questionId: question.id, answer })
 }
 
-function inputBorderClass(questionId: string): string {
-  if (isCorrect(questionId)) return 'border-emerald-500/50 bg-emerald-500/5'
-  if (isWrong(questionId)) return 'border-red-500/40 bg-red-500/5'
-  return 'border-white/[0.08] focus-within:border-white/[0.2]'
+function toggleHint(questionId: string) {
+  const s = new Set(revealedHints.value)
+  if (s.has(questionId)) {
+    s.delete(questionId)
+  } else {
+    s.add(questionId)
+  }
+  revealedHints.value = s
 }
+
+const completedCount = computed(() =>
+  props.task.questions.filter(q => isCorrect(q.id)).length
+)
 </script>
 
 <template>
-  <div class="rounded-xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
+  <div class="rounded-lg border border-white/[0.06] bg-[#0d1117] overflow-hidden">
     <!-- Task header -->
-    <div class="flex items-center gap-3 px-5 py-4 border-b border-white/[0.06] border-l-[3px] border-l-emerald-500">
-      <span class="text-xs font-bold tracking-widest uppercase text-emerald-400/70">
-        Task {{ taskIndex + 1 }}
+    <div class="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-semibold text-white/25 uppercase tracking-wider">
+          Task {{ taskIndex + 1 }}
+        </span>
+        <span class="text-white/10">|</span>
+        <span class="text-sm font-medium text-white/70">{{ task.title }}</span>
+      </div>
+      <span class="text-xs font-mono text-white/20 tabular-nums">
+        {{ completedCount }}/{{ task.questions.length }}
       </span>
-      <span class="text-white/15">-</span>
-      <span class="text-sm font-bold text-white">{{ task.title }}</span>
     </div>
 
     <!-- Questions -->
-    <div class="p-5 space-y-4">
+    <div class="divide-y divide-white/[0.04]">
       <div
         v-for="(question, qi) in task.questions"
         :key="question.id"
-        class="rounded-lg p-4 bg-white/[0.03] border transition-colors"
-        :class="isCorrect(question.id)
-          ? 'border-emerald-500/30'
-          : isWrong(question.id)
-            ? 'border-red-500/20'
-            : 'border-white/[0.08]'"
+        class="px-5 py-4"
       >
         <!-- Question text -->
-        <div class="flex items-start gap-3 mb-3">
-          <span class="text-[10px] font-bold tracking-widest text-white/20 mt-0.5 shrink-0 tabular-nums">
-            Q{{ qi + 1 }}
-          </span>
-          <p class="text-sm text-white/70 leading-relaxed">
-            {{ question.text }}
+        <p class="text-sm text-white/60 leading-relaxed mb-3">
+          <span class="text-white/20 font-mono text-xs mr-2">{{ qi + 1 }}.</span>
+          {{ question.text }}
+        </p>
+
+        <!-- Hint (expandable) -->
+        <div
+          v-if="question.hint && !isCorrect(question.id)"
+          class="mb-3"
+        >
+          <button
+            class="flex items-center gap-1.5 text-[11px] text-white/20 hover:text-white/40 transition-colors"
+            @click="toggleHint(question.id)"
+          >
+            <UIcon
+              :name="revealedHints.has(question.id) ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+              class="w-3 h-3"
+            />
+            {{ revealedHints.has(question.id) ? 'Ocultar dica' : 'Ver dica' }}
+          </button>
+          <p
+            v-if="revealedHints.has(question.id)"
+            class="mt-1.5 text-xs text-white/30 pl-4 border-l border-white/[0.06]"
+          >
+            {{ question.hint }}
           </p>
         </div>
 
@@ -100,9 +130,14 @@ function inputBorderClass(questionId: string): string {
           v-if="question.type === 'no_answer'"
           class="flex items-center gap-3"
         >
+          <div
+            class="flex-1 px-3 py-2 rounded-md bg-white/[0.02] border border-white/[0.05] text-xs text-white/15"
+          >
+            Nenhuma resposta necessaria
+          </div>
           <button
             v-if="!isCorrect(question.id)"
-            class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/30 text-xs font-bold text-emerald-400/80 hover:text-emerald-400 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all"
+            class="px-4 py-2 rounded-md bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-white/50 hover:text-white hover:border-white/[0.15] transition-colors"
             :disabled="submitting[question.id]"
             @click="handleSubmit(question)"
           >
@@ -111,22 +146,17 @@ function inputBorderClass(questionId: string): string {
               name="i-lucide-loader-2"
               class="w-3.5 h-3.5 animate-spin"
             />
-            <UIcon
-              v-else
-              name="i-lucide-check-circle"
-              class="w-3.5 h-3.5"
-            />
-            Completar
+            <span v-else>Completar</span>
           </button>
           <div
             v-else
-            class="flex items-center gap-2"
+            class="flex items-center gap-1.5"
           >
             <UIcon
-              name="i-lucide-circle-check"
-              class="w-4 h-4 text-emerald-400"
+              name="i-lucide-check"
+              class="w-3.5 h-3.5 text-emerald-400"
             />
-            <span class="text-xs font-bold text-emerald-400/70">Concluido</span>
+            <span class="text-xs text-emerald-400/70">Concluido</span>
           </div>
         </div>
 
@@ -136,25 +166,28 @@ function inputBorderClass(questionId: string): string {
           class="flex items-center gap-2"
         >
           <div
-            class="flex-1 flex items-center rounded-lg border transition-colors"
-            :class="inputBorderClass(question.id)"
+            class="flex-1 flex items-center rounded-md border transition-colors"
+            :class="isCorrect(question.id)
+              ? 'border-emerald-500/30 bg-emerald-500/5'
+              : isWrong(question.id)
+                ? 'border-red-500/20 bg-red-500/5'
+                : 'border-white/[0.08] focus-within:border-white/[0.18] bg-white/[0.02]'"
           >
             <input
               v-model="answers[question.id]"
               type="text"
-              :placeholder="question.type === 'flag' ? 'Digite a flag...' : 'Sua resposta...'"
+              :placeholder="question.type === 'flag' ? 'Insira a flag' : 'Sua resposta'"
               :disabled="isCorrect(question.id)"
-              class="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-              style="font-family: 'JetBrains Mono', 'Fira Code', monospace"
+              class="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-white/15 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
+              style="font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.8125rem"
               @keyup.enter="!isCorrect(question.id) && handleSubmit(question)"
             >
-            <!-- Status icon inside input -->
             <div
               v-if="isCorrect(question.id)"
               class="pr-3"
             >
               <UIcon
-                name="i-lucide-circle-check"
+                name="i-lucide-check"
                 class="w-4 h-4 text-emerald-400"
               />
             </div>
@@ -163,15 +196,15 @@ function inputBorderClass(questionId: string): string {
               class="pr-3"
             >
               <UIcon
-                name="i-lucide-x-circle"
-                class="w-4 h-4 text-red-400"
+                name="i-lucide-x"
+                class="w-4 h-4 text-red-400/60"
               />
             </div>
           </div>
 
           <button
             v-if="!isCorrect(question.id)"
-            class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-400/80 hover:text-emerald-400 hover:border-emerald-500/40 hover:bg-emerald-500/15 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            class="px-4 py-2 rounded-md bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-white/50 hover:text-white hover:border-white/[0.15] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             :disabled="submitting[question.id] || !answers[question.id]?.trim()"
             @click="handleSubmit(question)"
           >
@@ -180,7 +213,7 @@ function inputBorderClass(questionId: string): string {
               name="i-lucide-loader-2"
               class="w-3.5 h-3.5 animate-spin"
             />
-            Verificar
+            <span v-else>Verificar</span>
           </button>
         </div>
       </div>
