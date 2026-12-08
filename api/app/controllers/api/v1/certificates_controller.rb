@@ -11,7 +11,7 @@ module Api
       end
 
       def show
-        certificate = Certificate.where("UPPER(code) = ?", params.expect(:code).upcase).first!
+        certificate = Certificate.find_by!(code: params.expect(:code))
         render json: CertificateBlueprint.render(certificate, view: :detail)
       end
     end

@@ -15,6 +15,6 @@ class Certificate < ApplicationRecord
   private
 
   def generate_code
-    self.code ||= "EFA-#{SecureRandom.alphanumeric(12).upcase}"
+    self.code ||= "EFA-#{SecureRandom.alphanumeric(12)}"
   end
 end

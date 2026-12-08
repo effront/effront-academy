@@ -89,7 +89,7 @@ module Api
         if current_user.vpn_config.present?
           return render json: {
             vpn: vpn_json(current_user.vpn_config),
-            config: current_user.vpn_config.config_data,
+            config: sanitize_vpn_config(current_user.vpn_config),
             filename: "effront-labs.conf"
           }
         end
@@ -134,7 +134,7 @@ module Api
         end
 
         render json: {
-          config: vpn.config_data,
+          config: sanitize_vpn_config(vpn),
           filename: "effront-labs.conf"
         }
       end
@@ -244,6 +244,7 @@ module Api
       def build_vpn_config(private_key, assigned_ip)
         server_pubkey = ENV.fetch("WIREGUARD_SERVER_PUBLIC_KEY", "PLACEHOLDER_SERVER_PUBLIC_KEY")
         endpoint = ENV.fetch("WIREGUARD_ENDPOINT", "labs.effront.gg:51820")
+        subnet = assigned_ip.split(".")[2]
 
         <<~CONF
           [Interface]
@@ -255,9 +256,14 @@ module Api
           [Peer]
           PublicKey = #{server_pubkey}
           Endpoint = #{endpoint}
-          AllowedIPs = 10.13.0.0/16
+          AllowedIPs = 10.13.#{subnet}.0/24
           PersistentKeepalive = 25
         CONF
+      end
+
+      def sanitize_vpn_config(vpn)
+        subnet = vpn.assigned_ip.split(".")[2]
+        vpn.config_data.gsub("AllowedIPs = 10.13.0.0/16", "AllowedIPs = 10.13.#{subnet}.0/24")
       end
     end
   end
