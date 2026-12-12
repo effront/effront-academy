@@ -72,7 +72,7 @@ end
 
 path_fund = LearningPath.find_or_create_by!(slug: "fundamentos-ti-seguranca") do |p|
   p.title = "Fundamentos de TI e Segurança"
-  p.description = "Base sólida em TI e segurança da informação. Tríade CIA, tipos de atacantes, aspectos legais e metodologias. Essencial pra quem ta começando do zero."
+  p.description = "Base sólida em TI e segurança da informação, cobrindo tríade CIA, tipos de atacantes, aspectos legais e metodologias - essencial pra quem tá começando do zero"
   p.difficulty = :beginner
   p.estimated_hours = 15
   p.position = 1
@@ -81,7 +81,7 @@ end
 
 path_essencial = LearningPath.find_or_create_by!(slug: "seguranca-ofensiva-essencial") do |p|
   p.title = "Segurança Ofensiva Essencial"
-  p.description = "Reconhecimento, enumeração e primeiras técnicas ofensivas. OSINT, Nmap, enumeração DNS e web. O primeiro passo no mundo ofensivo."
+  p.description = "Reconhecimento, enumeração e primeiras técnicas ofensivas com OSINT, Nmap, enumeração DNS e web - o primeiro passo no mundo ofensivo"
   p.difficulty = :beginner
   p.estimated_hours = 25
   p.position = 2
@@ -90,7 +90,7 @@ end
 
 path_zero = LearningPath.find_or_create_by!(slug: "do-zero-ao-pentest") do |p|
   p.title = "Do Zero ao Pentest"
-  p.description = "Trilha completa que leva do básico ao primeiro pentest real. Fundamentos, recon, vulnerabilidades web e exploração de infraestrutura com labs práticos."
+  p.description = "Trilha completa que leva do básico ao primeiro pentest real, cobrindo fundamentos, recon, vulnerabilidades web e exploração de infraestrutura com labs práticos"
   p.difficulty = :intermediate
   p.estimated_hours = 40
   p.position = 3
@@ -99,7 +99,7 @@ end
 
 path_web = LearningPath.find_or_create_by!(slug: "pentest-web") do |p|
   p.title = "Pentest Web"
-  p.description = "Foco em aplicações web. OWASP Top 10, XSS, SQLi, SSRF, IDOR, auth bypass e mais. Cada aula com lab prático em ambiente controlado."
+  p.description = "Foco em aplicações web, cobrindo OWASP Top 10, XSS, SQLi, SSRF, IDOR, auth bypass e mais, cada aula com lab prático em ambiente controlado"
   p.difficulty = :intermediate
   p.estimated_hours = 25
   p.position = 4
@@ -108,10 +108,19 @@ end
 
 path_red = LearningPath.find_or_create_by!(slug: "red-team-fundamentals") do |p|
   p.title = "Red Team Fundamentals"
-  p.description = "Técnicas avançadas de red team. Pós-exploração, movimentação lateral, persistência, evasão de defesas e operações ofensivas completas."
+  p.description = "Técnicas avançadas de red team, incluindo pós-exploração, movimentação lateral, persistência, evasão de defesas e operações ofensivas completas"
   p.difficulty = :advanced
   p.estimated_hours = 60
   p.position = 5
+  p.status = :published
+end
+
+path_dfir = LearningPath.find_or_create_by!(slug: "blue-team-dfir") do |p|
+  p.title = "Blue Team e DFIR"
+  p.description = "Resposta a incidentes, forense digital, threat hunting e detecção - o lado defensivo da segurança"
+  p.difficulty = :intermediate
+  p.estimated_hours = 20
+  p.position = 6
   p.status = :published
 end
 
@@ -257,6 +266,30 @@ position = 0
   end
 end
 
+# Additional path items for previously orphaned lessons
+all_net = Lesson.where(course_module: mod_net).order(:slug)
+all_dfir = Lesson.where(course_module: mod_dfir).order(:slug)
+
+{
+  path_web => %w[supply-chain-dependency-confusion request-smuggling-cache-poisoning api-graphql-avancado code-review-analise-codigo],
+  path_essencial => %w[engenharia-social-phishing automacao-ferramentas-proprias],
+  path_fund => %w[modelo-osi-tcpip certificacoes laboratorios-permanentes rotina-e-comunidades trilhas-de-carreira],
+  path_red => %w[wifi-hacking arp-spoofing-mitm dns-attacks wireshark-analise],
+  path_zero => %w[mobile-iot cloud-aws-azure-gcp containers-kubernetes llm-security-prompt-injection],
+  path_dfir => %w[analise-logs threat-hunting siem-deteccao forense-memoria forense-disco evidencias-cadeia-custodia],
+}.each do |lp, slugs|
+  max_pos = lp.path_items.maximum(:position) || 0
+  slugs.each_with_index do |slug, i|
+    lesson = Lesson.find_by(slug: slug)
+    next unless lesson
+
+    PathItem.find_or_create_by!(learning_path: lp, lesson: lesson) do |pi|
+      pi.position = max_pos + i + 1
+      pi.required = true
+    end
+  end
+end
+
 mod_crypto = CourseModule.find_or_create_by!(slug: "criptografia-tls-pqc") do |m|
   m.title = "Criptografia, TLS e PQC"
   m.position = 7
@@ -320,7 +353,7 @@ end
 
 path_crypto = LearningPath.find_or_create_by!(slug: "criptografia-tls-pqc") do |p|
   p.title = "Criptografia, TLS e PQC"
-  p.description = "Da entropia ate criptografia pós-quântica. Modos de operação, RSA, curvas elípticas, TLS, ataques criptográficos reais e migração PQC com labs práticos usando openssl e Python."
+  p.description = "Da entropia até criptografia pós-quântica, cobrindo modos de operação, RSA, curvas elípticas, TLS, ataques criptográficos reais e migração PQC com labs práticos usando openssl e Python"
   p.difficulty = :advanced
   p.estimated_hours = 20
   p.position = 6
@@ -337,11 +370,17 @@ all_crypto.each do |lesson|
   end
 end
 
+# The overview lesson "criptografia-tls-pqc" belongs to mod_avancado but also goes in this path
+criptografia_overview = Lesson.find_by(slug: "criptografia-tls-pqc")
+if criptografia_overview && !PathItem.exists?(learning_path: path_crypto, lesson: criptografia_overview)
+  PathItem.create!(learning_path: path_crypto, lesson: criptografia_overview, position: position + 1, required: true)
+end
+
 LabTemplate.find_or_create_by!(docker_image: "vulnerables/web-dvwa") do |t|
   t.name = "DVWA"
   t.ram_limit = 200
   t.exposed_ports = [80]
-  t.description = "Damn Vulnerable Web Application. SQL injection, XSS, CSRF, file upload, command injection e mais."
+  t.description = "Damn Vulnerable Web Application com SQL injection, XSS, CSRF, file upload, command injection e mais"
   t.difficulty = "beginner"
   t.category = "web"
 end
@@ -350,7 +389,7 @@ LabTemplate.find_or_create_by!(docker_image: "bkimminich/juice-shop") do |t|
   t.name = "Juice Shop"
   t.ram_limit = 300
   t.exposed_ports = [3000]
-  t.description = "OWASP Juice Shop. Aplicação vulnerável moderna com desafios progressivos cobrindo o OWASP Top 10."
+  t.description = "OWASP Juice Shop, aplicação vulnerável moderna com desafios progressivos cobrindo o OWASP Top 10"
   t.difficulty = "intermediate"
   t.category = "web"
 end
@@ -359,7 +398,7 @@ LabTemplate.find_or_create_by!(docker_image: "webgoat/webgoat") do |t|
   t.name = "WebGoat"
   t.ram_limit = 400
   t.exposed_ports = [8080, 9090]
-  t.description = "OWASP WebGoat. Plataforma de aprendizado guiado com lições interativas sobre vulnerabilidades web."
+  t.description = "OWASP WebGoat, plataforma de aprendizado guiado com lições interativas sobre vulnerabilidades web"
   t.difficulty = "beginner"
   t.category = "web"
 end
