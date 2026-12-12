@@ -26,6 +26,10 @@ interface ProfileData {
     created_at: string
     total_xp: number
     level: number
+    github_url: string | null
+    linkedin_url: string | null
+    twitter_url: string | null
+    website_url: string | null
   }
   stats: {
     lessons_completed: number
@@ -47,6 +51,24 @@ const { data: profile, error } = await useAsyncData(
 function memberSince(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
 }
+
+const socialPrefixes: Record<string, string> = {
+  github_url: 'https://github.com/',
+  linkedin_url: 'https://linkedin.com/in/',
+  twitter_url: 'https://x.com/'
+}
+
+function socialHref(key: string, value: string | null | undefined): string {
+  if (!value) return ''
+  if (value.startsWith('http://') || value.startsWith('https://')) return value
+  const prefix = socialPrefixes[key]
+  if (prefix) return prefix + value.replace(/^@/, '')
+  return 'https://' + value
+}
+
+const hasSocials = computed(() =>
+  !!(profile.value?.user.github_url || profile.value?.user.linkedin_url || profile.value?.user.twitter_url || profile.value?.user.website_url)
+)
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR')
@@ -127,6 +149,64 @@ useHead({
               <span class="text-[10.5px] text-white/30">
                 Membro desde {{ memberSince(profile.user.created_at) }}
               </span>
+            </div>
+            <!-- Social links -->
+            <div
+              v-if="hasSocials"
+              class="flex items-center gap-2 mt-3"
+            >
+              <a
+                v-if="profile.user.github_url"
+                :href="socialHref('github_url', profile.user.github_url)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-white/40 hover:text-white/70 hover:border-white/[0.14] transition-colors text-[10px] font-bold"
+              >
+                <UIcon
+                  name="i-lucide-github"
+                  class="w-3.5 h-3.5"
+                />
+                GitHub
+              </a>
+              <a
+                v-if="profile.user.linkedin_url"
+                :href="socialHref('linkedin_url', profile.user.linkedin_url)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-white/40 hover:text-white/70 hover:border-white/[0.14] transition-colors text-[10px] font-bold"
+              >
+                <UIcon
+                  name="i-lucide-linkedin"
+                  class="w-3.5 h-3.5"
+                />
+                LinkedIn
+              </a>
+              <a
+                v-if="profile.user.twitter_url"
+                :href="socialHref('twitter_url', profile.user.twitter_url)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-white/40 hover:text-white/70 hover:border-white/[0.14] transition-colors text-[10px] font-bold"
+              >
+                <UIcon
+                  name="i-lucide-twitter"
+                  class="w-3.5 h-3.5"
+                />
+                X
+              </a>
+              <a
+                v-if="profile.user.website_url"
+                :href="socialHref('website_url', profile.user.website_url)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-white/40 hover:text-white/70 hover:border-white/[0.14] transition-colors text-[10px] font-bold"
+              >
+                <UIcon
+                  name="i-lucide-globe"
+                  class="w-3.5 h-3.5"
+                />
+                Website
+              </a>
             </div>
           </div>
         </div>

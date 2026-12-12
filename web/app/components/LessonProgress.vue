@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const props = defineProps<{ hashid: string }>()
+const emit = defineEmits<{ completed: [] }>()
 const { $api } = useApi()
 const { isLoggedIn, fetchUser } = useAuth()
 const toast = useToast()
@@ -28,6 +29,7 @@ async function markComplete() {
       method: 'POST'
     })
     completed.value = true
+    emit('completed')
     xpEarned.value = res.xp_earned || 25
     toast.add({ title: `Aula concluída! +${xpEarned.value}xp`, color: 'success' })
     fetchUser()

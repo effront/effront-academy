@@ -43,20 +43,6 @@ const { data: certificates } = await useAsyncData('certificates', () =>
 { default: () => [] }
 )
 
-const { data: xpEvents } = await useAsyncData('xp-events', () =>
-  $api<Array<{ id: string, event_type: string, points: number, created_at: string }>>('/v1/xp_events').catch(handleApiError),
-{ default: () => [] }
-)
-
-const totalXp = computed(() => (xpEvents.value || []).reduce((sum, e) => sum + e.points, 0))
-const lessonsCompleted = computed(() => (xpEvents.value || []).filter(e => e.event_type === 'lesson_complete').length)
-const quizzesPassed = computed(() => (xpEvents.value || []).filter(e => e.event_type === 'quiz_pass').length)
-
-const level = computed(() => Math.floor(totalXp.value / 1000))
-const xpInLevel = computed(() => totalXp.value % 1000)
-const xpToNext = computed(() => 1000 - xpInLevel.value)
-const levelPercent = computed(() => Math.round((xpInLevel.value / 1000) * 100))
-
 const pathProgressMap = ref<Record<string, { total: number, completed: number, percentage: number, nextLesson?: { id: string, title: string } }>>({})
 
 async function loadPathProgress() {
@@ -115,38 +101,6 @@ const pathImages: Record<string, string> = {
 function progressBarColor(pct: number): string {
   if (pct >= 100) return 'rgba(255,255,255,0.7)'
   return 'rgba(255,255,255,0.4)'
-}
-
-function relativeTime(iso: string): string {
-  const date = new Date(iso)
-  if (isNaN(date.getTime())) return ''
-  const diff = Date.now() - date.getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return 'agora'
-  if (mins < 60) return `${mins}min atrás`
-  const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h atrás`
-  const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d atrás`
-  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
-}
-
-function eventIcon(type: string): string {
-  if (type === 'lesson_complete') return 'i-lucide-book-check'
-  if (type === 'quiz_pass') return 'i-lucide-check-circle'
-  return 'i-lucide-zap'
-}
-
-function eventLabel(type: string): string {
-  if (type === 'lesson_complete') return 'Aula concluída'
-  if (type === 'quiz_pass') return 'Quiz aprovado'
-  return 'XP ganho'
-}
-
-function eventColor(type: string): string {
-  if (type === 'lesson_complete') return 'text-green-400'
-  if (type === 'quiz_pass') return 'text-blue-400'
-  return 'text-purple-400'
 }
 
 const skillLabels: Record<string, string> = {
@@ -239,13 +193,6 @@ const skills = computed(() => {
     }
   })
 })
-
-const stats = computed(() => [
-  { label: 'Aulas concluídas', value: lessonsCompleted.value, icon: 'i-lucide-terminal', iconBg: 'bg-white/[0.04] text-white/50' },
-  { label: 'Quizzes aprovados', value: quizzesPassed.value, icon: 'i-lucide-check-circle', iconBg: 'bg-white/[0.04] text-white/50' },
-  { label: 'Certificados', value: certificates.value?.length || 0, icon: 'i-lucide-award', iconBg: 'bg-white/[0.04] text-white/50' },
-  { label: 'XP Total', value: totalXp.value, icon: 'i-lucide-zap', iconBg: 'bg-white/[0.04] text-white/50' }
-])
 </script>
 
 <template>
@@ -253,43 +200,16 @@ const stats = computed(() => [
     <!-- Welcome banner -->
     <div class="border-b border-white/[0.06]">
       <div class="max-w-6xl mx-auto px-6 py-8">
-        <div class="flex items-center justify-between gap-6 flex-wrap">
-          <!-- Left: greeting -->
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
-              <span class="text-lg font-bold text-white/60">
-                {{ (user?.name ?? 'A')[0]?.toUpperCase() }}
-              </span>
-            </div>
-            <div>
-              <h1 class="text-xl font-bold tracking-tight text-white">
-                Olá, {{ user?.name?.split(' ')[0] || 'aluno' }}
-              </h1>
-            </div>
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
+            <span class="text-lg font-bold text-white/60">
+              {{ (user?.name ?? 'A')[0]?.toUpperCase() }}
+            </span>
           </div>
-
-          <!-- Right: level + XP bar -->
-          <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-lg bg-white/[0.03] border border-white/[0.08] flex flex-col items-center justify-center">
-              <span class="text-[9px] font-bold tracking-widest uppercase text-white/30">Nível</span>
-              <span class="text-xl font-extrabold text-white tabular-nums leading-none mt-0.5">{{ level }}</span>
-            </div>
-
-            <div class="min-w-[180px]">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-medium text-white/40">{{ xpInLevel }} / 1000 XP</span>
-                <span class="text-[10px] text-white/25">Nível {{ level + 1 }}</span>
-              </div>
-              <div class="w-full bg-[#1a1a1a] rounded-full h-2 overflow-hidden">
-                <div
-                  class="h-full rounded-full bg-white/60 transition-all duration-700 ease-out xp-bar"
-                  :style="{ width: `${levelPercent}%` }"
-                />
-              </div>
-              <p class="text-[10px] text-white/40 mt-1 tabular-nums">
-                Faltam {{ xpToNext }} XP para o próximo nível
-              </p>
-            </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight text-white">
+              Olá, {{ user?.name?.split(' ')[0] || 'aluno' }}
+            </h1>
           </div>
         </div>
       </div>
@@ -308,22 +228,6 @@ const stats = computed(() => [
         <p class="text-sm text-red-300">
           Servidor indisponível, alguns dados podem estar incompletos
         </p>
-      </div>
-
-      <!-- Stats grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-        <div
-          v-for="stat in stats"
-          :key="stat.label"
-          class="p-5 ef-card ef-card-accent"
-        >
-          <p class="text-2xl font-bold text-white tabular-nums leading-none mb-1">
-            {{ stat.value }}
-          </p>
-          <p class="text-[10px] font-bold tracking-widest uppercase text-white/25">
-            {{ stat.label }}
-          </p>
-        </div>
       </div>
 
       <!-- Continue card (full width, prominent) -->
@@ -569,43 +473,6 @@ const stats = computed(() => [
             </div>
           </section>
 
-          <!-- Atividade recente -->
-          <section
-            v-if="xpEvents?.length"
-            class="p-5 ef-card ef-card-line"
-          >
-            <p class="text-[10px] font-bold tracking-widest uppercase text-white/35 mb-4">
-              Atividade recente
-            </p>
-            <div class="space-y-3">
-              <div
-                v-for="event in xpEvents.slice(0, 5)"
-                :key="event.id"
-                class="flex items-center gap-3"
-              >
-                <div class="w-7 h-7 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
-                  <UIcon
-                    :name="eventIcon(event.event_type)"
-                    class="w-3.5 h-3.5"
-                    :class="eventColor(event.event_type)"
-                  />
-                </div>
-                <div class="flex-1 min-w-0">
-                  <p class="text-xs text-white/50 truncate">
-                    {{ eventLabel(event.event_type) }}
-                  </p>
-                  <p class="text-[10px] text-white/40">
-                    {{ relativeTime(event.created_at) }}
-                  </p>
-                </div>
-                <span
-                  v-if="event.points"
-                  class="text-xs font-bold text-green-400 tabular-nums shrink-0"
-                >+{{ event.points }}</span>
-              </div>
-            </div>
-          </section>
-
           <!-- Ranking teaser -->
           <NuxtLink
             to="/ranking"
@@ -734,15 +601,3 @@ const stats = computed(() => [
     </div>
   </div>
 </template>
-
-<style scoped>
-.xp-bar {
-  animation: xp-fill 1.2s ease-out;
-}
-
-@keyframes xp-fill {
-  from {
-    width: 0%;
-  }
-}
-</style>

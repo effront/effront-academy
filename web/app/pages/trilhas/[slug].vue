@@ -60,6 +60,19 @@ if (isLoggedIn.value) {
   } catch { /* enrollment check is best-effort */ }
 }
 
+async function refreshProgress() {
+  if (!isLoggedIn.value || !enrolled.value) return
+  try {
+    progress.value = await $api<PathProgress>(`/v1/learning_paths/${slug}/progress`)
+  } catch { /* best-effort */ }
+}
+
+onActivated(refreshProgress)
+
+onMounted(() => {
+  if (import.meta.client) refreshProgress()
+})
+
 async function enroll() {
   if (!isLoggedIn.value) {
     navigateTo(`/login?redirect=/trilhas/${slug}`)
@@ -512,12 +525,32 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                   </div>
                 </div>
 
-                <!-- Access badge (only show when mixed access levels exist) -->
+                <!-- Access badges -->
                 <span
                   v-if="lesson.access_level === 'free' && hasMultipleAccessLevels"
                   class="text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-green-500/10 text-green-400 border border-green-500/15 shrink-0"
                 >
                   Grátis
+                </span>
+                <span
+                  v-else-if="lesson.access_level === 'essential' && hasMultipleAccessLevels"
+                  class="flex items-center gap-1 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-yellow-500/10 text-yellow-400 border border-yellow-500/15 shrink-0"
+                >
+                  <UIcon
+                    name="i-lucide-lock"
+                    class="w-3 h-3"
+                  />
+                  Premium
+                </span>
+                <span
+                  v-else-if="lesson.access_level === 'complete' && hasMultipleAccessLevels"
+                  class="flex items-center gap-1 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/15 shrink-0"
+                >
+                  <UIcon
+                    name="i-lucide-lock"
+                    class="w-3 h-3"
+                  />
+                  Max
                 </span>
 
                 <!-- Arrow -->

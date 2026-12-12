@@ -18,6 +18,10 @@ interface User {
   last_activity_date: string | null
   streak_status: 'active' | 'frozen' | 'pending' | 'inactive'
   streak_freezes_available: number
+  github_url: string | null
+  linkedin_url: string | null
+  twitter_url: string | null
+  website_url: string | null
 }
 
 export function useAuth() {

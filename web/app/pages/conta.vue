@@ -36,11 +36,89 @@ async function onRemoveAvatar() {
   }
 }
 const { $api } = useApi()
+const toast = useToast()
 
 const { data: certificates } = await useAsyncData('profile-certs', () =>
   $api<Array<{ code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates'),
-{ default: () => [] }
-)
+{ default: () => [] })
+
+// VPN state
+interface VpnData {
+  assigned_ip: string
+  config_data: string
+}
+
+const vpnConfig = ref<VpnData | null>(null)
+const vpnLoading = ref(false)
+const vpnSetupLoading = ref(false)
+const vpnTab = ref<'windows' | 'macos' | 'linux'>('linux')
+
+async function loadVpnStatus() {
+  vpnLoading.value = true
+  try {
+    const status = await $api<{ configured: boolean, assigned_ip: string | null }>('/v1/labs/vpn/status')
+    if (status.configured && status.assigned_ip) {
+      const configRes = await $api<{ config: string }>('/v1/labs/vpn/config')
+      vpnConfig.value = {
+        assigned_ip: status.assigned_ip,
+        config_data: configRes.config
+      }
+    }
+  } catch {
+    vpnConfig.value = null
+  } finally {
+    vpnLoading.value = false
+  }
+}
+
+async function setupVpn() {
+  vpnSetupLoading.value = true
+  try {
+    const data = await $api<{ vpn: { assigned_ip: string }, config: string }>('/v1/labs/vpn/setup', { method: 'POST' })
+    vpnConfig.value = {
+      assigned_ip: data.vpn.assigned_ip,
+      config_data: data.config
+    }
+    toast.add({ title: 'VPN configurada com sucesso', color: 'success' })
+  } catch (e: unknown) {
+    const err = e as Record<string, Record<string, Record<string, string>>>
+    toast.add({ title: err?.data?.error?.message || 'Erro ao configurar VPN', color: 'error' })
+  } finally {
+    vpnSetupLoading.value = false
+  }
+}
+
+function downloadConfig() {
+  if (!vpnConfig.value?.config_data) return
+  const blob = new Blob([vpnConfig.value.config_data], { type: 'text/plain' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'effront-labs.conf'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+async function regenerateVpn() {
+  vpnSetupLoading.value = true
+  try {
+    const data = await $api<{ vpn: { assigned_ip: string }, config: string }>('/v1/labs/vpn/setup', { method: 'POST' })
+    vpnConfig.value = {
+      assigned_ip: data.vpn.assigned_ip,
+      config_data: data.config
+    }
+    toast.add({ title: 'Chaves regeneradas', color: 'success' })
+  } catch (e: unknown) {
+    const err = e as Record<string, Record<string, Record<string, string>>>
+    toast.add({ title: err?.data?.error?.message || 'Erro ao regenerar', color: 'error' })
+  } finally {
+    vpnSetupLoading.value = false
+  }
+}
+
+onMounted(() => {
+  loadVpnStatus()
+})
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR')
@@ -66,7 +144,14 @@ const sections = [
   { key: 'vm-vpn', label: 'VMs e VPN', icon: 'i-lucide-server' }
 ]
 
-const activeSection = ref('details')
+const route = useRoute()
+const activeSection = ref((route.query.tab as string) || 'details')
+
+watch(() => route.query.tab, (tab) => {
+  if (tab && sections.some(s => s.key === tab)) {
+    activeSection.value = tab as string
+  }
+})
 
 // Email change
 const emailForm = ref('')
@@ -160,11 +245,70 @@ async function redeemVoucher() {
   // TODO: backend endpoint for vouchers
   voucherError.value = 'Sistema de vouchers em implementação.'
 }
+
+// Social links
+const socialPrefixes: { [K in 'github' | 'linkedin' | 'twitter']: string } = {
+  github: 'https://github.com/',
+  linkedin: 'https://linkedin.com/in/',
+  twitter: 'https://x.com/'
+}
+
+function extractUsername(url: string | undefined | null, prefix: string): string {
+  if (!url) return ''
+  if (url.startsWith(prefix)) return url.slice(prefix.length).replace(/\/+$/, '')
+  const match = url.match(/\/([^/]+)\/?$/)
+  return match?.[1] || url
+}
+
+const socialForm = ref({
+  github: extractUsername(user.value?.github_url, socialPrefixes.github),
+  linkedin: extractUsername(user.value?.linkedin_url, socialPrefixes.linkedin),
+  twitter: extractUsername(user.value?.twitter_url, socialPrefixes.twitter),
+  website_url: user.value?.website_url || ''
+})
+const socialSaving = ref(false)
+const socialMsg = ref('')
+
+function buildSocialUrl(key: keyof typeof socialPrefixes, username: string): string {
+  if (!username.trim()) return ''
+  return socialPrefixes[key] + username.trim().replace(/^@/, '')
+}
+
+async function saveSocials() {
+  socialSaving.value = true
+  socialMsg.value = ''
+  try {
+    await updateMe({
+      github_url: buildSocialUrl('github', socialForm.value.github),
+      linkedin_url: buildSocialUrl('linkedin', socialForm.value.linkedin),
+      twitter_url: buildSocialUrl('twitter', socialForm.value.twitter),
+      website_url: socialForm.value.website_url.trim()
+    })
+    socialMsg.value = 'Redes sociais atualizadas'
+    setTimeout(() => {
+      socialMsg.value = ''
+    }, 3000)
+  } catch {
+    toast.add({ title: 'Erro ao salvar redes sociais', color: 'error' })
+  } finally {
+    socialSaving.value = false
+  }
+}
 </script>
 
 <template>
   <div class="min-h-screen bg-white/[0.02]">
     <div class="max-w-6xl mx-auto px-6 py-12">
+      <NuxtLink
+        to="/dashboard"
+        class="inline-flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 transition-colors mb-4"
+      >
+        <UIcon
+          name="i-lucide-arrow-left"
+          class="w-3.5 h-3.5"
+        />
+        Voltar ao dashboard
+      </NuxtLink>
       <h1 class="text-2xl font-bold tracking-tight text-white mb-8">
         Gerenciar conta
       </h1>
@@ -427,6 +571,97 @@ async function redeemVoucher() {
                   {{ passwordError }}
                 </p>
               </div>
+            </div>
+
+            <!-- Redes sociais -->
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-4">
+                Redes sociais
+              </p>
+              <p class="text-xs text-white/30 mb-4">
+                Links exibidos no seu perfil público.
+              </p>
+              <form
+                class="flex flex-col gap-3 max-w-sm"
+                @submit.prevent="saveSocials"
+              >
+                <div class="flex items-center gap-0">
+                  <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-l-md bg-white/[0.04] border border-r-0 border-white/[0.08] text-[11px] text-white/30 font-mono shrink-0">
+                    <UIcon
+                      name="i-lucide-github"
+                      class="w-3.5 h-3.5"
+                    />
+                    github.com/
+                  </div>
+                  <UInput
+                    v-model="socialForm.github"
+                    placeholder="usuario"
+                    size="sm"
+                    class="flex-1"
+                    :ui="{ base: 'rounded-l-none' }"
+                  />
+                </div>
+                <div class="flex items-center gap-0">
+                  <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-l-md bg-white/[0.04] border border-r-0 border-white/[0.08] text-[11px] text-white/30 font-mono shrink-0">
+                    <UIcon
+                      name="i-lucide-linkedin"
+                      class="w-3.5 h-3.5"
+                    />
+                    linkedin.com/in/
+                  </div>
+                  <UInput
+                    v-model="socialForm.linkedin"
+                    placeholder="usuario"
+                    size="sm"
+                    class="flex-1"
+                    :ui="{ base: 'rounded-l-none' }"
+                  />
+                </div>
+                <div class="flex items-center gap-0">
+                  <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-l-md bg-white/[0.04] border border-r-0 border-white/[0.08] text-[11px] text-white/30 font-mono shrink-0">
+                    <UIcon
+                      name="i-lucide-twitter"
+                      class="w-3.5 h-3.5"
+                    />
+                    x.com/
+                  </div>
+                  <UInput
+                    v-model="socialForm.twitter"
+                    placeholder="usuario"
+                    size="sm"
+                    class="flex-1"
+                    :ui="{ base: 'rounded-l-none' }"
+                  />
+                </div>
+                <div class="flex items-center gap-2">
+                  <UIcon
+                    name="i-lucide-globe"
+                    class="w-4 h-4 text-white/30 shrink-0"
+                  />
+                  <UInput
+                    v-model="socialForm.website_url"
+                    placeholder="https://seusite.com"
+                    size="sm"
+                    class="flex-1"
+                  />
+                </div>
+                <div class="flex items-center gap-3">
+                  <UButton
+                    type="submit"
+                    label="Salvar"
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                    :loading="socialSaving"
+                  />
+                  <p
+                    v-if="socialMsg"
+                    class="text-xs text-green-400"
+                  >
+                    {{ socialMsg }}
+                  </p>
+                </div>
+              </form>
             </div>
 
             <section v-if="certificates?.length">
@@ -788,12 +1023,225 @@ async function redeemVoucher() {
               Máquinas virtuais e VPN
             </p>
 
+            <!-- VPN Config -->
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <UIcon
+                    name="i-lucide-shield"
+                    class="w-4 h-4 text-white/40"
+                  />
+                  <p class="text-sm font-bold text-white">
+                    Configuração VPN
+                  </p>
+                </div>
+                <span
+                  v-if="vpnConfig"
+                  class="flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-emerald-400/70"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Configurada
+                </span>
+              </div>
+
+              <!-- Loading -->
+              <div
+                v-if="vpnLoading"
+                class="flex items-center justify-center py-8"
+              >
+                <UIcon
+                  name="i-lucide-loader-2"
+                  class="w-5 h-5 animate-spin text-white/20"
+                />
+              </div>
+
+              <!-- Not configured -->
+              <div v-else-if="!vpnConfig">
+                <p class="text-xs text-white/30 mb-4">
+                  A VPN conecta sua máquina à rede de laboratórios via WireGuard, você recebe um IP privado e acesso direto aos targets isolados.
+                </p>
+                <button
+                  :disabled="vpnSetupLoading"
+                  class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500 text-black font-bold text-xs transition-all hover:bg-emerald-400 disabled:opacity-50"
+                  @click="setupVpn"
+                >
+                  <UIcon
+                    v-if="vpnSetupLoading"
+                    name="i-lucide-loader-2"
+                    class="w-3.5 h-3.5 animate-spin"
+                  />
+                  <UIcon
+                    v-else
+                    name="i-lucide-key-round"
+                    class="w-3.5 h-3.5"
+                  />
+                  {{ vpnSetupLoading ? 'Gerando chaves...' : 'Gerar configuração VPN' }}
+                </button>
+              </div>
+
+              <!-- Configured -->
+              <div v-else>
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                  <div class="p-3 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                    <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1">
+                      Seu IP
+                    </p>
+                    <p class="text-sm font-mono font-bold text-white">
+                      {{ vpnConfig.assigned_ip }}
+                    </p>
+                  </div>
+                  <div class="p-3 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                    <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1">
+                      Servidor
+                    </p>
+                    <p class="text-sm font-mono font-bold text-white">
+                      labs.effront.gg
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    class="flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black font-bold text-xs transition-all hover:bg-white/90"
+                    @click="downloadConfig"
+                  >
+                    <UIcon
+                      name="i-lucide-download"
+                      class="w-3.5 h-3.5"
+                    />
+                    Baixar effront-labs.conf
+                  </button>
+                  <button
+                    :disabled="vpnSetupLoading"
+                    class="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/[0.08] text-xs font-bold text-white/40 hover:text-white/70 hover:border-white/[0.14] transition-all disabled:opacity-50"
+                    @click="regenerateVpn"
+                  >
+                    <UIcon
+                      v-if="vpnSetupLoading"
+                      name="i-lucide-loader-2"
+                      class="w-3.5 h-3.5 animate-spin"
+                    />
+                    <UIcon
+                      v-else
+                      name="i-lucide-refresh-cw"
+                      class="w-3.5 h-3.5"
+                    />
+                    Regenerar chaves
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- OS Instructions (only when configured) -->
+            <div
+              v-if="vpnConfig && !vpnLoading"
+              class="p-6 ef-card ef-card-line mb-6"
+            >
+              <p class="text-sm font-bold text-white mb-4">
+                Instruções de instalação
+              </p>
+              <div class="flex items-center gap-1 p-1 rounded-lg bg-white/[0.03] border border-white/[0.06] mb-4 w-fit">
+                <button
+                  v-for="tab in [
+                    { key: 'linux' as const, label: 'Linux', icon: 'i-lucide-terminal' },
+                    { key: 'windows' as const, label: 'Windows', icon: 'i-lucide-monitor' },
+                    { key: 'macos' as const, label: 'macOS', icon: 'i-lucide-laptop' }
+                  ]"
+                  :key="tab.key"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all"
+                  :class="vpnTab === tab.key
+                    ? 'bg-white/[0.08] text-white'
+                    : 'text-white/35 hover:text-white/60'"
+                  @click="vpnTab = tab.key"
+                >
+                  <UIcon
+                    :name="tab.icon"
+                    class="w-3 h-3"
+                  />
+                  {{ tab.label }}
+                </button>
+              </div>
+
+              <div class="space-y-2">
+                <div
+                  v-for="(step, i) in (vpnTab === 'linux' ? [
+                    { cmd: 'sudo apt install wireguard', desc: 'Instale o WireGuard (Debian/Ubuntu) ou sudo pacman -S wireguard-tools (Arch)' },
+                    { cmd: 'sudo cp effront-labs.conf /etc/wireguard/', desc: 'Copie a configuração para o diretório do WireGuard' },
+                    { cmd: 'sudo wg-quick up effront-labs', desc: 'Ative a conexão' },
+                    { cmd: 'ping 10.13.0.1', desc: 'Teste a conexão com o gateway' }
+                  ] : vpnTab === 'windows' ? [
+                    { cmd: 'wireguard.com/install', desc: 'Baixe e instale o WireGuard para Windows' },
+                    { cmd: 'Import tunnel(s) from file', desc: 'No app, importe o arquivo effront-labs.conf' },
+                    { cmd: 'Activate', desc: 'Clique em Activate no tunnel importado' },
+                    { cmd: 'ping 10.13.0.1', desc: 'Teste no PowerShell' }
+                  ] : [
+                    { cmd: 'brew install wireguard-tools', desc: 'Instale via Homebrew, ou baixe na App Store' },
+                    { cmd: 'Import tunnel(s) from file', desc: 'No app, importe effront-labs.conf' },
+                    { cmd: 'Activate', desc: 'Clique em Activate ou: sudo wg-quick up effront-labs' },
+                    { cmd: 'ping 10.13.0.1', desc: 'Teste no Terminal' }
+                  ])"
+                  :key="i"
+                  class="flex items-start gap-3 p-3 rounded-lg border border-white/[0.04]"
+                >
+                  <span class="w-5 h-5 rounded-full bg-white/[0.06] flex items-center justify-center text-[10px] font-bold text-white/30 shrink-0 mt-0.5">{{ i + 1 }}</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-mono text-white/60 mb-0.5">
+                      {{ step.cmd }}
+                    </p>
+                    <p class="text-[11px] text-white/25">
+                      {{ step.desc }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bullet VPN client -->
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-2">
+                Clientes VPN
+              </p>
+              <p class="text-xs text-white/30 mb-4">
+                Use o Bullet VPN para configuração automática, ou importe o .conf no WireGuard nativo.
+              </p>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <NuxtLink
+                  to="/ferramentas/bullet-vpn"
+                  class="p-4 border border-white/[0.08] rounded-lg hover:border-white/[0.1] transition-colors block"
+                >
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <UIcon
+                      name="i-lucide-shield-check"
+                      class="w-4 h-4 text-white/40"
+                    />
+                    <p class="text-sm font-bold text-white">Bullet VPN</p>
+                  </div>
+                  <p class="text-xs text-white/30">App desktop com importação automática do perfil</p>
+                </NuxtLink>
+                <a
+                  href="https://www.wireguard.com/install/"
+                  target="_blank"
+                  rel="noopener"
+                  class="p-4 border border-white/[0.08] rounded-lg hover:border-white/[0.1] transition-colors block"
+                >
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <UIcon
+                      name="i-lucide-terminal"
+                      class="w-4 h-4 text-white/40"
+                    />
+                    <p class="text-sm font-bold text-white">WireGuard</p>
+                  </div>
+                  <p class="text-xs text-white/30">Client oficial para Windows, macOS e Linux</p>
+                </a>
+              </div>
+            </div>
+
+            <!-- VM Region -->
             <div class="p-6 ef-card ef-card-line mb-6">
               <p class="text-sm font-bold text-white mb-2">
                 Região da máquina virtual
               </p>
               <p class="text-xs text-white/30 mb-4">
-                Selecione a região mais próxima para melhor desempenho e menor latência.
+                Selecione a região mais próxima para menor latência.
               </p>
               <div class="flex flex-col gap-2">
                 <button
@@ -827,7 +1275,8 @@ async function redeemVoucher() {
               </div>
             </div>
 
-            <div class="p-6 ef-card ef-card-line mb-6">
+            <!-- Persistence -->
+            <div class="p-6 ef-card ef-card-line">
               <p class="text-sm font-bold text-white mb-2">
                 Persistência
               </p>
@@ -851,61 +1300,6 @@ async function redeemVoucher() {
                 >
                   {{ user?.vm_persistence ? 'Persistência ativada' : 'Persistência desativada' }}
                 </span>
-              </div>
-              <p
-                v-if="user?.vm_persistence"
-                class="text-xs text-white/20 mt-2"
-              >
-                Updates podem ser limitados com a persistência ativada.
-              </p>
-            </div>
-
-            <div class="p-6 ef-card ef-card-line mb-6">
-              <div class="flex items-center justify-between mb-3">
-                <p class="text-sm font-bold text-white">
-                  Máquinas em execução
-                </p>
-                <span class="text-xs text-white/30 font-mono">0 / 5</span>
-              </div>
-              <p class="text-xs text-white/30">
-                Nenhuma máquina em execução no momento.
-              </p>
-            </div>
-
-            <div class="p-6 ef-card ef-card-line">
-              <p class="text-sm font-bold text-white mb-4">
-                Configuração VPN
-              </p>
-              <p class="text-xs text-white/30 mb-4">
-                Conecte sua VPN para acessar os laboratórios.
-              </p>
-              <div class="grid sm:grid-cols-2 gap-4">
-                <NuxtLink
-                  to="/ferramentas/bullet-vpn"
-                  class="p-4 border border-white/[0.08] rounded-lg hover:border-white/[0.1] transition-colors block"
-                >
-                  <div class="flex items-center gap-2 mb-2">
-                    <UIcon
-                      name="i-lucide-shield-check"
-                      class="w-4 h-4 text-white/40"
-                    />
-                    <p class="text-sm font-bold text-white">Bullet VPN</p>
-                  </div>
-                  <p class="text-xs text-white/30">App desktop que configura a VPN automaticamente.</p>
-                </NuxtLink>
-                <NuxtLink
-                  to="/ferramentas/bullet-vpn"
-                  class="p-4 border border-white/[0.08] rounded-lg hover:border-white/[0.1] transition-colors block"
-                >
-                  <div class="flex items-center gap-2 mb-2">
-                    <UIcon
-                      name="i-lucide-terminal"
-                      class="w-4 h-4 text-white/40"
-                    />
-                    <p class="text-sm font-bold text-white">OpenVPN</p>
-                  </div>
-                  <p class="text-xs text-white/30">Use seu próprio client com arquivo de configuração.</p>
-                </NuxtLink>
               </div>
             </div>
           </div>

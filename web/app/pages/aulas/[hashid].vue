@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { marked } from 'marked'
 
+marked.use({ breaks: true })
+
 definePageMeta({ middleware: 'auth' })
 
 type QuestionType = 'text' | 'flag' | 'no_answer'
@@ -8,7 +10,7 @@ type QuestionType = 'text' | 'flag' | 'no_answer'
 interface RoomTaskType {
   id: string
   title: string
-  questions: Array<{ id: string, text: string, type: QuestionType }>
+  questions: Array<{ id: string, text: string, type: QuestionType, hint?: string }>
 }
 
 const route = useRoute()
@@ -164,6 +166,7 @@ const renderedContent = computed(() => {
   const raw = lesson.value?.content_html
   if (!raw) return null
   let html = raw.trim().startsWith('<') ? raw : (marked.parse(raw) as string)
+  html = html.replace(/^<h1[^>]*>.*?<\/h1>\s*/i, '')
   html = fixMarkdownTables(html)
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"')
   return sanitize(html)
@@ -173,8 +176,8 @@ const hasLab = computed(() => !!lesson.value?.lab_type)
 
 const accessLabel: Record<string, string> = {
   free: 'Grátis',
-  essential: 'Essencial',
-  complete: 'Completo'
+  essential: 'Premium',
+  complete: 'Max'
 }
 
 const accessColor: Record<string, string> = {
@@ -397,7 +400,7 @@ watch(renderedContent, () => {
               Esta aula faz parte de um plano pago. Atualize seu plano para acessar.
             </p>
             <UButton
-              to="/conta"
+              to="/conta?tab=subscription"
               label="Ver planos"
               color="neutral"
               variant="solid"
@@ -453,6 +456,7 @@ watch(renderedContent, () => {
           <LessonProgress
             v-if="lesson?.hashid"
             :hashid="lesson.hashid"
+            @completed="loadProgress"
           />
 
           <!-- Prev / Next navigation -->
