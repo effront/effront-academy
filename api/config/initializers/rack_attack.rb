@@ -54,15 +54,15 @@ module Rack
     end
 
     throttle("logins/ip", limit: 5, period: 20.seconds) do |req|
-      req.remote_ip if req.path == "/api/v1/users/sign_in" && req.post?
+      req.remote_ip if req.path.match?(%r{\A/api/v1/users/sign_in(\.\w+)?\z}) && req.post?
     end
 
     throttle("register/ip", limit: 10, period: 1.hour) do |req|
-      req.remote_ip if req.path == "/api/v1/users" && req.post?
+      req.remote_ip if req.path.match?(%r{\A/api/v1/users(\.\w+)?\z}) && req.post?
     end
 
     throttle("password_reset/ip", limit: 5, period: 1.hour) do |req|
-      req.remote_ip if req.path == "/api/v1/users/password" && (req.post? || req.put?)
+      req.remote_ip if req.path.match?(%r{\A/api/v1/users/password(\.\w+)?\z}) && (req.post? || req.put?)
     end
 
     throttle("quiz_submit/user", limit: 10, period: 1.minute) do |req|

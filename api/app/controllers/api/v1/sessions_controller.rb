@@ -24,11 +24,6 @@ module Api
           sign_in(:user, user)
           session[:session_token] = user.session_token
           respond_with(user)
-        elsif user&.access_locked?
-          render json: {
-            error: { code: "LOCKED",
-                     message: "Conta bloqueada por excesso de tentativas, tente novamente em 30 minutos" }
-          }, status: :forbidden
         else
           render json: {
             error: { code: "UNAUTHORIZED", message: "Email ou senha incorretos" }
