@@ -40,7 +40,7 @@ function formatDate(iso: string) {
   const d = new Date(iso)
   const months = [
     'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
   ]
   return `${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`
 }
@@ -67,7 +67,7 @@ function addToLinkedIn() {
     issueYear: String(d.getFullYear()),
     issueMonth: String(d.getMonth() + 1),
     certUrl: window.location.href,
-    certId: cert.value.code,
+    certId: cert.value.code
   })
   window.open(`https://www.linkedin.com/profile/add?${params.toString()}`, '_blank', 'width=700,height=500')
 }
@@ -75,11 +75,13 @@ function addToLinkedIn() {
 function copyLink() {
   globalThis.navigator.clipboard.writeText(window.location.href)
   copied.value = true
-  setTimeout(() => { copied.value = false }, 2000)
+  setTimeout(() => {
+    copied.value = false
+  }, 2000)
 }
 
 useHead({
-  title: cert.value ? `Certificado - ${cert.value.user_name}` : 'Validar Certificado',
+  title: cert.value ? `Certificado - ${cert.value.user_name}` : 'Validar Certificado'
 })
 </script>
 
@@ -298,7 +300,10 @@ useHead({
 
         <!-- Right column: certificate visual -->
         <div class="order-1 lg:order-2 lg:sticky lg:top-8">
-          <div class="relative rounded-xl overflow-hidden border border-white/[0.08] shadow-2xl shadow-black/40" style="container-type: inline-size;">
+          <div
+            class="relative rounded-xl overflow-hidden border border-white/[0.08] shadow-2xl shadow-black/40"
+            style="container-type: inline-size;"
+          >
             <!-- Template background image -->
             <img
               src="/images/cert-template-dark.webp"
@@ -307,7 +312,10 @@ useHead({
             >
 
             <!-- Watermark overlay -->
-            <div class="absolute inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+            <div
+              class="absolute inset-0 overflow-hidden pointer-events-none select-none"
+              aria-hidden="true"
+            >
               <div
                 class="absolute inset-[-50%] flex flex-wrap items-center justify-center gap-x-[4%] gap-y-[6%] rotate-[-25deg] opacity-[0.025]"
               >
@@ -325,50 +333,111 @@ useHead({
             <!-- Content overlay with fixed percentage positions -->
             <div class="absolute inset-0 cert-overlay">
               <!-- "Certificamos que" -->
-              <p class="absolute text-white/40 uppercase tracking-widest" style="top: 53%; left: 5%; font-size: 1.8cqi;">
+              <p
+                class="absolute text-white/40 uppercase tracking-widest"
+                style="top: 53%; left: 5%; font-size: 1.8cqi;"
+              >
                 Certificamos que
               </p>
 
               <!-- Student name -->
-              <h2 class="absolute text-white font-bold" style="top: 57%; left: 5%; font-size: 3.8cqi;">
+              <h2
+                class="absolute text-white font-bold"
+                style="top: 57%; left: 5%; font-size: 3.8cqi;"
+              >
                 {{ cert.user_name }}
               </h2>
 
               <!-- Path description -->
-              <p class="absolute text-white/50 leading-snug" style="top: 65%; left: 5%; width: 60%; font-size: 1.8cqi;">
+              <p
+                class="absolute text-white/50 leading-snug"
+                style="top: 65%; left: 5%; width: 60%; font-size: 1.8cqi;"
+              >
                 concluiu com sucesso a trilha
                 <span class="text-amber-400 font-semibold whitespace-nowrap">{{ cert.path_title }}</span>,
                 com um total de {{ cert.estimated_hours }} horas de conteudo, na plataforma Effront Academy
               </p>
 
               <!-- Code -->
-              <div class="absolute" style="bottom: 16%; left: 5%;">
-                <p class="text-white/25 uppercase tracking-wider" style="font-size: 1.2cqi;">Codigo</p>
-                <p class="text-white/60 font-mono" style="font-size: 2cqi;">{{ cert.code }}</p>
+              <div
+                class="absolute"
+                style="bottom: 16%; left: 5%;"
+              >
+                <p
+                  class="text-white/25 uppercase tracking-wider"
+                  style="font-size: 1.2cqi;"
+                >
+                  Codigo
+                </p>
+                <p
+                  class="text-white/60 font-mono"
+                  style="font-size: 2cqi;"
+                >
+                  {{ cert.code }}
+                </p>
               </div>
 
               <!-- Date -->
-              <div class="absolute text-center" style="bottom: 16%; left: 35%;">
-                <p class="text-white/25 uppercase tracking-wider" style="font-size: 1.2cqi;">Data</p>
-                <p class="text-white/60" style="font-size: 2cqi;">{{ formatDate(cert.issued_at) }}</p>
+              <div
+                class="absolute text-center"
+                style="bottom: 16%; left: 35%;"
+              >
+                <p
+                  class="text-white/25 uppercase tracking-wider"
+                  style="font-size: 1.2cqi;"
+                >
+                  Data
+                </p>
+                <p
+                  class="text-white/60"
+                  style="font-size: 2cqi;"
+                >
+                  {{ formatDate(cert.issued_at) }}
+                </p>
               </div>
 
               <!-- Hours -->
-              <div class="absolute text-center" style="bottom: 16%; left: 62%;">
-                <p class="text-white/25 uppercase tracking-wider" style="font-size: 1.2cqi;">Carga horaria</p>
-                <p class="text-white/60" style="font-size: 2cqi;">{{ cert.estimated_hours }}h</p>
+              <div
+                class="absolute text-center"
+                style="bottom: 16%; left: 62%;"
+              >
+                <p
+                  class="text-white/25 uppercase tracking-wider"
+                  style="font-size: 1.2cqi;"
+                >
+                  Carga horaria
+                </p>
+                <p
+                  class="text-white/60"
+                  style="font-size: 2cqi;"
+                >
+                  {{ cert.estimated_hours }}h
+                </p>
               </div>
 
               <!-- Signature -->
-              <div class="absolute text-right" style="bottom: 7%; right: 5%;">
+              <div
+                class="absolute text-right"
+                style="bottom: 7%; right: 5%;"
+              >
                 <img
                   src="/images/signature.webp"
                   alt="Assinatura"
                   class="opacity-60 invert mb-[2px] ml-auto"
                   style="height: 7cqi;"
                 >
-                <p class="text-white/50 font-bold" style="font-size: 1.8cqi;">Michael D. Bullet</p>
-                <p class="text-white/25" style="font-size: 1.3cqi;">Fundador - Effront Cybersecurity</p>
+                <p
+                  class="text-white/50 font-bold"
+                  style="font-size: 1.8cqi;"
+                >
+                  Michael D. Bullet
+                </p>
+                <p
+                  class="text-white/25"
+                  style="font-size: 1.3cqi;"
+                >
+                  Fundador - Effront Cybersecurity
+                </p>
               </div>
             </div>
           </div>

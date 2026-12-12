@@ -55,9 +55,21 @@ onUnmounted(() => {
           </button>
         </div>
         <div class="winerr-body">
-          <div class="winerr-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="30" height="30">
-              <circle cx="12" cy="12" r="11" fill="#d92b2b" />
+          <div
+            class="winerr-icon"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="30"
+              height="30"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="11"
+                fill="#d92b2b"
+              />
               <path
                 d="M8 8L16 16M16 8L8 16"
                 stroke="#fff"

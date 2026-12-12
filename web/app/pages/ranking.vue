@@ -26,7 +26,7 @@ interface MyRank {
 const periods = [
   { key: 'all_time', label: 'Geral' },
   { key: 'monthly', label: 'Mensal' },
-  { key: 'weekly', label: 'Semanal' },
+  { key: 'weekly', label: 'Semanal' }
 ] as const
 
 type Period = typeof periods[number]['key']
@@ -34,7 +34,7 @@ type Period = typeof periods[number]['key']
 const activePeriod = ref<Period>('all_time')
 const searchQuery = ref('')
 
-const { data: ranking, refresh: refreshRanking } = await useAsyncData(
+const { data: ranking, refresh: _refreshRanking } = await useAsyncData(
   'ranking',
   () => $api<RankEntry[]>(`/v1/ranking?period=${activePeriod.value}`).catch((e: unknown) => {
     const err = e as { status?: number, statusCode?: number }
@@ -45,7 +45,7 @@ const { data: ranking, refresh: refreshRanking } = await useAsyncData(
   { default: () => [], watch: [activePeriod] }
 )
 
-const { data: myRank, refresh: refreshMyRank } = await useAsyncData(
+const { data: myRank, refresh: _refreshMyRank } = await useAsyncData(
   'my-rank',
   () => isLoggedIn.value
     ? $api<MyRank>(`/v1/ranking/me?period=${activePeriod.value}`).catch(() => null)
@@ -63,8 +63,8 @@ const tableEntries = computed(() => {
   if (!searchQuery.value.trim()) return entries
   const q = searchQuery.value.toLowerCase()
   return entries.filter(e =>
-    (e.name || '').toLowerCase().includes(q) ||
-    (e.username || '').toLowerCase().includes(q)
+    (e.name || '').toLowerCase().includes(q)
+    || (e.username || '').toLowerCase().includes(q)
   )
 })
 
@@ -87,13 +87,13 @@ function getInitials(name: string | null, username: string | null) {
 const medalStyles: Record<number, { ring: string, bg: string, size: string, numSize: string, crown: boolean, offset: string }> = {
   1: { ring: 'ring-yellow-500/50', bg: 'bg-gradient-to-b from-yellow-500/20 to-yellow-600/10', size: 'w-20 h-20', numSize: 'text-3xl', crown: true, offset: '' },
   2: { ring: 'ring-neutral-400/40', bg: 'bg-gradient-to-b from-neutral-400/15 to-neutral-500/5', size: 'w-16 h-16', numSize: 'text-2xl', crown: false, offset: 'pt-6' },
-  3: { ring: 'ring-amber-600/30', bg: 'bg-gradient-to-b from-amber-600/15 to-amber-700/5', size: 'w-14 h-14', numSize: 'text-xl', crown: false, offset: 'pt-10' },
+  3: { ring: 'ring-amber-600/30', bg: 'bg-gradient-to-b from-amber-600/15 to-amber-700/5', size: 'w-14 h-14', numSize: 'text-xl', crown: false, offset: 'pt-10' }
 }
 
 const medalTextColor: Record<number, string> = {
   1: 'text-yellow-400',
   2: 'text-neutral-300',
-  3: 'text-amber-500',
+  3: 'text-amber-500'
 }
 
 function formatXp(xp: number) {
@@ -129,18 +129,30 @@ function formatXp(xp: number) {
             class="flex items-center gap-4 px-5 py-3 rounded-xl border border-white/[0.08] bg-white/[0.02]"
           >
             <div class="text-center">
-              <p class="text-2xl font-extrabold text-white tabular-nums">#{{ myRank.rank }}</p>
-              <p class="text-[9px] text-white/25 uppercase tracking-wider">Posicao</p>
+              <p class="text-2xl font-extrabold text-white tabular-nums">
+                #{{ myRank.rank }}
+              </p>
+              <p class="text-[9px] text-white/25 uppercase tracking-wider">
+                Posicao
+              </p>
             </div>
             <div class="w-px h-10 bg-white/[0.08]" />
             <div class="text-center">
-              <p class="text-2xl font-extrabold text-yellow-400 tabular-nums">{{ myRank.top_percent }}%</p>
-              <p class="text-[9px] text-white/25 uppercase tracking-wider">Top</p>
+              <p class="text-2xl font-extrabold text-yellow-400 tabular-nums">
+                {{ myRank.top_percent }}%
+              </p>
+              <p class="text-[9px] text-white/25 uppercase tracking-wider">
+                Top
+              </p>
             </div>
             <div class="w-px h-10 bg-white/[0.08]" />
             <div class="text-center">
-              <p class="text-2xl font-extrabold text-white tabular-nums">{{ formatXp(myRank.total_xp) }}</p>
-              <p class="text-[9px] text-white/25 uppercase tracking-wider">XP</p>
+              <p class="text-2xl font-extrabold text-white tabular-nums">
+                {{ formatXp(myRank.total_xp) }}
+              </p>
+              <p class="text-[9px] text-white/25 uppercase tracking-wider">
+                XP
+              </p>
             </div>
           </div>
         </div>
@@ -298,7 +310,10 @@ function formatXp(xp: number) {
           :class="isMe(entry) ? 'bg-yellow-500/[0.04] border-l-2 border-l-yellow-500/30' : 'hover:bg-white/[0.015]'"
         >
           <!-- Rank -->
-          <span class="w-14 text-sm font-bold tabular-nums" :class="isMe(entry) ? 'text-yellow-400' : 'text-white/20'">
+          <span
+            class="w-14 text-sm font-bold tabular-nums"
+            :class="isMe(entry) ? 'text-yellow-400' : 'text-white/20'"
+          >
             {{ entry.rank }}
           </span>
 
@@ -317,7 +332,10 @@ function formatXp(xp: number) {
               >{{ getInitials(entry.name, entry.username) }}</span>
             </div>
             <div class="min-w-0">
-              <p class="text-sm font-semibold truncate" :class="isMe(entry) ? 'text-yellow-300' : 'text-white'">
+              <p
+                class="text-sm font-semibold truncate"
+                :class="isMe(entry) ? 'text-yellow-300' : 'text-white'"
+              >
                 {{ entry.name || entry.username || 'Aluno' }}
                 <span
                   v-if="isMe(entry)"
@@ -340,7 +358,10 @@ function formatXp(xp: number) {
 
           <!-- XP -->
           <div class="w-28 text-right">
-            <span class="text-sm font-bold tabular-nums" :class="isMe(entry) ? 'text-yellow-400' : 'text-white'">
+            <span
+              class="text-sm font-bold tabular-nums"
+              :class="isMe(entry) ? 'text-yellow-400' : 'text-white'"
+            >
               {{ formatXp(entry.total_xp) }}
             </span>
             <span class="text-[10px] text-white/20 ml-0.5">XP</span>

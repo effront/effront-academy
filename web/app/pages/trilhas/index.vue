@@ -74,18 +74,6 @@ const pathAccentBorder: Record<string, string> = {
   'blue-team-dfir': 'border-sky-500/20'
 }
 
-interface DifficultyStyle { label: string, color: string, bg: string }
-
-const difficultyConfig: Record<string, DifficultyStyle> = {
-  beginner: { label: 'Iniciante', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20' },
-  intermediate: { label: 'Intermediário', color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20' },
-  advanced: { label: 'Avançado', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' }
-}
-
-function dc(difficulty: string): DifficultyStyle {
-  return difficultyConfig[difficulty] ?? difficultyConfig.beginner!
-}
-
 const filters = [
   { key: 'all' as const, label: 'Todas' },
   { key: 'beginner' as const, label: 'Iniciante' },

@@ -4,14 +4,17 @@ const props = defineProps<{ difficulty: string }>()
 const config: Record<string, { count: number, color: string }> = {
   beginner: { count: 1, color: '#22c55e' },
   intermediate: { count: 3, color: '#eab308' },
-  advanced: { count: 5, color: '#ef4444' },
+  advanced: { count: 5, color: '#ef4444' }
 }
 
 const cfg = computed(() => config[props.difficulty] ?? config.beginner)
 </script>
 
 <template>
-  <span class="inline-flex items-center gap-0.5" :title="difficulty">
+  <span
+    class="inline-flex items-center gap-0.5"
+    :title="difficulty"
+  >
     <svg
       v-for="i in cfg.count"
       :key="i"
