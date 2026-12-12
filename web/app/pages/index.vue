@@ -2,18 +2,46 @@
 import { CAP_PUZZLE, CAP_PUZZLE_MOBILE } from '~/data/capPuzzle'
 
 const features = [
-  { tag: 'Labs', icon: '/icons/terminal.svg', title: 'Conteúdo prático', desc: 'Laboratório em cada aula com comandos reais, ferramentas reais e verificação de execução.' },
-  { tag: 'Trilhas', icon: '/icons/radar.svg', title: 'Do zero ao pentest', desc: 'Trilhas estruturadas que levam de fundamentos de redes até red team e bug bounty.' },
-  { tag: 'Comunidade', icon: '/icons/shield-check.svg', title: 'Fonte verificada', desc: 'Baseado em experiência prática, fontes primárias (RFCs, NIST, OWASP, MITRE) e conteúdo validado pela comunidade.' },
-  { tag: 'Certificação', icon: '/icons/graduation-cap.svg', title: 'Certificados', desc: 'Comprove seu conhecimento ao completar cada trilha com certificado verificável.' },
-  { tag: 'Prática', icon: '/icons/target.svg', title: 'Aprenda fazendo', desc: 'Cada módulo tem desafios práticos que simulam cenários reais de segurança ofensiva.' },
-  { tag: 'Progressão', icon: '/icons/flag.svg', title: 'Seu ritmo', desc: 'Avance no seu tempo com checkpoints claros e acompanhamento de progresso em cada trilha.' }
+  { icon: '/icons/terminal.svg', title: 'Conteúdo prático', desc: 'Laboratório em cada aula com comandos reais, ferramentas reais e verificação de execução.' },
+  { icon: '/icons/radar.svg', title: 'Do zero ao pentest', desc: 'Trilhas estruturadas que levam de fundamentos de redes até red team e bug bounty.' },
+  { icon: '/icons/shield-check.svg', title: 'Fonte verificada', desc: 'Baseado em experiência prática, fontes primárias (RFCs, NIST, OWASP, MITRE) e conteúdo validado pela comunidade.' },
+  { icon: '/icons/graduation-cap.svg', title: 'Certificados', desc: 'Comprove seu conhecimento ao completar cada trilha com certificado verificável.' },
+  { icon: '/icons/target.svg', title: 'Aprenda fazendo', desc: 'Cada módulo tem desafios práticos que simulam cenários reais de segurança ofensiva.' },
+  { icon: '/icons/flag.svg', title: 'Seu ritmo', desc: 'Avance no seu tempo com checkpoints claros e acompanhamento de progresso em cada trilha.' }
 ]
 
-const steps = [
-  { num: '01', title: 'Escolha uma trilha', desc: 'Selecione uma trilha que se encaixa no seu nível e objetivo.', icon: 'i-lucide-route' },
-  { num: '02', title: 'Complete as aulas', desc: 'Estude o conteúdo, execute os labs e marque cada aula como concluída.', icon: 'i-lucide-terminal' },
-  { num: '03', title: 'Ganhe o certificado', desc: 'Ao completar todas as aulas da trilha, seu certificado é emitido automaticamente.', icon: 'i-lucide-award' }
+const foundations = [
+  { img: '/illustrations/SO.png', title: 'Sistemas operacionais', desc: 'Domine Linux e Windows na linha de comando.' },
+  { img: '/illustrations/redes.png', title: 'Redes', desc: 'Entenda como sistemas se comunicam.' },
+  { img: '/illustrations/web.png', title: 'Aplicações web', desc: 'Explore como a web funciona por dentro.' }
+]
+
+const roadmap = [
+  {
+    num: '01',
+    title: 'Construa sua base',
+    desc: 'Comece com os fundamentos por trás de toda carreira em cibersegurança, entenda redes, sistemas operacionais e como aplicações web funcionam, sem pré-requisitos.',
+    img: '/illustrations/sophistication.svg'
+  },
+  {
+    num: '02',
+    title: 'Aprofunde em uma técnica',
+    desc: 'Estude tópicos individuais ou siga uma trilha por áreas como escalação de privilégios, Active Directory e análise de tráfego de rede.',
+    img: '/illustrations/penetration.svg'
+  },
+  {
+    num: '03',
+    title: 'Prepare-se para o mercado',
+    desc: 'Trabalhe nos conhecimentos e técnicas que uma vaga exige, siga trilhas de pentesting, red team ou outra especialização com exercícios práticos ao longo do caminho.',
+    img: '/illustrations/red-team.svg'
+  }
+]
+
+const whyCards = [
+  { icon: '/icons/crosshair.svg', title: 'Entenda os detalhes', desc: 'Estude como sistemas funcionam, onde vulnerabilidades aparecem e como técnicas as exploram ou detectam, construa o conhecimento por trás das suas decisões.' },
+  { icon: '/icons/terminal.svg', title: 'Faça você mesmo', desc: 'Use o que aprendeu contra alvos hospedados, complete exercícios práticos e enfrente avaliações que testam seu entendimento com simulações reais.' },
+  { icon: '/icons/key.svg', title: 'Ferramentas reais, setup mínimo', desc: 'Lance seu lab no navegador com todas as ferramentas necessárias para os exercícios, ou conecte seu próprio ambiente via VPN.' },
+  { icon: '/icons/graduation-cap.svg', title: 'Comprove suas habilidades', desc: 'Enfrente desafios que espelham engajamentos reais, complete objetivos técnicos e documente suas descobertas e recomendações.' }
 ]
 
 const d = CAP_PUZZLE
@@ -39,16 +67,16 @@ function pieceStyle(i: number) {
     <section class="py-24 px-6 relative border-t border-white/[0.08]">
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.015)_0%,transparent_70%)] pointer-events-none" />
       <div class="relative max-w-6xl mx-auto">
-        <div class="text-center mb-14">
-          <div class="ef-kicker justify-center mb-3">
-            Por que a Effront
-          </div>
+        <div class="mb-12 max-w-2xl">
           <h2
-            class="text-3xl font-extrabold tracking-tight text-white"
-            style="font-family: 'Bricolage Grotesque', sans-serif;"
+            class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight"
+            style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
           >
-            Feita para quem quer aprender de verdade
+            Por que a Effront
           </h2>
+          <p class="mt-5 text-white/40 text-lg leading-relaxed">
+            Prepare-se para o mercado de cibersegurança com treinamento interativo, guiado e prático, aprenda as habilidades necessárias para se destacar.
+          </p>
         </div>
 
         <!-- Mobile: simple card list -->
@@ -66,10 +94,6 @@ function pieceStyle(i: number) {
                 class="w-5 h-5 invert opacity-40 mt-0.5 shrink-0"
               >
               <div>
-                <span
-                  class="inline-block text-[9px] font-bold tracking-widest uppercase text-white/50 bg-white/[0.06] border border-white/[0.1] rounded-full px-2.5 py-0.5 mb-2"
-                  style="font-family: 'JetBrains Mono', monospace;"
-                >{{ feature.tag }}</span>
                 <h3
                   class="text-base font-bold text-white tracking-tight"
                   style="font-family: 'Bricolage Grotesque', sans-serif;"
@@ -134,7 +158,6 @@ function pieceStyle(i: number) {
                 :alt="feature.title"
                 class="w-5 h-5 invert opacity-40 group-hover:opacity-60 transition-opacity mb-0.5"
               >
-              <span class="cap-piece__tag">{{ feature.tag }}</span>
               <h3 class="cap-piece__title">
                 {{ feature.title }}
               </h3>
@@ -172,60 +195,163 @@ function pieceStyle(i: number) {
       </div>
     </section>
 
-    <!-- ==================== HOW IT WORKS ==================== -->
-    <section
-      class="py-24 px-6 border-t border-white/[0.08]"
-      style="background: radial-gradient(circle 500px at 30% 200px, rgba(255,255,255,0.015) 0%, transparent 70%);"
-    >
-      <div class="max-w-5xl mx-auto">
-        <div class="text-center mb-14">
-          <div class="ef-kicker justify-center mb-3">
-            Como funciona
+    <!-- ==================== FOUNDATIONS ==================== -->
+    <section class="py-24 px-6 border-t border-white/[0.08]">
+      <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+        <div class="flex-[1.15] min-w-0">
+          <div
+            class="text-xs font-bold tracking-widest uppercase text-white/50 mb-6"
+            style="font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em;"
+          >
+            Para iniciantes
           </div>
           <h2
-            class="text-3xl font-extrabold tracking-tight text-white"
-            style="font-family: 'Bricolage Grotesque', sans-serif;"
+            class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.08]"
+            style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
           >
-            Três passos para começar
+            Sua jornada começa
+            <span class="text-white/50">do zero</span>
           </h2>
+          <p class="mt-6 text-white/40 text-lg leading-relaxed">
+            Comece com a trilha de Fundamentos de Segurança da Informação, aprenda os conceitos de sistemas operacionais e redes que você vai usar ao longo de toda a carreira.
+          </p>
+          <p class="mt-6 text-white/35 text-sm leading-relaxed">
+            A trilha de fundamentos é gratuita, construa sua base antes de avançar para treinamentos especializados.
+          </p>
         </div>
 
-        <div class="relative">
-          <!-- Connector line (desktop) -->
-          <div class="hidden sm:block absolute top-10 left-[calc(16.67%+28px)] right-[calc(16.67%+28px)] h-px bg-gradient-to-r from-transparent via-white/[0.12] to-transparent" />
-
-          <div class="grid gap-8 sm:grid-cols-3">
-            <div
-              v-for="step in steps"
-              :key="step.num"
-              class="relative text-center group"
-            >
-              <!-- Step circle -->
-              <div class="relative mx-auto w-20 h-20 mb-6">
-                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-white/10 to-white/[0.02] border border-white/[0.08] group-hover:border-white/[0.14] transition-all duration-300 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]" />
-                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <UIcon
-                    :name="step.icon"
-                    class="w-6 h-6 text-white/40 group-hover:text-white/60 transition-colors mb-0.5"
-                  />
-                  <span
-                    class="text-[9px] font-extrabold text-white/30 tracking-widest"
-                    style="font-family: 'JetBrains Mono', monospace;"
-                  >{{ step.num }}</span>
-                </div>
-              </div>
-
-              <h3
-                class="text-sm font-bold text-white mb-2"
-                style="font-family: 'Bricolage Grotesque', sans-serif;"
+        <div class="flex-1 min-w-0 w-full flex flex-col gap-4">
+          <div
+            v-for="f in foundations"
+            :key="f.title"
+            class="flex items-center gap-5 p-6 rounded-xl"
+          >
+            <div class="w-36 h-36 shrink-0 flex items-center justify-center">
+              <img
+                :src="f.img"
+                :alt="f.title"
+                class="w-36 h-36 object-contain"
               >
-                {{ step.title }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3
+                class="text-lg font-bold text-white tracking-tight"
+                style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.02em;"
+              >
+                {{ f.title }}
               </h3>
-              <p class="text-xs text-white/35 leading-relaxed max-w-[26ch] mx-auto">
-                {{ step.desc }}
+              <p class="mt-1.5 text-sm text-white/40 leading-relaxed">
+                {{ f.desc }}
               </p>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ROADMAP ==================== -->
+    <section class="py-24 px-6 border-t border-white/[0.08]">
+      <div class="max-w-6xl mx-auto">
+        <h2
+          class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-12"
+          style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
+        >
+          O que você quer aprender?
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div
+            v-for="r in roadmap"
+            :key="r.num"
+            class="group flex flex-col rounded-xl border border-white/[0.06] overflow-hidden hover:border-white/[0.12] transition-colors"
+            style="background: radial-gradient(120% 85% at 12% 0%, rgba(255,255,255,0.04), transparent 58%), rgba(255,255,255,0.015);"
+          >
+            <div class="p-6 sm:p-7 flex-1">
+              <span
+                class="text-xs font-bold text-white/30 tracking-widest uppercase"
+                style="font-family: 'JetBrains Mono', monospace;"
+              >{{ r.num }}</span>
+              <h3
+                class="mt-4 text-xl font-bold text-white tracking-tight"
+                style="font-family: 'Bricolage Grotesque', sans-serif;"
+              >
+                {{ r.title }}
+              </h3>
+              <p class="mt-3 text-sm text-white/40 leading-relaxed">
+                {{ r.desc }}
+              </p>
+            </div>
+            <div class="px-6 pb-6 flex justify-center">
+              <img
+                :src="r.img"
+                :alt="r.title"
+                class="w-full max-w-[180px] h-auto opacity-50 group-hover:opacity-70 transition-opacity"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WHY ==================== -->
+    <section class="py-24 px-6 border-t border-white/[0.08]">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-3xl mb-12">
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.08]"
+            style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
+          >
+            Feita para te preparar
+            <span class="text-white/50">para o mercado</span>
+          </h2>
+          <p class="mt-6 text-white/40 text-lg leading-relaxed">
+            Executar um comando é um passo, entender a saída e decidir o que fazer em seguida exige conhecimento mais profundo, a Academy conecta explicações técnicas detalhadas com exercícios práticos para que você vá além da teoria.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div
+            v-for="w in whyCards"
+            :key="w.title"
+            class="flex flex-col items-start rounded-xl p-7 sm:p-8"
+            style="background: radial-gradient(120% 85% at 12% 0%, rgba(255,255,255,0.04), transparent 58%), rgba(255,255,255,0.015);"
+          >
+            <h3
+              class="text-xl font-bold text-white tracking-tight"
+              style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.025em;"
+            >
+              {{ w.title }}
+            </h3>
+            <p class="mt-3 text-white/40 leading-relaxed">
+              {{ w.desc }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FINAL CTA ==================== -->
+    <section
+      class="py-24 sm:py-32 px-6 border-t border-white/[0.08] text-center relative"
+      style="background: radial-gradient(ellipse 80% 65% at 50% 100%, rgba(255,255,255,0.03) 0%, transparent 70%);"
+    >
+      <div class="max-w-2xl mx-auto">
+        <h2
+          class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.08]"
+          style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
+        >
+          Comece hoje, grátis
+        </h2>
+        <p class="mt-5 text-white/40 text-lg leading-relaxed">
+          Crie sua conta e comece a aprender cibersegurança com conteúdo prático, trilhas guiadas e laboratórios reais.
+        </p>
+        <div class="mt-8">
+          <NuxtLink
+            to="/cadastro"
+            class="inline-flex items-center justify-center px-6 py-3 bg-white text-black text-sm font-semibold rounded-md hover:bg-white/90 transition-colors"
+          >
+            Criar conta grátis
+          </NuxtLink>
         </div>
       </div>
     </section>
