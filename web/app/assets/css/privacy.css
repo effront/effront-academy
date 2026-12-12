@@ -1,0 +1,11 @@
+/* Privacy mode - blurs sensitive content when sharing screen */
+
+.privacy-sensitive {
+  transition: filter 0.2s ease;
+}
+
+html.privacy-active .privacy-sensitive {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+}

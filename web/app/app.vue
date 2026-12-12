@@ -385,6 +385,9 @@ if (import.meta.client) {
 
       <div class="flex items-center gap-1.5">
         <template v-if="isLoggedIn">
+          <!-- Privacy toggle -->
+          <PrivacyToggle />
+
           <!-- Streak badge -->
           <div
             class="flex items-center gap-0.5 mr-1 cursor-default"
@@ -418,7 +421,7 @@ if (import.meta.client) {
               class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm text-white/60 hover:text-white hover:bg-white/5 transition-all"
               @click.stop="userMenuOpen = !userMenuOpen"
             >
-              <div class="w-7 h-7 rounded-full bg-white/8 overflow-hidden flex items-center justify-center">
+              <div class="w-7 h-7 rounded-full bg-white/8 overflow-hidden flex items-center justify-center privacy-sensitive">
                 <img
                   v-if="user?.avatar_url"
                   :src="user.avatar_url"
@@ -431,7 +434,7 @@ if (import.meta.client) {
                   class="w-3.5 h-3.5 text-white/50"
                 />
               </div>
-              <span class="hidden sm:inline text-xs font-medium">{{ user?.name?.split(' ')[0] }}</span>
+              <span class="hidden sm:inline text-xs font-medium privacy-sensitive">{{ user?.name?.split(' ')[0] }}</span>
               <UIcon
                 name="i-lucide-chevron-down"
                 class="w-3 h-3 text-white/30 transition-transform"
@@ -789,6 +792,10 @@ if (import.meta.client) {
         </div>
       </footer>
     </div>
+
+    <ClientOnly>
+      <RightClickGuard />
+    </ClientOnly>
   </UApp>
 </template>
 
