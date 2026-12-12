@@ -267,8 +267,8 @@ position = 0
 end
 
 # Additional path items for previously orphaned lessons
-all_net = Lesson.where(course_module: mod_net).order(:slug)
-all_dfir = Lesson.where(course_module: mod_dfir).order(:slug)
+Lesson.where(course_module: mod_net).order(:slug)
+Lesson.where(course_module: mod_dfir).order(:slug)
 
 {
   path_web => %w[supply-chain-dependency-confusion request-smuggling-cache-poisoning api-graphql-avancado code-review-analise-codigo],
@@ -276,7 +276,7 @@ all_dfir = Lesson.where(course_module: mod_dfir).order(:slug)
   path_fund => %w[modelo-osi-tcpip certificacoes laboratorios-permanentes rotina-e-comunidades trilhas-de-carreira],
   path_red => %w[wifi-hacking arp-spoofing-mitm dns-attacks wireshark-analise],
   path_zero => %w[mobile-iot cloud-aws-azure-gcp containers-kubernetes llm-security-prompt-injection],
-  path_dfir => %w[analise-logs threat-hunting siem-deteccao forense-memoria forense-disco evidencias-cadeia-custodia],
+  path_dfir => %w[analise-logs threat-hunting siem-deteccao forense-memoria forense-disco evidencias-cadeia-custodia]
 }.each do |lp, slugs|
   max_pos = lp.path_items.maximum(:position) || 0
   slugs.each_with_index do |slug, i|

@@ -64,7 +64,7 @@ class CertificatePdfGenerator
 
   def draw_watermark(pdf)
     h = pdf.bounds.height
-    w = pdf.bounds.width
+    pdf.bounds.width
     name = @user.name || @user.username
     mark = "#{name}  -  #{@cert.code}"
 
@@ -182,10 +182,12 @@ class CertificatePdfGenerator
     %w[Data].each do |_|
       pdf.font("DejaVu") do
         pdf.text_box "DATA", at: [col_date, y_label], width: 100, size: label_size, color: "666666"
-        pdf.text_box format_date(@cert.issued_at), at: [col_date, y_value], width: 150, size: value_size, color: "CCCCCC"
+        pdf.text_box format_date(@cert.issued_at), at: [col_date, y_value], width: 150, size: value_size,
+                                                   color: "CCCCCC"
 
         pdf.text_box "CARGA HORÁRIA", at: [col_hours, y_label], width: 100, size: label_size, color: "666666"
-        pdf.text_box "#{@path.estimated_hours}h", at: [col_hours, y_value], width: 100, size: value_size, color: "CCCCCC"
+        pdf.text_box "#{@path.estimated_hours}h", at: [col_hours, y_value], width: 100, size: value_size,
+                                                  color: "CCCCCC"
       end
 
       pdf.font("DejaVuMono") do
@@ -199,7 +201,7 @@ class CertificatePdfGenerator
     h = pdf.bounds.height
     w = pdf.bounds.width
     qr_size = 50
-    qr_x = w - qr_size - w * 0.05
+    qr_x = w - qr_size - (w * 0.05)
     qr_y = h * 0.17
 
     validation_url = "#{VALIDATION_BASE}/#{@cert.code}"

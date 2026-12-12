@@ -78,9 +78,9 @@ module Api
       def apply_period_filter(scope, period)
         case period
         when :weekly
-          scope.where("xp_events.created_at >= ?", 7.days.ago.beginning_of_day)
+          scope.where(xp_events: { created_at: 7.days.ago.beginning_of_day.. })
         when :monthly
-          scope.where("xp_events.created_at >= ?", 30.days.ago.beginning_of_day)
+          scope.where(xp_events: { created_at: 30.days.ago.beginning_of_day.. })
         else
           scope
         end
