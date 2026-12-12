@@ -74,17 +74,17 @@ const completedCount = computed(() =>
 </script>
 
 <template>
-  <div class="rounded-lg border border-white/[0.06] bg-[#0d1117] overflow-hidden">
+  <div class="rounded-xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
     <!-- Task header -->
-    <div class="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
+    <div class="px-5 py-3.5 border-b border-white/[0.06] bg-white/[0.02] flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <span class="text-xs font-semibold text-white/25 uppercase tracking-wider">
+        <span class="text-[10px] font-bold text-white/20 uppercase tracking-widest">
           Task {{ taskIndex + 1 }}
         </span>
-        <span class="text-white/10">|</span>
+        <span class="w-px h-3.5 bg-white/[0.08]" />
         <span class="text-sm font-medium text-white/70">{{ task.title }}</span>
       </div>
-      <span class="text-xs font-mono text-white/20 tabular-nums">
+      <span class="text-[10px] font-mono text-white/25 tabular-nums">
         {{ completedCount }}/{{ task.questions.length }}
       </span>
     </div>
@@ -98,7 +98,7 @@ const completedCount = computed(() =>
       >
         <!-- Question text -->
         <p class="text-sm text-white/60 leading-relaxed mb-3">
-          <span class="text-white/20 font-mono text-xs mr-2">{{ qi + 1 }}.</span>
+          <span class="text-white/25 font-mono text-sm mr-2">{{ qi + 1 }}.</span>
           {{ question.text }}
         </p>
 
@@ -131,13 +131,13 @@ const completedCount = computed(() =>
           class="flex items-center gap-3"
         >
           <div
-            class="flex-1 px-3 py-2 rounded-md bg-white/[0.02] border border-white/[0.05] text-xs text-white/15"
+            class="flex-1 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] text-xs text-white/20 italic"
           >
-            Nenhuma resposta necessaria
+            Nenhuma resposta necessária
           </div>
           <button
             v-if="!isCorrect(question.id)"
-            class="px-4 py-2 rounded-md bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-white/50 hover:text-white hover:border-white/[0.15] transition-colors"
+            class="px-4 py-2 rounded-lg bg-white/[0.04] border border-white/[0.08] text-xs font-medium text-white/50 hover:text-white hover:bg-white/[0.08] hover:border-white/[0.14] transition-colors"
             :disabled="submitting[question.id]"
             @click="handleSubmit(question)"
           >
@@ -156,7 +156,7 @@ const completedCount = computed(() =>
               name="i-lucide-check"
               class="w-3.5 h-3.5 text-emerald-400"
             />
-            <span class="text-xs text-emerald-400/70">Concluido</span>
+            <span class="text-xs text-emerald-400/70">Concluído</span>
           </div>
         </div>
 
@@ -171,7 +171,7 @@ const completedCount = computed(() =>
               ? 'border-emerald-500/30 bg-emerald-500/5'
               : isWrong(question.id)
                 ? 'border-red-500/20 bg-red-500/5'
-                : 'border-white/[0.08] focus-within:border-white/[0.18] bg-white/[0.02]'"
+                : 'border-white/[0.08] focus-within:border-white/[0.14] bg-white/[0.03]'"
           >
             <input
               v-model="answers[question.id]"
@@ -204,7 +204,7 @@ const completedCount = computed(() =>
 
           <button
             v-if="!isCorrect(question.id)"
-            class="px-4 py-2 rounded-md bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-white/50 hover:text-white hover:border-white/[0.15] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            class="px-4 py-2 rounded-lg bg-white/[0.04] border border-white/[0.08] text-xs font-medium text-white/50 hover:text-white hover:bg-white/[0.08] hover:border-white/[0.14] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             :disabled="submitting[question.id] || !answers[question.id]?.trim()"
             @click="handleSubmit(question)"
           >

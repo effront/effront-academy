@@ -304,7 +304,7 @@ onUnmounted(() => {
           name="i-lucide-server"
           class="w-4 h-4 text-white/30"
         />
-        <span class="text-sm font-medium text-white/70">Ambiente de laboratorio</span>
+        <span class="text-sm font-medium text-white/70">Ambiente de laboratório</span>
         <!-- Status badge -->
         <span
           v-if="session?.status === 'running'"
