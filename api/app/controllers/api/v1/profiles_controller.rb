@@ -28,9 +28,14 @@ module Api
           created_at: user.created_at,
           total_xp: user.total_xp,
           level: user.total_xp / 1000,
+          tier: user.tier,
+          hat_color: user.hat_color,
+          profile_banner: user.profile_banner,
           github_url: user.github_url,
           linkedin_url: user.linkedin_url,
           twitter_url: user.twitter_url,
+          youtube_url: user.youtube_url,
+          reddit_url: user.reddit_url,
           website_url: user.website_url
         }
       end

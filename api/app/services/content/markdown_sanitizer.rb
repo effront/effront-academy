@@ -20,7 +20,7 @@ module Content
     }.freeze
 
     ALLOWED_PROTOCOLS = {
-      "a" => { "href" => %w[http https mailto] },
+      "a" => { "href" => ["http", "https", "mailto", :relative] },
       "img" => { "src" => %w[http https data] }
     }.freeze
 

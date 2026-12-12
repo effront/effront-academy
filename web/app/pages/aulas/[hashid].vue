@@ -169,6 +169,10 @@ const renderedContent = computed(() => {
   html = html.replace(/^<h1[^>]*>.*?<\/h1>\s*/i, '')
   html = fixMarkdownTables(html)
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"')
+  html = html.replace(/<a ([^>]*)href="(\/[^"]*)"([^>]*)>/g, (_m, before, href, after) => {
+    const clean = `${before}${after}`.replace(/\s*target="[^"]*"/g, '').replace(/\s*rel="[^"]*"/g, '').trim()
+    return `<a href="${href}" data-internal="true"${clean ? ' ' + clean : ''}>`
+  })
   return sanitize(html)
 })
 
@@ -189,21 +193,24 @@ const accessColor: Record<string, string> = {
 const sidebarOpen = ref(false)
 const resourcePanelOpen = ref(false)
 
-onMounted(() => {
-  nextTick(() => {
-    if (contentRef.value) {
-      highlightAllBlocks(contentRef.value)
-    }
-  })
-})
+const router = useRouter()
 
-watch(renderedContent, () => {
+function setupContentLinks() {
   nextTick(() => {
-    if (contentRef.value) {
-      highlightAllBlocks(contentRef.value)
-    }
+    if (!contentRef.value) return
+    highlightAllBlocks(contentRef.value)
+    contentRef.value.querySelectorAll('a[data-internal]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault()
+        const href = (el as HTMLAnchorElement).getAttribute('href')
+        if (href) router.push(href)
+      })
+    })
   })
-})
+}
+
+onMounted(setupContentLinks)
+watch(renderedContent, setupContentLinks)
 </script>
 
 <template>
@@ -382,12 +389,13 @@ watch(renderedContent, () => {
           />
 
           <!-- nosemgrep: javascript.vue.security.vue-v-html.vue-v-html -->
-          <article
-            v-if="renderedContent"
-            ref="contentRef"
-            class="lesson-content"
-            v-html="renderedContent"
-          />
+          <ClientOnly v-if="renderedContent">
+            <article
+              ref="contentRef"
+              class="lesson-content"
+              v-html="renderedContent"
+            />
+          </ClientOnly>
 
           <div
             v-else-if="needsEntitlement"
@@ -454,7 +462,7 @@ watch(renderedContent, () => {
           </div>
 
           <LessonProgress
-            v-if="lesson?.hashid"
+            v-if="lesson?.hashid && (!isRoomMode || !roomTasks.length)"
             :hashid="lesson.hashid"
             @completed="loadProgress"
           />

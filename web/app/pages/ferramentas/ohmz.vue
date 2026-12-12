@@ -26,21 +26,40 @@ const scripts = [
   'smb2-security', 'ldap-rootdse', 'xmpp-info', 'socks-auth', 'rdp-ntlm'
 ]
 
-const version = 'v0.8.1'
-const baseUrl = `https://github.com/effront/OhmZ/releases/download/${version}`
+interface GhAsset {
+  name: string
+  browser_download_url: string
+}
 
-const downloads = [
+interface GhRelease {
+  tag_name: string
+  assets: GhAsset[]
+}
+
+const { data: release } = await useAsyncData('ohmz-release', () =>
+  $fetch<GhRelease>('https://api.github.com/repos/effront/OhmZ/releases/latest'),
+{ default: () => null }
+)
+
+const version = computed(() => release.value?.tag_name ?? '')
+
+function findAsset(suffix: string): string {
+  const asset = release.value?.assets.find(a => a.name.endsWith(suffix))
+  return asset?.browser_download_url ?? ''
+}
+
+const downloads = computed(() => [
   {
     os: 'Linux',
     icon: 'i-lucide-terminal',
     files: [
-      { label: '.tar.gz (x86_64)', url: `${baseUrl}/ohmz-linux-x86_64.tar.gz` },
-      { label: '.tar.gz (aarch64)', url: `${baseUrl}/ohmz-linux-aarch64.tar.gz` },
-      { label: '.deb (amd64)', url: `${baseUrl}/ohmz_0.8.1_amd64.deb` },
-      { label: '.deb (arm64)', url: `${baseUrl}/ohmz_0.8.1_arm64.deb` }
-    ]
+      { label: '.tar.gz (x86_64)', url: findAsset('-linux-x86_64.tar.gz') },
+      { label: '.tar.gz (aarch64)', url: findAsset('-linux-aarch64.tar.gz') },
+      { label: '.deb (amd64)', url: findAsset('_amd64.deb') },
+      { label: '.deb (arm64)', url: findAsset('_arm64.deb') }
+    ].filter(f => f.url)
   }
-]
+])
 
 const evasion = [
   { name: 'Decoy IPs', flag: '-D' },

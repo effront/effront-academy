@@ -249,7 +249,7 @@ onUnmounted(() => {
           to="/labs"
           class="hover:text-white/60 transition-colors"
         >
-          Laboratorios
+          Laboratórios
         </NuxtLink>
         <span>/</span>
         <span class="text-white/50">{{ template.name }}</span>

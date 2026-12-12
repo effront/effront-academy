@@ -6,10 +6,13 @@ const { $api } = useApi()
 const serverError = ref(false)
 
 interface Certificate {
-  id: string
+  hashid: string
   code: string
   issued_at: string
-  learning_path?: { title: string, slug: string }
+  pdf_url: string | null
+  path_title: string
+  path_slug: string
+  estimated_hours: number
 }
 
 const { data: certificates } = await useAsyncData('my-certificates', () =>
@@ -63,37 +66,44 @@ function formatDate(iso: string) {
       >
         <div
           v-for="cert in certificates"
-          :key="cert.id"
+          :key="cert.hashid"
           class="p-6 bg-white/[0.03] border border-white/[0.08] rounded-md flex items-center justify-between gap-4 flex-wrap"
         >
           <div class="flex items-center gap-4 min-w-0">
-            <div class="w-12 h-12 rounded-md bg-white/5 border border-white/[0.08] flex items-center justify-center shrink-0">
-              <UIcon
-                name="i-lucide-award"
-                class="w-6 h-6 text-white/40"
-              />
+            <div class="w-16 h-11 rounded-md overflow-hidden border border-white/[0.08] shrink-0">
+              <img
+                src="/images/cert-template-dark.webp"
+                alt=""
+                class="w-full h-full object-cover"
+              >
             </div>
             <div class="min-w-0">
               <NuxtLink
-                v-if="cert.learning_path"
-                :to="`/trilhas/${cert.learning_path.slug}`"
-                class="text-sm font-bold text-white hover:text-white/80 truncate block"
+                :to="`/trilhas/${cert.path_slug}`"
+                class="text-sm font-bold text-white hover:text-white/80 truncate block privacy-sensitive"
               >
-                {{ cert.learning_path.title }}
+                {{ cert.path_title }}
               </NuxtLink>
-              <p
-                v-else
-                class="text-sm font-bold text-white"
-              >
-                Certificado
-              </p>
-              <div class="flex items-center gap-3 mt-1">
+              <div class="flex items-center gap-3 mt-1 privacy-sensitive">
                 <span class="text-[10px] text-white/25 tabular-nums">{{ formatDate(cert.issued_at) }}</span>
                 <span class="text-[10px] text-white/40 font-mono">{{ cert.code }}</span>
+                <span class="text-[10px] text-white/25">{{ cert.estimated_hours }}h</span>
               </div>
             </div>
           </div>
           <div class="flex items-center gap-2">
+            <UButton
+              :to="`/certificados/${cert.code}`"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+            >
+              <UIcon
+                name="i-lucide-eye"
+                class="w-3.5 h-3.5"
+              />
+              Ver
+            </UButton>
             <UButton
               color="neutral"
               variant="ghost"
@@ -104,7 +114,21 @@ function formatDate(iso: string) {
                 name="i-lucide-copy"
                 class="w-3.5 h-3.5"
               />
-              Copiar código
+              Copiar
+            </UButton>
+            <UButton
+              v-if="cert.pdf_url"
+              :href="cert.pdf_url"
+              target="_blank"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+            >
+              <UIcon
+                name="i-lucide-download"
+                class="w-3.5 h-3.5"
+              />
+              PDF
             </UButton>
           </div>
         </div>

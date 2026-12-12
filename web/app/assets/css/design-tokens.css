@@ -1,0 +1,89 @@
+/*
+ * Effront Academy - Semantic Design Token System
+ *
+ * All utilities are prefixed with `ef-` to avoid conflicts with
+ * Tailwind's built-in classes and Nuxt UI's color system.
+ *
+ * Usage:
+ *   <div class="bg-ef-surface text-ef-primary border-ef-primary">
+ *     <p class="text-ef-secondary">Secondary content</p>
+ *     <span class="text-ef-hint">Subtle metadata</span>
+ *   </div>
+ */
+
+:root {
+  --ef-surface: #000000;
+  --ef-container: rgba(255, 255, 255, 0.04);
+  --ef-container-hover: rgba(255, 255, 255, 0.06);
+  --ef-container-inset: rgba(255, 255, 255, 0.02);
+  --ef-overlay: rgba(0, 0, 0, 0.85);
+  --ef-track: #1a1a1a;
+
+  --ef-text-primary: #ffffff;
+  --ef-text-secondary: rgba(255, 255, 255, 0.60);
+  --ef-text-subdued: rgba(255, 255, 255, 0.40);
+  --ef-text-hint: rgba(255, 255, 255, 0.25);
+  --ef-text-ghost: rgba(255, 255, 255, 0.12);
+
+  --ef-border-primary: rgba(255, 255, 255, 0.08);
+  --ef-border-secondary: rgba(255, 255, 255, 0.06);
+  --ef-border-emphasis: rgba(255, 255, 255, 0.12);
+
+  --ef-accent: #10b981;
+  --ef-accent-hover: #059669;
+
+  --ef-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.30);
+  --ef-shadow-sm: 0 1px 4px 0 rgba(0, 0, 0, 0.30);
+}
+
+@utility bg-ef-surface {
+  background-color: var(--ef-surface);
+}
+@utility bg-ef-container {
+  background-color: var(--ef-container);
+}
+@utility bg-ef-container-hover {
+  background-color: var(--ef-container-hover);
+}
+@utility bg-ef-container-inset {
+  background-color: var(--ef-container-inset);
+}
+@utility bg-ef-overlay {
+  background-color: var(--ef-overlay);
+}
+@utility bg-ef-track {
+  background-color: var(--ef-track);
+}
+
+@utility text-ef-primary {
+  color: var(--ef-text-primary);
+}
+@utility text-ef-secondary {
+  color: var(--ef-text-secondary);
+}
+@utility text-ef-subdued {
+  color: var(--ef-text-subdued);
+}
+@utility text-ef-hint {
+  color: var(--ef-text-hint);
+}
+@utility text-ef-ghost {
+  color: var(--ef-text-ghost);
+}
+
+@utility border-ef-primary {
+  border-color: var(--ef-border-primary);
+}
+@utility border-ef-secondary {
+  border-color: var(--ef-border-secondary);
+}
+@utility border-ef-emphasis {
+  border-color: var(--ef-border-emphasis);
+}
+
+@utility shadow-ef-xs {
+  box-shadow: var(--ef-shadow-xs), 0 0 0 1px var(--ef-border-secondary);
+}
+@utility shadow-ef-sm {
+  box-shadow: var(--ef-shadow-sm), 0 0 0 1px var(--ef-border-secondary);
+}

@@ -39,8 +39,22 @@ const { data: allPaths } = await useAsyncData('all-paths', () =>
 )
 
 const { data: certificates } = await useAsyncData('certificates', () =>
-  $api<Array<{ id: string, code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates').catch(handleApiError),
+  $api<Array<{ id: string, code: string, issued_at: string, pdf_url: string | null, learning_path?: { title: string, slug: string } }>>('/v1/certificates').catch(handleApiError),
 { default: () => [] }
+)
+
+interface MyRank {
+  rank: number | null
+  total_xp: number
+  level: number
+  total_users: number
+  percentile: number
+  top_percent: number
+}
+
+const { data: myRank } = await useAsyncData('my-rank', () =>
+  $api<MyRank>('/v1/ranking/me').catch(() => null),
+{ default: () => null }
 )
 
 const pathProgressMap = ref<Record<string, { total: number, completed: number, percentage: number, nextLesson?: { id: string, title: string } }>>({})
@@ -95,7 +109,8 @@ const pathImages: Record<string, string> = {
   'pentest-web': '/images/web-api-pentesting.webp',
   'red-team-fundamentals': '/images/reverse-engineering.webp',
   'seguranca-ofensiva-essencial': '/images/vulnerability-assessment.webp',
-  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp'
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp',
+  'blue-team-dfir': '/images/blue-team-dfir.webp'
 }
 
 function progressBarColor(pct: number): string {
@@ -109,7 +124,8 @@ const skillLabels: Record<string, string> = {
   'do-zero-ao-pentest': 'Pentest',
   'pentest-web': 'Web Security',
   'red-team-fundamentals': 'Red Team',
-  'criptografia-tls-pqc': 'Criptografia'
+  'criptografia-tls-pqc': 'Criptografia',
+  'blue-team-dfir': 'Blue Team'
 }
 
 const skillIcons: Record<string, string> = {
@@ -118,12 +134,13 @@ const skillIcons: Record<string, string> = {
   'pentest-web': 'i-lucide-globe',
   'red-team-fundamentals': 'i-lucide-skull',
   'seguranca-ofensiva-essencial': 'i-lucide-sword',
-  'criptografia-tls-pqc': 'i-lucide-lock'
+  'criptografia-tls-pqc': 'i-lucide-lock',
+  'blue-team-dfir': 'i-lucide-search'
 }
 
 const skillColors: Record<string, { bg: string, text: string, bar: string }> = {}
 
-const defaultSkillColor = { bg: 'bg-white/[0.04]', text: 'text-white/40', bar: 'rgba(255,255,255,0.4)' }
+const defaultSkillColor = { bg: 'bg-ef-container', text: 'text-ef-subdued', bar: 'rgba(255,255,255,0.4)' }
 
 const radarSize = 260
 const radarCenter = radarSize / 2
@@ -198,16 +215,16 @@ const skills = computed(() => {
 <template>
   <div class="min-h-screen ef-page-glow">
     <!-- Welcome banner -->
-    <div class="border-b border-white/[0.06]">
+    <div class="border-b border-ef-secondary">
       <div class="max-w-6xl mx-auto px-6 py-8">
         <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
-            <span class="text-lg font-bold text-white/60">
+          <div class="w-12 h-12 rounded-full bg-ef-container border border-ef-primary flex items-center justify-center shrink-0">
+            <span class="text-lg font-bold text-ef-secondary privacy-sensitive">
               {{ (user?.name ?? 'A')[0]?.toUpperCase() }}
             </span>
           </div>
           <div>
-            <h1 class="text-xl font-bold tracking-tight text-white">
+            <h1 class="text-xl font-bold tracking-tight text-ef-primary privacy-sensitive">
               Olá, {{ user?.name?.split(' ')[0] || 'aluno' }}
             </h1>
           </div>
@@ -253,24 +270,24 @@ const skills = computed(() => {
             <div class="flex-1 p-6 pl-7 sm:pl-6">
               <div class="flex items-center gap-2 mb-3">
                 <div class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-                <p class="text-[10px] font-bold tracking-widest uppercase text-white/35">
+                <p class="text-[10px] font-bold tracking-widest uppercase text-ef-subdued">
                   Continue de onde parou
                 </p>
               </div>
 
               <NuxtLink
                 :to="`/trilhas/${continueFrom.pathSlug}`"
-                class="text-xs text-white/40 hover:text-white/60 transition-colors"
+                class="text-xs text-ef-subdued hover:text-ef-secondary transition-colors"
               >
                 {{ continueFrom.pathTitle }}
               </NuxtLink>
 
               <div class="mt-3 mb-4">
                 <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs text-white/30 tabular-nums">{{ continueFrom.completed }} de {{ continueFrom.total }} aulas</span>
-                  <span class="text-xs font-bold text-white tabular-nums">{{ continueFrom.percentage }}%</span>
+                  <span class="text-xs text-ef-hint tabular-nums">{{ continueFrom.completed }} de {{ continueFrom.total }} aulas</span>
+                  <span class="text-xs font-bold text-ef-primary tabular-nums">{{ continueFrom.percentage }}%</span>
                 </div>
-                <div class="w-full bg-[#1a1a1a] rounded-full h-2 overflow-hidden">
+                <div class="w-full bg-ef-track rounded-full h-2 overflow-hidden">
                   <div
                     class="h-full rounded-full bg-white/50 transition-all duration-500"
                     :style="{ width: `${continueFrom.percentage}%` }"
@@ -301,15 +318,15 @@ const skills = computed(() => {
               <div class="flex items-center gap-2">
                 <UIcon
                   name="i-lucide-route"
-                  class="w-4 h-4 text-white/25"
+                  class="w-4 h-4 text-ef-hint"
                 />
-                <p class="text-xs font-bold tracking-widest uppercase text-white/35">
+                <p class="text-xs font-bold tracking-widest uppercase text-ef-subdued">
                   Minhas trilhas
                 </p>
               </div>
               <NuxtLink
                 to="/trilhas"
-                class="text-xs text-white/30 hover:text-white/60 flex items-center gap-1 transition-colors"
+                class="text-xs text-ef-hint hover:text-ef-secondary flex items-center gap-1 transition-colors"
               >
                 Ver todas
                 <UIcon
@@ -327,12 +344,10 @@ const skills = computed(() => {
                 v-for="enrollment in enrollments"
                 :key="enrollment.hashid"
                 :to="`/trilhas/${enrollment.learning_path.slug}`"
-                class="group flex items-stretch ef-card"
+                class="group flex items-stretch ef-card overflow-hidden"
               >
-                <div class="w-1 shrink-0 bg-white/10" />
-
                 <!-- Thumbnail -->
-                <div class="hidden sm:block w-20 shrink-0 relative overflow-hidden">
+                <div class="hidden sm:block w-20 shrink-0 relative">
                   <img
                     :src="pathImages[enrollment.learning_path.slug] || '/images/vulnerability-assessment.webp'"
                     :alt="enrollment.learning_path.title"
@@ -342,12 +357,12 @@ const skills = computed(() => {
 
                 <div class="flex-1 p-4 min-w-0">
                   <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-sm font-bold text-white truncate group-hover:text-white/90">
+                    <h3 class="text-sm font-bold text-ef-primary truncate group-hover:text-white/90">
                       {{ enrollment.learning_path.title }}
                     </h3>
                     <span
                       v-if="enrollment.status === 'completed'"
-                      class="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-white/[0.06] text-white/50 border border-white/[0.1] shrink-0 ml-2"
+                      class="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-ef-container-hover text-ef-secondary border border-ef-emphasis shrink-0 ml-2"
                     >
                       Concluída
                     </span>
@@ -355,7 +370,7 @@ const skills = computed(() => {
 
                   <template v-if="pathProgressMap[enrollment.learning_path.hashid]">
                     <div class="flex items-center gap-3 mb-1.5">
-                      <div class="flex-1 bg-[#1a1a1a] rounded-full h-1.5 overflow-hidden">
+                      <div class="flex-1 bg-ef-track rounded-full h-1.5 overflow-hidden">
                         <div
                           class="h-full rounded-full transition-all duration-500"
                           :style="{
@@ -364,11 +379,11 @@ const skills = computed(() => {
                           }"
                         />
                       </div>
-                      <span class="text-xs font-bold text-white tabular-nums shrink-0">
+                      <span class="text-xs font-bold text-ef-primary tabular-nums shrink-0 privacy-sensitive">
                         {{ pathProgressMap[enrollment.learning_path.hashid]?.percentage ?? 0 }}%
                       </span>
                     </div>
-                    <p class="text-[10px] text-white/40 tabular-nums">
+                    <p class="text-[10px] text-ef-subdued tabular-nums privacy-sensitive">
                       {{ pathProgressMap[enrollment.learning_path.hashid]?.completed ?? 0 }}/{{ pathProgressMap[enrollment.learning_path.hashid]?.total ?? 0 }} aulas
                     </p>
                   </template>
@@ -377,7 +392,7 @@ const skills = computed(() => {
                 <div class="flex items-center pr-4">
                   <UIcon
                     name="i-lucide-chevron-right"
-                    class="w-4 h-4 text-white/10 group-hover:text-white/30 transition-colors"
+                    class="w-4 h-4 text-ef-ghost group-hover:text-ef-hint transition-colors"
                   />
                 </div>
               </NuxtLink>
@@ -386,7 +401,7 @@ const skills = computed(() => {
             <!-- Empty state -->
             <div
               v-else
-              class="rounded-xl border border-dashed border-white/[0.08] p-10 text-center"
+              class="rounded-xl border border-dashed border-ef-primary p-10 text-center"
             >
               <img
                 src="/illustrations/servicehero.svg"
@@ -394,12 +409,12 @@ const skills = computed(() => {
                 class="w-32 h-auto mx-auto mb-5 opacity-40"
               >
               <p
-                class="text-sm text-white/42 mb-2"
+                class="text-sm text-ef-subdued mb-2"
                 style="font-family: 'Bricolage Grotesque', sans-serif;"
               >
                 Nenhuma trilha matriculada
               </p>
-              <p class="text-xs text-white/25 mb-5">
+              <p class="text-xs text-ef-hint mb-5">
                 Escolha uma trilha e comece sua jornada em segurança.
               </p>
               <NuxtLink to="/trilhas">
@@ -421,19 +436,13 @@ const skills = computed(() => {
           <section class="p-5 ef-card ef-card-line">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center">
-                  <UIcon
-                    name="i-lucide-award"
-                    class="w-4 h-4 text-white/40"
-                  />
-                </div>
-                <p class="text-[10px] font-bold tracking-widest uppercase text-white/35">
+                <p class="text-[10px] font-bold tracking-widest uppercase text-ef-subdued">
                   Certificados
                 </p>
               </div>
               <NuxtLink
                 to="/certificados"
-                class="text-[10px] text-white/25 hover:text-white/50 transition-colors flex items-center gap-1"
+                class="text-[10px] text-ef-hint hover:text-ef-secondary transition-colors flex items-center gap-1"
               >
                 Ver todos
                 <UIcon
@@ -447,17 +456,33 @@ const skills = computed(() => {
               v-if="certificates?.length"
               class="space-y-2.5"
             >
-              <div
+              <NuxtLink
                 v-for="cert in certificates.slice(0, 3)"
                 :key="cert.id"
-                class="flex items-center gap-3 p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.08]"
+                :to="`/certificados/${cert.code}`"
+                class="flex items-center gap-3 p-3 rounded-lg bg-ef-container-inset border border-ef-primary hover:border-ef-emphasis transition-colors group"
               >
+                <div class="w-12 h-8 rounded-md overflow-hidden border border-white/[0.08] shrink-0">
+                  <img
+                    src="/images/cert-template-dark.webp"
+                    alt=""
+                    class="w-full h-full object-cover"
+                  >
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-semibold text-ef-secondary truncate privacy-sensitive">
+                    {{ cert.learning_path?.title || 'Certificado' }}
+                  </p>
+                  <div class="flex items-center gap-2 mt-0.5 privacy-sensitive">
+                    <span class="text-[10px] text-ef-hint tabular-nums">{{ new Date(cert.issued_at).toLocaleDateString('pt-BR') }}</span>
+                    <span class="text-[10px] text-ef-ghost font-mono">{{ cert.code }}</span>
+                  </div>
+                </div>
                 <UIcon
-                  name="i-lucide-scroll-text"
-                  class="w-4 h-4 text-white/30 shrink-0"
+                  name="i-lucide-arrow-right"
+                  class="w-3.5 h-3.5 text-ef-ghost group-hover:text-ef-hint transition-colors shrink-0"
                 />
-                <span class="text-xs text-white/60 truncate">{{ cert.learning_path?.title || 'Certificado' }}</span>
-              </div>
+              </NuxtLink>
             </div>
             <div
               v-else
@@ -465,9 +490,9 @@ const skills = computed(() => {
             >
               <UIcon
                 name="i-lucide-lock"
-                class="w-6 h-6 text-white/10 mx-auto mb-2"
+                class="w-6 h-6 text-ef-ghost mx-auto mb-2"
               />
-              <p class="text-[10px] text-white/40 leading-relaxed">
+              <p class="text-[10px] text-ef-subdued leading-relaxed">
                 Complete uma trilha para ganhar seu primeiro certificado.
               </p>
             </div>
@@ -476,25 +501,41 @@ const skills = computed(() => {
           <!-- Ranking teaser -->
           <NuxtLink
             to="/ranking"
-            class="group block p-5 ef-card ef-card-line transition-colors hover:border-white/[0.1]"
+            class="group block p-5 ef-card ef-card-line transition-colors hover:border-ef-emphasis"
           >
-            <div class="flex items-center gap-3 mb-2">
-              <div class="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center">
-                <img
-                  src="/icons/shield-check.svg"
-                  alt=""
-                  class="w-5 h-5 invert opacity-50"
-                >
-              </div>
+            <div class="flex items-center gap-3 mb-4">
               <div>
-                <p class="text-sm font-bold text-white group-hover:text-white/90">Ranking</p>
-                <p class="text-[10px] text-white/25">Veja sua posição</p>
+                <p class="text-sm font-bold text-ef-primary group-hover:text-white/90">Ranking</p>
+                <p class="text-[10px] text-ef-hint">Classificacao geral</p>
               </div>
             </div>
-            <div class="flex items-center justify-between mt-3 pt-3 border-t border-white/[0.08]">
-              <span class="text-xs text-white/30">Ranking geral</span>
-              <span class="text-xs text-white/30 flex items-center gap-1 group-hover:text-white/50 transition-colors">
-                Ver ranking
+
+            <template v-if="myRank?.rank">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <p class="text-2xl font-extrabold text-white tabular-nums">#{{ myRank.rank }}</p>
+                  <p class="text-[10px] text-ef-hint">de {{ myRank.total_users }} alunos</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-lg font-bold text-yellow-400 tabular-nums">Top {{ myRank.top_percent }}%</p>
+                  <p class="text-[10px] text-ef-hint">{{ myRank.total_xp }} XP</p>
+                </div>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-yellow-500 to-amber-400 transition-all duration-500"
+                  :style="{ width: `${myRank.percentile}%` }"
+                />
+              </div>
+            </template>
+
+            <template v-else>
+              <p class="text-xs text-ef-hint mb-3">Complete aulas para aparecer no ranking</p>
+            </template>
+
+            <div class="flex items-center justify-end mt-3 pt-3 border-t border-ef-primary">
+              <span class="text-xs text-ef-hint flex items-center gap-1 group-hover:text-ef-secondary transition-colors">
+                Ver ranking completo
                 <UIcon
                   name="i-lucide-arrow-right"
                   class="w-3 h-3"
@@ -511,14 +552,14 @@ const skills = computed(() => {
             <div class="flex items-center gap-2 mb-5">
               <UIcon
                 name="i-lucide-radar"
-                class="w-4 h-4 text-white/25"
+                class="w-4 h-4 text-ef-hint"
               />
-              <p class="text-[10px] font-bold tracking-widest uppercase text-white/35">
+              <p class="text-[10px] font-bold tracking-widest uppercase text-ef-subdued">
                 Skill Matrix
               </p>
             </div>
 
-            <div class="flex justify-center">
+            <div class="flex justify-center privacy-sensitive">
               <svg
                 :width="radarSize"
                 :height="radarSize"

@@ -43,6 +43,7 @@ Rails.application.routes.draw do
         patch :update_email, on: :member
         post :activate_freeze, on: :member
       end
+      resource :subscription, only: [:show], controller: "subscriptions"
       resource :avatar, only: %i[create destroy]
       resource :progress, only: %i[show update], controller: "progress"
 
@@ -52,7 +53,11 @@ Rails.application.routes.draw do
 
       resources :certificates, only: %i[index show], param: :code
       resources :xp_events, only: [:index]
-      resources :ranking, only: [:index]
+      resources :ranking, only: [:index] do
+        collection do
+          get :me
+        end
+      end
 
       scope :labs, controller: "labs" do
         get :templates

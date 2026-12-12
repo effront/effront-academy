@@ -12,7 +12,7 @@ module Api
 
       def show
         certificate = Certificate.find_by!(code: params.expect(:code))
-        render json: CertificateBlueprint.render(certificate, view: :detail)
+        render json: CertificateBlueprint.render(certificate, view: :detail, current_user: current_user)
       end
     end
   end

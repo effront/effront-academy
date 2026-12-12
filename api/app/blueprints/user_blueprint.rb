@@ -10,12 +10,17 @@ class UserBlueprint < Blueprinter::Base
   end
 
   view :full do
-    fields :username, :avatar_url, :theme, :locale,
+    fields :username, :bio, :avatar_url, :theme, :locale,
            :notify_progress, :notify_new_content,
            :vm_region, :vm_persistence,
            :current_streak, :longest_streak,
            :last_activity_date, :streak_freezes_available,
-           :github_url, :linkedin_url, :twitter_url, :website_url
+           :hat_color, :profile_banner,
+           :github_url, :linkedin_url, :twitter_url, :youtube_url, :reddit_url, :website_url
+
+    field :tier do |user, _options|
+      user.tier
+    end
 
     field :streak_status do |user, _options|
       user.streak_status

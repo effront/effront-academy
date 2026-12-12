@@ -1,11 +1,18 @@
 # frozen_string_literal: true
 
 class CertificatePdfGenerator
-  DARK_BG = "0D0D0D"
-  ACCENT = "10B981"
-  TEXT_WHITE = "FFFFFF"
-  TEXT_MUTED = "9CA3AF"
-  BORDER = "1F2937"
+  ASSETS_DIR = Rails.root.join("app/assets/certificates")
+  TEMPLATE_DARK = ASSETS_DIR.join("template_dark.png").to_s
+  TEMPLATE_LIGHT = ASSETS_DIR.join("template_light.png").to_s
+  SIGNATURE_IMG = ASSETS_DIR.join("signature.png").to_s
+
+  VALIDATION_BASE = "https://academy.effront.gg/certificados"
+  FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+  FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+  FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+
+  TEMPLATE_W = 1536.0
+  TEMPLATE_H = 1024.0
 
   def initialize(certificate)
     @cert = certificate
@@ -23,125 +30,208 @@ class CertificatePdfGenerator
   private
 
   def build_pdf
-    pdf = Prawn::Document.new(page_size: "A4", page_layout: :landscape, margin: 40)
+    page_w = 842
+    page_h = page_w * (TEMPLATE_H / TEMPLATE_W)
 
-    pdf.fill_color DARK_BG
-    pdf.fill_rectangle [pdf.bounds.left - 40, pdf.bounds.top + 40],
-                       pdf.bounds.width + 80, pdf.bounds.height + 80
+    pdf = Prawn::Document.new(
+      page_size: [page_w, page_h],
+      page_layout: :landscape,
+      margin: 0
+    )
 
-    draw_border(pdf)
-    draw_header(pdf)
-    draw_body(pdf)
-    draw_footer(pdf)
+    pdf.font_families.update(
+      "DejaVu" => { normal: FONT_REGULAR, bold: FONT_BOLD },
+      "DejaVuMono" => { normal: FONT_MONO }
+    )
+    pdf.font "DejaVu"
+
+    draw_background(pdf)
+    draw_watermark(pdf)
+    draw_student_info(pdf)
+    draw_signature(pdf)
+    draw_meta_row(pdf)
+    draw_validation(pdf)
 
     pdf.render
   end
 
-  def draw_border(pdf)
-    pdf.stroke_color ACCENT
-    pdf.line_width = 2
-    pdf.stroke_rectangle [0, pdf.bounds.top], pdf.bounds.width, pdf.bounds.height
+  def draw_background(pdf)
+    pdf.image TEMPLATE_DARK,
+              at: [0, pdf.bounds.top],
+              width: pdf.bounds.width,
+              height: pdf.bounds.height
+  end
 
+  def draw_watermark(pdf)
+    h = pdf.bounds.height
+    pdf.bounds.width
+    name = @user.name || @user.username
+    mark = "#{name}  -  #{@cert.code}"
+
+    pdf.save_graphics_state
+    pdf.transparent(0.025) do
+      pdf.fill_color "FFFFFF"
+      pdf.font("DejaVu", style: :bold) do
+        y_start = h + 100
+        x_start = -200
+        rows = 12
+        rows.times do |row|
+          y = y_start - (row * 55)
+          offset = row.odd? ? 150 : 0
+          3.times do |col|
+            x = x_start + offset + (col * 350)
+            pdf.rotate(-25, origin: [x, y]) do
+              pdf.text_box mark,
+                           at: [x, y],
+                           width: 400,
+                           size: 9,
+                           color: "FFFFFF",
+                           overflow: :truncate
+            end
+          end
+        end
+      end
+    end
+    pdf.restore_graphics_state
+  end
+
+  def draw_student_info(pdf)
+    h = pdf.bounds.height
+    w = pdf.bounds.width
+    left = w * 0.05
+    text_w = w * 0.60
+
+    pdf.fill_color "999999"
+    pdf.font("DejaVu") do
+      pdf.text_box "Certificamos que",
+                   at: [left, h * 0.38],
+                   width: text_w,
+                   size: 8,
+                   color: "999999"
+    end
+
+    pdf.fill_color "FFFFFF"
+    pdf.font("DejaVu", style: :bold) do
+      pdf.text_box @user.name || @user.username,
+                   at: [left, h * 0.34],
+                   width: text_w,
+                   size: 22,
+                   color: "FFFFFF"
+    end
+
+    pdf.font("DejaVu") do
+      body = "concluiu com sucesso a trilha #{@path.title} " \
+             "com um total de #{@path.estimated_hours} horas de conteúdo, " \
+             "na plataforma Effront Academy"
+
+      pdf.text_box body,
+                   at: [left, h * 0.26],
+                   width: text_w,
+                   size: 10,
+                   color: "BBBBBB",
+                   leading: 4
+    end
+  end
+
+  def draw_signature(pdf)
+    h = pdf.bounds.height
+    w = pdf.bounds.width
+    sig_w = 120
+    sig_x = w * 0.05
+    sig_y = h * 0.15
+
+    pdf.image SIGNATURE_IMG,
+              at: [sig_x, sig_y],
+              width: sig_w
+
+    pdf.stroke_color "444444"
     pdf.line_width = 0.5
-    pdf.stroke_color BORDER
-    pdf.stroke_rectangle [8, pdf.bounds.top - 8], pdf.bounds.width - 16, pdf.bounds.height - 16
+    pdf.stroke_line [sig_x, sig_y - 35], [sig_x + sig_w, sig_y - 35]
+
+    pdf.fill_color "FFFFFF"
+    pdf.font("DejaVu", style: :bold) do
+      pdf.text_box "Michael D. Bullet",
+                   at: [sig_x, sig_y - 39],
+                   width: sig_w,
+                   size: 7,
+                   color: "CCCCCC"
+    end
+
+    pdf.font("DejaVu") do
+      pdf.text_box "Fundador - Effront Cybersecurity",
+                   at: [sig_x, sig_y - 50],
+                   width: sig_w,
+                   size: 5,
+                   color: "888888"
+    end
   end
 
-  def draw_header(pdf)
-    pdf.fill_color ACCENT
-    pdf.text_box "EFFRONT ACADEMY",
-                 at: [0, pdf.bounds.top - 40],
-                 width: pdf.bounds.width,
-                 size: 14,
-                 character_spacing: 6,
-                 align: :center
+  def draw_meta_row(pdf)
+    h = pdf.bounds.height
+    w = pdf.bounds.width
+    y_label = h * 0.15
+    y_value = h * 0.12
 
-    pdf.fill_color TEXT_MUTED
-    pdf.text_box "CERTIFICADO DE CONCLUSÃO",
-                 at: [0, pdf.bounds.top - 70],
-                 width: pdf.bounds.width,
-                 size: 10,
-                 character_spacing: 4,
-                 align: :center
+    col_date = w * 0.35
+    col_hours = w * 0.55
+    col_code = w * 0.72
 
-    pdf.stroke_color ACCENT
-    pdf.line_width = 1
-    y = pdf.bounds.top - 90
-    center = pdf.bounds.width / 2.0
-    pdf.stroke_line [center - 60, y], [center + 60, y]
+    label_size = 5
+    value_size = 8
+
+    %w[Data].each do |_|
+      pdf.font("DejaVu") do
+        pdf.text_box "DATA", at: [col_date, y_label], width: 100, size: label_size, color: "666666"
+        pdf.text_box format_date(@cert.issued_at), at: [col_date, y_value], width: 150, size: value_size,
+                                                   color: "CCCCCC"
+
+        pdf.text_box "CARGA HORÁRIA", at: [col_hours, y_label], width: 100, size: label_size, color: "666666"
+        pdf.text_box "#{@path.estimated_hours}h", at: [col_hours, y_value], width: 100, size: value_size,
+                                                  color: "CCCCCC"
+      end
+
+      pdf.font("DejaVuMono") do
+        pdf.text_box "CÓDIGO", at: [col_code, y_label], width: 120, size: label_size, color: "666666"
+        pdf.text_box @cert.code, at: [col_code, y_value], width: 150, size: value_size, color: "CCCCCC"
+      end
+    end
   end
 
-  def draw_body(pdf)
-    pdf.fill_color TEXT_MUTED
-    pdf.text_box "Certificamos que",
-                 at: [0, pdf.bounds.top - 120],
-                 width: pdf.bounds.width,
-                 size: 12,
-                 align: :center
+  def draw_validation(pdf)
+    h = pdf.bounds.height
+    w = pdf.bounds.width
+    qr_size = 50
+    qr_x = w - qr_size - (w * 0.05)
+    qr_y = h * 0.17
 
-    pdf.fill_color TEXT_WHITE
-    pdf.text_box @user.name || @user.username,
-                 at: [0, pdf.bounds.top - 155],
-                 width: pdf.bounds.width,
-                 size: 28,
-                 style: :bold,
-                 align: :center
+    validation_url = "#{VALIDATION_BASE}/#{@cert.code}"
+    qr = RQRCode::QRCode.new(validation_url, level: :m)
+    png_data = qr.as_png(size: 300, border_modules: 1, color: "ffffff", fill: "111111")
 
-    pdf.fill_color TEXT_MUTED
-    pdf.text_box "concluiu com sucesso a trilha",
-                 at: [0, pdf.bounds.top - 200],
-                 width: pdf.bounds.width,
-                 size: 12,
-                 align: :center
+    qr_tempfile = Tempfile.new(["qr", ".png"])
+    qr_tempfile.binmode
+    qr_tempfile.write(png_data.to_s)
+    qr_tempfile.close
 
-    pdf.fill_color ACCENT
-    pdf.text_box @path.title,
-                 at: [0, pdf.bounds.top - 235],
-                 width: pdf.bounds.width,
-                 size: 20,
-                 style: :bold,
-                 align: :center
+    pdf.image qr_tempfile.path,
+              at: [qr_x, qr_y],
+              width: qr_size
 
-    pdf.fill_color TEXT_MUTED
-    pdf.text_box "na plataforma Effront Academy, demonstrando conhecimento",
-                 at: [0, pdf.bounds.top - 270],
-                 width: pdf.bounds.width,
-                 size: 11,
-                 align: :center
+    qr_tempfile.unlink
 
-    pdf.text_box "em segurança ofensiva e prática em laboratório.",
-                 at: [0, pdf.bounds.top - 290],
-                 width: pdf.bounds.width,
-                 size: 11,
-                 align: :center
+    pdf.font("DejaVu") do
+      pdf.text_box "Verifique em\nacademy.effront.gg",
+                   at: [qr_x - 10, qr_y - qr_size - 4],
+                   width: qr_size + 20,
+                   size: 4,
+                   align: :center,
+                   color: "555555"
+    end
   end
 
-  def draw_footer(pdf)
-    pdf.fill_color BORDER
-    y = 70
-    center = pdf.bounds.width / 2.0
-    pdf.stroke_color BORDER
-    pdf.stroke_line [center - 100, y], [center + 100, y]
-
-    pdf.fill_color TEXT_MUTED
-    pdf.text_box "Emitido em #{@cert.issued_at.strftime('%d/%m/%Y')}",
-                 at: [40, 55],
-                 size: 9
-
-    pdf.fill_color ACCENT
-    pdf.text_box @cert.code,
-                 at: [0, 55],
-                 width: pdf.bounds.width - 40,
-                 size: 9,
-                 align: :right,
-                 character_spacing: 1
-
-    pdf.fill_color BORDER
-    pdf.text_box "Verifique em academy.effront.gg/certificados/#{@cert.code}",
-                 at: [0, 35],
-                 width: pdf.bounds.width,
-                 size: 8,
-                 align: :center
+  def format_date(date)
+    months = %w[janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro]
+    "#{date.day} de #{months[date.month - 1]} de #{date.year}"
   end
 
   def upload_to_s3(pdf_data)

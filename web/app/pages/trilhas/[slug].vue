@@ -140,7 +140,8 @@ const pathImages: Record<string, string> = {
   'do-zero-ao-pentest': '/images/web-api-pentesting.webp',
   'pentest-web': '/images/threat-hunting-detection.webp',
   'red-team-fundamentals': '/images/reverse-engineering.webp',
-  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp'
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp',
+  'blue-team-dfir': '/images/blue-team-dfir.webp'
 }
 
 const pathAccentGradient: Record<string, string> = {
@@ -149,7 +150,8 @@ const pathAccentGradient: Record<string, string> = {
   'do-zero-ao-pentest': 'from-blue-500/20',
   'pentest-web': 'from-orange-500/20',
   'red-team-fundamentals': 'from-red-500/20',
-  'criptografia-tls-pqc': 'from-violet-500/20'
+  'criptografia-tls-pqc': 'from-violet-500/20',
+  'blue-team-dfir': 'from-sky-500/20'
 }
 
 const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficulty || ''] ?? difficultyConfig.beginner)
@@ -221,12 +223,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
               >
                 {{ path?.title }}
               </h1>
-              <span
-                class="inline-flex items-center px-2.5 py-1 rounded-md border text-[10px] font-bold tracking-wider uppercase"
-                :class="dc.bg"
-              >
-                <span :class="dc.color">{{ dc.label }}</span>
-              </span>
+              <DifficultyStars :difficulty="path?.difficulty || 'beginner'" />
             </div>
 
             <p
@@ -282,7 +279,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
         <!-- Progress bar (enrolled) -->
         <div
           v-if="enrolled && progress"
-          class="mt-8"
+          class="mt-8 privacy-sensitive"
         >
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold text-white/40">Progresso da trilha</span>
@@ -597,7 +594,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
           <!-- Progress ring card -->
           <div
             v-if="enrolled && progress"
-            class="relative overflow-hidden p-6 rounded-xl text-center"
+            class="relative overflow-hidden p-6 rounded-xl text-center privacy-sensitive"
             style="background: linear-gradient(150deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015)); border: 1px solid rgba(255,255,255,0.08);"
           >
             <div
@@ -722,10 +719,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                   />
                   Dificuldade
                 </span>
-                <span
-                  class="text-xs font-bold"
-                  :class="dc.color"
-                >{{ dc.label }}</span>
+                <DifficultyStars :difficulty="path?.difficulty || 'beginner'" />
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-xs text-white/30 flex items-center gap-2">

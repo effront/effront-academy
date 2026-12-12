@@ -32,14 +32,22 @@ module Api
                                    source_type: "Lesson", source_id: lesson.id)
         end
 
+        completed_paths = []
         lesson.learning_paths.each do |path|
-          current_user.enrollments.find_or_create_by!(learning_path: path)
+          enrollment = current_user.enrollments.find_or_create_by!(learning_path: path)
+          progress = Learning::ProgressCalculator.call(current_user, path)
+          if progress[:completed_path] && enrollment.status != "completed"
+            enrollment.update!(status: :completed)
+            completed_paths << { slug: path.slug, title: path.title }
+          end
           CertificateIssueJob.perform_later(current_user.id, path.id)
         end
 
         current_user.bump_streak!
 
-        render json: { status: "completed", xp_earned: xp_earned }
+        response = { status: "completed", xp_earned: xp_earned }
+        response[:path_completed] = completed_paths.first if completed_paths.any?
+        render json: response
       end
     end
   end

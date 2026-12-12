@@ -50,7 +50,8 @@ const pathImages: Record<string, string> = {
   'do-zero-ao-pentest': '/images/web-api-pentesting.webp',
   'pentest-web': '/images/threat-hunting-detection.webp',
   'red-team-fundamentals': '/images/reverse-engineering.webp',
-  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp'
+  'criptografia-tls-pqc': '/images/crypto-tls-pqc.webp',
+  'blue-team-dfir': '/images/blue-team-dfir.webp'
 }
 
 const pathAccents: Record<string, string> = {
@@ -59,7 +60,8 @@ const pathAccents: Record<string, string> = {
   'do-zero-ao-pentest': 'from-blue-500/30 to-purple-500/10',
   'pentest-web': 'from-orange-500/30 to-red-500/10',
   'red-team-fundamentals': 'from-red-500/30 to-pink-500/10',
-  'criptografia-tls-pqc': 'from-violet-500/30 to-purple-500/10'
+  'criptografia-tls-pqc': 'from-violet-500/30 to-purple-500/10',
+  'blue-team-dfir': 'from-sky-500/30 to-blue-500/10'
 }
 
 const pathAccentBorder: Record<string, string> = {
@@ -68,19 +70,8 @@ const pathAccentBorder: Record<string, string> = {
   'do-zero-ao-pentest': 'border-blue-500/20',
   'pentest-web': 'border-orange-500/20',
   'red-team-fundamentals': 'border-red-500/20',
-  'criptografia-tls-pqc': 'border-violet-500/20'
-}
-
-interface DifficultyStyle { label: string, color: string, bg: string }
-
-const difficultyConfig: Record<string, DifficultyStyle> = {
-  beginner: { label: 'Iniciante', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20' },
-  intermediate: { label: 'Intermediário', color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20' },
-  advanced: { label: 'Avançado', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' }
-}
-
-function dc(difficulty: string): DifficultyStyle {
-  return difficultyConfig[difficulty] ?? difficultyConfig.beginner!
+  'criptografia-tls-pqc': 'border-violet-500/20',
+  'blue-team-dfir': 'border-sky-500/20'
 }
 
 const filters = [
@@ -209,12 +200,7 @@ const filters = [
                 >
                   {{ path.title }}
                 </h3>
-                <span
-                  class="inline-flex items-center px-2 py-0.5 rounded-md border text-[9px] font-bold tracking-wider uppercase"
-                  :class="dc(path.difficulty).bg"
-                >
-                  <span :class="dc(path.difficulty).color">{{ dc(path.difficulty).label }}</span>
-                </span>
+                <DifficultyStars :difficulty="path.difficulty" />
               </div>
               <p class="text-sm text-white/40 line-clamp-1">
                 {{ path.description }}

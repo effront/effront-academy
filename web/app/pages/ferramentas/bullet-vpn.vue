@@ -36,34 +36,53 @@ const sshFeatures = [
   'Auto-reconnect que sobrevive mudança de rede'
 ]
 
-const version = 'v3.2.6'
-const baseUrl = `https://github.com/bulletdev/bullet-vpn/releases/download/${version}`
+interface GhAsset {
+  name: string
+  browser_download_url: string
+}
 
-const downloads = [
+interface GhRelease {
+  tag_name: string
+  assets: GhAsset[]
+}
+
+const { data: release } = await useAsyncData('bullet-vpn-release', () =>
+  $fetch<GhRelease>('https://api.github.com/repos/bulletdev/bullet-vpn/releases/latest'),
+{ default: () => null }
+)
+
+const version = computed(() => release.value?.tag_name ?? '')
+
+function findAsset(suffix: string): string {
+  const asset = release.value?.assets.find(a => a.name.endsWith(suffix))
+  return asset?.browser_download_url ?? ''
+}
+
+const downloads = computed(() => [
   {
     os: 'Linux',
     icon: 'i-lucide-terminal',
     files: [
-      { label: '.deb (amd64)', url: `${baseUrl}/Bullet.VPN_3.2.6_amd64.deb` },
-      { label: '.AppImage (amd64)', url: `${baseUrl}/Bullet.VPN_3.2.6_amd64.AppImage` }
-    ]
+      { label: '.deb (amd64)', url: findAsset('_amd64.deb') },
+      { label: '.AppImage (amd64)', url: findAsset('_amd64.AppImage') }
+    ].filter(f => f.url)
   },
   {
     os: 'Windows',
     icon: 'i-lucide-monitor',
     files: [
-      { label: '.exe Installer (x64)', url: `${baseUrl}/Bullet.VPN_3.2.6_x64-setup.exe` },
-      { label: '.msi (x64)', url: `${baseUrl}/Bullet.VPN_3.2.6_x64_en-US.msi` }
-    ]
+      { label: '.exe Installer (x64)', url: findAsset('_x64-setup.exe') },
+      { label: '.msi (x64)', url: findAsset('_x64_en-US.msi') }
+    ].filter(f => f.url)
   },
   {
     os: 'macOS',
     icon: 'i-lucide-laptop',
     files: [
-      { label: '.dmg (Apple Silicon)', url: `${baseUrl}/Bullet.VPN_3.2.6_aarch64.dmg` }
-    ]
+      { label: '.dmg (Apple Silicon)', url: findAsset('_aarch64.dmg') }
+    ].filter(f => f.url)
   }
-]
+])
 </script>
 
 <template>
