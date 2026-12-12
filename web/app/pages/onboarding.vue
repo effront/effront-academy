@@ -7,10 +7,14 @@ definePageMeta({
 const route = useRoute()
 const router = useRouter()
 const { user, updateMe } = useAuth()
-const { $api } = useApi()
 const toast = useToast()
 
-// --- Step management ---
+const {
+  interests, interestOptions, allPaths,
+  pathsLoading, pathsError, enrollingSlug, enrolledSlugs,
+  toggleInterest, isInterestSelected, getDifficulty,
+  recommendedPaths, fetchPaths, enrollInPath
+} = useOnboarding()
 
 const totalSteps = 4
 const stepLabels = ['Perfil', 'Interesses', 'Trilha', 'Pronto']
@@ -24,8 +28,6 @@ function goToStep(step: number) {
   router.replace({ query: { step: String(step) } })
 }
 
-// --- Step 1: Profile ---
-
 const profileName = ref(user.value?.name || '')
 const profileUsername = ref(user.value?.username || '')
 const profileBio = ref('')
@@ -36,15 +38,9 @@ async function saveProfile() {
   profileError.value = ''
   profileSaving.value = true
   try {
-    const payload: Record<string, unknown> = {
-      name: profileName.value.trim()
-    }
-    if (profileUsername.value.trim()) {
-      payload.username = profileUsername.value.trim()
-    }
-    if (profileBio.value.trim()) {
-      payload.bio = profileBio.value.trim()
-    }
+    const payload: Record<string, unknown> = { name: profileName.value.trim() }
+    if (profileUsername.value.trim()) payload.username = profileUsername.value.trim()
+    if (profileBio.value.trim()) payload.bio = profileBio.value.trim()
     await updateMe(payload)
     goToStep(2)
   } catch (e: unknown) {
@@ -58,164 +54,24 @@ async function saveProfile() {
   }
 }
 
-// --- Step 2: Interests ---
-
-interface InterestOption {
-  key: string
-  label: string
-  icon: string
-  description: string
-}
-
-const interests = ref<string[]>([])
-
-const interestOptions: InterestOption[] = [
-  { key: 'fundamentos', label: 'Fundamentos', icon: 'i-lucide-book-open', description: 'Bases de TI e segurança' },
-  { key: 'redes', label: 'Redes', icon: 'i-lucide-network', description: 'Protocolos e infraestrutura' },
-  { key: 'web-hacking', label: 'Web Hacking', icon: 'i-lucide-globe', description: 'Vulnerabilidades web' },
-  { key: 'criptografia', label: 'Criptografia', icon: 'i-lucide-lock', description: 'Cifras, TLS e PKI' },
-  { key: 'forense', label: 'Forense Digital', icon: 'i-lucide-search', description: 'Análise e investigação' },
-  { key: 'red-team', label: 'Red Team', icon: 'i-lucide-target', description: 'Simulação de ataques' }
-]
-
-function toggleInterest(key: string) {
-  const idx = interests.value.indexOf(key)
-  if (idx >= 0) {
-    interests.value.splice(idx, 1)
-  } else {
-    interests.value.push(key)
-  }
-}
-
-function isInterestSelected(key: string): boolean {
-  return interests.value.includes(key)
-}
-
-// --- Step 3: Learning Paths ---
-
-interface LearningPath {
-  hashid: string
-  title: string
-  slug: string
-  description: string
-  difficulty: string
-  estimated_hours: number
-  lessons?: Array<{ hashid: string }>
-}
-
-const allPaths = ref<LearningPath[]>([])
-const pathsLoading = ref(false)
-const pathsError = ref('')
-const enrollingSlug = ref<string | null>(null)
-const enrolledSlugs = ref<Set<string>>(new Set())
-
-const interestToPathMap: Record<string, string[]> = {
-  'fundamentos': ['fundamentos-ti-seguranca'],
-  'redes': ['fundamentos-ti-seguranca', 'seguranca-ofensiva-essencial'],
-  'web-hacking': ['pentest-web', 'do-zero-ao-pentest'],
-  'criptografia': ['criptografia-tls-pqc'],
-  'forense': ['seguranca-ofensiva-essencial'],
-  'red-team': ['red-team-fundamentals', 'do-zero-ao-pentest']
-}
-
-const difficultyConfig: Record<string, { label: string, color: string, bg: string }> = {
-  beginner: { label: 'Iniciante', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20' },
-  intermediate: { label: 'Intermediário', color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20' },
-  advanced: { label: 'Avançado', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' }
-}
-
-function getDifficulty(level: string) {
-  return difficultyConfig[level] ?? difficultyConfig.beginner!
-}
-
-const recommendedPaths = computed(() => {
-  if (!allPaths.value.length) return []
-  if (!interests.value.length) return allPaths.value.slice(0, 3)
-
-  const scores = new Map<string, number>()
-  for (const interest of interests.value) {
-    const slugs = interestToPathMap[interest] || []
-    for (const slug of slugs) {
-      scores.set(slug, (scores.get(slug) || 0) + 1)
-    }
-  }
-
-  return [...allPaths.value]
-    .filter(p => (scores.get(p.slug) || 0) > 0)
-    .sort((a, b) => (scores.get(b.slug) || 0) - (scores.get(a.slug) || 0))
-    .slice(0, 3)
-})
-
-async function fetchPaths() {
-  pathsLoading.value = true
-  pathsError.value = ''
-  try {
-    const [pathsResult, enrollmentsResult] = await Promise.all([
-      $api<LearningPath[]>('/v1/learning_paths'),
-      $api<Array<{ learning_path: { slug: string } }>>('/v1/enrollments')
-        .catch(() => [] as Array<{ learning_path: { slug: string } }>)
-    ])
-    allPaths.value = pathsResult
-    const enrolled = new Set(enrolledSlugs.value)
-    for (const enrollment of enrollmentsResult) {
-      enrolled.add(enrollment.learning_path.slug)
-    }
-    enrolledSlugs.value = enrolled
-  } catch {
-    pathsError.value = 'Erro ao carregar trilhas disponíveis'
-  } finally {
-    pathsLoading.value = false
-  }
-}
-
-async function enrollInPath(slug: string) {
-  enrollingSlug.value = slug
-  try {
-    await $api(`/v1/learning_paths/${slug}/enroll`, { method: 'POST' })
-    enrolledSlugs.value = new Set([...enrolledSlugs.value, slug])
-  } catch (e: unknown) {
-    const err = e as { status?: number, statusCode?: number, data?: { error?: { message?: string } } }
-    const status = err?.status || err?.statusCode || 0
-    const message = err?.data?.error?.message?.toLowerCase() || ''
-    if (status === 409 || message.includes('already') || message.includes('enrolled')) {
-      enrolledSlugs.value = new Set([...enrolledSlugs.value, slug])
-    } else {
-      toast.add({ title: 'Erro ao se inscrever na trilha', color: 'error' })
-    }
-  } finally {
-    enrollingSlug.value = null
-  }
-}
-
-watch(currentStep, (step) => {
-  if (step === 3 && !allPaths.value.length) {
-    fetchPaths()
-  }
-}, { immediate: true })
-
-// --- Step 4: Summary ---
-
 const setupSummary = computed(() => {
   const items: Array<{ icon: string, text: string }> = []
-  if (user.value?.name) {
-    items.push({ icon: 'i-lucide-user', text: `Perfil configurado como ${user.value.name}` })
-  }
-  if (user.value?.username) {
-    items.push({ icon: 'i-lucide-at-sign', text: `Username: @${user.value.username}` })
-  }
+  if (user.value?.name) items.push({ icon: 'i-lucide-user', text: `Perfil configurado como ${user.value.name}` })
+  if (user.value?.username) items.push({ icon: 'i-lucide-at-sign', text: `Username: @${user.value.username}` })
   if (interests.value.length) {
     const labels = interests.value.map(k => interestOptions.find(o => o.key === k)?.label || k)
     items.push({ icon: 'i-lucide-heart', text: `Interesses: ${labels.join(', ')}` })
   }
   if (enrolledSlugs.value.size) {
-    const names = [...enrolledSlugs.value].map((slug) => {
-      const path = allPaths.value.find(p => p.slug === slug)
-      return path?.title || slug
-    })
+    const names = [...enrolledSlugs.value].map(slug => allPaths.value.find(p => p.slug === slug)?.title || slug)
     items.push({ icon: 'i-lucide-route', text: `Inscrito em: ${names.join(', ')}` })
   }
   return items
 })
+
+watch(currentStep, (step) => {
+  if (step === 3 && !allPaths.value.length) fetchPaths()
+}, { immediate: true })
 </script>
 
 <template>
@@ -240,7 +96,6 @@ const setupSummary = computed(() => {
       </div>
     </div>
 
-    <!-- Step content with transition -->
     <Transition
       name="step"
       mode="out-in"
@@ -330,26 +185,17 @@ const setupSummary = computed(() => {
               :disabled="profileSaving || !profileName.trim()"
               class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-white text-black font-bold text-sm transition-all duration-200 hover:bg-white/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span
+              <UIcon
                 v-if="profileSaving"
-                class="flex items-center gap-2"
-              >
-                <UIcon
-                  name="i-lucide-loader-2"
-                  class="w-4 h-4 animate-spin"
-                />
-                Salvando...
-              </span>
-              <span
-                v-else
-                class="flex items-center gap-2"
-              >
-                Próximo
-                <UIcon
-                  name="i-lucide-arrow-right"
-                  class="w-4 h-4"
-                />
-              </span>
+                name="i-lucide-loader-2"
+                class="w-4 h-4 animate-spin"
+              />
+              {{ profileSaving ? 'Salvando...' : 'Próximo' }}
+              <UIcon
+                v-if="!profileSaving"
+                name="i-lucide-arrow-right"
+                class="w-4 h-4"
+              />
             </button>
           </div>
         </form>
@@ -462,7 +308,6 @@ const setupSummary = computed(() => {
           </p>
         </div>
 
-        <!-- Loading -->
         <div
           v-if="pathsLoading"
           class="flex items-center justify-center py-12"
@@ -473,7 +318,6 @@ const setupSummary = computed(() => {
           />
         </div>
 
-        <!-- Error -->
         <div
           v-else-if="pathsError"
           class="mb-6 p-4 rounded-lg border border-red-500/20 bg-red-500/5 text-sm text-red-300"
@@ -488,7 +332,6 @@ const setupSummary = computed(() => {
           </button>
         </div>
 
-        <!-- Paths list -->
         <template v-else>
           <div
             v-if="recommendedPaths.length"
@@ -546,20 +389,12 @@ const setupSummary = computed(() => {
                 class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black font-bold text-xs transition-all duration-200 hover:bg-white/90 disabled:opacity-50"
                 @click="enrollInPath(path.slug)"
               >
-                <template v-if="enrollingSlug === path.slug">
-                  <UIcon
-                    name="i-lucide-loader-2"
-                    class="w-3.5 h-3.5 animate-spin"
-                  />
-                  Inscrevendo...
-                </template>
-                <template v-else>
-                  <UIcon
-                    name="i-lucide-plus"
-                    class="w-3.5 h-3.5"
-                  />
-                  Inscrever-se
-                </template>
+                <UIcon
+                  :name="enrollingSlug === path.slug ? 'i-lucide-loader-2' : 'i-lucide-plus'"
+                  class="w-3.5 h-3.5"
+                  :class="enrollingSlug === path.slug ? 'animate-spin' : ''"
+                />
+                {{ enrollingSlug === path.slug ? 'Inscrevendo...' : 'Inscrever-se' }}
               </button>
               <div
                 v-else
@@ -574,15 +409,10 @@ const setupSummary = computed(() => {
             </div>
           </div>
 
-          <!-- Empty state -->
           <div
             v-else
             class="text-center py-8 mb-8"
           >
-            <UIcon
-              name="i-lucide-route"
-              class="w-8 h-8 text-white/15 mx-auto mb-3"
-            />
             <p class="text-sm text-white/30">
               Nenhuma trilha disponível no momento
             </p>
@@ -660,10 +490,6 @@ const setupSummary = computed(() => {
             class="inline-flex items-center gap-2 px-8 py-3 rounded-lg bg-white text-black font-bold text-sm transition-all duration-200 hover:bg-white/90 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]"
             @click="navigateTo('/dashboard')"
           >
-            <UIcon
-              name="i-lucide-layout-dashboard"
-              class="w-4 h-4"
-            />
             Ir para o dashboard
           </button>
         </div>
