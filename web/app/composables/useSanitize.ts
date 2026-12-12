@@ -4,9 +4,9 @@ export function useSanitize() {
   function sanitize(html: string): string {
     if (!import.meta.client) {
       return html
-        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script\s*>/gi, '')
-        .replace(/\bon\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*)/gi, '')
-        .replace(/href\s*=\s*["']?\s*javascript\s*:/gi, 'href="')
+        .replace(/<script[\s>][\s\S]*?<\/script>/gi, '')
+        .replace(/\bon\w+=["'][^"']*["']/gi, '')
+        .replace(/javascript:/gi, '')
     }
     return DOMPurify.sanitize(html, {
       ADD_ATTR: ['target', 'rel'],
