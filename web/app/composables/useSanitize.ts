@@ -1,18 +1,15 @@
 import DOMPurify from 'dompurify'
 
+const PURIFY_OPTIONS = {
+  ADD_ATTR: ['target', 'rel'],
+  FORBID_TAGS: ['style', 'iframe'],
+  FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover']
+}
+
 export function useSanitize() {
   function sanitize(html: string): string {
-    if (!import.meta.client) {
-      return html
-        .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
-        .replace(/\bon\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*)/gi, '')
-        .replace(/href\s*=\s*["']?\s*javascript\s*:/gi, 'href="')
-    }
-    return DOMPurify.sanitize(html, {
-      ADD_ATTR: ['target', 'rel'],
-      FORBID_TAGS: ['style', 'iframe'],
-      FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover']
-    })
+    if (!import.meta.client) return html
+    return DOMPurify.sanitize(html, PURIFY_OPTIONS)
   }
 
   return { sanitize }
