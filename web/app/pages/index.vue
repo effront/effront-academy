@@ -20,8 +20,8 @@ const d = CAP_PUZZLE
 const m = CAP_PUZZLE_MOBILE
 
 function pieceStyle(i: number) {
-  const pd = d.pieces[i % d.pieces.length]
-  const pm = m.pieces[i % m.pieces.length]
+  const pd = d.pieces[i % d.pieces.length] ?? d.pieces[0]
+  const pm = m.pieces[i % m.pieces.length] ?? m.pieces[0]
   return {
     '--ld': `${pd.left}%`,
     '--td': `${pd.top}%`,
