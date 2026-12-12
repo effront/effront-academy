@@ -1,13 +1,15 @@
 <script setup lang="ts">
 const props = defineProps<{ difficulty: string }>()
 
+const defaultCfg = { count: 1, color: '#22c55e' }
+
 const config: Record<string, { count: number, color: string }> = {
-  beginner: { count: 1, color: '#22c55e' },
+  beginner: defaultCfg,
   intermediate: { count: 3, color: '#eab308' },
-  advanced: { count: 5, color: '#ef4444' }
+  advanced: { count: 5, color: '#ef4444' },
 }
 
-const cfg = computed(() => config[props.difficulty] ?? config.beginner)
+const cfg = computed(() => config[props.difficulty] ?? defaultCfg)
 </script>
 
 <template>

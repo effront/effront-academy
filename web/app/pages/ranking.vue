@@ -68,15 +68,15 @@ const tableEntries = computed(() => {
   )
 })
 
-const podiumOrder = computed(() => {
+const podiumOrder = computed((): RankEntry[] => {
   const t = topThree.value
   if (t.length < 3) return t
-  return [t[1], t[0], t[2]]
+  return [t[1]!, t[0]!, t[2]!]
 })
 
 function isMe(entry: RankEntry) {
   if (!isLoggedIn.value || !user.value) return false
-  return entry.id === user.value.hashid
+  return entry.id === user.value.id
 }
 
 function getInitials(name: string | null, username: string | null) {
