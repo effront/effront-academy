@@ -86,26 +86,29 @@ export function useOnboarding() {
       .slice(0, 3)
   })
 
-  async function fetchPaths(): Promise<void> {
+  function fetchPaths(): void {
     pathsLoading.value = true
     pathsError.value = ''
-    try {
-      const [pathsResult, enrollmentsResult] = await Promise.all([
-        $api<LearningPath[]>('/v1/learning_paths'),
-        $api<Array<{ learning_path: { slug: string } }>>('/v1/enrollments')
-          .catch(() => [] as Array<{ learning_path: { slug: string } }>)
-      ])
-      allPaths.value = pathsResult
-      const enrolled = new Set(enrolledSlugs.value)
-      for (const enrollment of enrollmentsResult) {
-        enrolled.add(enrollment.learning_path.slug)
-      }
-      enrolledSlugs.value = enrolled
-    } catch {
-      pathsError.value = 'Erro ao carregar trilhas disponíveis'
-    } finally {
-      pathsLoading.value = false
-    }
+    const emptyEnrollments: Array<{ learning_path: { slug: string } }> = []
+    Promise.all([
+      $api<LearningPath[]>('/v1/learning_paths'),
+      $api<Array<{ learning_path: { slug: string } }>>('/v1/enrollments')
+        .catch(() => emptyEnrollments)
+    ])
+      .then(([pathsResult, enrollmentsResult]) => {
+        allPaths.value = pathsResult
+        const enrolled = new Set(enrolledSlugs.value)
+        for (const enrollment of enrollmentsResult) {
+          enrolled.add(enrollment.learning_path.slug)
+        }
+        enrolledSlugs.value = enrolled
+      })
+      .catch(() => {
+        pathsError.value = 'Erro ao carregar trilhas disponíveis'
+      })
+      .finally(() => {
+        pathsLoading.value = false
+      })
   }
 
   async function enrollInPath(slug: string) {
@@ -116,7 +119,7 @@ export function useOnboarding() {
     } catch (e: unknown) {
       const err = e as { status: number, statusCode: number, data: { error: { message: string } } }
       const status = err.status || err.statusCode || 0
-      const message = err.data?.error?.message?.toLowerCase() || ''
+      const message = err.data.error.message.toLowerCase()
       if (status === 409 || message.includes('already') || message.includes('enrolled')) {
         enrolledSlugs.value = new Set([...enrolledSlugs.value, slug])
       } else {
