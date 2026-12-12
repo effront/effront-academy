@@ -280,8 +280,9 @@ jobs:
           git checkout FETCH_HEAD
 
       - name: Install TruffleHog
+        env:
+          TRUFFLEHOG_VERSION: "3.100.1"
         run: |
-          TRUFFLEHOG_VERSION=$(curl -sSf https://api.github.com/repos/trufflesecurity/trufflehog/releases/latest | jq -r .tag_name | sed 's/^v//')
           curl -sSfL -o /tmp/trufflehog.tar.gz "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz"
           tar -xzf /tmp/trufflehog.tar.gz -C /usr/local/bin trufflehog
           chmod +x /usr/local/bin/trufflehog
