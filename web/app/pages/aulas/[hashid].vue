@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { marked } from 'marked'
 
+marked.use({ breaks: true })
+
 definePageMeta({ middleware: 'auth' })
 
 type QuestionType = 'text' | 'flag' | 'no_answer'
@@ -173,8 +175,8 @@ const hasLab = computed(() => !!lesson.value?.lab_type)
 
 const accessLabel: Record<string, string> = {
   free: 'Grátis',
-  essential: 'Essencial',
-  complete: 'Completo'
+  essential: 'Premium',
+  complete: 'Max'
 }
 
 const accessColor: Record<string, string> = {
@@ -397,7 +399,7 @@ watch(renderedContent, () => {
               Esta aula faz parte de um plano pago. Atualize seu plano para acessar.
             </p>
             <UButton
-              to="/conta"
+              to="/conta?tab=subscription"
               label="Ver planos"
               color="neutral"
               variant="solid"
@@ -453,6 +455,7 @@ watch(renderedContent, () => {
           <LessonProgress
             v-if="lesson?.hashid"
             :hashid="lesson.hashid"
+            @completed="loadProgress"
           />
 
           <!-- Prev / Next navigation -->

@@ -87,7 +87,8 @@ module Api
       def preferences_params
         params.permit(
           :theme, :locale, :notify_progress, :notify_new_content,
-          :vm_region, :vm_persistence, :name, :username, :bio, :avatar_url
+          :vm_region, :vm_persistence, :name, :username, :bio, :avatar_url,
+          :github_url, :linkedin_url, :twitter_url, :website_url
         )
       end
 

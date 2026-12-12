@@ -144,7 +144,14 @@ const sections = [
   { key: 'vm-vpn', label: 'VMs e VPN', icon: 'i-lucide-server' }
 ]
 
-const activeSection = ref('details')
+const route = useRoute()
+const activeSection = ref((route.query.tab as string) || 'details')
+
+watch(() => route.query.tab, (tab) => {
+  if (tab && sections.some(s => s.key === tab)) {
+    activeSection.value = tab as string
+  }
+})
 
 // Email change
 const emailForm = ref('')
@@ -238,11 +245,72 @@ async function redeemVoucher() {
   // TODO: backend endpoint for vouchers
   voucherError.value = 'Sistema de vouchers em implementação.'
 }
+
+// Social links
+const socialPrefixes: Record<string, string> = {
+  github: 'https://github.com/',
+  linkedin: 'https://linkedin.com/in/',
+  twitter: 'https://x.com/'
+}
+
+function extractUsername(url: string | undefined | null, prefix: string): string {
+  if (!url) return ''
+  if (url.startsWith(prefix)) return url.slice(prefix.length).replace(/\/+$/, '')
+  const match = url.match(/\/([^/]+)\/?$/)
+  return match?.[1] || url
+}
+
+const socialForm = ref({
+  github: extractUsername(user.value?.github_url, socialPrefixes.github),
+  linkedin: extractUsername(user.value?.linkedin_url, socialPrefixes.linkedin),
+  twitter: extractUsername(user.value?.twitter_url, socialPrefixes.twitter),
+  website_url: user.value?.website_url || ''
+})
+const socialSaving = ref(false)
+const socialMsg = ref('')
+
+function buildSocialUrl(key: string, username: string): string {
+  if (!username.trim()) return ''
+  const prefix = socialPrefixes[key]
+  if (!prefix) return username
+  return prefix + username.trim().replace(/^@/, '')
+}
+
+async function saveSocials() {
+  socialSaving.value = true
+  socialMsg.value = ''
+  try {
+    await updateMe({
+      github_url: buildSocialUrl('github', socialForm.value.github),
+      linkedin_url: buildSocialUrl('linkedin', socialForm.value.linkedin),
+      twitter_url: buildSocialUrl('twitter', socialForm.value.twitter),
+      website_url: socialForm.value.website_url.trim()
+    })
+    socialMsg.value = 'Redes sociais atualizadas'
+    setTimeout(() => {
+      socialMsg.value = ''
+    }, 3000)
+  } catch {
+    toast.add({ title: 'Erro ao salvar redes sociais', color: 'error' })
+  } finally {
+    socialSaving.value = false
+  }
+}
 </script>
 
 <template>
   <div class="min-h-screen bg-white/[0.02]">
     <div class="max-w-6xl mx-auto px-6 py-12">
+      <NuxtLink
+        to="/dashboard"
+        class="inline-flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 transition-colors mb-4"
+      >
+        <UIcon
+          name="i-lucide-arrow-left"
+          class="w-3.5 h-3.5"
+        />
+        Voltar ao dashboard
+      </NuxtLink>
       <h1 class="text-2xl font-bold tracking-tight text-white mb-8">
         Gerenciar conta
       </h1>
@@ -505,6 +573,97 @@ async function redeemVoucher() {
                   {{ passwordError }}
                 </p>
               </div>
+            </div>
+
+            <!-- Redes sociais -->
+            <div class="p-6 ef-card ef-card-line mb-6">
+              <p class="text-sm font-bold text-white mb-4">
+                Redes sociais
+              </p>
+              <p class="text-xs text-white/30 mb-4">
+                Links exibidos no seu perfil público.
+              </p>
+              <form
+                class="flex flex-col gap-3 max-w-sm"
+                @submit.prevent="saveSocials"
+              >
+                <div class="flex items-center gap-0">
+                  <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-l-md bg-white/[0.04] border border-r-0 border-white/[0.08] text-[11px] text-white/30 font-mono shrink-0">
+                    <UIcon
+                      name="i-lucide-github"
+                      class="w-3.5 h-3.5"
+                    />
+                    github.com/
+                  </div>
+                  <UInput
+                    v-model="socialForm.github"
+                    placeholder="usuario"
+                    size="sm"
+                    class="flex-1"
+                    :ui="{ base: 'rounded-l-none' }"
+                  />
+                </div>
+                <div class="flex items-center gap-0">
+                  <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-l-md bg-white/[0.04] border border-r-0 border-white/[0.08] text-[11px] text-white/30 font-mono shrink-0">
+                    <UIcon
+                      name="i-lucide-linkedin"
+                      class="w-3.5 h-3.5"
+                    />
+                    linkedin.com/in/
+                  </div>
+                  <UInput
+                    v-model="socialForm.linkedin"
+                    placeholder="usuario"
+                    size="sm"
+                    class="flex-1"
+                    :ui="{ base: 'rounded-l-none' }"
+                  />
+                </div>
+                <div class="flex items-center gap-0">
+                  <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-l-md bg-white/[0.04] border border-r-0 border-white/[0.08] text-[11px] text-white/30 font-mono shrink-0">
+                    <UIcon
+                      name="i-lucide-twitter"
+                      class="w-3.5 h-3.5"
+                    />
+                    x.com/
+                  </div>
+                  <UInput
+                    v-model="socialForm.twitter"
+                    placeholder="usuario"
+                    size="sm"
+                    class="flex-1"
+                    :ui="{ base: 'rounded-l-none' }"
+                  />
+                </div>
+                <div class="flex items-center gap-2">
+                  <UIcon
+                    name="i-lucide-globe"
+                    class="w-4 h-4 text-white/30 shrink-0"
+                  />
+                  <UInput
+                    v-model="socialForm.website_url"
+                    placeholder="https://seusite.com"
+                    size="sm"
+                    class="flex-1"
+                  />
+                </div>
+                <div class="flex items-center gap-3">
+                  <UButton
+                    type="submit"
+                    label="Salvar"
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                    :loading="socialSaving"
+                  />
+                  <p
+                    v-if="socialMsg"
+                    class="text-xs text-green-400"
+                  >
+                    {{ socialMsg }}
+                  </p>
+                </div>
+              </form>
             </div>
 
             <section v-if="certificates?.length">

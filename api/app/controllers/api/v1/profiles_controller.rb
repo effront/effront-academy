@@ -27,7 +27,11 @@ module Api
           bio: user.bio,
           created_at: user.created_at,
           total_xp: user.total_xp,
-          level: user.total_xp / 1000
+          level: user.total_xp / 1000,
+          github_url: user.github_url,
+          linkedin_url: user.linkedin_url,
+          twitter_url: user.twitter_url,
+          website_url: user.website_url
         }
       end
 
