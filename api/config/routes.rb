@@ -52,7 +52,11 @@ Rails.application.routes.draw do
 
       resources :certificates, only: %i[index show], param: :code
       resources :xp_events, only: [:index]
-      resources :ranking, only: [:index]
+      resources :ranking, only: [:index] do
+        collection do
+          get :me
+        end
+      end
 
       scope :labs, controller: "labs" do
         get :templates
