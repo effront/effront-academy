@@ -166,6 +166,7 @@ const renderedContent = computed(() => {
   const raw = lesson.value?.content_html
   if (!raw) return null
   let html = raw.trim().startsWith('<') ? raw : (marked.parse(raw) as string)
+  html = html.replace(/^<h1[^>]*>.*?<\/h1>\s*/i, '')
   html = fixMarkdownTables(html)
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"')
   return sanitize(html)
