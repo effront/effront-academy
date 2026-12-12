@@ -344,12 +344,10 @@ const skills = computed(() => {
                 v-for="enrollment in enrollments"
                 :key="enrollment.hashid"
                 :to="`/trilhas/${enrollment.learning_path.slug}`"
-                class="group flex items-stretch ef-card"
+                class="group flex items-stretch ef-card overflow-hidden"
               >
-                <div class="w-1 shrink-0 bg-white/10" />
-
                 <!-- Thumbnail -->
-                <div class="hidden sm:block w-20 shrink-0 relative overflow-hidden">
+                <div class="hidden sm:block w-20 shrink-0 relative">
                   <img
                     :src="pathImages[enrollment.learning_path.slug] || '/images/vulnerability-assessment.webp'"
                     :alt="enrollment.learning_path.title"

@@ -3,7 +3,8 @@ interface User {
   email: string
   name: string
   username: string | null
-  role: 'student' | 'editor' | 'admin'
+  bio: string | null
+  role: 'student' | 'editor' | 'admin' | 'moderator' | 'support'
   confirmed: boolean
   created_at: string
   avatar_url: string | null
@@ -16,11 +17,16 @@ interface User {
   current_streak: number
   longest_streak: number
   last_activity_date: string | null
+  tier: 'free' | 'essential' | 'complete'
+  hat_color: 'white' | 'black' | 'grey' | 'red'
+  profile_banner: string
   streak_status: 'active' | 'frozen' | 'pending' | 'inactive'
   streak_freezes_available: number
   github_url: string | null
   linkedin_url: string | null
   twitter_url: string | null
+  youtube_url: string | null
+  reddit_url: string | null
   website_url: string | null
 }
 

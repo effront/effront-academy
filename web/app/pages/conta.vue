@@ -7,6 +7,52 @@ const avatarLoading = ref(false)
 const avatarError = ref('')
 const avatarInput = ref<HTMLInputElement | null>(null)
 
+const hatColorFilters = new Map<string, string>([
+  ['red', 'none'],
+  ['black', 'invert(1) saturate(0) brightness(0.45) contrast(8)'],
+  ['white', 'grayscale(1) brightness(100)'],
+  ['grey', 'grayscale(1) brightness(2.2)']
+])
+
+const accountHatFilter = computed(() => {
+  const color = user.value?.tier === 'complete' ? (user.value?.hat_color ?? 'white') : 'white'
+  return hatColorFilters.get(color) ?? 'none'
+})
+
+const hatColorOptions = [
+  { value: 'white', label: 'Branco', bg: 'bg-white', border: 'border-white/40' },
+  { value: 'black', label: 'Preto', bg: 'bg-black', border: 'border-white/20' },
+  { value: 'grey', label: 'Cinza', bg: 'bg-neutral-500', border: 'border-neutral-400/40' },
+  { value: 'red', label: 'Vermelho', bg: 'bg-red-500', border: 'border-red-400/40' }
+]
+
+const hatSaving = ref(false)
+
+async function setHatColor(color: string) {
+  if (user.value?.tier !== 'complete') return
+  hatSaving.value = true
+  try {
+    await updateMe({ hat_color: color })
+  } finally {
+    hatSaving.value = false
+  }
+}
+
+const bannerOptions = [
+  { value: 'cyber-map', label: 'Cyber Map', src: '/banners/cyber-map.webp' }
+]
+
+const bannerSaving = ref(false)
+
+async function setBanner(banner: string) {
+  bannerSaving.value = true
+  try {
+    await updateMe({ profile_banner: banner })
+  } finally {
+    bannerSaving.value = false
+  }
+}
+
 function triggerAvatarUpload() {
   avatarInput.value?.click()
 }
@@ -37,6 +83,42 @@ async function onRemoveAvatar() {
 }
 const { $api } = useApi()
 const toast = useToast()
+
+// Profile editing
+const editingProfile = ref(false)
+const profileForm = ref({ name: '', username: '', bio: '' })
+const profileSaving = ref(false)
+
+function startEditProfile() {
+  profileForm.value = {
+    name: user.value?.name ?? '',
+    username: user.value?.username ?? '',
+    bio: user.value?.bio ?? ''
+  }
+  editingProfile.value = true
+}
+
+async function saveProfile() {
+  if (!profileForm.value.name.trim()) {
+    toast.add({ title: 'Nome não pode ser vazio', color: 'error' })
+    return
+  }
+  profileSaving.value = true
+  try {
+    await updateMe({
+      name: profileForm.value.name.trim(),
+      username: profileForm.value.username.trim(),
+      bio: profileForm.value.bio.trim()
+    })
+    editingProfile.value = false
+    toast.add({ title: 'Perfil atualizado', color: 'success' })
+  } catch (e: unknown) {
+    const err = e as Record<string, Record<string, Record<string, string>>>
+    toast.add({ title: err?.data?.error?.message ?? 'Erro ao salvar perfil', color: 'error' })
+  } finally {
+    profileSaving.value = false
+  }
+}
 
 const { data: certificates } = await useAsyncData('profile-certs', () =>
   $api<Array<{ code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates'),
@@ -118,6 +200,7 @@ async function regenerateVpn() {
 
 onMounted(() => {
   loadVpnStatus()
+  loadSubscription()
 })
 
 function formatDate(iso: string) {
@@ -132,7 +215,9 @@ function memberSince() {
 const roleLabel: Record<string, string> = {
   student: 'Estudante',
   editor: 'Editor',
-  admin: 'Administrador'
+  admin: 'Administrador',
+  moderator: 'Moderador',
+  support: 'Suporte'
 }
 
 // Grouped navigation
@@ -152,7 +237,7 @@ const navGroups: NavGroup[] = [
     label: 'Perfil',
     items: [
       { key: 'personal', label: 'Dados pessoais', icon: 'i-lucide-user' },
-      { key: 'avatar', label: 'Avatar', icon: 'i-lucide-camera' },
+      { key: 'customize', label: 'Personalizar', icon: 'i-lucide-palette' },
       { key: 'social', label: 'Redes sociais', icon: 'i-lucide-share-2' }
     ]
   },
@@ -278,7 +363,54 @@ async function setVmRegion(region: string) {
   await togglePref('vm_region', region)
 }
 
+// Subscription
+interface SubscriptionData {
+  tier: string
+  entitlement: {
+    id: string
+    tier: string
+    starts_at: string
+    expires_at: string | null
+    source: string
+    active: boolean
+  } | null
+}
+
+const subscription = ref<SubscriptionData | null>(null)
+const subscriptionLoading = ref(false)
+
+const tierLabels = new Map<string, string>([
+  ['free', 'Gratuito'],
+  ['essential', 'Premium'],
+  ['complete', 'Max']
+])
+
+function tierLabel(tier: string): string {
+  return tierLabels.get(tier) ?? tier
+}
+
+function daysUntilExpiry(): number | null {
+  const expires = subscription.value?.entitlement?.expires_at
+  if (!expires) return null
+  const diff = new Date(expires).getTime() - Date.now()
+  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
+}
+
+async function loadSubscription() {
+  subscriptionLoading.value = true
+  try {
+    subscription.value = await $api<SubscriptionData>('/v1/subscription')
+  } catch {
+    subscription.value = null
+  } finally {
+    subscriptionLoading.value = false
+  }
+}
+
+const currentTier = computed(() => subscription.value?.tier ?? user.value?.tier ?? 'free')
+
 // Voucher
+const showVoucherForm = ref(false)
 const voucherCode = ref('')
 const voucherMsg = ref('')
 const voucherError = ref('')
@@ -290,15 +422,16 @@ async function redeemVoucher() {
     voucherError.value = 'Insira um código.'
     return
   }
-  // TODO: backend endpoint for vouchers
   voucherError.value = 'Sistema de vouchers em implementação.'
 }
 
 // Social links
-const socialPrefixes: { [K in 'github' | 'linkedin' | 'twitter']: string } = {
+const socialPrefixes: { [K in 'github' | 'linkedin' | 'twitter' | 'youtube' | 'reddit']: string } = {
   github: 'https://github.com/',
   linkedin: 'https://linkedin.com/in/',
-  twitter: 'https://x.com/'
+  twitter: 'https://x.com/',
+  youtube: 'https://youtube.com/@',
+  reddit: 'https://reddit.com/u/'
 }
 
 function extractUsername(url: string | undefined | null, prefix: string): string {
@@ -312,6 +445,8 @@ const socialForm = ref({
   github: extractUsername(user.value?.github_url, socialPrefixes.github),
   linkedin: extractUsername(user.value?.linkedin_url, socialPrefixes.linkedin),
   twitter: extractUsername(user.value?.twitter_url, socialPrefixes.twitter),
+  youtube: extractUsername(user.value?.youtube_url, socialPrefixes.youtube),
+  reddit: extractUsername(user.value?.reddit_url, socialPrefixes.reddit),
   website_url: user.value?.website_url || ''
 })
 const socialSaving = ref(false)
@@ -330,6 +465,8 @@ async function saveSocials() {
       github_url: buildSocialUrl('github', socialForm.value.github),
       linkedin_url: buildSocialUrl('linkedin', socialForm.value.linkedin),
       twitter_url: buildSocialUrl('twitter', socialForm.value.twitter),
+      youtube_url: buildSocialUrl('youtube', socialForm.value.youtube),
+      reddit_url: buildSocialUrl('reddit', socialForm.value.reddit),
       website_url: socialForm.value.website_url.trim()
     })
     socialMsg.value = 'Redes sociais atualizadas'
@@ -439,38 +576,17 @@ async function saveSocials() {
         <div class="flex-1 min-w-0 space-y-6">
           <!-- ==================== DADOS PESSOAIS ==================== -->
           <template v-if="activeSection === 'personal'">
+            <!-- Card principal com avatar + info -->
             <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
               <div class="px-6 py-4 border-b border-white/[0.06]">
-                <p class="text-sm font-bold text-white">
-                  Dados pessoais
-                </p>
-                <p class="text-xs text-white/30 mt-1">
-                  Seus dados de perfil na plataforma
-                </p>
-              </div>
-              <div class="p-6">
-                <div class="flex items-start justify-between">
+                <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-lg font-bold text-white privacy-sensitive">
-                      {{ user?.name }}
+                    <p class="text-sm font-bold text-white">
+                      Dados pessoais
                     </p>
-                    <p
-                      v-if="user?.username"
-                      class="text-sm text-white/30 font-mono mt-1 privacy-sensitive"
-                    >
-                      @{{ user.username }}
+                    <p class="text-xs text-white/30 mt-1">
+                      Informações exibidas no seu perfil e na plataforma
                     </p>
-                    <div class="flex items-center gap-4 mt-3">
-                      <span class="text-[10.5px] font-bold tracking-widest uppercase text-white/45">
-                        {{ roleLabel[user?.role || ''] || user?.role }}
-                      </span>
-                      <span
-                        v-if="memberSince()"
-                        class="text-[10.5px] text-white/30"
-                      >
-                        Membro desde {{ memberSince() }}
-                      </span>
-                    </div>
                   </div>
                   <NuxtLink
                     v-if="user?.username"
@@ -480,6 +596,228 @@ async function saveSocials() {
                     Ver perfil público
                   </NuxtLink>
                 </div>
+              </div>
+              <div class="p-6">
+                <div class="flex items-start gap-5">
+                  <!-- Avatar + hat -->
+                  <div class="flex flex-col items-center shrink-0 gap-2">
+                    <div class="relative group">
+                      <div
+                        :class="[
+                          'w-16 h-16 rounded-full overflow-hidden bg-white/[0.06] flex items-center justify-center cursor-pointer border-2',
+                          (user?.tier === 'complete' || user?.tier === 'essential') ? 'border-red-500/60 shadow-[0_0_12px_rgba(239,68,68,0.15)]' : 'border-transparent'
+                        ]"
+                        @click="triggerAvatarUpload"
+                      >
+                        <img
+                          v-if="user?.avatar_url"
+                          :src="user.avatar_url"
+                          alt="Avatar"
+                          class="w-full h-full object-cover"
+                        >
+                        <UIcon
+                          v-else
+                          name="i-lucide-user"
+                          class="w-7 h-7 text-white/20"
+                        />
+                        <div class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                          <UIcon
+                            v-if="avatarLoading"
+                            name="i-lucide-loader-2"
+                            class="w-4 h-4 text-white animate-spin"
+                          />
+                          <UIcon
+                            v-else
+                            name="i-lucide-camera"
+                            class="w-4 h-4 text-white/70"
+                          />
+                        </div>
+                      </div>
+                      <input
+                        ref="avatarInput"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        class="hidden"
+                        @change="onAvatarChange"
+                      >
+                      <button
+                        v-if="user?.avatar_url && !avatarLoading"
+                        class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-red-500/80 hover:bg-red-500 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"
+                        title="Remover avatar"
+                        @click.stop="onRemoveAvatar"
+                      >
+                        <UIcon
+                          name="i-lucide-x"
+                          class="w-3 h-3 text-white"
+                        />
+                      </button>
+                      <img
+                        v-if="user?.tier === 'complete' || user?.tier === 'essential'"
+                        src="/badges/red-hat.webp"
+                        alt="Assinante"
+                        class="absolute -top-7 -right-4 w-16 h-16 object-contain drop-shadow-lg pointer-events-none"
+                        :style="{ transform: 'rotate(15deg)', filter: accountHatFilter }"
+                      >
+                    </div>
+                    <!-- Hat color picker (Max only) -->
+                    <div
+                      v-if="user?.tier === 'complete'"
+                      class="flex items-center gap-1 justify-center"
+                    >
+                      <button
+                        v-for="opt in hatColorOptions"
+                        :key="opt.value"
+                        :title="opt.label"
+                        :class="[
+                          'w-4 h-4 rounded-full border transition-all',
+                          opt.bg,
+                          user?.hat_color === opt.value ? 'ring-2 ring-white/40 ring-offset-1 ring-offset-[#0a0a0a] scale-110' : opt.border,
+                          hatSaving ? 'opacity-50 cursor-wait' : 'cursor-pointer hover:scale-110'
+                        ]"
+                        :disabled="hatSaving"
+                        @click="setHatColor(opt.value)"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Info ou form -->
+                  <div class="flex-1 min-w-0">
+                    <!-- Modo visualização -->
+                    <div v-if="!editingProfile">
+                      <p class="text-lg font-bold text-white privacy-sensitive">
+                        {{ user?.name }}
+                      </p>
+                      <p
+                        v-if="user?.username"
+                        class="text-sm text-white/30 font-mono mt-0.5 privacy-sensitive"
+                      >
+                        @{{ user.username }}
+                      </p>
+                      <p
+                        v-if="user?.bio"
+                        class="text-sm text-white/40 mt-2"
+                      >
+                        {{ user.bio }}
+                      </p>
+                      <div class="flex items-center gap-4 mt-3">
+                        <span class="text-[10.5px] font-bold tracking-widest uppercase text-white/45">
+                          {{ roleLabel[user?.role || ''] || user?.role }}
+                        </span>
+                        <span
+                          v-if="memberSince()"
+                          class="text-[10.5px] text-white/30"
+                        >
+                          Membro desde {{ memberSince() }}
+                        </span>
+                      </div>
+                      <button
+                        class="mt-4 text-xs font-medium text-white/40 hover:text-white/70 border border-white/[0.08] hover:border-white/[0.1] rounded-lg px-3 py-1.5 transition-colors"
+                        @click="startEditProfile"
+                      >
+                        Editar perfil
+                      </button>
+                    </div>
+
+                    <!-- Modo edição -->
+                    <form
+                      v-else
+                      class="flex flex-col gap-3 max-w-md"
+                      @submit.prevent="saveProfile"
+                    >
+                      <div>
+                        <label class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1 block">Nome</label>
+                        <UInput
+                          v-model="profileForm.name"
+                          placeholder="Seu nome"
+                          size="sm"
+                          autofocus
+                        />
+                      </div>
+                      <div>
+                        <label class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1 block">Username</label>
+                        <UInput
+                          v-model="profileForm.username"
+                          placeholder="username"
+                          size="sm"
+                        />
+                      </div>
+                      <div>
+                        <label class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1 block">Bio</label>
+                        <UTextarea
+                          v-model="profileForm.bio"
+                          placeholder="Fale um pouco sobre você"
+                          size="sm"
+                          :rows="5"
+                          :maxlength="200"
+                        />
+                        <p class="text-[10px] text-white/20 mt-1 text-right">
+                          {{ profileForm.bio.length }}/200
+                        </p>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <UButton
+                          type="submit"
+                          label="Salvar"
+                          color="neutral"
+                          variant="outline"
+                          size="sm"
+                          :loading="profileSaving"
+                        />
+                        <button
+                          type="button"
+                          class="text-xs text-white/30 hover:text-white/50"
+                          @click="editingProfile = false"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+                <p
+                  v-if="avatarError"
+                  class="text-xs text-red-400 mt-3"
+                >
+                  {{ avatarError }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Estatísticas rápidas -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1">
+                  Streak
+                </p>
+                <p class="text-lg font-bold text-white tabular-nums">
+                  {{ user?.current_streak ?? 0 }}
+                  <span class="text-xs text-white/20 font-normal">dias</span>
+                </p>
+              </div>
+              <div class="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1">
+                  Maior streak
+                </p>
+                <p class="text-lg font-bold text-white tabular-nums">
+                  {{ user?.longest_streak ?? 0 }}
+                  <span class="text-xs text-white/20 font-normal">dias</span>
+                </p>
+              </div>
+              <div class="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1">
+                  Plano
+                </p>
+                <p class="text-lg font-bold text-white">
+                  {{ tierLabel(user?.tier ?? 'free') }}
+                </p>
+              </div>
+              <div class="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                <p class="text-[10px] font-bold tracking-widest uppercase text-white/25 mb-1">
+                  Certificados
+                </p>
+                <p class="text-lg font-bold text-white tabular-nums">
+                  {{ certificates?.length ?? 0 }}
+                </p>
               </div>
             </div>
 
@@ -518,86 +856,67 @@ async function saveSocials() {
             </div>
           </template>
 
-          <!-- ==================== AVATAR ==================== -->
-          <template v-if="activeSection === 'avatar'">
+          <!-- ==================== PERSONALIZAR ==================== -->
+          <template v-if="activeSection === 'customize'">
             <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
               <div class="px-6 py-4 border-b border-white/[0.06]">
                 <p class="text-sm font-bold text-white">
-                  Foto de perfil
+                  Banner do perfil
                 </p>
                 <p class="text-xs text-white/30 mt-1">
-                  Clique na imagem para trocar seu avatar
+                  Escolha o banner exibido no topo do seu perfil publico
                 </p>
               </div>
               <div class="p-6">
-                <div class="flex items-center gap-6">
-                  <div class="relative group shrink-0">
-                    <div
-                      class="w-24 h-24 rounded-full overflow-hidden bg-white/[0.06] flex items-center justify-center cursor-pointer"
-                      @click="triggerAvatarUpload"
-                    >
-                      <img
-                        v-if="user?.avatar_url"
-                        :src="user.avatar_url"
-                        alt="Avatar"
-                        class="w-full h-full object-cover"
-                      >
-                      <UIcon
-                        v-else
-                        name="i-lucide-user"
-                        class="w-10 h-10 text-white/20"
-                      />
-                      <div class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                        <UIcon
-                          v-if="avatarLoading"
-                          name="i-lucide-loader-2"
-                          class="w-5 h-5 text-white animate-spin"
-                        />
-                        <UIcon
-                          v-else
-                          name="i-lucide-camera"
-                          class="w-5 h-5 text-white/70"
-                        />
-                      </div>
-                    </div>
-                    <input
-                      ref="avatarInput"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,image/gif"
-                      class="hidden"
-                      @change="onAvatarChange"
-                    >
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm text-white/40 mb-3">
-                      Formatos aceitos: JPEG, PNG, WebP, GIF
-                    </p>
-                    <div class="flex items-center gap-3">
-                      <UButton
-                        label="Enviar foto"
-                        color="neutral"
-                        variant="outline"
-                        size="sm"
-                        :loading="avatarLoading"
-                        @click="triggerAvatarUpload"
-                      />
-                      <UButton
-                        v-if="user?.avatar_url"
-                        label="Remover"
-                        color="neutral"
-                        variant="ghost"
-                        size="sm"
-                        @click="onRemoveAvatar"
-                      />
-                    </div>
-                    <p
-                      v-if="avatarError"
-                      class="text-xs text-red-400 mt-2"
-                    >
-                      {{ avatarError }}
-                    </p>
-                  </div>
+                <!-- Current banner preview -->
+                <div class="relative w-full h-32 rounded-lg overflow-hidden mb-4 border border-white/[0.06]">
+                  <img
+                    :src="`/banners/${user?.profile_banner ?? 'cyber-map'}.webp`"
+                    alt="Banner atual"
+                    class="absolute inset-0 w-full h-full object-cover"
+                  >
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  <span class="absolute bottom-2 left-3 text-[10px] font-bold text-white/50 uppercase tracking-wider">
+                    Banner atual
+                  </span>
                 </div>
+
+                <!-- Banner options -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <button
+                    v-for="opt in bannerOptions"
+                    :key="opt.value"
+                    :disabled="bannerSaving"
+                    class="relative rounded-lg overflow-hidden border-2 transition-all group"
+                    :class="[
+                      (user?.profile_banner ?? 'cyber-map') === opt.value
+                        ? 'border-emerald-500/60 ring-1 ring-emerald-500/20'
+                        : 'border-white/[0.08] hover:border-white/20',
+                      bannerSaving ? 'opacity-50 cursor-wait' : 'cursor-pointer'
+                    ]"
+                    @click="setBanner(opt.value)"
+                  >
+                    <div class="aspect-[3/1] relative">
+                      <img
+                        :src="opt.src"
+                        :alt="opt.label"
+                        class="absolute inset-0 w-full h-full object-cover"
+                      >
+                    </div>
+                    <div class="px-2 py-1.5 bg-black/40 flex items-center justify-between">
+                      <span class="text-[10px] font-bold text-white/60">{{ opt.label }}</span>
+                      <UIcon
+                        v-if="(user?.profile_banner ?? 'cyber-map') === opt.value"
+                        name="i-lucide-check"
+                        class="w-3.5 h-3.5 text-emerald-400"
+                      />
+                    </div>
+                  </button>
+                </div>
+
+                <p class="text-[10px] text-white/20 mt-4">
+                  Mais banners em breve
+                </p>
               </div>
             </div>
           </template>
@@ -666,6 +985,38 @@ async function saveSocials() {
                       :ui="{ base: 'rounded-l-none' }"
                     />
                   </div>
+                  <div class="flex items-center gap-0">
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-l-md bg-white/[0.04] border border-r-0 border-white/[0.08] text-[11px] text-white/30 font-mono shrink-0">
+                      <UIcon
+                        name="i-simple-icons-youtube"
+                        class="w-3.5 h-3.5"
+                      />
+                      youtube.com/@
+                    </div>
+                    <UInput
+                      v-model="socialForm.youtube"
+                      placeholder="canal"
+                      size="sm"
+                      class="flex-1"
+                      :ui="{ base: 'rounded-l-none' }"
+                    />
+                  </div>
+                  <div class="flex items-center gap-0">
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-l-md bg-white/[0.04] border border-r-0 border-white/[0.08] text-[11px] text-white/30 font-mono shrink-0">
+                      <UIcon
+                        name="i-simple-icons-reddit"
+                        class="w-3.5 h-3.5"
+                      />
+                      reddit.com/u/
+                    </div>
+                    <UInput
+                      v-model="socialForm.reddit"
+                      placeholder="usuario"
+                      size="sm"
+                      class="flex-1"
+                      :ui="{ base: 'rounded-l-none' }"
+                    />
+                  </div>
                   <div class="flex items-center gap-2">
                     <UIcon
                       name="i-lucide-globe"
@@ -701,112 +1052,188 @@ async function saveSocials() {
 
           <!-- ==================== ASSINATURA ==================== -->
           <template v-if="activeSection === 'subscription'">
-            <!-- Plano atual -->
-            <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
-              <div class="px-6 py-4 border-b border-white/[0.06]">
-                <div class="flex items-center justify-between">
+            <!-- Loading -->
+            <div
+              v-if="subscriptionLoading"
+              class="flex items-center justify-center py-12"
+            >
+              <UIcon
+                name="i-lucide-loader-2"
+                class="w-5 h-5 animate-spin text-white/20"
+              />
+            </div>
+
+            <template v-else>
+              <!-- Header -->
+              <div>
+                <h2 class="text-lg font-bold text-white">
+                  Assinatura
+                </h2>
+                <p class="text-sm text-white/30 mt-1">
+                  Premium e Max oferecem acesso ilimitado a labs, trilhas e máquinas mais rápidas
+                </p>
+              </div>
+
+              <!-- Plano atual -->
+              <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
+                <div class="px-6 py-4 border-b border-white/[0.06]">
                   <p class="text-sm font-bold text-white">
                     Plano atual
                   </p>
-                  <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">
-                    Free
-                  </span>
                 </div>
-                <p class="text-xs text-white/30 mt-1">
-                  Acesso limitado a trilhas e labs gratuitos
-                </p>
-              </div>
-              <div class="p-6">
-                <div class="grid sm:grid-cols-2 gap-4">
-                  <div class="p-4 border border-white/[0.08] rounded-lg">
-                    <p class="text-sm font-bold text-white mb-1">
-                      Premium
-                    </p>
-                    <p class="text-xs text-white/30 mb-3">
-                      Labs ilimitados, máquinas mais rápidas, acesso a todas as trilhas.
-                    </p>
+                <div class="p-6 space-y-4">
+                  <!-- Plan badge row -->
+                  <div class="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                    <span
+                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                      :class="currentTier === 'free'
+                        ? 'bg-white/10'
+                        : 'bg-emerald-500'"
+                    >
+                      <UIcon
+                        :name="currentTier === 'free' ? 'i-lucide-minus' : 'i-lucide-check'"
+                        class="w-3 h-3"
+                        :class="currentTier === 'free' ? 'text-white/30' : 'text-black'"
+                      />
+                    </span>
+                    <span class="text-sm font-bold text-white">
+                      {{ tierLabel(currentTier) }}
+                    </span>
+                    <span
+                      v-if="subscription?.entitlement?.expires_at"
+                      class="text-xs text-white/30 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.06]"
+                    >
+                      {{ daysUntilExpiry() }} dias para renovação
+                    </span>
+                    <span
+                      v-else-if="subscription?.entitlement && !subscription.entitlement.expires_at"
+                      class="text-xs text-white/30 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.06]"
+                    >
+                      Vitalício
+                    </span>
+                    <span
+                      v-if="subscription?.entitlement?.source"
+                      class="text-xs text-white/30 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.06]"
+                    >
+                      via {{ subscription.entitlement.source }}
+                    </span>
+                  </div>
+
+                  <!-- Upgrade CTA -->
+                  <NuxtLink
+                    v-if="currentTier !== 'complete'"
+                    to="/planos"
+                    class="flex items-center justify-between p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.05] hover:bg-emerald-500/[0.08] transition-colors group"
+                  >
+                    <div class="flex items-center gap-3">
+                      <span class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-emerald-500 text-black">
+                        Upgrade
+                      </span>
+                      <span class="text-sm text-white/60 group-hover:text-white/80 transition-colors">
+                        {{ currentTier === 'free' ? 'Desbloqueie acesso completo com Premium ou Max' : 'Mude para Max e tenha acesso completo' }}
+                      </span>
+                    </div>
+                    <span class="text-xs font-bold text-emerald-400 group-hover:text-emerald-300 transition-colors whitespace-nowrap">
+                      Ver planos
+                    </span>
+                  </NuxtLink>
+
+                  <!-- Manage plan -->
+                  <div
+                    v-if="subscription?.entitlement"
+                    class="flex items-center gap-3"
+                  >
                     <button
                       disabled
-                      class="text-xs font-bold text-white/30 px-3 py-1.5 rounded bg-white/[0.04] border border-white/[0.08] cursor-not-allowed"
+                      class="text-xs font-bold text-white/40 px-4 py-2 rounded-lg bg-white/[0.04] border border-white/[0.08] cursor-not-allowed"
                     >
-                      Em breve
-                    </button>
-                  </div>
-                  <div class="p-4 border border-white/[0.08] rounded-lg">
-                    <p class="text-sm font-bold text-white mb-1">
-                      Max
-                    </p>
-                    <p class="text-xs text-white/30 mb-3">
-                      Tudo do Premium + mentoria, certificados avançados e prioridade em labs.
-                    </p>
-                    <button
-                      disabled
-                      class="text-xs font-bold text-white/30 px-3 py-1.5 rounded bg-white/[0.04] border border-white/[0.08] cursor-not-allowed"
-                    >
-                      Em breve
+                      Gerenciar plano
                     </button>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Histórico de cobrança -->
-            <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
-              <div class="px-6 py-4 border-b border-white/[0.06]">
-                <p class="text-sm font-bold text-white">
-                  Histórico de cobrança
-                </p>
+              <!-- Histórico de cobrança -->
+              <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
+                <div class="px-6 py-4 border-b border-white/[0.06]">
+                  <p class="text-sm font-bold text-white">
+                    Histórico de cobrança
+                  </p>
+                </div>
+                <div class="p-6">
+                  <p class="text-xs text-white/30">
+                    Nenhuma cobrança registrada.
+                  </p>
+                </div>
               </div>
-              <div class="p-6">
-                <p class="text-xs text-white/30">
-                  Nenhuma cobrança registrada.
-                </p>
-              </div>
-            </div>
 
-            <!-- Vouchers -->
-            <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
-              <div class="px-6 py-4 border-b border-white/[0.06]">
-                <p class="text-sm font-bold text-white">
-                  Vouchers
-                </p>
-                <p class="text-xs text-white/30 mt-1">
-                  Resgate vouchers para estender seu acesso ou compartilhe com outros
-                </p>
+              <!-- Vouchers -->
+              <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
+                <div class="px-6 py-4 border-b border-white/[0.06]">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-bold text-white">
+                        Vouchers
+                      </p>
+                      <p class="text-xs text-white/30 mt-1">
+                        Resgate vouchers para estender seu acesso ou compartilhe com outros
+                      </p>
+                    </div>
+                    <button
+                      class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+                      @click="showVoucherForm = !showVoucherForm"
+                    >
+                      <UIcon
+                        name="i-lucide-plus"
+                        class="w-3.5 h-3.5"
+                      />
+                      Resgatar voucher
+                    </button>
+                  </div>
+                </div>
+                <div class="p-6">
+                  <form
+                    v-if="showVoucherForm"
+                    class="flex gap-2 max-w-sm mb-4"
+                    @submit.prevent="redeemVoucher"
+                  >
+                    <UInput
+                      v-model="voucherCode"
+                      placeholder="Código do voucher"
+                      size="sm"
+                      class="flex-1"
+                    />
+                    <UButton
+                      type="submit"
+                      label="Resgatar"
+                      color="neutral"
+                      variant="outline"
+                      size="sm"
+                    />
+                  </form>
+                  <p
+                    v-if="voucherMsg"
+                    class="text-xs text-green-400 mt-2"
+                  >
+                    {{ voucherMsg }}
+                  </p>
+                  <p
+                    v-if="voucherError"
+                    class="text-xs text-red-400 mt-2"
+                  >
+                    {{ voucherError }}
+                  </p>
+                  <div
+                    v-if="!showVoucherForm || (!voucherMsg && !voucherError)"
+                    class="p-8 rounded-lg bg-white/[0.02] border border-dashed border-white/[0.06] flex items-center justify-center"
+                  >
+                    <p class="text-xs text-white/25">
+                      Nenhum voucher disponível no momento.
+                    </p>
+                  </div>
+                </div>
               </div>
-              <div class="p-6">
-                <form
-                  class="flex gap-2 max-w-sm"
-                  @submit.prevent="redeemVoucher"
-                >
-                  <UInput
-                    v-model="voucherCode"
-                    placeholder="Código do voucher"
-                    size="sm"
-                    class="flex-1"
-                  />
-                  <UButton
-                    type="submit"
-                    label="Resgatar"
-                    color="neutral"
-                    variant="outline"
-                    size="sm"
-                  />
-                </form>
-                <p
-                  v-if="voucherMsg"
-                  class="text-xs text-green-400 mt-2"
-                >
-                  {{ voucherMsg }}
-                </p>
-                <p
-                  v-if="voucherError"
-                  class="text-xs text-red-400 mt-2"
-                >
-                  {{ voucherError }}
-                </p>
-              </div>
-            </div>
+            </template>
           </template>
 
           <!-- ==================== SEGURANCA ==================== -->

@@ -209,8 +209,10 @@ function formatXp(xp: number) {
             />
 
             <!-- Avatar -->
-            <div
-              class="rounded-full ring-2 overflow-hidden flex items-center justify-center mb-2"
+            <NuxtLink
+              v-if="entry.username"
+              :to="`/u/${entry.username}`"
+              class="rounded-full ring-2 overflow-hidden flex items-center justify-center mb-2 hover:ring-offset-2 hover:ring-offset-black transition-all"
               :class="[medalStyles[entry.rank]?.size, medalStyles[entry.rank]?.ring, medalStyles[entry.rank]?.bg]"
             >
               <img
@@ -224,7 +226,7 @@ function formatXp(xp: number) {
                 class="font-bold text-white/40"
                 :class="medalStyles[entry.rank]?.numSize"
               >{{ getInitials(entry.name, entry.username) }}</span>
-            </div>
+            </NuxtLink>
 
             <!-- Rank badge -->
             <div
@@ -235,8 +237,10 @@ function formatXp(xp: number) {
             </div>
 
             <!-- Name -->
-            <p
-              class="text-sm font-bold text-center truncate max-w-full px-1"
+            <NuxtLink
+              v-if="entry.username"
+              :to="`/u/${entry.username}`"
+              class="text-sm font-bold text-center truncate max-w-full px-1 hover:underline"
               :class="isMe(entry) ? 'text-yellow-300' : 'text-white'"
             >
               {{ entry.name || entry.username || 'Aluno' }}
@@ -244,15 +248,23 @@ function formatXp(xp: number) {
                 v-if="isMe(entry)"
                 class="text-[9px] text-yellow-400/60"
               >(voce)</span>
+            </NuxtLink>
+            <p
+              v-else
+              class="text-sm font-bold text-center truncate max-w-full px-1"
+              :class="isMe(entry) ? 'text-yellow-300' : 'text-white'"
+            >
+              {{ entry.name || 'Aluno' }}
             </p>
 
             <!-- Username -->
-            <p
+            <NuxtLink
               v-if="entry.username"
-              class="text-[10px] text-white/20 truncate max-w-full"
+              :to="`/u/${entry.username}`"
+              class="text-[10px] text-white/20 truncate max-w-full hover:text-white/40"
             >
               @{{ entry.username }}
-            </p>
+            </NuxtLink>
 
             <!-- Level -->
             <p class="text-[10px] text-white/25 mt-0.5">
@@ -319,7 +331,11 @@ function formatXp(xp: number) {
 
           <!-- User info -->
           <div class="flex-1 min-w-0 flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden">
+            <NuxtLink
+              v-if="entry.username"
+              :to="`/u/${entry.username}`"
+              class="w-8 h-8 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden hover:border-white/20 transition-colors"
+            >
               <img
                 v-if="entry.avatar_url"
                 :src="entry.avatar_url"
@@ -330,10 +346,18 @@ function formatXp(xp: number) {
                 v-else
                 class="text-[10px] font-bold text-white/25"
               >{{ getInitials(entry.name, entry.username) }}</span>
+            </NuxtLink>
+            <div
+              v-else
+              class="w-8 h-8 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden"
+            >
+              <span class="text-[10px] font-bold text-white/25">{{ getInitials(entry.name, entry.username) }}</span>
             </div>
             <div class="min-w-0">
-              <p
-                class="text-sm font-semibold truncate"
+              <NuxtLink
+                v-if="entry.username"
+                :to="`/u/${entry.username}`"
+                class="text-sm font-semibold truncate block hover:underline"
                 :class="isMe(entry) ? 'text-yellow-300' : 'text-white'"
               >
                 {{ entry.name || entry.username || 'Aluno' }}
@@ -341,13 +365,21 @@ function formatXp(xp: number) {
                   v-if="isMe(entry)"
                   class="text-[9px] text-yellow-400/50 ml-1"
                 >(voce)</span>
-              </p>
+              </NuxtLink>
               <p
+                v-else
+                class="text-sm font-semibold truncate"
+                :class="isMe(entry) ? 'text-yellow-300' : 'text-white'"
+              >
+                {{ entry.name || 'Aluno' }}
+              </p>
+              <NuxtLink
                 v-if="entry.username"
-                class="text-[10px] text-white/15 truncate"
+                :to="`/u/${entry.username}`"
+                class="text-[10px] text-white/15 truncate block hover:text-white/30"
               >
                 @{{ entry.username }}
-              </p>
+              </NuxtLink>
             </div>
           </div>
 
@@ -385,7 +417,11 @@ function formatXp(xp: number) {
               {{ entry.rank }}
             </span>
             <div class="flex-1 min-w-0 flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden">
+              <NuxtLink
+                v-if="entry.username"
+                :to="`/u/${entry.username}`"
+                class="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden hover:border-white/20 transition-colors"
+              >
                 <img
                   v-if="entry.avatar_url"
                   :src="entry.avatar_url"
@@ -396,10 +432,26 @@ function formatXp(xp: number) {
                   v-else
                   class="text-xs font-bold text-white/25"
                 >{{ getInitials(entry.name, entry.username) }}</span>
+              </NuxtLink>
+              <div
+                v-else
+                class="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden"
+              >
+                <span class="text-xs font-bold text-white/25">{{ getInitials(entry.name, entry.username) }}</span>
               </div>
               <div>
-                <p class="text-sm font-bold text-white truncate">
+                <NuxtLink
+                  v-if="entry.username"
+                  :to="`/u/${entry.username}`"
+                  class="text-sm font-bold text-white truncate block hover:underline"
+                >
                   {{ entry.name || entry.username || 'Aluno' }}
+                </NuxtLink>
+                <p
+                  v-else
+                  class="text-sm font-bold text-white truncate"
+                >
+                  {{ entry.name || 'Aluno' }}
                 </p>
                 <p class="text-[10px] text-white/20">
                   Nivel {{ entry.level }}

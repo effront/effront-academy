@@ -43,6 +43,7 @@ Rails.application.routes.draw do
         patch :update_email, on: :member
         post :activate_freeze, on: :member
       end
+      resource :subscription, only: [:show], controller: "subscriptions"
       resource :avatar, only: %i[create destroy]
       resource :progress, only: %i[show update], controller: "progress"
 

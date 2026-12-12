@@ -4,6 +4,7 @@ const { $api } = useApi()
 
 const sidebarOpen = ref(true)
 const mobileSidebarOpen = ref(false)
+const mobileSearchOpen = ref(false)
 
 const userMenuOpen = ref(false)
 
@@ -175,6 +176,7 @@ function closeMobile() {
 
 watch(() => route.path, () => {
   mobileSidebarOpen.value = false
+  mobileSearchOpen.value = false
   userMenuOpen.value = false
   searchOpen.value = false
   searchQuery.value = ''
@@ -261,7 +263,7 @@ if (import.meta.client) {
       <!-- Global search (authenticated only) -->
       <div
         v-if="isLoggedIn && !hideHeaderExtras"
-        class="flex-1 flex justify-center px-4"
+        class="flex-1 justify-center px-4 hidden sm:flex"
       >
         <div
           class="relative w-full max-w-md"
@@ -381,7 +383,8 @@ if (import.meta.client) {
         </div>
       </div>
 
-      <div class="flex-1" />
+      <div class="flex-1 sm:hidden" />
+      <div class="hidden sm:block flex-1" />
 
       <div class="flex items-center gap-1.5">
         <template v-if="isLoggedIn">
@@ -448,6 +451,16 @@ if (import.meta.client) {
                 class="absolute right-0 top-full mt-2 w-48 py-1.5 rounded-xl shadow-2xl shadow-black/50 overflow-hidden"
                 style="background: linear-gradient(150deg, rgba(20,20,20,0.98), rgba(10,10,10,0.98)); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(16px);"
               >
+                <button
+                  class="sm:hidden w-full flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/50 hover:text-white hover:bg-white/[0.05] transition-all"
+                  @click="userMenuOpen = false; mobileSearchOpen = true"
+                >
+                  <UIcon
+                    name="i-lucide-search"
+                    class="w-4 h-4"
+                  />
+                  Buscar
+                </button>
                 <NuxtLink
                   to="/"
                   class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-white/50 hover:text-white hover:bg-white/[0.05] transition-all"
@@ -541,6 +554,84 @@ if (import.meta.client) {
       </div>
     </header>
 
+    <!-- Mobile search overlay -->
+    <Transition name="fade">
+      <div
+        v-if="mobileSearchOpen"
+        class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm sm:hidden"
+        @click="mobileSearchOpen = false"
+      />
+    </Transition>
+    <div
+      v-if="mobileSearchOpen"
+      class="fixed top-16 left-0 right-0 z-50 p-3 sm:hidden"
+      style="background: linear-gradient(180deg, rgba(8,8,8,0.98), rgba(3,3,3,0.95));"
+    >
+      <form
+        class="relative"
+        @submit.prevent="submitSearch; mobileSearchOpen = false"
+      >
+        <UIcon
+          name="i-lucide-search"
+          class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25"
+        />
+        <input
+          v-model="searchQuery"
+          type="text"
+          placeholder="Buscar aulas, trilhas..."
+          class="w-full bg-white/[0.06] border border-white/[0.08] rounded-lg pl-10 pr-3 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-white/15 focus:bg-white/[0.08] transition-all"
+          autofocus
+          @input="onSearchInput"
+        >
+      </form>
+      <div
+        v-if="searchOpen && searchResults"
+        class="mt-2 rounded-xl shadow-2xl shadow-black/60 overflow-hidden max-h-60 overflow-y-auto"
+        style="background: rgba(15,15,15,0.98); border: 1px solid rgba(255,255,255,0.08);"
+      >
+        <div
+          v-if="searchResults.learning_paths?.length"
+          class="p-2"
+        >
+          <p class="text-[9px] font-bold tracking-widest uppercase text-white/20 px-2 mb-1">
+            Trilhas
+          </p>
+          <button
+            v-for="p in searchResults.learning_paths.slice(0, 3)"
+            :key="p.hashid"
+            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors"
+            @mousedown.prevent="goToResult(`/trilhas/${p.slug}`); mobileSearchOpen = false"
+          >
+            <span class="text-sm text-white/80 truncate">{{ p.title }}</span>
+          </button>
+        </div>
+        <div
+          v-if="searchResults.lessons?.length"
+          class="p-2"
+        >
+          <p class="text-[9px] font-bold tracking-widest uppercase text-white/20 px-2 mb-1">
+            Aulas
+          </p>
+          <button
+            v-for="l in searchResults.lessons.slice(0, 4)"
+            :key="l.hashid"
+            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left hover:bg-white/[0.05] transition-colors"
+            @mousedown.prevent="goToResult(`/aulas/${l.hashid}`); mobileSearchOpen = false"
+          >
+            <span class="text-sm text-white/80 truncate">{{ l.title }}</span>
+          </button>
+        </div>
+        <div
+          v-if="!searchResults.lessons?.length && !searchResults.learning_paths?.length"
+          class="py-4 text-center"
+        >
+          <p class="text-xs text-white/25">
+            Nenhum resultado para "{{ searchQuery }}"
+          </p>
+        </div>
+      </div>
+    </div>
+
     <!-- Mobile overlay -->
     <Transition name="fade">
       <div
@@ -553,11 +644,11 @@ if (import.meta.client) {
     <!-- Sidebar -->
     <aside
       v-if="showSidebar"
-      class="fixed top-16 bottom-0 z-40 w-44 overflow-y-auto transition-transform duration-200 flex flex-col"
+      class="fixed top-16 bottom-0 z-50 w-44 overflow-y-auto transition-transform duration-200 flex flex-col"
       style="background: linear-gradient(180deg, rgba(8,8,8,0.98) 0%, rgba(3,3,3,0.98) 100%); border-right: 1px solid rgba(255,255,255,0.06); backdrop-filter: blur(12px);"
       :class="{
-        'translate-x-0': sidebarOpen || mobileSidebarOpen,
-        '-translate-x-full': !sidebarOpen && !mobileSidebarOpen,
+        '-translate-x-full': !mobileSidebarOpen,
+        'translate-x-0': mobileSidebarOpen,
         'lg:translate-x-0': sidebarOpen,
         'lg:-translate-x-full': !sidebarOpen
       }"

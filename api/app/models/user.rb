@@ -7,7 +7,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable, :confirmable, :lockable, :timeoutable,
          :argon2, argon2_options: { t_cost: 3, m_cost: 16, p_cost: 2 }
 
-  enum :role, { student: 0, editor: 1, admin: 2 }
+  enum :role, { student: 0, editor: 1, admin: 2, moderator: 3, support: 4 }
 
   belongs_to :invite_code, optional: true
 
@@ -29,6 +29,14 @@ class User < ApplicationRecord
                                  message: "only letters, numbers, hyphens and underscores" },
                        length: { minimum: 3, maximum: 30 }
 
+  validates :hat_color, inclusion: { in: %w[white black grey red] }, allow_nil: true
+  validates :profile_banner, inclusion: { in: %w[cyber-map] }, allow_nil: true
+
+  validate :name_change_rate_limit, if: :name_changed?
+  validate :username_change_rate_limit, if: :username_changed?
+
+  before_save :stamp_name_changed_at, if: :name_changed?
+  before_save :stamp_username_changed_at, if: :username_changed?
   before_create :generate_username, unless: -> { username.present? }
   before_create :generate_session_token, unless: -> { session_token.present? }
 
@@ -37,6 +45,34 @@ class User < ApplicationRecord
   end
 
   private
+
+  def name_change_rate_limit
+    return if new_record?
+    return if name_changed_at.nil?
+    return unless name_changed_at.to_date == Date.current
+
+    errors.add(:name, "só pode ser alterado uma vez por dia")
+  end
+
+  def username_change_rate_limit
+    return if new_record?
+    return if username_changed_at.nil?
+    return unless username_changed_at.to_date == Date.current
+
+    errors.add(:username, "só pode ser alterado uma vez por dia")
+  end
+
+  def stamp_name_changed_at
+    return if new_record?
+
+    self.name_changed_at = Time.current
+  end
+
+  def stamp_username_changed_at
+    return if new_record?
+
+    self.username_changed_at = Time.current
+  end
 
   def generate_session_token
     self.session_token = SecureRandom.hex(16)
