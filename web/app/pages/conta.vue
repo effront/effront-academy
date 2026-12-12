@@ -247,7 +247,7 @@ async function redeemVoucher() {
 }
 
 // Social links
-const socialPrefixes: Record<string, string> = {
+const socialPrefixes: { [K in 'github' | 'linkedin' | 'twitter']: string } = {
   github: 'https://github.com/',
   linkedin: 'https://linkedin.com/in/',
   twitter: 'https://x.com/'
@@ -269,11 +269,9 @@ const socialForm = ref({
 const socialSaving = ref(false)
 const socialMsg = ref('')
 
-function buildSocialUrl(key: string, username: string): string {
+function buildSocialUrl(key: keyof typeof socialPrefixes, username: string): string {
   if (!username.trim()) return ''
-  const prefix = socialPrefixes[key]
-  if (!prefix) return username
-  return prefix + username.trim().replace(/^@/, '')
+  return socialPrefixes[key] + username.trim().replace(/^@/, '')
 }
 
 async function saveSocials() {
