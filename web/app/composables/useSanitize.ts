@@ -9,7 +9,6 @@ const PURIFY_OPTIONS = {
 export function useSanitize() {
   function sanitize(html: string): string {
     if (!import.meta.client) return html
-    // codacy:ignore -- DOMPurify IS the XSS sanitizer, not a sink
     return DOMPurify.sanitize(html, PURIFY_OPTIONS)
   }
 
