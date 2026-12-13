@@ -228,7 +228,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
 
             <p
               v-if="path?.description"
-              class="text-sm text-white/45 leading-relaxed max-w-2xl mb-5"
+              class="text-sm text-white/45 leading-relaxed max-w-2xl mb-5 whitespace-pre-line"
             >
               {{ path.description }}
             </p>
