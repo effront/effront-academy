@@ -13,8 +13,9 @@ interface AdminPath {
   estimated_hours: number | null
 }
 
-const { data: paths, refresh } = await useAsyncData('admin-trilhas', () =>
-  $api<AdminPath[]>('/v1/admin/learning_paths')
+const { data: paths, refresh } = useAsyncData('admin-trilhas', () =>
+  $api<AdminPath[]>('/v1/admin/learning_paths'),
+{ server: false }
 )
 
 const statusColor: Record<string, string> = {
@@ -143,6 +144,9 @@ async function doDelete() {
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
               Slug
             </th>
+            <th class="text-left font-semibold text-white p-3 bg-white/[0.03] max-w-xs">
+              Descrição
+            </th>
             <th class="text-left font-semibold text-white p-3 bg-white/[0.03]">
               Dificuldade
             </th>
@@ -168,6 +172,11 @@ async function doDelete() {
             </td>
             <td class="p-3 text-neutral-500 font-mono text-xs">
               {{ p.slug }}
+            </td>
+            <td class="p-3 max-w-xs">
+              <p class="text-xs text-white/40 leading-relaxed line-clamp-2">
+                {{ p.description || '-' }}
+              </p>
             </td>
             <td class="p-3">
               <span
@@ -253,11 +262,11 @@ async function doDelete() {
           </div>
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Descrição</label>
-            <UInput
+            <textarea
               v-model="form.description"
-              placeholder="Descrição..."
-              size="sm"
-              class="w-full"
+              placeholder="Descrição da trilha..."
+              rows="4"
+              class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-2 text-sm text-white placeholder-white/25 focus:outline-none focus:border-white/40 resize-y"
             />
           </div>
           <div class="grid grid-cols-2 gap-4">
@@ -265,7 +274,7 @@ async function doDelete() {
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Dificuldade</label>
               <select
                 v-model="form.difficulty"
-                class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
+                class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
               >
                 <option value="beginner">
                   Beginner
@@ -282,7 +291,7 @@ async function doDelete() {
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Status</label>
               <select
                 v-model="form.status"
-                class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
+                class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
               >
                 <option value="draft">
                   Draft

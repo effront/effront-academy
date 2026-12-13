@@ -15,8 +15,9 @@ interface LabTemplate {
   category: string | null
 }
 
-const { data: templates, refresh } = await useAsyncData('admin-lab-templates', () =>
-  $api<LabTemplate[]>('/v1/admin/lab_templates')
+const { data: templates, refresh } = useAsyncData('admin-lab-templates', () =>
+  $api<LabTemplate[]>('/v1/admin/lab_templates'),
+{ server: false }
 )
 
 const showForm = ref(false)
@@ -293,7 +294,7 @@ async function doDelete() {
               v-model="form.description"
               placeholder="Descrição do lab..."
               rows="3"
-              class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white/40 resize-none"
+              class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white/40 resize-none"
             />
           </div>
           <div class="grid grid-cols-2 gap-4">
@@ -301,7 +302,7 @@ async function doDelete() {
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Dificuldade</label>
               <select
                 v-model="form.difficulty"
-                class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
+                class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
               >
                 <option value="beginner">
                   Beginner

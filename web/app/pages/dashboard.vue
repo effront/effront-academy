@@ -28,19 +28,19 @@ function handleApiError(e: unknown): [] {
   return []
 }
 
-const { data: enrollments } = await useAsyncData('enrollments', () =>
+const { data: enrollments } = useAsyncData('enrollments', () =>
   $api<EnrollmentItem[]>('/v1/enrollments').catch(handleApiError),
-{ default: () => [] }
+{ default: () => [], server: false }
 )
 
-const { data: allPaths } = await useAsyncData('all-paths', () =>
+const { data: allPaths } = useAsyncData('all-paths', () =>
   $api<Array<{ hashid: string, title: string, slug: string }>>('/v1/learning_paths').catch(handleApiError),
-{ default: () => [] }
+{ default: () => [], server: false }
 )
 
-const { data: certificates } = await useAsyncData('certificates', () =>
+const { data: certificates } = useAsyncData('certificates', () =>
   $api<Array<{ id: string, code: string, issued_at: string, pdf_url: string | null, learning_path?: { title: string, slug: string } }>>('/v1/certificates').catch(handleApiError),
-{ default: () => [] }
+{ default: () => [], server: false }
 )
 
 interface MyRank {
@@ -52,9 +52,9 @@ interface MyRank {
   top_percent: number
 }
 
-const { data: myRank } = await useAsyncData('my-rank', () =>
+const { data: myRank } = useAsyncData('my-rank', () =>
   $api<MyRank>('/v1/ranking/me').catch(() => null),
-{ default: () => null }
+{ default: () => null, server: false }
 )
 
 const pathProgressMap = ref<Record<string, { total: number, completed: number, percentage: number, nextLesson?: { id: string, title: string } }>>({})

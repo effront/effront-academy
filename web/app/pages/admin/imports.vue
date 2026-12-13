@@ -17,8 +17,9 @@ const importing = ref(false)
 const viewingRun = ref<ImportRun | null>(null)
 const loadingDetail = ref(false)
 
-const { data: runs, refresh } = await useAsyncData('admin-imports', () =>
-  $api<ImportRun[]>('/v1/admin/import_runs')
+const { data: runs, refresh } = useAsyncData('admin-imports', () =>
+  $api<ImportRun[]>('/v1/admin/import_runs'),
+{ server: false }
 )
 
 const statusColor: Record<string, string> = {

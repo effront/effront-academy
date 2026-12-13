@@ -11,8 +11,9 @@ interface AdminModule {
   position: number
 }
 
-const { data: modules, refresh } = await useAsyncData('admin-modulos', () =>
-  $api<AdminModule[]>('/v1/admin/course_modules')
+const { data: modules, refresh } = useAsyncData('admin-modulos', () =>
+  $api<AdminModule[]>('/v1/admin/course_modules'),
+{ server: false }
 )
 
 // Modal state
@@ -215,11 +216,11 @@ async function doDelete() {
           </div>
           <div>
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Descrição</label>
-            <UInput
+            <textarea
               v-model="form.description"
-              placeholder="Descrição..."
-              size="sm"
-              class="w-full"
+              placeholder="Descrição do módulo..."
+              rows="3"
+              class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-2 text-sm text-white placeholder-white/25 focus:outline-none focus:border-white/40 resize-y"
             />
           </div>
           <div>

@@ -28,14 +28,12 @@ interface LabSession {
   server_region: string
 }
 
-const { data: template } = await useAsyncData(`lab-template-${templateId}`, async () => {
+const { data: template } = useAsyncData(`lab-template-${templateId}`, async () => {
   const res = await $api<{ templates: LabTemplate[] }>('/v1/labs/templates')
   return res.templates.find(t => t.id === templateId) || null
-})
-
-if (!template.value) {
-  throw createError({ statusCode: 404, message: 'Lab nao encontrado' })
-}
+},
+{ server: false }
+)
 
 const session = ref<LabSession | null>(null)
 const loading = ref(false)

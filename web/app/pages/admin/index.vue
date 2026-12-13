@@ -3,20 +3,24 @@ definePageMeta({ middleware: ['auth', 'admin'], layout: 'admin' })
 
 const { $api } = useApi()
 
-const { data: users } = await useAsyncData('admin-users', () =>
-  $api<Array<{ hashid: string }>>('/v1/admin/users')
+const { data: users } = useAsyncData('admin-users', () =>
+  $api<Array<{ hashid: string }>>('/v1/admin/users'),
+{ server: false }
 )
 
-const { data: paths } = await useAsyncData('admin-paths', () =>
-  $api<Array<{ hashid: string, status: string }>>('/v1/admin/learning_paths')
+const { data: paths } = useAsyncData('admin-paths', () =>
+  $api<Array<{ hashid: string, status: string }>>('/v1/admin/learning_paths'),
+{ server: false }
 )
 
-const { data: modules } = await useAsyncData('admin-modules', () =>
-  $api<Array<{ hashid: string }>>('/v1/admin/course_modules')
+const { data: modules } = useAsyncData('admin-modules', () =>
+  $api<Array<{ hashid: string }>>('/v1/admin/course_modules'),
+{ server: false }
 )
 
-const { data: lessons } = await useAsyncData('admin-lessons', () =>
-  $api<Array<{ hashid: string, status: string }>>('/v1/admin/lessons')
+const { data: lessons } = useAsyncData('admin-lessons', () =>
+  $api<Array<{ hashid: string, status: string }>>('/v1/admin/lessons'),
+{ server: false }
 )
 
 const stats = computed(() => [

@@ -16,10 +16,12 @@ const search = ref('')
 const page = ref(1)
 const perPage = 25
 
-const { data: users, refresh } = await useAsyncData('admin-users-list', () => {
+const { data: users, refresh } = useAsyncData('admin-users-list', () => {
   const params = search.value ? `?q=${encodeURIComponent(search.value)}` : ''
   return $api<AdminUser[]>(`/v1/admin/users${params}`)
-})
+},
+{ server: false }
+)
 
 const totalPages = computed(() => Math.ceil((users.value?.length || 0) / perPage))
 

@@ -677,10 +677,6 @@ if (import.meta.client) {
               ? 'bg-white/[0.07] text-white font-semibold'
               : 'text-white/40 hover:text-white/70 hover:bg-white/[0.03]'"
           >
-            <div
-              v-if="isActive(item.to)"
-              class="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-5 bg-white rounded-full"
-            />
             <UIcon
               :name="item.icon"
               class="w-5 h-5 shrink-0 transition-colors"

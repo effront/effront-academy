@@ -11,9 +11,9 @@ const features = [
 ]
 
 const foundations = [
-  { img: '/illustrations/SO.png', title: 'Sistemas operacionais', desc: 'Domine Linux e Windows na linha de comando.' },
-  { img: '/illustrations/redes.png', title: 'Redes', desc: 'Entenda como sistemas se comunicam.' },
-  { img: '/illustrations/web.png', title: 'Aplicações web', desc: 'Explore como a web funciona por dentro.' }
+  { img: '/illustrations/SO.webp', title: 'Sistemas operacionais', desc: 'Domine Linux e Windows na linha de comando.' },
+  { img: '/illustrations/redes.webp', title: 'Redes', desc: 'Entenda como sistemas se comunicam.' },
+  { img: '/illustrations/web.webp', title: 'Aplicações web', desc: 'Explore como a web funciona por dentro.' }
 ]
 
 const roadmap = [
@@ -63,138 +63,6 @@ function pieceStyle(i: number) {
 
 <template>
   <div class="landing-page">
-    <!-- ==================== FEATURES (puzzle grid) ==================== -->
-    <section class="py-24 px-6 relative border-t border-white/[0.08]">
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.015)_0%,transparent_70%)] pointer-events-none" />
-      <div class="relative max-w-6xl mx-auto">
-        <div class="mb-12 max-w-2xl">
-          <h2
-            class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight"
-            style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
-          >
-            Por que a Effront
-          </h2>
-          <p class="mt-5 text-white/40 text-lg leading-relaxed">
-            Prepare-se para o mercado de cibersegurança com treinamento interativo, guiado e prático, aprenda as habilidades necessárias para se destacar.
-          </p>
-        </div>
-
-        <!-- Mobile: simple card list -->
-        <div class="flex flex-col gap-3 sm:hidden">
-          <article
-            v-for="feature in features"
-            :key="feature.title"
-            class="group relative overflow-hidden rounded-lg border border-white/[0.06] p-5"
-            style="background: radial-gradient(120% 85% at 12% 0%, rgba(255,255,255,0.04), transparent 58%), rgba(255,255,255,0.015);"
-          >
-            <div class="flex items-start gap-4">
-              <img
-                :src="feature.icon"
-                :alt="feature.title"
-                class="w-5 h-5 invert opacity-40 mt-0.5 shrink-0"
-              >
-              <div>
-                <h3
-                  class="text-base font-bold text-white tracking-tight"
-                  style="font-family: 'Bricolage Grotesque', sans-serif;"
-                >
-                  {{ feature.title }}
-                </h3>
-                <p class="text-[13px] text-white/40 leading-relaxed mt-1">
-                  {{ feature.desc }}
-                </p>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <!-- Desktop: puzzle jigsaw -->
-        <div
-          class="cap-puzzle hidden sm:block"
-          :style="{
-            '--pz-ar-d': d.aspect,
-            '--pz-ar-m': m.aspect,
-            '--pz-wd': `${d.boxWidthPct}%`,
-            '--pz-hd': `${d.boxHeightPct}%`,
-            '--pz-wm': `${m.boxWidthPct}%`,
-            '--pz-hm': `${m.boxHeightPct}%`
-          }"
-        >
-          <svg
-            class="cap-puzzle__defs"
-            width="0"
-            height="0"
-            aria-hidden="true"
-          >
-            <defs>
-              <clipPath
-                v-for="(p, i) in d.pieces"
-                :id="`capPiece-${i}`"
-                :key="`d${i}`"
-                clipPathUnits="objectBoundingBox"
-              >
-                <path :d="p.clip" />
-              </clipPath>
-              <clipPath
-                v-for="(p, i) in m.pieces"
-                :id="`capPieceM-${i}`"
-                :key="`m${i}`"
-                clipPathUnits="objectBoundingBox"
-              >
-                <path :d="p.clip" />
-              </clipPath>
-            </defs>
-          </svg>
-
-          <article
-            v-for="(feature, i) in features"
-            :key="feature.title"
-            class="cap-piece group"
-            :style="pieceStyle(i)"
-          >
-            <div class="cap-piece__inner">
-              <img
-                :src="feature.icon"
-                :alt="feature.title"
-                class="w-5 h-5 invert opacity-40 group-hover:opacity-60 transition-opacity mb-0.5"
-              >
-              <h3 class="cap-piece__title">
-                {{ feature.title }}
-              </h3>
-              <p class="cap-piece__body">
-                {{ feature.desc }}
-              </p>
-            </div>
-          </article>
-
-          <svg
-            class="cap-puzzle__seams cap-puzzle__seams--d"
-            :viewBox="d.viewBox"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              v-for="(p, i) in d.pieces"
-              :key="i"
-              :d="p.stroke"
-            />
-          </svg>
-          <svg
-            class="cap-puzzle__seams cap-puzzle__seams--m"
-            :viewBox="m.viewBox"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              v-for="(p, i) in m.pieces"
-              :key="i"
-              :d="p.stroke"
-            />
-          </svg>
-        </div>
-      </div>
-    </section>
-
     <!-- ==================== FOUNDATIONS ==================== -->
     <section class="py-24 px-6 border-t border-white/[0.08]">
       <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
@@ -326,6 +194,138 @@ function pieceStyle(i: number) {
               {{ w.desc }}
             </p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FEATURES (puzzle grid) ==================== -->
+    <section class="py-24 px-6 relative border-t border-white/[0.08]">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.015)_0%,transparent_70%)] pointer-events-none" />
+      <div class="relative max-w-6xl mx-auto">
+        <div class="mb-12 max-w-2xl">
+          <h2
+            class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight"
+            style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
+          >
+            Por que a Effront
+          </h2>
+          <p class="mt-5 text-white/40 text-lg leading-relaxed">
+            Prepare-se para o mercado de cibersegurança com treinamento interativo, guiado e prático, aprenda as habilidades necessárias para se destacar.
+          </p>
+        </div>
+
+        <!-- Mobile: simple card list -->
+        <div class="flex flex-col gap-3 sm:hidden">
+          <article
+            v-for="feature in features"
+            :key="feature.title"
+            class="group relative overflow-hidden rounded-lg border border-white/[0.06] p-5"
+            style="background: radial-gradient(120% 85% at 12% 0%, rgba(255,255,255,0.04), transparent 58%), rgba(255,255,255,0.015);"
+          >
+            <div class="flex items-start gap-4">
+              <img
+                :src="feature.icon"
+                :alt="feature.title"
+                class="w-5 h-5 invert opacity-40 mt-0.5 shrink-0"
+              >
+              <div>
+                <h3
+                  class="text-base font-bold text-white tracking-tight"
+                  style="font-family: 'Bricolage Grotesque', sans-serif;"
+                >
+                  {{ feature.title }}
+                </h3>
+                <p class="text-[13px] text-white/40 leading-relaxed mt-1">
+                  {{ feature.desc }}
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Desktop: puzzle jigsaw -->
+        <div
+          class="cap-puzzle hidden sm:block"
+          :style="{
+            '--pz-ar-d': d.aspect,
+            '--pz-ar-m': m.aspect,
+            '--pz-wd': `${d.boxWidthPct}%`,
+            '--pz-hd': `${d.boxHeightPct}%`,
+            '--pz-wm': `${m.boxWidthPct}%`,
+            '--pz-hm': `${m.boxHeightPct}%`
+          }"
+        >
+          <svg
+            class="cap-puzzle__defs"
+            width="0"
+            height="0"
+            aria-hidden="true"
+          >
+            <defs>
+              <clipPath
+                v-for="(p, i) in d.pieces"
+                :id="`capPiece-${i}`"
+                :key="`d${i}`"
+                clipPathUnits="objectBoundingBox"
+              >
+                <path :d="p.clip" />
+              </clipPath>
+              <clipPath
+                v-for="(p, i) in m.pieces"
+                :id="`capPieceM-${i}`"
+                :key="`m${i}`"
+                clipPathUnits="objectBoundingBox"
+              >
+                <path :d="p.clip" />
+              </clipPath>
+            </defs>
+          </svg>
+
+          <article
+            v-for="(feature, i) in features"
+            :key="feature.title"
+            class="cap-piece group"
+            :style="pieceStyle(i)"
+          >
+            <div class="cap-piece__inner">
+              <img
+                :src="feature.icon"
+                :alt="feature.title"
+                class="w-5 h-5 invert opacity-40 group-hover:opacity-60 transition-opacity mb-0.5"
+              >
+              <h3 class="cap-piece__title">
+                {{ feature.title }}
+              </h3>
+              <p class="cap-piece__body">
+                {{ feature.desc }}
+              </p>
+            </div>
+          </article>
+
+          <svg
+            class="cap-puzzle__seams cap-puzzle__seams--d"
+            :viewBox="d.viewBox"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              v-for="(p, i) in d.pieces"
+              :key="i"
+              :d="p.stroke"
+            />
+          </svg>
+          <svg
+            class="cap-puzzle__seams cap-puzzle__seams--m"
+            :viewBox="m.viewBox"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              v-for="(p, i) in m.pieces"
+              :key="i"
+              :d="p.stroke"
+            />
+          </svg>
         </div>
       </div>
     </section>

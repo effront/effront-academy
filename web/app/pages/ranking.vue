@@ -34,7 +34,7 @@ type Period = typeof periods[number]['key']
 const activePeriod = ref<Period>('all_time')
 const searchQuery = ref('')
 
-const { data: ranking, refresh: _refreshRanking } = await useAsyncData(
+const { data: ranking } = useAsyncData(
   'ranking',
   () => $api<RankEntry[]>(`/v1/ranking?period=${activePeriod.value}`).catch((e: unknown) => {
     const err = e as { status?: number, statusCode?: number }
@@ -42,15 +42,15 @@ const { data: ranking, refresh: _refreshRanking } = await useAsyncData(
     if (status >= 500 || status === 0) serverError.value = true
     return []
   }),
-  { default: () => [], watch: [activePeriod] }
+  { default: () => [], watch: [activePeriod], server: false }
 )
 
-const { data: myRank, refresh: _refreshMyRank } = await useAsyncData(
+const { data: myRank } = useAsyncData(
   'my-rank',
   () => isLoggedIn.value
     ? $api<MyRank>(`/v1/ranking/me?period=${activePeriod.value}`).catch(() => null)
     : Promise.resolve(null),
-  { default: () => null, watch: [activePeriod] }
+  { default: () => null, watch: [activePeriod], server: false }
 )
 
 function switchPeriod(period: Period) {

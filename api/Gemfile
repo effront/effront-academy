@@ -17,6 +17,7 @@ gem "blueprinter"
 gem "rack-cors"
 gem "rack-attack"
 gem "hashids"
+gem "ruby-vips", "~> 2.2"
 
 # Jobs
 gem "sidekiq", "~> 7.0"

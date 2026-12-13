@@ -40,8 +40,9 @@ interface AttemptDetail {
   answers: AttemptAnswer[]
 }
 
-const { data: attempt, error } = await useAsyncData(`attempt-${attemptId}`, () =>
-  $api<AttemptDetail>(`/v1/quiz_attempts/${attemptId}`)
+const { data: attempt, error } = useAsyncData(`attempt-${attemptId}`, () =>
+  $api<AttemptDetail>(`/v1/quiz_attempts/${attemptId}`),
+{ server: false }
 )
 
 if (error.value || !attempt.value) {

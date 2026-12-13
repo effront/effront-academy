@@ -18,7 +18,7 @@ module Api
         end
 
         def create
-          user = User.find_by_hashid!(params.expect(:user_id))
+          user = find_target_user!
           entitlement = user.entitlements.create!(entitlement_params)
 
           AuditEvent.create!(
@@ -63,6 +63,16 @@ module Api
         end
 
         private
+
+        def find_target_user!
+          if params[:user_id].present?
+            User.find_by_hashid!(params[:user_id])
+          elsif params.dig(:entitlement, :user_email).present?
+            User.find_by!(email: params.expect(:entitlement)[:user_email].downcase.strip)
+          else
+            raise ActiveRecord::RecordNotFound, "user_id or entitlement.user_email required"
+          end
+        end
 
         def entitlement_params
           params.expect(entitlement: %i[tier starts_at expires_at source])

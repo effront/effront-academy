@@ -2,6 +2,7 @@
 
 class S3UploadService
   ALLOWED_IMAGE_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
+  CONVERTIBLE_TYPES = %w[image/jpeg image/png image/gif].freeze
   MAX_SIZE_MB = 5
   MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024
 
@@ -19,18 +20,17 @@ class S3UploadService
   def upload(file, prefix: "avatars")
     validate!(file)
 
-    key = "#{prefix}/#{SecureRandom.uuid}#{File.extname(file.original_filename).downcase}"
-    body = file.read
-    file.rewind
+    body, content_type, ext = convert_to_webp(file)
+    key = "#{prefix}/#{SecureRandom.uuid}#{ext}"
 
     @client.put_object(
       bucket: @bucket,
       key: key,
       body: body,
-      content_type: file.content_type
+      content_type: content_type
     )
 
-    { key: key, url: public_url(key), content_type: file.content_type, size: body.bytesize }
+    { key: key, url: public_url(key), content_type: content_type, size: body.bytesize }
   end
 
   def public_url(key)
@@ -39,6 +39,19 @@ class S3UploadService
   end
 
   private
+
+  def convert_to_webp(file)
+    raw = file.read
+    file.rewind
+
+    unless CONVERTIBLE_TYPES.include?(file.content_type)
+      return [raw, file.content_type, File.extname(file.original_filename).downcase]
+    end
+
+    image = Vips::Image.new_from_buffer(raw, "")
+    webp_buf = image.write_to_buffer(".webp", Q: 95, strip: true)
+    [webp_buf, "image/webp", ".webp"]
+  end
 
   def validate!(file)
     unless ALLOWED_IMAGE_TYPES.include?(file.content_type)

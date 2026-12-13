@@ -14,10 +14,12 @@ interface LabTemplate {
   category: string
 }
 
-const { data: templates, status } = await useAsyncData('lab-templates', async () => {
+const { data: templates, status } = useAsyncData('lab-templates', async () => {
   const res = await $api<{ templates: LabTemplate[] }>('/v1/labs/templates')
   return res.templates
-})
+},
+{ server: false }
+)
 
 const difficultyConfig: Record<string, { label: string, color: string, bg: string, border: string }> = {
   beginner: { label: 'Iniciante', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
