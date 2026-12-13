@@ -85,7 +85,8 @@ Rails.application.configure do
     ENV.fetch("APP_HOST", "academy.effront.gg"),
     ENV.fetch("API_HOST", "api.effront.gg"),
     "effront.gg",
-    /.*\.effront\.gg/
+    /.*\.effront\.gg/,
+    "academy-api"
   ]
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end
