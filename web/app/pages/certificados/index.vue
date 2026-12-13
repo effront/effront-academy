@@ -15,7 +15,7 @@ interface Certificate {
   estimated_hours: number
 }
 
-const { data: certificates } = await useAsyncData('my-certificates', () =>
+const { data: certificates } = useAsyncData('my-certificates', () =>
   $api<Certificate[]>('/v1/certificates').catch((e: unknown) => {
     const err = e as { status?: number, statusCode?: number }
     const status = err?.status || err?.statusCode || 0
@@ -24,7 +24,7 @@ const { data: certificates } = await useAsyncData('my-certificates', () =>
     }
     return []
   }),
-{ default: () => [] }
+{ default: () => [], server: false }
 )
 
 function copyToClipboard(text: string) {

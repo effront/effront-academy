@@ -36,8 +36,10 @@ interface GhRelease {
   assets: GhAsset[]
 }
 
-const { data: release } = await useAsyncData('ohmz-release', () =>
-  $fetch<GhRelease>('https://api.github.com/repos/effront/OhmZ/releases/latest'),
+const { $api } = useApi()
+
+const { data: release } = useAsyncData('ohmz-release', () =>
+  $api<GhRelease>('/v1/tools/ohmz/release'),
 { default: () => null }
 )
 

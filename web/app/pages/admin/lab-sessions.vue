@@ -17,8 +17,9 @@ interface LabSession {
 
 const statusFilter = ref('')
 
-const { data: sessions, refresh } = await useAsyncData('admin-lab-sessions', () =>
-  $api<LabSession[]>('/v1/admin/lab_sessions')
+const { data: sessions, refresh } = useAsyncData('admin-lab-sessions', () =>
+  $api<LabSession[]>('/v1/admin/lab_sessions'),
+{ server: false }
 )
 
 const filtered = computed(() => {

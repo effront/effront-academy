@@ -27,12 +27,14 @@ interface LessonDetail extends AdminLesson {
   front_matter: Record<string, unknown> | null
 }
 
-const { data: lessons, refresh } = await useAsyncData('admin-aulas', () =>
-  $api<AdminLesson[]>('/v1/admin/lessons')
+const { data: lessons, refresh } = useAsyncData('admin-aulas', () =>
+  $api<AdminLesson[]>('/v1/admin/lessons'),
+{ server: false }
 )
 
-const { data: modules } = await useAsyncData('admin-modules-list', () =>
-  $api<AdminModule[]>('/v1/admin/course_modules')
+const { data: modules } = useAsyncData('admin-modules-list', () =>
+  $api<AdminModule[]>('/v1/admin/course_modules'),
+{ server: false }
 )
 
 const statusColor: Record<string, string> = {
@@ -405,7 +407,7 @@ async function doDelete() {
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Módulo</label>
             <select
               v-model="form.course_module_id"
-              class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
+              class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
             >
               <option
                 v-for="m in modules"
@@ -421,7 +423,7 @@ async function doDelete() {
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Status</label>
               <select
                 v-model="form.status"
-                class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
+                class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
               >
                 <option value="draft">
                   Draft
@@ -438,7 +440,7 @@ async function doDelete() {
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Acesso</label>
               <select
                 v-model="form.access_level"
-                class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
+                class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
               >
                 <option value="free">
                   Free
@@ -614,10 +616,9 @@ async function doDelete() {
           <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-2">
             Conteúdo (versão atual)
           </p>
-          <!-- nosemgrep: javascript.vue.security.vue-v-html.vue-v-html -->
-          <div
+          <SanitizedHtml
             class="bg-black/50 rounded p-4 text-sm text-neutral-300 overflow-x-auto"
-            v-html="sanitize(viewingContent.content_html)"
+            :html="sanitize(viewingContent.content_html)"
           />
         </div>
         <p

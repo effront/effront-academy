@@ -14,8 +14,9 @@ interface Entitlement {
   active: boolean
 }
 
-const { data: entitlements, refresh } = await useAsyncData('admin-entitlements', () =>
-  $api<Entitlement[]>('/v1/admin/entitlements')
+const { data: entitlements, refresh } = useAsyncData('admin-entitlements', () =>
+  $api<Entitlement[]>('/v1/admin/entitlements'),
+{ server: false }
 )
 
 const tierFilter = ref('')
@@ -134,7 +135,7 @@ async function doRevoke() {
         </p>
         <select
           v-model="tierFilter"
-          class="bg-white/[0.03] border border-[#27272a] rounded-md px-2 py-1 text-xs text-white focus:outline-none"
+          class="bg-[#18181b] border border-[#27272a] rounded-md px-2 py-1 text-xs text-white focus:outline-none"
         >
           <option value="">
             Todos os tiers
@@ -151,7 +152,7 @@ async function doRevoke() {
         </select>
         <select
           v-model="statusFilter"
-          class="bg-white/[0.03] border border-[#27272a] rounded-md px-2 py-1 text-xs text-white focus:outline-none"
+          class="bg-[#18181b] border border-[#27272a] rounded-md px-2 py-1 text-xs text-white focus:outline-none"
         >
           <option value="">
             Todos
@@ -298,7 +299,7 @@ async function doRevoke() {
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Tier</label>
             <select
               v-model="form.tier"
-              class="w-full bg-white/[0.03] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
+              class="w-full bg-[#18181b] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/40"
             >
               <option value="free">
                 Free

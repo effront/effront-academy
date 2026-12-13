@@ -120,9 +120,9 @@ async function saveProfile() {
   }
 }
 
-const { data: certificates } = await useAsyncData('profile-certs', () =>
+const { data: certificates } = useAsyncData('profile-certs', () =>
   $api<Array<{ code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates'),
-{ default: () => [] })
+{ default: () => [], server: false })
 
 // VPN state
 interface VpnData {

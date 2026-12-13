@@ -15,11 +15,31 @@ interface AdminLesson {
   }
 }
 
+const { sanitize } = useSanitize()
+
 const search = ref('')
 const moduleFilter = ref('')
 
-const { data: lessons } = await useAsyncData('admin-content', () =>
-  $api<AdminLesson[]>('/v1/admin/lessons')
+interface LessonDetail extends AdminLesson {
+  content_html: string | null
+  front_matter: Record<string, unknown> | null
+}
+
+const viewingContent = ref<LessonDetail | null>(null)
+const loadingContent = ref(false)
+
+async function viewContent(l: AdminLesson) {
+  loadingContent.value = true
+  try {
+    viewingContent.value = await $api<LessonDetail>(`/v1/admin/lessons/${l.hashid}`)
+  } finally {
+    loadingContent.value = false
+  }
+}
+
+const { data: lessons } = useAsyncData('admin-content', () =>
+  $api<AdminLesson[]>('/v1/admin/lessons'),
+{ server: false }
 )
 
 const modules = computed(() => {
@@ -142,12 +162,19 @@ const statusColor: Record<string, string> = {
                 {{ l.has_content ? 'Sim' : 'Não' }}
               </span>
             </td>
-            <td class="p-3">
+            <td class="p-3 space-x-2">
+              <button
+                class="text-xs text-white/60 hover:text-white underline-offset-4 hover:underline"
+                @click="viewContent(l)"
+              >
+                Ver
+              </button>
               <NuxtLink
-                :to="`/admin/aulas/${l.hashid}/edit`"
+                :to="`/aulas/${l.hashid}`"
+                target="_blank"
                 class="text-xs text-white/60 hover:text-white underline-offset-4 hover:underline"
               >
-                Editar
+                Abrir
               </NuxtLink>
             </td>
           </tr>
@@ -161,5 +188,52 @@ const statusColor: Record<string, string> = {
     >
       Nenhuma aula encontrada.
     </p>
+
+    <!-- View content overlay -->
+    <div
+      v-if="viewingContent"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+      @click.self="viewingContent = null"
+    >
+      <div class="bg-white/[0.03] border border-white/[0.08] rounded-lg p-6 w-full max-w-3xl mx-4 max-h-[85vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-white">
+            {{ viewingContent.title }}
+          </h2>
+          <UButton
+            label="Fechar"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            @click="viewingContent = null"
+          />
+        </div>
+        <div
+          v-if="viewingContent.content_html"
+          class="prose prose-invert prose-sm max-w-none"
+        >
+          <SanitizedHtml
+            class="bg-black/50 rounded p-4 text-sm text-neutral-300 overflow-x-auto"
+            :html="sanitize(viewingContent.content_html)"
+          />
+        </div>
+        <p
+          v-else
+          class="text-sm text-white/42"
+        >
+          Nenhuma versão publicada.
+        </p>
+      </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div
+      v-if="loadingContent"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+    >
+      <div class="text-white/60 text-sm">
+        Carregando conteúdo...
+      </div>
+    </div>
   </div>
 </template>

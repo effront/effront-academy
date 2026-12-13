@@ -75,7 +75,7 @@ function difficultyColor(d: string) {
         </div>
         <div class="flex-1 min-w-0 flex justify-center lg:justify-end">
           <img
-            src="/illustrations/Emblema Cibernético EWPT.png"
+            src="/illustrations/Emblema Cibernético EWPT.webp"
             alt="EWPT - Effront Web Penetration Tester"
             class="w-full rounded-xl"
           >

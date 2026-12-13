@@ -163,7 +163,8 @@ const navSections = computed(() => {
         { to: '/admin/content', label: 'Pipeline', icon: 'i-lucide-git-branch', accent: 'bg-white/10 text-white/60' },
         { to: '/admin/entitlements', label: 'Entitlements', icon: 'i-lucide-credit-card', accent: 'bg-white/10 text-white/60' },
         { to: '/admin/lab-templates', label: 'Lab Templates', icon: 'i-lucide-box', accent: 'bg-white/10 text-white/60' },
-        { to: '/admin/lab-sessions', label: 'Lab Sessions', icon: 'i-lucide-activity', accent: 'bg-white/10 text-white/60' }
+        { to: '/admin/lab-sessions', label: 'Lab Sessions', icon: 'i-lucide-activity', accent: 'bg-white/10 text-white/60' },
+        { to: '/admin/invite-codes', label: 'Convites', icon: 'i-lucide-ticket', accent: 'bg-white/10 text-white/60' }
       ]
     })
   }
@@ -677,10 +678,6 @@ if (import.meta.client) {
               ? 'bg-white/[0.07] text-white font-semibold'
               : 'text-white/40 hover:text-white/70 hover:bg-white/[0.03]'"
           >
-            <div
-              v-if="isActive(item.to)"
-              class="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-5 bg-white rounded-full"
-            />
             <UIcon
               :name="item.icon"
               class="w-5 h-5 shrink-0 transition-colors"

@@ -46,8 +46,10 @@ interface GhRelease {
   assets: GhAsset[]
 }
 
-const { data: release } = await useAsyncData('bullet-vpn-release', () =>
-  $fetch<GhRelease>('https://api.github.com/repos/bulletdev/bullet-vpn/releases/latest'),
+const { $api } = useApi()
+
+const { data: release } = useAsyncData('bullet-vpn-release', () =>
+  $api<GhRelease>('/v1/tools/bullet-vpn/release'),
 { default: () => null }
 )
 

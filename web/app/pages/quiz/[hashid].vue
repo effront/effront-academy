@@ -50,9 +50,9 @@ if (error.value || !quiz.value) {
   throw createError({ statusCode: 404, message: 'Quiz não encontrado' })
 }
 
-const { data: pastAttempts } = await useAsyncData(`quiz-attempts-${hashid}`, () =>
+const { data: pastAttempts } = useAsyncData(`quiz-attempts-${hashid}`, () =>
   $api<Attempt[]>(`/v1/quizzes/${hashid}/attempts`),
-{ default: () => [] }
+{ default: () => [], server: false }
 )
 
 const selectedAnswers = ref<Record<string, string>>({})

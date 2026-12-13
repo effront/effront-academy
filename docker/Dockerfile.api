@@ -10,6 +10,7 @@ RUN apt-get update -qq && \
       curl \
       libpq-dev \
       libyaml-dev \
+      libvips42 \
       postgresql-client \
       tzdata && \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
@@ -30,7 +31,8 @@ FROM base AS build
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
       build-essential \
-      git && \
+      git \
+      libvips-dev && \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 COPY api/Gemfile api/Gemfile.lock ./

@@ -36,9 +36,9 @@ interface PathWithProgress {
 const loading = ref(true)
 const paths = ref<PathWithProgress[]>([])
 
-const { data: xpEvents } = await useAsyncData('progress-xp', () =>
+const { data: xpEvents } = useAsyncData('progress-xp', () =>
   $api<Array<{ id: string, event_type: string, points: number }>>('/v1/xp_events').catch(() => []),
-{ default: () => [] }
+{ default: () => [], server: false }
 )
 
 const totalLessonsCompleted = computed(() => {
