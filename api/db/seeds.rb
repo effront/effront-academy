@@ -75,7 +75,7 @@ end
 
 path_fund = LearningPath.find_or_create_by!(slug: "fundamentos-ti-seguranca") do |p|
   p.title = "Fundamentos de TI e Segurança"
-  p.description = "Base sólida em TI e segurança da informação, cobrindo tríade CIA, tipos de atacantes, aspectos legais e metodologias - essencial pra quem tá começando do zero"
+  p.description = "Redes, protocolos, Linux, Windows, Docker, proxy e laboratório.\nA base de TI que todo profissional de segurança precisa antes de testar qualquer coisa."
   p.difficulty = :beginner
   p.estimated_hours = 15
   p.position = 1
@@ -84,7 +84,7 @@ end
 
 path_essencial = LearningPath.find_or_create_by!(slug: "seguranca-ofensiva-essencial") do |p|
   p.title = "Segurança Ofensiva Essencial"
-  p.description = "Reconhecimento, enumeração e primeiras técnicas ofensivas com OSINT, Nmap, enumeração DNS e web - o primeiro passo no mundo ofensivo"
+  p.description = "Do zero ao primeiro pentest. Fundamentos, reconhecimento, vulnerabilidades web e exploração de infraestrutura.\nTrilha completa com laboratório em cada etapa."
   p.difficulty = :beginner
   p.estimated_hours = 25
   p.position = 2
@@ -93,7 +93,7 @@ end
 
 path_zero = LearningPath.find_or_create_by!(slug: "do-zero-ao-pentest") do |p|
   p.title = "Do Zero ao Pentest"
-  p.description = "Trilha completa que leva do básico ao primeiro pentest real, cobrindo fundamentos, recon, vulnerabilidades web e exploração de infraestrutura com labs práticos"
+  p.description = "O caminho completo: de fundamentos de redes até relatório de pentest. Todos os módulos do roadmap em ordem, com laboratório e critério de conclusão em cada etapa.\nPara quem quer construir a base inteira antes de se especializar."
   p.difficulty = :intermediate
   p.estimated_hours = 40
   p.position = 3
@@ -102,7 +102,7 @@ end
 
 path_web = LearningPath.find_or_create_by!(slug: "pentest-web") do |p|
   p.title = "Pentest Web"
-  p.description = "Foco em aplicações web, cobrindo OWASP Top 10, XSS, SQLi, SSRF, IDOR, auth bypass e mais, cada aula com lab prático em ambiente controlado"
+  p.description = "Foco em aplicações web. OWASP Top 10, XSS, SQLi, SSRF, IDOR, auth bypass e mais.\nCada aula com lab prático em ambiente controlado."
   p.difficulty = :intermediate
   p.estimated_hours = 25
   p.position = 4
@@ -111,7 +111,7 @@ end
 
 path_red = LearningPath.find_or_create_by!(slug: "red-team-fundamentals") do |p|
   p.title = "Red Team Fundamentals"
-  p.description = "Técnicas avançadas de red team, incluindo pós-exploração, movimentação lateral, persistência, evasão de defesas e operações ofensivas completas"
+  p.description = "Active Directory, escalada de privilégio, pivoting, pós-exploração e relatório.\nO caminho de quem quer red team ou pentest interno. Exige base sólida nos módulos anteriores."
   p.difficulty = :advanced
   p.estimated_hours = 60
   p.position = 5
@@ -120,7 +120,7 @@ end
 
 path_dfir = LearningPath.find_or_create_by!(slug: "blue-team-dfir") do |p|
   p.title = "Blue Team e DFIR"
-  p.description = "Resposta a incidentes, forense digital, threat hunting e detecção - o lado defensivo da segurança"
+  p.description = "Resposta a incidentes, forense digital, threat hunting e detecção.\nO lado defensivo da segurança."
   p.difficulty = :intermediate
   p.estimated_hours = 20
   p.position = 6
@@ -361,7 +361,7 @@ end
 
 path_crypto = LearningPath.find_or_create_by!(slug: "criptografia-tls-pqc") do |p|
   p.title = "Criptografia, TLS e PQC"
-  p.description = "Da entropia até criptografia pós-quântica, cobrindo modos de operação, RSA, curvas elípticas, TLS, ataques criptográficos reais e migração PQC com labs práticos usando openssl e Python"
+  p.description = "Da entropia até criptografia pós-quântica. Modos de operação, RSA, curvas elípticas, TLS, ataques criptográficos reais e migração PQC.\nLabs práticos usando openssl e Python."
   p.difficulty = :advanced
   p.estimated_hours = 20
   p.position = 6

@@ -236,7 +236,7 @@ const filters = [
               class="border-t border-white/[0.06]"
             >
               <div class="p-6">
-                <p class="text-sm text-white/50 leading-relaxed mb-6 max-w-2xl">
+                <p class="text-sm text-white/50 leading-relaxed mb-6 max-w-2xl whitespace-pre-line">
                   {{ path.description }}
                 </p>
 
