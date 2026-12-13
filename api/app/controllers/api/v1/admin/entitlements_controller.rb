@@ -24,8 +24,8 @@ module Api
           AuditEvent.create!(
             user: current_user,
             action: "entitlement.created",
-            resource_type: "Entitlement",
-            resource_id: entitlement.id,
+            auditable_type: "Entitlement",
+            auditable_id: entitlement.id,
             metadata: { tier: entitlement.tier, target_user: user.hashid }
           )
 
@@ -39,8 +39,8 @@ module Api
           AuditEvent.create!(
             user: current_user,
             action: "entitlement.updated",
-            resource_type: "Entitlement",
-            resource_id: entitlement.id,
+            auditable_type: "Entitlement",
+            auditable_id: entitlement.id,
             metadata: { tier: entitlement.tier }
           )
 
@@ -53,8 +53,8 @@ module Api
           AuditEvent.create!(
             user: current_user,
             action: "entitlement.revoked",
-            resource_type: "Entitlement",
-            resource_id: entitlement.id,
+            auditable_type: "Entitlement",
+            auditable_id: entitlement.id,
             metadata: { tier: entitlement.tier, target_user: entitlement.user.hashid }
           )
 
