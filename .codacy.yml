@@ -13,6 +13,8 @@ engines:
       - "api/app/services/content/git_importer.rb"
       # Docker Compose env var refs ${VAR} are not hardcoded tokens
       - "docker/docker-compose.production.yml"
+      # v-html uses DOMPurify.sanitize() - Opengrep ignores inline nosemgrep in Vue templates
+      - "web/app/pages/admin/content.vue"
 
 exclude_paths:
   # DOMPurify IS the sanitizer - all engines flag it as XSS, none accept inline suppression

@@ -48,6 +48,7 @@ class S3UploadService
       return [raw, file.content_type, File.extname(file.original_filename).downcase]
     end
 
+    require "vips"
     image = Vips::Image.new_from_buffer(raw, "")
     webp_buf = image.write_to_buffer(".webp", Q: 95, strip: true)
     [webp_buf, "image/webp", ".webp"]
