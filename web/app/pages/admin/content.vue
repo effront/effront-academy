@@ -212,6 +212,7 @@ const statusColor: Record<string, string> = {
           v-if="viewingContent.content_html"
           class="prose prose-invert prose-sm max-w-none"
         >
+          <!-- codacy:ignore:javascript.vue.security.vue-v-html.vue-v-html - content sanitized via DOMPurify -->
           <!-- nosemgrep: javascript.vue.security.vue-v-html.vue-v-html -->
           <div
             class="bg-black/50 rounded p-4 text-sm text-neutral-300 overflow-x-auto"

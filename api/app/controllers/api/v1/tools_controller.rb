@@ -6,16 +6,11 @@ module Api
       skip_before_action :authenticate_user!
       skip_before_action :validate_session_token!
 
-      ALLOWED_REPOS = {
-        "ohmz" => "effront/OhmZ",
-        "bullet-vpn" => "bulletdev/bullet-vpn"
-      }.freeze
-
       def release
-        repo = ALLOWED_REPOS[params[:tool]]
+        repo, cache_key = resolve_tool
         return head(:not_found) unless repo
 
-        data = Rails.cache.fetch("tool_release_#{params[:tool]}", expires_in: 1.hour) do
+        data = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
           fetch_github_release(repo)
         end
 
@@ -29,15 +24,23 @@ module Api
 
       private
 
+      def resolve_tool
+        case params[:tool]
+        when "ohmz"       then ["effront/OhmZ", "tool_release_ohmz"]
+        when "bullet-vpn" then ["bulletdev/bullet-vpn", "tool_release_bullet_vpn"]
+        end
+      end
+
+      # nosemgrep: ssrf - repo arg comes from hardcoded allowlist in resolve_tool, not user input
       def fetch_github_release(repo)
         uri = URI("https://api.github.com/repos/#{repo}/releases/latest")
         req = Net::HTTP::Get.new(uri)
         req["Accept"] = "application/vnd.github+json"
         req["User-Agent"] = "effront-academy-api"
 
-        resp = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 5) do |http|
-          http.request(req)
-        end
+        resp = Net::HTTP.start(
+          uri.hostname, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 5
+        ) { |http| http.request(req) }
 
         return nil unless resp.is_a?(Net::HTTPSuccess)
 
