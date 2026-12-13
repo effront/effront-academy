@@ -405,7 +405,7 @@ end
 
 %w[effront01 effront02 effront03].each do |token|
   InviteCode.find_or_create_by!(token: token) do |c|
-    c.max_uses = 10
+    c.max_uses = 1
   end
 end
 
