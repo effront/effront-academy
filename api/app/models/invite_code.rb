@@ -13,7 +13,7 @@ class InviteCode < ApplicationRecord
 
   class << self
     def claimable(token)
-      codigo = active.find_by(token: token&.downcase)
+      codigo = active.find_by(token: token&.strip)
       codigo if codigo&.available?
     end
 
