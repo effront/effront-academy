@@ -5,7 +5,7 @@ module Api
     module Admin
       class InviteCodesController < BaseController
         def index
-          codes = InviteCode.recent_first
+          codes = InviteCode.includes(:users).recent_first
           render json: codes.map { |c| serialize(c) }
         end
 
@@ -32,7 +32,8 @@ module Api
             available: code.available?,
             revoked: code.revoked?,
             created_at: code.created_at,
-            revoked_at: code.revoked_at
+            revoked_at: code.revoked_at,
+            users: code.users.map { |u| { id: u.hashid, name: u.name, email: u.email } }
           }
         end
       end

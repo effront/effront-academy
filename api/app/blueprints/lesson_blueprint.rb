@@ -21,6 +21,14 @@ class LessonBlueprint < Blueprinter::Base
   fields :slug, :title, :duration_minutes, :xp, :lab_type
   field :access_level, name: :access_level
   field :status, name: :status
+  field :has_content do |lesson|
+    lesson.current_version&.content_html.present?
+  end
+
+  field :course_module do |lesson|
+    cm = lesson.course_module
+    cm ? { hashid: cm.hashid, title: cm.title, slug: cm.slug } : nil
+  end
 
   view :detail do
     field :content_html do |_lesson, options|
