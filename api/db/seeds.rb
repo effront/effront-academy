@@ -13,16 +13,19 @@ mod_fund = CourseModule.find_or_create_by!(slug: "fundamentos-seguranca") do |m|
   m.title = "Fundamentos de Segurança"
   m.position = 1
 end
+mod_fund.update!(description: "Princípios de segurança da informação, CIA triad, modelagem de ameaças e metodologias de pentest")
 
 mod_recon = CourseModule.find_or_create_by!(slug: "reconhecimento-enumeracao") do |m|
   m.title = "Reconhecimento e Enumeração"
   m.position = 2
 end
+mod_recon.update!(description: "Técnicas de OSINT, footprinting, varredura de portas, enumeração de serviços e mapeamento de superfície de ataque")
 
 mod_web = CourseModule.find_or_create_by!(slug: "vulnerabilidades-web") do |m|
   m.title = "Vulnerabilidades Web"
   m.position = 3
 end
+mod_web.update!(description: "OWASP Top 10, injeção SQL, XSS, CSRF, SSRF, path traversal e exploração de aplicações web")
 
 [
   { slug: "cia-triad", title: "Tríade CIA e Princípios", access_level: :free, duration_minutes: 30, xp: 50 },
@@ -172,21 +175,25 @@ mod_infra = CourseModule.find_or_create_by!(slug: "exploracao-infraestrutura") d
   m.title = "Exploração de Infraestrutura"
   m.position = 4
 end
+mod_infra.update!(description: "Exploração de serviços de rede, Active Directory, pivoting, escalação de privilégios e ataques a infraestrutura")
 
 mod_post = CourseModule.find_or_create_by!(slug: "pos-exploracao") do |m|
   m.title = "Pós-Exploração e Persistência"
   m.position = 5
 end
+mod_post.update!(description: "Persistência, exfiltração de dados, limpeza de rastros, documentação de findings e redação de relatórios")
 
 mod_net = CourseModule.find_or_create_by!(slug: "redes-protocolos") do |m|
   m.title = "Redes e Protocolos"
   m.position = 6
 end
+mod_net.update!(description: "Análise de tráfego, sniffing, spoofing, ataques a protocolos de rede e segurança em camada de transporte")
 
 mod_dfir = CourseModule.find_or_create_by!(slug: "forense-resposta") do |m|
   m.title = "Forense e Resposta a Incidentes"
   m.position = 7
 end
+mod_dfir.update!(description: "Análise forense digital, coleta de evidências, resposta a incidentes, timeline analysis e chain of custody")
 
 [
   { slug: "shells-reversos", title: "Shells Reversos e Bind Shells", access_level: :essential, duration_minutes: 45, xp: 90 },
@@ -294,6 +301,7 @@ mod_crypto = CourseModule.find_or_create_by!(slug: "criptografia-tls-pqc") do |m
   m.title = "Criptografia, TLS e PQC"
   m.position = 7
 end
+mod_crypto.update!(description: "Fundamentos de criptografia, TLS/mTLS, PKI, criptografia pós-quântica e ataques criptográficos")
 
 [
   { slug: "entropia-e-aleatoriedade", title: "Entropia e aleatoriedade", xp: 30, duration_minutes: 25 },
