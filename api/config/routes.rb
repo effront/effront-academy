@@ -72,6 +72,7 @@ Rails.application.routes.draw do
       end
 
       get "u/:username", to: "profiles#show", as: :profile
+      get "tools/:tool/release", to: "tools#release", as: :tool_release
 
       namespace :admin do
         resources :users, only: %i[index show update]
