@@ -163,7 +163,8 @@ const navSections = computed(() => {
         { to: '/admin/content', label: 'Pipeline', icon: 'i-lucide-git-branch', accent: 'bg-white/10 text-white/60' },
         { to: '/admin/entitlements', label: 'Entitlements', icon: 'i-lucide-credit-card', accent: 'bg-white/10 text-white/60' },
         { to: '/admin/lab-templates', label: 'Lab Templates', icon: 'i-lucide-box', accent: 'bg-white/10 text-white/60' },
-        { to: '/admin/lab-sessions', label: 'Lab Sessions', icon: 'i-lucide-activity', accent: 'bg-white/10 text-white/60' }
+        { to: '/admin/lab-sessions', label: 'Lab Sessions', icon: 'i-lucide-activity', accent: 'bg-white/10 text-white/60' },
+        { to: '/admin/invite-codes', label: 'Convites', icon: 'i-lucide-ticket', accent: 'bg-white/10 text-white/60' }
       ]
     })
   }

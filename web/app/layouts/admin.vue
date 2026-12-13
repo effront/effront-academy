@@ -11,7 +11,8 @@ const navLinks = [
   { to: '/admin/imports', label: 'Imports' },
   { to: '/admin/entitlements', label: 'Entitlements' },
   { to: '/admin/lab-templates', label: 'Lab Templates' },
-  { to: '/admin/lab-sessions', label: 'Lab Sessions' }
+  { to: '/admin/lab-sessions', label: 'Lab Sessions' },
+  { to: '/admin/invite-codes', label: 'Convites' }
 ]
 
 function isActive(link: { to: string, exact?: boolean }) {
