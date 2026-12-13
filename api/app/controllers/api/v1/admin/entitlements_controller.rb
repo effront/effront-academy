@@ -68,7 +68,7 @@ module Api
           if params[:user_id].present?
             User.find_by_hashid!(params[:user_id])
           elsif params.dig(:entitlement, :user_email).present?
-            User.find_by!(email: params.expect(:entitlement)[:user_email].downcase.strip)
+            User.find_by!(email: params.dig(:entitlement, :user_email).downcase.strip)
           else
             raise ActiveRecord::RecordNotFound, "user_id or entitlement.user_email required"
           end

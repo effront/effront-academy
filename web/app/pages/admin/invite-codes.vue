@@ -4,6 +4,12 @@ definePageMeta({ middleware: ['auth', 'admin'], layout: 'admin' })
 const { $api } = useApi()
 const toast = useToast()
 
+interface InviteUser {
+  id: string
+  name: string
+  email: string
+}
+
 interface InviteCode {
   id: string
   token: string
@@ -13,6 +19,7 @@ interface InviteCode {
   revoked: boolean
   created_at: string
   revoked_at: string | null
+  users: InviteUser[]
 }
 
 const { data: codes, refresh } = useAsyncData('admin-invite-codes', () =>
@@ -191,6 +198,9 @@ function formatDate(iso: string) {
             <th class="px-4 py-3 font-semibold hidden sm:table-cell">
               Usos
             </th>
+            <th class="px-4 py-3 font-semibold hidden lg:table-cell">
+              Usado por
+            </th>
             <th class="px-4 py-3 font-semibold">
               Status
             </th>
@@ -219,6 +229,25 @@ function formatDate(iso: string) {
             </td>
             <td class="px-4 py-3 text-white/50 hidden sm:table-cell tabular-nums">
               {{ code.uses_count }}/{{ code.max_uses }}
+            </td>
+            <td class="px-4 py-3 hidden lg:table-cell">
+              <div
+                v-if="code.users.length"
+                class="flex flex-col gap-0.5"
+              >
+                <span
+                  v-for="u in code.users"
+                  :key="u.id"
+                  class="text-white/50 truncate max-w-[200px]"
+                  :title="u.email"
+                >
+                  {{ u.name || u.email }}
+                </span>
+              </div>
+              <span
+                v-else
+                class="text-white/15"
+              >-</span>
             </td>
             <td class="px-4 py-3">
               <span
@@ -271,7 +300,7 @@ function formatDate(iso: string) {
           </tr>
           <tr v-if="!filtered?.length">
             <td
-              colspan="5"
+              colspan="6"
               class="px-4 py-8 text-center text-white/25"
             >
               Nenhum codigo encontrado

@@ -9,51 +9,61 @@ mod_redes = CourseModule.find_or_create_by!(slug: "fundamentos-redes") do |m|
   m.title = "Fundamentos de Redes e Sistemas"
   m.position = 0
 end
+mod_redes.update!(description: "Protocolos TCP/IP, modelo OSI, endereçamento, DNS, HTTP e fundamentos de sistemas operacionais para segurança")
 
 mod_fund = CourseModule.find_or_create_by!(slug: "fundamentos-seguranca") do |m|
   m.title = "Fundamentos de Segurança"
   m.position = 1
 end
+mod_fund.update!(description: "Princípios de segurança da informação, CIA triad, modelagem de ameaças e metodologias de pentest")
 
 mod_ambiente = CourseModule.find_or_create_by!(slug: "configurando-ambiente") do |m|
   m.title = "Configurando o Ambiente"
   m.position = 2
 end
+mod_ambiente.update!(description: "Montagem do laboratório de testes com Kali Linux, VPN, containers Docker e ferramentas essenciais")
 
 mod_recon = CourseModule.find_or_create_by!(slug: "reconhecimento-enumeracao") do |m|
   m.title = "Reconhecimento e Enumeração"
   m.position = 3
 end
+mod_recon.update!(description: "Técnicas de OSINT, footprinting, varredura de portas, enumeração de serviços e mapeamento de superfície de ataque")
 
 mod_web = CourseModule.find_or_create_by!(slug: "vulnerabilidades-web") do |m|
   m.title = "Vulnerabilidades Web"
   m.position = 4
 end
+mod_web.update!(description: "OWASP Top 10, injeção SQL, XSS, CSRF, SSRF, path traversal e exploração de aplicações web")
 
 mod_auth = CourseModule.find_or_create_by!(slug: "autenticacao-sessao") do |m|
   m.title = "Autenticação, Sessão e Controle de Acesso"
   m.position = 5
 end
+mod_auth.update!(description: "Ataques a autenticação, session hijacking, controle de acesso quebrado, OAuth, JWT e gerenciamento de credenciais")
 
 mod_infra = CourseModule.find_or_create_by!(slug: "exploracao-infraestrutura") do |m|
   m.title = "Exploração de Infraestrutura"
   m.position = 6
 end
+mod_infra.update!(description: "Exploração de serviços de rede, Active Directory, pivoting, escalação de privilégios e ataques a infraestrutura")
 
 mod_pos = CourseModule.find_or_create_by!(slug: "pos-exploracao") do |m|
   m.title = "Pós-Exploração e Relatórios"
   m.position = 7
 end
+mod_pos.update!(description: "Persistência, exfiltração de dados, limpeza de rastros, documentação de findings e redação de relatórios")
 
 mod_avancados = CourseModule.find_or_create_by!(slug: "topicos-avancados") do |m|
   m.title = "Tópicos Avançados"
   m.position = 8
 end
+mod_avancados.update!(description: "Exploração de binários, engenharia reversa, análise de malware, cloud security e técnicas avançadas de red team")
 
 mod_proximos = CourseModule.find_or_create_by!(slug: "proximos-passos") do |m|
   m.title = "Próximos Passos"
   m.position = 9
 end
+mod_proximos.update!(description: "Certificações, comunidades, bug bounty, contribuição open source e plano de carreira em cibersegurança")
 
 # Fix existing module positions to match RoadMap order
 CourseModule.find_by(slug: "fundamentos-seguranca")&.update!(position: 1)
