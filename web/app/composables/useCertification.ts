@@ -11,6 +11,8 @@ export function useCertification() {
     report_deadline_days: number
     passing_score: number
     voucher_price: number | null
+    voucher_max_attempts: number
+    voucher_validity_days: number
     status: string
     badge_image_url: string | null
     required_path: { hashid: string, title: string, slug: string } | null
