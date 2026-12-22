@@ -423,9 +423,9 @@ ewpt_cert = Certification.find_or_create_by!(slug: "ewpt") do |c|
   c.title = "Effront Web Penetration Tester"
   c.abbreviation = "EWPT"
   c.description = "Certificação prática de pentest web. O candidato realiza um engagement completo " \
-                   "em ambiente controlado com múltiplas aplicações vulneráveis, submete flags e " \
-                   "entrega um relatório profissional.\n" \
-                   "Aprovação exige mínimo de 70% das flags e relatório adequado."
+                  "em ambiente controlado com múltiplas aplicações vulneráveis, submete flags e " \
+                  "entrega um relatório profissional.\n" \
+                  "Aprovação exige mínimo de 70% das flags e relatório adequado."
   c.required_path = LearningPath.find_by(slug: "pentest-web")
   c.exam_duration_days = 7
   c.report_deadline_days = 7
