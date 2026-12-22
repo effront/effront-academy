@@ -58,15 +58,15 @@ function formatSolves(n: number): string {
         :class="meta.text"
       />
 
-      <!-- Badge de dificuldade -->
-      <span class="absolute top-2 left-2">
-        <DifficultyBadge :difficulty="lab.difficulty" />
+      <!-- Dificuldade em estrelas (igual as trilhas) -->
+      <span class="absolute top-2 left-2 inline-flex items-center bg-black/40 rounded-md px-1.5 py-0.5 backdrop-blur-sm">
+        <DifficultyStars :difficulty="lab.difficulty" />
       </span>
 
       <!-- XP -->
       <span
         v-if="xp > 0"
-        class="absolute top-2 right-2 flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-black/40 border border-amber-500/20 rounded-md px-1.5 py-0.5 backdrop-blur-sm"
+        class="absolute top-2 right-2 flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-black/40 rounded-md px-1.5 py-0.5 backdrop-blur-sm"
       >
         <XpIcon class="h-4" />
         +{{ xp }} XP
@@ -110,13 +110,13 @@ function formatSolves(n: number): string {
         </div>
         <span
           v-else
-          class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400/70"
+          class="inline-flex items-center"
         >
-          <UIcon
-            name="i-lucide-sparkles"
-            class="w-3 h-3"
-          />
-          Novo
+          <img
+            src="/images/new.png"
+            alt="Novo"
+            class="h-6 w-auto invert opacity-80"
+          >
         </span>
         <span class="inline-flex items-center gap-1 text-[11px] font-bold text-ef-secondary group-hover:text-ef-primary transition-colors">
           Abrir lab
