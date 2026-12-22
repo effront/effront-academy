@@ -18,17 +18,21 @@ module Api
       end
 
       def verify
-        certificate = Certificate.includes(:user, :certification, :learning_path)
-                                 .find_by!(code: params.expect(:code))
+        certificate = Certificate.includes(:user, :certification, :exam_attempt)
+                                 .find_by(code: params.expect(:code))
 
-        cert_name = certificate.certification&.title || certificate.learning_path.title
+        # Valida certificacao de exame (EWPT). Certificado de trilha retorna
+        # valid:false pro cliente seguir pro fluxo de certificado de trilha.
+        return render json: { valid: false } unless certificate&.certification
 
         render json: {
           valid: true,
           holder_name: holder_display_name(certificate.user),
-          certification: cert_name,
+          certification_title: certificate.certification.title,
+          abbreviation: certificate.certification.abbreviation,
+          score: certificate.exam_attempt&.score,
           issued_at: certificate.issued_at,
-          verification_code: certificate.code
+          code: certificate.code
         }
       end
 
