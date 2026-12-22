@@ -37,9 +37,9 @@ module Api
         def report
           attempt = ExamAttempt.find_by_hashid!(params.expect(:id))
           authorize attempt
-          raise ServiceError, "Nenhum relatório enviado" if attempt.report_url.blank?
+          url = Exam::ReportDownloadService.new(attempt).call
 
-          render json: { report_url: attempt.report_url, submitted_at: attempt.report_submitted_at }
+          render json: { report_url: url, submitted_at: attempt.report_submitted_at }
         end
 
         private
@@ -56,7 +56,7 @@ module Api
           attempt_summary(attempt).merge(
             engagement_letter: attempt.engagement_letter,
             instructor_feedback: attempt.instructor_feedback,
-            report_url: attempt.report_url,
+            has_report: attempt.report_key.present?,
             report_submitted_at: attempt.report_submitted_at,
             flags: attempt.exam_flags.order(:order_position).map { |f| flag_data(f) }
           )

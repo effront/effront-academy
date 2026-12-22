@@ -64,7 +64,7 @@ export function useExam() {
   async function uploadReport(file: File) {
     const formData = new FormData()
     formData.append('report', file)
-    return $api<{ url: string, submitted_at: string }>('/v1/exam/upload_report', {
+    return $api<{ submitted_at: string }>('/v1/exam/upload_report', {
       method: 'POST',
       body: formData
     })

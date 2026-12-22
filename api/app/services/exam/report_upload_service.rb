@@ -12,9 +12,9 @@ module Exam
 
     def call
       validate!
-      url = upload_to_s3
+      key = upload_to_s3
       @attempt.update!(
-        report_url: url,
+        report_key: key,
         report_submitted_at: Time.current,
         status: :report_submitted
       )
@@ -27,7 +27,7 @@ module Exam
         metadata: { file_size: @file.size, submitted_at: @attempt.report_submitted_at }
       )
 
-      { url: url, submitted_at: @attempt.report_submitted_at }
+      { submitted_at: @attempt.report_submitted_at }
     end
 
     private
@@ -47,22 +47,19 @@ module Exam
       @attempt.report_deadline.present? && @attempt.report_deadline < Time.current
     end
 
+    # Sobe o relatorio pro bucket PRIVADO e devolve apenas a key do objeto.
+    # O download e feito depois via signed URL (Exam::ReportDownloadService),
+    # nunca por URL publica, por ser dado sensivel do candidato.
     def upload_to_s3
-      client = Aws::S3::Client.new(
-        access_key_id: ENV.fetch("SUPABASE_S3_ACCESS_KEY"),
-        secret_access_key: ENV.fetch("SUPABASE_S3_SECRET_KEY"),
-        region: ENV.fetch("SUPABASE_S3_REGION", "sa-east-1"),
-        endpoint: ENV.fetch("SUPABASE_S3_ENDPOINT"),
-        force_path_style: true
-      )
       bucket = ENV.fetch("EXAM_REPORTS_BUCKET", "exam-reports")
       key = "reports/#{@attempt.certification.slug}/#{@attempt.user_id}/#{@attempt.id}.pdf"
 
-      client.put_object(bucket: bucket, key: key, body: @file.read, content_type: "application/pdf")
+      SupabaseStorage.client.put_object(
+        bucket: bucket, key: key, body: @file.read, content_type: "application/pdf"
+      )
       @file.rewind
 
-      base = ENV.fetch("SUPABASE_S3_ENDPOINT").sub(%r{/s3\z}, "")
-      "#{base}/object/public/#{bucket}/#{key}"
+      key
     end
   end
 end

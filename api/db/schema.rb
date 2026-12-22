@@ -196,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
     t.datetime "graded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "report_key"
     t.index ["certification_id"], name: "index_exam_attempts_on_certification_id"
     t.index ["exam_voucher_id"], name: "index_exam_attempts_on_exam_voucher_id"
     t.index ["graded_by_id"], name: "index_exam_attempts_on_graded_by_id"
