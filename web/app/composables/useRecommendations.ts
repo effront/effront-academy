@@ -12,6 +12,7 @@ export interface RecommendedItem {
   title?: string
   reason: string
   eta: string | null
+  difficulty: string | null
   focus: string | null
   tag_role: string | null
   xp_reward: number | null
