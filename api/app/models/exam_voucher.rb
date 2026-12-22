@@ -20,7 +20,10 @@ class ExamVoucher < ApplicationRecord
   before_validation :generate_code, on: :create
 
   def available?
-    unused? && expires_at > Time.current
+    # Um voucher com multiplas tentativas continua disponivel depois de
+    # redimido na 1a tentativa, enquanto houver tentativas restantes e nao
+    # estiver expirado - exigir apenas unused? barrava o retake (2a tentativa).
+    (unused? || redeemed?) && attempts_remaining.positive? && expires_at > Time.current
   end
 
   def attempts_remaining

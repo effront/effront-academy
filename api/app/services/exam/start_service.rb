@@ -13,7 +13,11 @@ module Exam
       validate!
       attempt = create_attempt
       create_flags(attempt)
-      voucher.update!(status: :redeemed, redeemed_at: Time.current, attempts_used: voucher.attempts_used + 1)
+      voucher.update!(
+        status: :redeemed,
+        redeemed_at: voucher.redeemed_at || Time.current,
+        attempts_used: voucher.attempts_used + 1
+      )
       ExamLabProvisionJob.perform_later(attempt.id)
       record_audit_event(attempt)
       ExamMailer.exam_started(user, attempt).deliver_later
