@@ -1,0 +1,17 @@
+Olá, <%= @user.name %>!
+
+Atenção: seu laboratório de exame EWPT expira em aproximadamente 24 horas.
+
+Tentativa: #<%= @attempt.attempt_number %>
+Expiração do lab: <%= @attempt.lab_expires_at.strftime('%d/%m/%Y %H:%M') %>
+Prazo do relatório: <%= @attempt.report_deadline.strftime('%d/%m/%Y %H:%M') %>
+
+Após a expiração do laboratório, você não terá mais acesso ao ambiente de teste, mas ainda poderá enviar o relatório até o prazo final.
+
+Certifique-se de:
+- Capturar todas as evidências necessárias
+- Submeter todas as flags encontradas
+- Salvar screenshots e logs relevantes
+
+Acesse o painel do exame:
+<%= @url %>

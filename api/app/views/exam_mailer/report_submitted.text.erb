@@ -1,0 +1,25 @@
+<% if @admin %>
+Novo relatório EWPT recebido para avaliação.
+
+Candidato: <%= @user.name %> (<%= @user.email %>)
+Certificação: <%= @attempt.certification.title %>
+Tentativa: #<%= @attempt.attempt_number %>
+Flags submetidas: <%= @attempt.exam_flags.where(submitted: true).count %>/<%= @attempt.exam_flags.count %>
+Enviado em: <%= @attempt.report_submitted_at.strftime('%d/%m/%Y %H:%M') %>
+
+Acesse o painel administrativo para avaliar:
+<%= @url %>
+<% else %>
+Olá, <%= @user.name %>!
+
+Seu relatório do exame EWPT foi recebido com sucesso.
+
+Certificação: <%= @attempt.certification.title %>
+Tentativa: #<%= @attempt.attempt_number %>
+Enviado em: <%= @attempt.report_submitted_at.strftime('%d/%m/%Y %H:%M') %>
+
+Seu relatório será avaliado por um instrutor. Você receberá um email com o resultado assim que a avaliação for concluída.
+
+Acompanhe o status:
+<%= @url %>
+<% end %>

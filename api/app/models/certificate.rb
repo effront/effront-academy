@@ -5,6 +5,8 @@ class Certificate < ApplicationRecord
 
   belongs_to :user
   belongs_to :learning_path
+  belongs_to :certification, optional: true
+  belongs_to :exam_attempt, optional: true
 
   validates :code, presence: true, uniqueness: true
   validates :issued_at, presence: true

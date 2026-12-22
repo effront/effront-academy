@@ -1,0 +1,15 @@
+Olá, <%= @user.name %>!
+
+Seu voucher para o exame EWPT (Effront Web Penetration Tester) já está disponível.
+
+Código do voucher: <%= @voucher.code %>
+Certificação: <%= @voucher.certification.title %>
+Válido até: <%= @voucher.expires_at.strftime('%d/%m/%Y') %>
+Tentativas disponíveis: <%= @voucher.max_attempts %>
+
+Quando estiver preparado, acesse sua área de certificação para iniciar o exame:
+<%= @url %>
+
+Lembre-se: após iniciar o exame, o cronômetro do laboratório começará a contar, então certifique-se de que está pronto antes de começar.
+
+Boa preparação!

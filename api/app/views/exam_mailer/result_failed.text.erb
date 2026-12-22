@@ -1,0 +1,26 @@
+Olá, <%= @user.name %>!
+
+O resultado do seu exame EWPT foi liberado.
+
+Certificação: <%= @attempt.certification.title %>
+Nota final: <%= @attempt.score %>%
+Nota mínima para aprovação: <%= @attempt.certification.passing_score %>%
+
+<% if @attempt.instructor_feedback.present? %>
+Feedback do instrutor:
+<%= @attempt.instructor_feedback %>
+
+<% end %>
+Infelizmente, a nota obtida ficou abaixo do mínimo para aprovação nesta tentativa.
+
+<% if @attempt.exam_voucher.attempts_remaining.positive? %>
+Você ainda possui <%= @attempt.exam_voucher.attempts_remaining %> tentativa(s) disponível(eis) no seu voucher. O retake será liberado conforme o prazo definido pela certificação.
+<% end %>
+
+Recomendações para a próxima tentativa:
+- Revise os tópicos abordados na trilha preparatória
+- Pratique em laboratórios similares
+- Melhore a documentação e evidências no relatório
+
+Acesse sua área de certificação:
+<%= @url %>

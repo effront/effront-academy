@@ -12,6 +12,10 @@ const navLinks = [
   { to: '/admin/entitlements', label: 'Entitlements' },
   { to: '/admin/lab-templates', label: 'Lab Templates' },
   { to: '/admin/lab-sessions', label: 'Lab Sessions' },
+  { to: '/admin/certificacoes', label: 'Certificações' },
+  { to: '/admin/exames', label: 'Exames' },
+  { to: '/admin/vouchers', label: 'Vouchers' },
+  { to: '/admin/estatisticas', label: 'Estatísticas' },
   { to: '/admin/invite-codes', label: 'Convites' }
 ]
 

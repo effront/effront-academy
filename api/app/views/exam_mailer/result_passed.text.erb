@@ -1,0 +1,17 @@
+Olá, <%= @user.name %>!
+
+Parabéns! Você foi aprovado no exame EWPT (Effront Web Penetration Tester)!
+
+Certificação: <%= @attempt.certification.title %>
+Nota final: <%= @attempt.score %>%
+Data de aprovação: <%= @attempt.graded_at.strftime('%d/%m/%Y') %>
+
+<% if @attempt.instructor_feedback.present? %>
+Feedback do instrutor:
+<%= @attempt.instructor_feedback %>
+
+<% end %>
+Seu certificado digital está sendo gerado e estará disponível em breve na sua área de certificações:
+<%= @url %>
+
+Você agora faz parte de um grupo seleto de profissionais certificados em segurança web. Continue evoluindo!

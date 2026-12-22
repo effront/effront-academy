@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_124919) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_071902) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -51,10 +51,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_124919) do
     t.string "pdf_url"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.uuid "certification_id"
+    t.uuid "exam_attempt_id"
+    t.index ["certification_id"], name: "index_certificates_on_certification_id"
     t.index ["code"], name: "index_certificates_on_code", unique: true
+    t.index ["exam_attempt_id"], name: "index_certificates_on_exam_attempt_id"
     t.index ["learning_path_id"], name: "index_certificates_on_learning_path_id"
     t.index ["user_id", "learning_path_id"], name: "index_certificates_on_user_id_and_learning_path_id", unique: true
     t.index ["user_id"], name: "index_certificates_on_user_id"
+  end
+
+  create_table "certifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "title", null: false
+    t.string "abbreviation", null: false
+    t.text "description"
+    t.uuid "required_path_id"
+    t.integer "exam_duration_days", default: 7, null: false
+    t.integer "report_deadline_days", default: 7, null: false
+    t.integer "passing_score", default: 70, null: false
+    t.integer "retake_start_deadline_days", default: 14, null: false
+    t.decimal "voucher_price", precision: 8, scale: 2
+    t.string "badge_image_url"
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["required_path_id"], name: "index_certifications_on_required_path_id"
+    t.index ["slug"], name: "index_certifications_on_slug", unique: true
   end
 
   create_table "choices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -99,6 +122,93 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_124919) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["user_id", "tier"], name: "index_entitlements_on_user_id_and_tier"
     t.index ["user_id"], name: "index_entitlements_on_user_id"
+  end
+
+  create_table "exam_attempts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "certification_id", null: false
+    t.uuid "exam_voucher_id", null: false
+    t.integer "attempt_number", default: 1, null: false
+    t.integer "status", default: 0, null: false
+    t.integer "score"
+    t.datetime "started_at"
+    t.datetime "lab_expires_at"
+    t.datetime "report_deadline"
+    t.datetime "report_submitted_at"
+    t.string "report_url"
+    t.text "engagement_letter"
+    t.text "instructor_feedback"
+    t.uuid "graded_by_id"
+    t.datetime "graded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["certification_id"], name: "index_exam_attempts_on_certification_id"
+    t.index ["exam_voucher_id"], name: "index_exam_attempts_on_exam_voucher_id"
+    t.index ["graded_by_id"], name: "index_exam_attempts_on_graded_by_id"
+    t.index ["user_id", "exam_voucher_id", "attempt_number"], name: "idx_exam_attempts_unique", unique: true
+    t.index ["user_id"], name: "index_exam_attempts_on_user_id"
+  end
+
+  create_table "exam_environments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "certification_id", null: false
+    t.string "name", null: false
+    t.string "docker_compose_file", null: false
+    t.jsonb "target_apps", default: [], null: false
+    t.jsonb "flags", default: [], null: false
+    t.integer "ram_limit_mb", default: 4096, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["certification_id"], name: "index_exam_environments_on_certification_id"
+  end
+
+  create_table "exam_flags", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "exam_attempt_id", null: false
+    t.string "flag_hash", null: false
+    t.string "label", null: false
+    t.integer "points", default: 10, null: false
+    t.integer "order_position", null: false
+    t.boolean "submitted", default: false, null: false
+    t.datetime "submitted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exam_attempt_id"], name: "index_exam_flags_on_exam_attempt_id"
+  end
+
+  create_table "exam_lab_sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "exam_attempt_id", null: false
+    t.uuid "exam_environment_id", null: false
+    t.string "container_group_id"
+    t.string "target_subnet", null: false
+    t.jsonb "target_ips", default: {}, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "started_at"
+    t.datetime "expires_at"
+    t.integer "resets_count", default: 0, null: false
+    t.integer "max_resets", default: 10, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exam_attempt_id"], name: "index_exam_lab_sessions_on_exam_attempt_id"
+    t.index ["exam_environment_id"], name: "index_exam_lab_sessions_on_exam_environment_id"
+  end
+
+  create_table "exam_vouchers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "certification_id", null: false
+    t.string "code", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "max_attempts", default: 2, null: false
+    t.integer "attempts_used", default: 0, null: false
+    t.string "source", null: false
+    t.string "payment_reference"
+    t.datetime "purchased_at", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "redeemed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["certification_id"], name: "index_exam_vouchers_on_certification_id"
+    t.index ["code"], name: "index_exam_vouchers_on_code", unique: true
+    t.index ["user_id"], name: "index_exam_vouchers_on_user_id"
   end
 
   create_table "import_runs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -375,12 +485,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_124919) do
   add_foreign_key "answers", "questions", name: "fk_answers_questions"
   add_foreign_key "answers", "quiz_attempts", name: "fk_answers_quiz_attempts"
   add_foreign_key "audit_events", "users", name: "fk_audit_events_users"
+  add_foreign_key "certificates", "certifications"
+  add_foreign_key "certificates", "exam_attempts"
   add_foreign_key "certificates", "learning_paths", name: "fk_certificates_learning_paths"
   add_foreign_key "certificates", "users", name: "fk_certificates_users"
+  add_foreign_key "certifications", "learning_paths", column: "required_path_id"
   add_foreign_key "choices", "questions", name: "fk_choices_questions"
   add_foreign_key "enrollments", "learning_paths", name: "fk_enrollments_learning_paths"
   add_foreign_key "enrollments", "users", name: "fk_enrollments_users"
   add_foreign_key "entitlements", "users", name: "fk_entitlements_users"
+  add_foreign_key "exam_attempts", "certifications"
+  add_foreign_key "exam_attempts", "exam_vouchers"
+  add_foreign_key "exam_attempts", "users"
+  add_foreign_key "exam_attempts", "users", column: "graded_by_id"
+  add_foreign_key "exam_environments", "certifications"
+  add_foreign_key "exam_flags", "exam_attempts"
+  add_foreign_key "exam_lab_sessions", "exam_attempts"
+  add_foreign_key "exam_lab_sessions", "exam_environments"
+  add_foreign_key "exam_vouchers", "certifications"
+  add_foreign_key "exam_vouchers", "users"
   add_foreign_key "lab_sessions", "lab_templates"
   add_foreign_key "lab_sessions", "lessons"
   add_foreign_key "lab_sessions", "users"

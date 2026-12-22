@@ -417,4 +417,49 @@ end
   end
 end
 
-Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes" }
+# --- EWPT Certification ---
+
+ewpt_cert = Certification.find_or_create_by!(slug: "ewpt") do |c|
+  c.title = "Effront Web Penetration Tester"
+  c.abbreviation = "EWPT"
+  c.description = "Certificação prática de pentest web. O candidato realiza um engagement completo " \
+                  "em ambiente controlado com múltiplas aplicações vulneráveis, submete flags e " \
+                  "entrega um relatório profissional.\n" \
+                  "Aprovação exige mínimo de 70% das flags e relatório adequado."
+  c.required_path = LearningPath.find_by(slug: "pentest-web")
+  c.exam_duration_days = 7
+  c.report_deadline_days = 7
+  c.passing_score = 70
+  c.retake_start_deadline_days = 14
+  c.voucher_price = 299.00
+  c.status = :published
+end
+
+ExamEnvironment.find_or_create_by!(certification: ewpt_cert, name: "EWPT Exam v1") do |env|
+  env.docker_compose_file = "exam-ewpt-v1/docker-compose.yml"
+  env.target_apps = [
+    { name: "E-commerce App", internal_port: 80, description: "PHP/Laravel e-commerce" },
+    { name: "Blog CMS", internal_port: 80, description: "Node.js blog platform" },
+    { name: "REST API", internal_port: 8080, description: "Python/Flask REST API" },
+    { name: "Admin Panel", internal_port: 3000, description: "Rails admin dashboard" },
+    { name: "Corporate Portal", internal_port: 8443, description: "Java/Spring portal" }
+  ]
+  env.flags = [
+    { label: "E-commerce - SQL Injection", points: 10, order: 1 },
+    { label: "E-commerce - Auth Bypass", points: 10, order: 2 },
+    { label: "E-commerce - IDOR", points: 10, order: 3 },
+    { label: "Blog - Stored XSS", points: 10, order: 4 },
+    { label: "Blog - File Upload RCE", points: 15, order: 5 },
+    { label: "API - Broken Authentication", points: 10, order: 6 },
+    { label: "API - Mass Assignment", points: 10, order: 7 },
+    { label: "Admin - Logic Flaw", points: 10, order: 8 },
+    { label: "Admin - Privilege Escalation", points: 15, order: 9 },
+    { label: "Portal - SSRF", points: 10, order: 10 },
+    { label: "Portal - XXE", points: 10, order: 11 },
+    { label: "Portal - Deserialization", points: 15, order: 12 }
+  ]
+  env.ram_limit_mb = 4096
+  env.status = :active
+end
+
+Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes, #{Certification.count} certificacoes" }

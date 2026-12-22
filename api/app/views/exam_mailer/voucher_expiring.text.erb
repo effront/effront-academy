@@ -1,0 +1,12 @@
+Olá, <%= @user.name %>!
+
+Atenção: seu voucher EWPT expira em aproximadamente 30 dias.
+
+Código do voucher: <%= @voucher.code %>
+Certificação: <%= @voucher.certification.title %>
+Data de expiração: <%= @voucher.expires_at.strftime('%d/%m/%Y') %>
+
+Se você ainda não utilizou seu voucher, inicie o exame antes da data de expiração para não perder o acesso.
+
+Acesse sua área de certificação:
+<%= @url %>

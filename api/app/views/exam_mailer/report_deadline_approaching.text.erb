@@ -1,0 +1,18 @@
+Olá, <%= @user.name %>!
+
+Atenção: o prazo para envio do relatório do exame EWPT expira em aproximadamente 24 horas.
+
+Tentativa: #<%= @attempt.attempt_number %>
+Prazo do relatório: <%= @attempt.report_deadline.strftime('%d/%m/%Y %H:%M') %>
+
+Se você ainda não enviou seu relatório, faça o upload o quanto antes. Relatórios enviados após o prazo não serão aceitos.
+
+Certifique-se de que seu relatório contém:
+- Resumo executivo
+- Descrição detalhada de cada vulnerabilidade
+- Evidências (screenshots, requests HTTP)
+- Classificação de severidade (CVSS)
+- Recomendações de remediação
+
+Acesse o painel do exame para enviar:
+<%= @url %>
