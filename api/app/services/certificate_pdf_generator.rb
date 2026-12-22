@@ -13,6 +13,7 @@ class CertificatePdfGenerator
 
   TEMPLATE_W = 1536.0
   TEMPLATE_H = 1024.0
+  AMBER = "F59E0B"
 
   def initialize(certificate)
     @cert = certificate
@@ -97,114 +98,67 @@ class CertificatePdfGenerator
     pdf.restore_graphics_state
   end
 
+  # Layout espelha o certificado renderizado no web (web/app/pages/certificados/
+  # [code].vue): "CERTIFICAMOS QUE" + nome, corpo com a trilha em ambar, linha de
+  # meta na ordem CODIGO | DATA | CARGA HORARIA e assinatura a direita.
   def draw_student_info(pdf)
     h = pdf.bounds.height
     w = pdf.bounds.width
     left = w * 0.05
-    text_w = w * 0.60
+    text_w = w * 0.58
+    student = @user.name || @user.username
 
-    pdf.fill_color "999999"
     pdf.font("DejaVu") do
-      pdf.text_box "Certificamos que",
-                   at: [left, h * 0.38],
-                   width: text_w,
-                   size: 8,
-                   color: "999999"
+      pdf.character_spacing(1.2) do
+        pdf.text_box "CERTIFICAMOS QUE", at: [left, h * 0.42], width: text_w, size: 8, color: "969696"
+      end
     end
 
-    pdf.fill_color "FFFFFF"
     pdf.font("DejaVu", style: :bold) do
-      pdf.text_box @user.name || @user.username,
-                   at: [left, h * 0.34],
-                   width: text_w,
-                   size: 22,
-                   color: "FFFFFF"
+      pdf.text_box student, at: [left, h * 0.375], width: text_w, size: 22, color: "FFFFFF"
     end
 
     pdf.font("DejaVu") do
-      body = "concluiu com sucesso a trilha #{@path.title} " \
-             "com um total de #{@path.estimated_hours} horas de conteúdo, " \
-             "na plataforma Effront Academy"
-
-      pdf.text_box body,
-                   at: [left, h * 0.26],
-                   width: text_w,
-                   size: 10,
-                   color: "BBBBBB",
-                   leading: 4
-    end
-  end
-
-  def draw_signature(pdf)
-    h = pdf.bounds.height
-    w = pdf.bounds.width
-    sig_w = 120
-    sig_x = w * 0.05
-    sig_y = h * 0.15
-
-    pdf.image SIGNATURE_IMG,
-              at: [sig_x, sig_y],
-              width: sig_w
-
-    pdf.stroke_color "444444"
-    pdf.line_width = 0.5
-    pdf.stroke_line [sig_x, sig_y - 35], [sig_x + sig_w, sig_y - 35]
-
-    pdf.fill_color "FFFFFF"
-    pdf.font("DejaVu", style: :bold) do
-      pdf.text_box "Michael D. Bullet",
-                   at: [sig_x, sig_y - 39],
-                   width: sig_w,
-                   size: 7,
-                   color: "CCCCCC"
-    end
-
-    pdf.font("DejaVu") do
-      pdf.text_box "Fundador - Effront Cybersecurity",
-                   at: [sig_x, sig_y - 50],
-                   width: sig_w,
-                   size: 5,
-                   color: "888888"
+      pdf.formatted_text_box(
+        [
+          { text: "concluiu com sucesso a trilha ", color: "A8A8A8" },
+          { text: @path.title, color: AMBER, styles: [:bold] },
+          { text: ", com um total de #{@path.estimated_hours} horas de conteúdo, na plataforma Effront Academy",
+            color: "A8A8A8" }
+        ],
+        at: [left, h * 0.29], width: text_w, size: 10, leading: 4
+      )
     end
   end
 
   def draw_meta_row(pdf)
     h = pdf.bounds.height
     w = pdf.bounds.width
-    y_label = h * 0.15
-    y_value = h * 0.12
+    y_label = h * 0.17
+    y_value = h * 0.13
 
-    col_date = w * 0.35
-    col_hours = w * 0.55
-    col_code = w * 0.72
-
-    label_size = 5
-    value_size = 8
-
-    %w[Data].each do |_|
+    col = lambda do |label, value, x, mono: false|
       pdf.font("DejaVu") do
-        pdf.text_box "DATA", at: [col_date, y_label], width: 100, size: label_size, color: "666666"
-        pdf.text_box format_date(@cert.issued_at), at: [col_date, y_value], width: 150, size: value_size,
-                                                   color: "CCCCCC"
-
-        pdf.text_box "CARGA HORÁRIA", at: [col_hours, y_label], width: 100, size: label_size, color: "666666"
-        pdf.text_box "#{@path.estimated_hours}h", at: [col_hours, y_value], width: 100, size: value_size,
-                                                  color: "CCCCCC"
+        pdf.character_spacing(0.8) do
+          pdf.text_box label, at: [x, y_label], width: 160, size: 5.5, color: "8A8A8A"
+        end
       end
-
-      pdf.font("DejaVuMono") do
-        pdf.text_box "CÓDIGO", at: [col_code, y_label], width: 120, size: label_size, color: "666666"
-        pdf.text_box @cert.code, at: [col_code, y_value], width: 150, size: value_size, color: "CCCCCC"
+      pdf.font(mono ? "DejaVuMono" : "DejaVu") do
+        pdf.text_box value, at: [x, y_value], width: 180, size: 9, color: "BEBEBE"
       end
     end
+
+    col.call("CÓDIGO", @cert.code, w * 0.05, mono: true)
+    col.call("DATA", format_date(@cert.issued_at), w * 0.34)
+    col.call("CARGA HORÁRIA", "#{@path.estimated_hours}h", w * 0.56)
   end
 
   def draw_validation(pdf)
     h = pdf.bounds.height
     w = pdf.bounds.width
-    qr_size = 50
-    qr_x = w - qr_size - (w * 0.05)
-    qr_y = h * 0.17
+    qr_size = 46
+    qr_x = w - qr_size - (w * 0.035)
+    qr_y = h * 0.185
 
     validation_url = "#{VALIDATION_BASE}/#{@cert.code}"
     qr = RQRCode::QRCode.new(validation_url, level: :m)
@@ -215,19 +169,38 @@ class CertificatePdfGenerator
     qr_tempfile.write(png_data.to_s)
     qr_tempfile.close
 
-    pdf.image qr_tempfile.path,
-              at: [qr_x, qr_y],
-              width: qr_size
-
+    pdf.image qr_tempfile.path, at: [qr_x, qr_y], width: qr_size
     qr_tempfile.unlink
 
     pdf.font("DejaVu") do
       pdf.text_box "Verifique em\nacademy.effront.gg",
-                   at: [qr_x - 10, qr_y - qr_size - 4],
-                   width: qr_size + 20,
+                   at: [qr_x - 12, qr_y - qr_size - 3],
+                   width: qr_size + 24,
                    size: 4,
                    align: :center,
                    color: "555555"
+    end
+  end
+
+  def draw_signature(pdf)
+    h = pdf.bounds.height
+    w = pdf.bounds.width
+    qr_x = w - 46 - (w * 0.035)
+    right_edge = qr_x - 18
+    y_value = h * 0.13
+
+    sig_w = 108
+    pdf.image SIGNATURE_IMG, at: [right_edge - sig_w, h * 0.235], width: sig_w
+
+    box_w = 230
+    box_x = right_edge - box_w
+    pdf.font("DejaVu", style: :bold) do
+      pdf.text_box "Michael D. Bullet", at: [box_x, y_value + 4], width: box_w, size: 7.5, color: "BEBEBE",
+                                        align: :right
+    end
+    pdf.font("DejaVu") do
+      pdf.text_box "Fundador - Effront Cybersecurity", at: [box_x, y_value - 7], width: box_w, size: 5, color: "8A8A8A",
+                                                       align: :right
     end
   end
 
