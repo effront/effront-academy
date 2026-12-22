@@ -432,6 +432,8 @@ ewpt_cert = Certification.find_or_create_by!(slug: "ewpt") do |c|
   c.passing_score = 70
   c.retake_start_deadline_days = 14
   c.voucher_price = 299.00
+  c.voucher_max_attempts = 2
+  c.voucher_validity_days = 365
   c.status = :published
 end
 

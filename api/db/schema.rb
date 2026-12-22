@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_071902) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -76,8 +76,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_071902) do
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "voucher_max_attempts", default: 2, null: false
+    t.integer "voucher_validity_days", default: 365, null: false
     t.index ["required_path_id"], name: "index_certifications_on_required_path_id"
     t.index ["slug"], name: "index_certifications_on_slug", unique: true
+  end
+
+  create_table "challenges", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.string "category", null: false
+    t.string "difficulty", default: "easy", null: false
+    t.text "description"
+    t.boolean "is_free", default: true, null: false
+    t.integer "xp_reward", default: 0, null: false
+    t.integer "total_solves", default: 0, null: false
+    t.string "image_url"
+    t.string "target_url"
+    t.integer "status", default: 0, null: false
+    t.jsonb "tags", default: [], null: false
+    t.jsonb "technologies", default: [], null: false
+    t.datetime "released_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_challenges_on_category"
+    t.index ["slug"], name: "index_challenges_on_slug", unique: true
+    t.index ["tags"], name: "index_challenges_on_tags", using: :gin
   end
 
   create_table "choices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -258,11 +282,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_071902) do
     t.integer "ram_limit", default: 300, null: false
     t.jsonb "exposed_ports", default: [], null: false
     t.text "description"
-    t.string "difficulty", default: "beginner", null: false
+    t.string "difficulty", default: "easy", null: false
     t.string "category"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "tags", default: [], null: false
+    t.jsonb "technologies", default: [], null: false
+    t.integer "xp_reward", default: 0, null: false
+    t.integer "total_solves", default: 0, null: false
+    t.jsonb "learning_objectives", default: [], null: false
+    t.jsonb "lab_info", default: {}, null: false
+    t.text "story"
+    t.datetime "released_at"
     t.index ["docker_image"], name: "index_lab_templates_on_docker_image", unique: true
+    t.index ["released_at"], name: "index_lab_templates_on_released_at"
+    t.index ["tags"], name: "index_lab_templates_on_tags", using: :gin
+    t.index ["technologies"], name: "index_lab_templates_on_technologies", using: :gin
   end
 
   create_table "learning_path_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -285,6 +320,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_071902) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.integer "position", default: 0, null: false
+    t.jsonb "outcomes", default: [], null: false
     t.index ["slug"], name: "index_learning_paths_on_slug", unique: true
   end
 
@@ -339,6 +375,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_071902) do
     t.boolean "required", default: true, null: false
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.string "phase"
+    t.string "group_title"
+    t.text "group_description"
     t.index ["learning_path_id", "lesson_id"], name: "index_path_items_on_learning_path_id_and_lesson_id", unique: true
     t.index ["learning_path_id"], name: "index_path_items_on_learning_path_id"
     t.index ["lesson_id"], name: "index_path_items_on_lesson_id"

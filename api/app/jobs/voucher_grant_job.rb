@@ -22,10 +22,10 @@ class VoucherGrantJob < ApplicationJob
       code: SecureRandom.alphanumeric(16).upcase,
       status: :unused,
       source: "purchase",
-      max_attempts: 2,
+      max_attempts: cert.voucher_max_attempts,
       attempts_used: 0,
       purchased_at: Time.current,
-      expires_at: 365.days.from_now
+      expires_at: cert.voucher_validity_days.days.from_now
     )
     AuditEvent.record(
       action: "exam.voucher_granted",
