@@ -25,10 +25,12 @@ module Api
       private
 
       def resolve_tool
-        case params[:tool]
-        when "ohmz"       then ["effront/OhmZ", "tool_release_ohmz"]
-        when "bullet-vpn" then ["bulletdev/bullet-vpn", "tool_release_bullet_vpn"]
-        end
+        {
+          "ohmz" => ["effront/OhmZ", "tool_release_ohmz"],
+          "zatchbuster" => ["effront/ZatchBuster", "tool_release_zatchbuster"],
+          "anarcry" => ["effront/anarcry", "tool_release_anarcry"],
+          "bullet-vpn" => ["bulletdev/bullet-vpn", "tool_release_bullet_vpn"]
+        }[params[:tool]]
       end
 
       # nosemgrep: ssrf - repo arg comes from hardcoded allowlist in resolve_tool, not user input
