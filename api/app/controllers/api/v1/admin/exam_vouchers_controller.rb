@@ -18,8 +18,9 @@ module Api
             user: user,
             certification: certification,
             source: source,
+            max_attempts: certification.voucher_max_attempts,
             purchased_at: Time.current,
-            expires_at: 1.year.from_now
+            expires_at: certification.voucher_validity_days.days.from_now
           )
 
           Rails.logger.info("[EXAM_VOUCHER] Admin #{current_user.email} granted voucher #{voucher.code} " \

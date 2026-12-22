@@ -4,6 +4,7 @@ useHead({ title: 'Checkout - EWPT Voucher' })
 
 const { isLoggedIn, user } = useAuth()
 const { fetchVouchers } = useExamVoucher()
+const { fetchCertification } = useCertification()
 const { $api } = useApi()
 
 const route = useRoute()
@@ -28,15 +29,24 @@ const chargeData = ref<{
 const paymentConfirmed = ref(false)
 let pollInterval: ReturnType<typeof setInterval> | null = null
 
+const cert = ref<Awaited<ReturnType<typeof fetchCertification>> | null>(null)
+
 if (isLoggedIn.value) {
-  const vouchers = await fetchVouchers().catch(() => [])
+  const [vouchers, certification] = await Promise.all([
+    fetchVouchers().catch(() => []),
+    fetchCertification('ewpt').catch(() => null)
+  ])
   hasVoucher.value = (vouchers ?? []).some((v: { available: boolean }) => v.available)
+  cert.value = certification
 }
 
-const basePrice = 299
+const basePrice = computed(() => Number(cert.value?.voucher_price ?? 299))
+const voucherTerms = computed(() =>
+  `${cert.value?.voucher_max_attempts ?? 2} tentativas, validade ${cert.value?.voucher_validity_days ?? 365} dias`
+)
 const discountPct = 25
-const discountAmount = computed(() => promoApplied.value ? Math.round(basePrice * discountPct / 100) : 0)
-const finalPrice = computed(() => basePrice - discountAmount.value)
+const discountAmount = computed(() => promoApplied.value ? Math.round(basePrice.value * discountPct / 100) : 0)
+const finalPrice = computed(() => basePrice.value - discountAmount.value)
 
 function formatBRL(value: number): string {
   return `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
@@ -226,7 +236,7 @@ function copyPixCode() {
                   EWPT Exam Voucher
                 </p>
                 <p class="text-xs text-white/30 mt-0.5">
-                  2 tentativas, validade 365 dias
+                  {{ voucherTerms }}
                 </p>
               </div>
             </div>
@@ -349,7 +359,7 @@ function copyPixCode() {
                   EWPT Exam Voucher
                 </p>
                 <p class="text-xs text-white/30 mt-0.5">
-                  2 tentativas, validade 365 dias
+                  {{ voucherTerms }}
                 </p>
               </div>
               <p class="text-sm text-white/60 flex-shrink-0">
