@@ -40,6 +40,8 @@ Rails.application.routes.draw do
         member do
           post :start
           post :stop
+          get :session
+          post :submit
         end
       end
 

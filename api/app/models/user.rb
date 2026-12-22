@@ -20,6 +20,8 @@ class User < ApplicationRecord
   has_many :entitlements, dependent: :destroy
   has_many :audit_events, dependent: :nullify
   has_many :lab_sessions, dependent: :destroy
+  has_many :challenge_sessions, dependent: :destroy
+  has_many :challenge_solves, class_name: "ChallengeSolve", dependent: :destroy
   has_many :task_submissions, dependent: :destroy
   has_many :exam_vouchers, dependent: :destroy
   has_many :exam_attempts, dependent: :destroy

@@ -10,12 +10,26 @@ class ChallengePolicy < ApplicationPolicy
   end
 
   def start?
-    return false unless user
+    gated_access?
+  end
 
-    record.is_free? || user.tier != "free"
+  def session?
+    gated_access?
+  end
+
+  def submit?
+    gated_access?
   end
 
   def stop?
     user.present?
+  end
+
+  private
+
+  def gated_access?
+    return false unless user
+
+    record.is_free? || user.tier != "free"
   end
 end

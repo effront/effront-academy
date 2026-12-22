@@ -57,6 +57,15 @@ class LabServerClient
     request(:get, "/api/sessions/#{user_id}")
   end
 
+  def create_challenge_container(slug:, image:, port:, ttl_seconds:)
+    body = { slug: slug, image: image, port: port, ttl_seconds: ttl_seconds }
+    request(:post, "/challenges", body)
+  end
+
+  def destroy_challenge_container(container_id)
+    request(:delete, "/challenges/#{container_id}")
+  end
+
   private
 
   def base_url

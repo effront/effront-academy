@@ -15,7 +15,23 @@ class Challenge < ApplicationRecord
 
   scope :visible, -> { where(status: :published) }
 
+  has_many :challenge_sessions, dependent: :destroy
+  has_many :challenge_solves, class_name: "ChallengeSolve", dependent: :destroy
+
   def ephemeral_ttl
     2.hours
+  end
+
+  def verify_flag(raw)
+    return false if flag_digest.blank?
+
+    candidate = Digest::SHA256.hexdigest(raw.to_s.strip)
+    ActiveSupport::SecurityUtils.secure_compare(candidate, flag_digest)
+  end
+
+  def solved_by?(user)
+    return false unless user
+
+    challenge_solves.exists?(user: user)
   end
 end

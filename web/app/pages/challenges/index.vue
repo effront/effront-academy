@@ -39,13 +39,13 @@ useHead({ title: 'Challenges - Effront Academy' })
       <div class="flex items-center gap-3 mb-2">
         <UIcon
           name="i-lucide-flag"
-          class="w-6 h-6 text-white/50"
+          class="w-6 h-6 text-ef-secondary"
         />
-        <h1 class="text-2xl font-bold tracking-tight text-white">
+        <h1 class="text-2xl font-bold tracking-tight text-ef-primary">
           Challenges
         </h1>
       </div>
-      <p class="text-sm text-white/30 mb-8">
+      <p class="text-sm text-ef-subdued mb-8">
         Desafios rápidos e focados em uma única falha, sem VPN, capture a flag e ganhe XP.
       </p>
 
@@ -54,8 +54,8 @@ useHead({ title: 'Challenges - Effront Academy' })
         <button
           class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
           :class="!selectedDifficulty
-            ? 'bg-white/[0.08] text-white border border-white/[0.12]'
-            : 'text-white/35 border border-transparent hover:text-white/60'"
+            ? 'bg-ef-container text-ef-primary border border-ef-emphasis'
+            : 'text-ef-hint border border-transparent hover:text-ef-secondary'"
           @click="selectedDifficulty = null"
         >
           Todos
@@ -66,19 +66,19 @@ useHead({ title: 'Challenges - Effront Academy' })
           class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
           :class="selectedDifficulty === cfg.key
             ? `${cfg.bg} ${cfg.text} border ${cfg.border}`
-            : 'text-white/35 border border-transparent hover:text-white/60'"
+            : 'text-ef-hint border border-transparent hover:text-ef-secondary'"
           @click="selectedDifficulty = selectedDifficulty === cfg.key ? null : cfg.key"
         >
           {{ cfg.label }}
         </button>
 
-        <div class="w-px h-5 bg-white/[0.08] mx-1" />
+        <div class="w-px h-5 bg-ef-emphasis mx-1" />
 
         <button
           class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
           :class="freeOnly
             ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-            : 'text-white/35 border border-transparent hover:text-white/60'"
+            : 'text-ef-hint border border-transparent hover:text-ef-secondary'"
           @click="freeOnly = !freeOnly"
         >
           Grátis
@@ -92,30 +92,33 @@ useHead({ title: 'Challenges - Effront Academy' })
       >
         <UIcon
           name="i-lucide-loader-2"
-          class="w-6 h-6 animate-spin text-white/20"
+          class="w-6 h-6 animate-spin text-ef-hint"
         />
       </div>
 
-      <!-- Empty -->
-      <div
-        v-else-if="!filtered.length"
-        class="rounded-xl border border-dashed border-white/[0.08] p-12 text-center"
-      >
-        <div class="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto mb-5">
-          <UIcon
-            name="i-lucide-flag"
-            class="w-8 h-8 text-white/15"
-          />
-        </div>
-        <h3
-          class="text-lg font-bold text-white mb-2"
-          style="font-family: 'Bricolage Grotesque', sans-serif;"
+      <!-- Vazio: filtro sem resultado ou catálogo ainda sem challenges -->
+      <div v-else-if="!filtered.length">
+        <EfEmptyState
+          v-if="selectedDifficulty || freeOnly"
+          icon="i-lucide-filter-x"
+          title="Nenhum challenge com esse filtro"
+          description="Não há desafios que batam com os filtros atuais, limpe os filtros para ver todos."
         >
-          Challenges em preparação
-        </h3>
-        <p class="text-sm text-white/35 max-w-md mx-auto leading-relaxed">
-          Em breve você poderá capturar flags em desafios rápidos e focados, acompanhe para não perder os primeiros lançamentos.
-        </p>
+          <template #action>
+            <button
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-ef-container text-ef-primary border border-ef-emphasis hover:bg-ef-container-hover transition-colors"
+              @click="selectedDifficulty = null; freeOnly = false"
+            >
+              Limpar filtros
+            </button>
+          </template>
+        </EfEmptyState>
+        <EfEmptyState
+          v-else
+          icon="i-lucide-flag"
+          title="Catálogo em expansão"
+          description="Novos desafios entram no catálogo com frequência, volte em breve para capturar as primeiras flags."
+        />
       </div>
 
       <!-- Grid -->
@@ -123,62 +126,11 @@ useHead({ title: 'Challenges - Effront Academy' })
         v-else
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
       >
-        <NuxtLink
+        <ChallengeCard
           v-for="challenge in filtered"
           :key="challenge.slug"
-          :to="`/challenges/${challenge.slug}`"
-          class="ef-card ef-card-line group block overflow-hidden"
-        >
-          <div class="relative h-24 flex items-center justify-center overflow-hidden border-b border-white/[0.05]">
-            <div
-              class="absolute inset-0 opacity-70 transition-opacity duration-300 group-hover:opacity-100"
-              :style="{ background: `radial-gradient(110% 120% at 50% 0%, ${difficultyMeta(challenge.difficulty).halo}, transparent 62%)` }"
-            />
-            <img
-              v-if="challenge.image_url"
-              :src="challenge.image_url"
-              :alt="challenge.name"
-              class="relative w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-            >
-            <UIcon
-              v-else
-              name="i-lucide-flag"
-              class="relative w-7 h-7"
-              :class="difficultyMeta(challenge.difficulty).text"
-            />
-
-            <span
-              class="absolute top-2 left-2 text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md border backdrop-blur-sm"
-              :class="[difficultyMeta(challenge.difficulty).text, difficultyMeta(challenge.difficulty).bg, difficultyMeta(challenge.difficulty).border]"
-            >{{ difficultyMeta(challenge.difficulty).label }}</span>
-
-            <span
-              v-if="challenge.is_free"
-              class="absolute top-2 right-2 text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 backdrop-blur-sm"
-            >Grátis</span>
-          </div>
-
-          <div class="p-4">
-            <h3 class="text-sm font-bold text-white mb-2 group-hover:text-white/90 transition-colors truncate">
-              {{ challenge.name }}
-            </h3>
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] text-white/45">
-                {{ challenge.category }}
-              </span>
-              <span
-                v-if="challenge.xp_reward"
-                class="flex items-center gap-1 text-[10px] font-bold text-amber-300"
-              >
-                <UIcon
-                  name="i-lucide-zap"
-                  class="w-3 h-3"
-                />
-                +{{ challenge.xp_reward }} XP
-              </span>
-            </div>
-          </div>
-        </NuxtLink>
+          :challenge="challenge"
+        />
       </div>
     </div>
   </div>

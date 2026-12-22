@@ -533,7 +533,10 @@ end
     description: "Um cookie de sessão mal assinado guarda o caminho para a área administrativa.",
     xp_reward: 50,
     tags: ["broken-access-control", "session"],
-    technologies: %w[php]
+    technologies: %w[php],
+    docker_image: "effront/chal-cookie-monster:latest", # TODO: imagem real do challenge
+    exposed_port: 80,
+    flag: "EFFRONT{c00kie_m0nster_wants_the_4dmin}" # flag crua (placeholder) para referencia
   },
   {
     slug: "template-whisperer",
@@ -543,7 +546,10 @@ end
     description: "O campo de nome é renderizado em um template server-side, encontre o caminho até a flag.",
     xp_reward: 120,
     tags: %w[ssti rce],
-    technologies: %w[python flask]
+    technologies: %w[python flask],
+    docker_image: "effront/chal-template-whisperer:latest", # TODO: imagem real do challenge
+    exposed_port: 5000,
+    flag: "EFFRONT{ssti_wh1spers_turned_into_rce}" # flag crua (placeholder) para referencia
   },
   {
     slug: "upload-and-away",
@@ -553,10 +559,13 @@ end
     description: "O formulário de avatar valida pouco, suba algo que o servidor não deveria executar.",
     xp_reward: 110,
     tags: ["file-upload", "rce"],
-    technologies: %w[nodejs]
+    technologies: %w[nodejs],
+    docker_image: "effront/chal-upload-and-away:latest", # TODO: imagem real do challenge
+    exposed_port: 3000,
+    flag: "EFFRONT{upl04d_the_shell_and_away_we_go}" # flag crua (placeholder) para referencia
   }
 ].each do |attrs|
-  Challenge.find_or_create_by!(slug: attrs[:slug]) do |c|
+  challenge = Challenge.find_or_create_by!(slug: attrs[:slug]) do |c|
     c.name = attrs[:name]
     c.category = attrs[:category]
     c.difficulty = attrs[:difficulty]
@@ -568,6 +577,12 @@ end
     c.status = :published
     c.released_at = Time.current
   end
+
+  challenge.update!(
+    docker_image: attrs[:docker_image],
+    exposed_port: attrs[:exposed_port],
+    flag_digest: Digest::SHA256.hexdigest(attrs[:flag])
+  )
 end
 
 # --- Outcomes da trilha Pentest Web ---
