@@ -108,10 +108,7 @@ function formatSolves(n: number): string {
           v-if="xp > 0"
           class="flex items-center gap-1 text-[10px] font-bold text-amber-300"
         >
-          <UIcon
-            name="i-lucide-zap"
-            class="w-3 h-3"
-          />
+          <XpIcon class="h-4" />
           +{{ xp }} XP
         </span>
       </div>

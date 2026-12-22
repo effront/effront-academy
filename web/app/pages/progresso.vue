@@ -9,9 +9,23 @@ interface LearningPath {
   slug: string
 }
 
+interface ApiCompletedLesson {
+  hashid: string
+  title: string
+  completed_at: string
+}
+
+interface ApiProgress {
+  total: number
+  completed: number
+  percentage: number
+  completed_lessons: ApiCompletedLesson[] | null
+}
+
 interface Enrollment {
   hashid: string
   status: string
+  progress: ApiProgress
   learning_path: LearningPath
 }
 
@@ -33,8 +47,31 @@ interface PathWithProgress {
   completedLessons: CompletedLesson[]
 }
 
-const loading = ref(true)
-const paths = ref<PathWithProgress[]>([])
+// Uma unica chamada traz o progresso agregado + aulas concluidas por trilha
+// (sem o N+1 de pedir /progress por trilha). getCachedData reusa entre navegacoes.
+const nuxtApp = useNuxtApp()
+const payloadCache = (key: string) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+
+const { data: enrollments, status: enrollmentsStatus } = useAsyncData('progress-enrollments', () =>
+  $api<Enrollment[]>('/v1/enrollments?include=lessons').catch(() => []),
+{ default: () => [], server: false, getCachedData: payloadCache }
+)
+
+const loading = computed(() => enrollmentsStatus.value === 'pending')
+
+const paths = computed<PathWithProgress[]>(() => (enrollments.value || []).map(enrollment => ({
+  enrollment,
+  progress: {
+    total: enrollment.progress?.total ?? 0,
+    completed: enrollment.progress?.completed ?? 0,
+    percentage: enrollment.progress?.percentage ?? 0
+  },
+  completedLessons: (enrollment.progress?.completed_lessons ?? []).map(l => ({
+    lesson_id: l.hashid,
+    lesson_title: l.title,
+    completed_at: l.completed_at
+  }))
+})))
 
 const { data: xpEvents } = useAsyncData('progress-xp', () =>
   $api<Array<{ id: string, event_type: string, points: number }>>('/v1/xp_events').catch(() => []),
@@ -56,56 +93,6 @@ const quizzesPassed = computed(() =>
 const totalXp = computed(() =>
   (xpEvents.value || []).reduce((sum, e) => sum + e.points, 0)
 )
-
-async function loadProgress() {
-  try {
-    loading.value = true
-    const enrollments = await $api<Enrollment[]>('/v1/enrollments')
-
-    const result: PathWithProgress[] = []
-    for (const enrollment of (enrollments || [])) {
-      try {
-        const data = await $api<{
-          total: number
-          completed: number
-          percentage: number
-          lessons: Array<{ lesson_id: string, lesson_title: string, status: string, completed_at: string | null }>
-        }>(`/v1/learning_paths/${enrollment.learning_path.slug}/progress`)
-
-        result.push({
-          enrollment,
-          progress: {
-            total: data.total || 0,
-            completed: data.completed || 0,
-            percentage: data.percentage || 0
-          },
-          completedLessons: (data.lessons || [])
-            .filter(l => l.status === 'completed' && l.completed_at)
-            .map(l => ({
-              lesson_id: l.lesson_id,
-              lesson_title: l.lesson_title,
-              completed_at: l.completed_at!
-            }))
-            .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime())
-        })
-      } catch {
-        result.push({
-          enrollment,
-          progress: { total: 0, completed: 0, percentage: 0 },
-          completedLessons: []
-        })
-      }
-    }
-
-    paths.value = result
-  } catch {
-    paths.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-await loadProgress()
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR')

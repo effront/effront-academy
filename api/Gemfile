@@ -69,4 +69,8 @@ group :test do
   gem "database_cleaner-active_record"
 end
 
+group :development do
+  gem "bullet" # detector de N+1 (loga em log/bullet.log e no console)
+end
+
 gem "rqrcode", "~> 3.2"

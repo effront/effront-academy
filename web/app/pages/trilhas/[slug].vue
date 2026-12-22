@@ -256,10 +256,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                 v-if="totalXp"
                 class="flex items-center gap-2"
               >
-                <UIcon
-                  name="i-lucide-zap"
-                  class="w-4 h-4 text-white/25"
-                />
+                <XpIcon class="h-5 text-white/25" />
                 <span class="text-sm text-white/50"><strong class="text-white font-bold">{{ totalXp }}</strong> XP</span>
               </div>
               <div
@@ -507,10 +504,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                       v-if="lesson.xp"
                       class="text-[10px] text-white/25 flex items-center gap-1.5"
                     >
-                      <UIcon
-                        name="i-lucide-zap"
-                        class="w-3 h-3"
-                      />
+                      <XpIcon class="h-4" />
                       {{ lesson.xp }} XP
                     </span>
                     <span
@@ -749,10 +743,7 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
                 class="flex items-center justify-between"
               >
                 <span class="text-xs text-white/30 flex items-center gap-2">
-                  <UIcon
-                    name="i-lucide-zap"
-                    class="w-3.5 h-3.5"
-                  />
+                  <XpIcon class="h-4" />
                   XP total
                 </span>
                 <span class="text-xs font-bold text-white tabular-nums">{{ totalXp }}</span>
