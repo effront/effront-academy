@@ -242,7 +242,9 @@ class CertificatePdfGenerator
       endpoint: ENV.fetch("SUPABASE_S3_ENDPOINT"),
       force_path_style: true
     )
-    bucket = ENV.fetch("SUPABASE_S3_BUCKET", "academy-avatars")
+    # Bucket proprio dos certificados: precisa aceitar application/pdf. O bucket
+    # de avatars restringe MIME a imagem e rejeita o PDF (InvalidMimeType).
+    bucket = ENV.fetch("SUPABASE_CERTIFICATES_BUCKET", "academy-certificates")
     key = "certificates/#{@cert.code}.pdf"
 
     client.put_object(

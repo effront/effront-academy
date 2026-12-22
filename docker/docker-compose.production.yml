@@ -99,6 +99,7 @@ services:
       SUPABASE_S3_ACCESS_KEY: '${SUPABASE_S3_ACCESS_KEY}'
       SUPABASE_S3_SECRET_KEY: '${SUPABASE_S3_SECRET_KEY}'
       SUPABASE_S3_BUCKET: '${SUPABASE_S3_BUCKET:-academy-avatars}'
+      SUPABASE_CERTIFICATES_BUCKET: '${SUPABASE_CERTIFICATES_BUCKET:-academy-certificates}'
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:3000/up || exit 1"]
       interval: 30s
@@ -153,6 +154,7 @@ services:
       SUPABASE_S3_ACCESS_KEY: '${SUPABASE_S3_ACCESS_KEY}'
       SUPABASE_S3_SECRET_KEY: '${SUPABASE_S3_SECRET_KEY}'
       SUPABASE_S3_BUCKET: '${SUPABASE_S3_BUCKET:-academy-avatars}'
+      SUPABASE_CERTIFICATES_BUCKET: '${SUPABASE_CERTIFICATES_BUCKET:-academy-certificates}'
     depends_on:
       academy-db:
         condition: service_healthy
