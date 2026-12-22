@@ -58,32 +58,34 @@ function clearPromo() {
   promoError.value = ''
 }
 
-async function handlePurchase(): Promise<void> {
+function handlePurchase(): void {
   processing.value = true
-  try {
-    const result = await $api<{
-      txid: string
-      status: string
-      amount_cents: number
-      qr_code: string
-      qr_code_url: string
-      expires_at: string
-    }>('/v1/voucher_orders', {
-      method: 'POST',
-      body: {
-        voucher_order: {
-          certification_slug: 'ewpt',
-          promo_code: promoApplied.value ? promoCode.value : null
-        }
+  $api<{
+    txid: string
+    status: string
+    amount_cents: number
+    qr_code: string
+    qr_code_url: string
+    expires_at: string
+  }>('/v1/voucher_orders', {
+    method: 'POST',
+    body: {
+      voucher_order: {
+        certification_slug: 'ewpt',
+        promo_code: promoApplied.value ? promoCode.value : null
       }
+    }
+  })
+    .then((result) => {
+      chargeData.value = result
+      startPolling(result.txid)
     })
-    chargeData.value = result
-    startPolling(result.txid)
-  } catch {
-    promoError.value = 'Erro ao processar pagamento, tente novamente'
-  } finally {
-    processing.value = false
-  }
+    .catch(() => {
+      promoError.value = 'Erro ao processar pagamento, tente novamente'
+    })
+    .finally(() => {
+      processing.value = false
+    })
 }
 
 function pollPaymentStatus(txid: string): Promise<void> {
