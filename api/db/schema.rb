@@ -82,6 +82,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
     t.index ["slug"], name: "index_certifications_on_slug", unique: true
   end
 
+  create_table "challenge_sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "challenge_id", null: false
+    t.integer "status", default: 0, null: false
+    t.string "subdomain"
+    t.string "url"
+    t.string "container_id"
+    t.datetime "started_at"
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["challenge_id"], name: "index_challenge_sessions_on_challenge_id"
+    t.index ["user_id", "status"], name: "index_challenge_sessions_on_user_id_and_status"
+    t.index ["user_id"], name: "index_challenge_sessions_on_user_id"
+  end
+
+  create_table "challenge_solves", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "challenge_id", null: false
+    t.datetime "solved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["challenge_id"], name: "index_challenge_solves_on_challenge_id"
+    t.index ["user_id", "challenge_id"], name: "index_challenge_solves_on_user_id_and_challenge_id", unique: true
+    t.index ["user_id"], name: "index_challenge_solves_on_user_id"
+  end
+
   create_table "challenges", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "slug", null: false
     t.string "name", null: false
@@ -99,6 +126,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
     t.datetime "released_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "docker_image"
+    t.integer "exposed_port"
+    t.string "flag_digest"
     t.index ["category"], name: "index_challenges_on_category"
     t.index ["slug"], name: "index_challenges_on_slug", unique: true
     t.index ["tags"], name: "index_challenges_on_tags", using: :gin
@@ -166,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
     t.datetime "graded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "report_key"
     t.index ["certification_id"], name: "index_exam_attempts_on_certification_id"
     t.index ["exam_voucher_id"], name: "index_exam_attempts_on_exam_voucher_id"
     t.index ["graded_by_id"], name: "index_exam_attempts_on_graded_by_id"
@@ -529,6 +560,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
   add_foreign_key "certificates", "learning_paths", name: "fk_certificates_learning_paths"
   add_foreign_key "certificates", "users", name: "fk_certificates_users"
   add_foreign_key "certifications", "learning_paths", column: "required_path_id"
+  add_foreign_key "challenge_sessions", "challenges"
+  add_foreign_key "challenge_sessions", "users"
+  add_foreign_key "challenge_solves", "challenges"
+  add_foreign_key "challenge_solves", "users"
   add_foreign_key "choices", "questions", name: "fk_choices_questions"
   add_foreign_key "enrollments", "learning_paths", name: "fk_enrollments_learning_paths"
   add_foreign_key "enrollments", "users", name: "fk_enrollments_users"

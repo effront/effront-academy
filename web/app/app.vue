@@ -138,6 +138,7 @@ const navSections = computed(() => {
         { to: '/progresso', label: 'Progresso', icon: 'i-lucide-bar-chart-3', accent: 'bg-white/10 text-white/60' },
         { to: '/ferramentas', label: 'Ferramentas', icon: 'i-lucide-terminal', accent: 'bg-white/10 text-white/60' },
         { to: '/labs', label: 'Labs', icon: 'i-lucide-flask-conical', accent: 'bg-white/10 text-white/60' },
+        { to: '/challenges', label: 'Challenges', icon: 'i-lucide-flag', accent: 'bg-white/10 text-white/60' },
         { to: '/certificacoes/ewpt', label: 'Certificação', icon: 'i-lucide-award', accent: 'bg-white/10 text-white/60' }
       ]
     })
@@ -198,10 +199,18 @@ if (import.meta.client) {
       searchOpen.value = false
     }
   }
+  const focusSearch = () => document.querySelector('[data-search-box] input')?.focus()
   const onKeydown = (e) => {
-    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
+    if ((e.ctrlKey || e.metaKey) && e.key === '/') {
       e.preventDefault()
-      document.querySelector('[data-search-box] input')?.focus()
+      focusSearch()
+      return
+    }
+    if (e.key === '/' && !inField) {
+      e.preventDefault()
+      focusSearch()
+      return
     }
     if (e.key === 'Escape' && searchOpen.value) {
       searchOpen.value = false
@@ -291,10 +300,19 @@ if (import.meta.client) {
               @focus="searchQuery.trim() && searchResults ? searchOpen = true : null"
               @blur="closeSearch"
             >
-            <kbd
+            <span
               v-if="!searchQuery"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-white/15 border border-white/[0.08] rounded px-1 py-0.5 leading-none hidden sm:inline"
-            >/</kbd>
+              class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5"
+            >
+              <UKbd
+                value="ctrl"
+                size="sm"
+              />
+              <UKbd
+                value="/"
+                size="sm"
+              />
+            </span>
           </form>
 
           <Transition name="dropdown">

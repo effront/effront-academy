@@ -76,7 +76,7 @@ end
 path_fund = LearningPath.find_or_create_by!(slug: "fundamentos-ti-seguranca") do |p|
   p.title = "Fundamentos de TI e Segurança"
   p.description = "Redes, protocolos, Linux, Windows, Docker, proxy e laboratório.\nA base de TI que todo profissional de segurança precisa antes de testar qualquer coisa."
-  p.difficulty = :beginner
+  p.difficulty = :easy
   p.estimated_hours = 15
   p.position = 1
   p.status = :published
@@ -85,7 +85,7 @@ end
 path_essencial = LearningPath.find_or_create_by!(slug: "seguranca-ofensiva-essencial") do |p|
   p.title = "Segurança Ofensiva Essencial"
   p.description = "Do zero ao primeiro pentest. Fundamentos, reconhecimento, vulnerabilidades web e exploração de infraestrutura.\nTrilha completa com laboratório em cada etapa."
-  p.difficulty = :beginner
+  p.difficulty = :easy
   p.estimated_hours = 25
   p.position = 2
   p.status = :published
@@ -94,7 +94,7 @@ end
 path_zero = LearningPath.find_or_create_by!(slug: "do-zero-ao-pentest") do |p|
   p.title = "Do Zero ao Pentest"
   p.description = "O caminho completo: de fundamentos de redes até relatório de pentest. Todos os módulos do roadmap em ordem, com laboratório e critério de conclusão em cada etapa.\nPara quem quer construir a base inteira antes de se especializar."
-  p.difficulty = :intermediate
+  p.difficulty = :medium
   p.estimated_hours = 40
   p.position = 3
   p.status = :published
@@ -103,7 +103,7 @@ end
 path_web = LearningPath.find_or_create_by!(slug: "pentest-web") do |p|
   p.title = "Pentest Web"
   p.description = "Foco em aplicações web. OWASP Top 10, XSS, SQLi, SSRF, IDOR, auth bypass e mais.\nCada aula com lab prático em ambiente controlado."
-  p.difficulty = :intermediate
+  p.difficulty = :medium
   p.estimated_hours = 25
   p.position = 4
   p.status = :published
@@ -112,7 +112,7 @@ end
 path_red = LearningPath.find_or_create_by!(slug: "red-team-fundamentals") do |p|
   p.title = "Red Team Fundamentals"
   p.description = "Active Directory, escalada de privilégio, pivoting, pós-exploração e relatório.\nO caminho de quem quer red team ou pentest interno. Exige base sólida nos módulos anteriores."
-  p.difficulty = :advanced
+  p.difficulty = :hard
   p.estimated_hours = 60
   p.position = 5
   p.status = :published
@@ -121,7 +121,7 @@ end
 path_dfir = LearningPath.find_or_create_by!(slug: "blue-team-dfir") do |p|
   p.title = "Blue Team e DFIR"
   p.description = "Resposta a incidentes, forense digital, threat hunting e detecção.\nO lado defensivo da segurança."
-  p.difficulty = :intermediate
+  p.difficulty = :medium
   p.estimated_hours = 20
   p.position = 6
   p.status = :published
@@ -362,7 +362,7 @@ end
 path_crypto = LearningPath.find_or_create_by!(slug: "criptografia-tls-pqc") do |p|
   p.title = "Criptografia, TLS e PQC"
   p.description = "Da entropia até criptografia pós-quântica. Modos de operação, RSA, curvas elípticas, TLS, ataques criptográficos reais e migração PQC.\nLabs práticos usando openssl e Python."
-  p.difficulty = :advanced
+  p.difficulty = :hard
   p.estimated_hours = 20
   p.position = 6
   p.status = :published
@@ -384,31 +384,91 @@ if criptografia_overview && !PathItem.exists?(learning_path: path_crypto, lesson
   PathItem.create!(learning_path: path_crypto, lesson: criptografia_overview, position: position + 1, required: true)
 end
 
-LabTemplate.find_or_create_by!(docker_image: "vulnerables/web-dvwa") do |t|
-  t.name = "DVWA"
-  t.ram_limit = 200
-  t.exposed_ports = [80]
-  t.description = "Damn Vulnerable Web Application com SQL injection, XSS, CSRF, file upload, command injection e mais"
-  t.difficulty = "beginner"
-  t.category = "web"
-end
-
-LabTemplate.find_or_create_by!(docker_image: "bkimminich/juice-shop") do |t|
-  t.name = "Juice Shop"
-  t.ram_limit = 300
-  t.exposed_ports = [3000]
-  t.description = "OWASP Juice Shop, aplicação vulnerável moderna com desafios progressivos cobrindo o OWASP Top 10"
-  t.difficulty = "intermediate"
-  t.category = "web"
-end
-
-LabTemplate.find_or_create_by!(docker_image: "webgoat/webgoat") do |t|
-  t.name = "WebGoat"
-  t.ram_limit = 400
-  t.exposed_ports = [8080, 9090]
-  t.description = "OWASP WebGoat, plataforma de aprendizado guiado com lições interativas sobre vulnerabilidades web"
-  t.difficulty = "beginner"
-  t.category = "web"
+[
+  {
+    docker_image: "vulnerables/web-dvwa",
+    name: "DVWA",
+    ram_limit: 200,
+    exposed_ports: [80],
+    description: "Damn Vulnerable Web Application com SQL injection, XSS, CSRF, file upload, command injection e mais",
+    difficulty: "easy",
+    category: "web",
+    tags: %w[sql-injection xss csrf file-upload command-injection],
+    technologies: %w[php mysql apache],
+    xp_reward: 150,
+    learning_objectives: [
+      "Explorar SQL injection manual e automatizada",
+      "Identificar e explorar XSS refletido e armazenado",
+      "Executar comandos via command injection"
+    ],
+    lab_info: {
+      "synopsis" => "Aplicação proposital para treino de OWASP Top 10 clássico.",
+      "who_for" => "Iniciantes em pentest web.",
+      "skills" => ["Burp Suite", "sqlmap", "análise de parâmetros"]
+    }
+  },
+  {
+    docker_image: "bkimminich/juice-shop",
+    name: "Juice Shop",
+    ram_limit: 300,
+    exposed_ports: [3000],
+    description: "OWASP Juice Shop, aplicação vulnerável moderna com desafios progressivos cobrindo o OWASP Top 10",
+    difficulty: "medium",
+    category: "web",
+    tags: %w[xss sql-injection jwt broken-access-control ssti],
+    technologies: %w[nodejs express angular sqlite],
+    xp_reward: 250,
+    learning_objectives: [
+      "Resolver desafios progressivos do OWASP Top 10",
+      "Explorar falhas de controle de acesso e JWT",
+      "Encadear vulnerabilidades em uma SPA moderna"
+    ],
+    lab_info: {
+      "synopsis" => "Loja fictícia de sucos repleta de desafios gamificados.",
+      "who_for" => "Quem já domina o básico e quer stack moderna.",
+      "skills" => ["Burp Suite", "análise de API", "manipulação de JWT"]
+    }
+  },
+  {
+    docker_image: "webgoat/webgoat",
+    name: "WebGoat",
+    ram_limit: 400,
+    exposed_ports: [8080, 9090],
+    description: "OWASP WebGoat, plataforma de aprendizado guiado com lições interativas sobre vulnerabilidades web",
+    difficulty: "easy",
+    category: "web",
+    tags: %w[xxe deserialization sql-injection path-traversal ssrf],
+    technologies: %w[java spring],
+    xp_reward: 180,
+    learning_objectives: [
+      "Seguir lições guiadas sobre vulnerabilidades web",
+      "Explorar XXE e desserialização insegura",
+      "Compreender a mitigação de cada falha na prática"
+    ],
+    lab_info: {
+      "synopsis" => "Plataforma de aprendizado guiado mantida pela OWASP.",
+      "who_for" => "Quem prefere aprender com lições estruturadas.",
+      "skills" => ["Burp Suite", "leitura de requisições", "análise de respostas"]
+    }
+  }
+].each do |attrs|
+  template = LabTemplate.find_or_create_by!(docker_image: attrs[:docker_image]) do |t|
+    t.name = attrs[:name]
+    t.ram_limit = attrs[:ram_limit]
+    t.exposed_ports = attrs[:exposed_ports]
+    t.difficulty = attrs[:difficulty]
+  end
+  template.update!(
+    description: attrs[:description],
+    difficulty: attrs[:difficulty],
+    category: attrs[:category],
+    tags: attrs[:tags],
+    technologies: attrs[:technologies],
+    xp_reward: attrs[:xp_reward],
+    learning_objectives: attrs[:learning_objectives],
+    lab_info: attrs[:lab_info],
+    released_at: template.released_at || Time.current
+  )
 end
 
 %w[effront01 effront02 effront03].each do |token|
@@ -464,4 +524,81 @@ ExamEnvironment.find_or_create_by!(certification: ewpt_cert, name: "EWPT Exam v1
   env.status = :active
 end
 
-Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes, #{Certification.count} certificacoes" }
+# --- Challenges efêmeros (bite-size, sem VPN) ---
+
+[
+  {
+    slug: "cookie-monster",
+    name: "Cookie Monster",
+    category: "web",
+    difficulty: "easy",
+    description: "Um cookie de sessão mal assinado guarda o caminho para a área administrativa.",
+    xp_reward: 50,
+    tags: ["broken-access-control", "session"],
+    technologies: %w[php],
+    docker_image: "effront/chal-cookie-monster:latest", # TODO: imagem real do challenge
+    exposed_port: 80,
+    flag: "EFFRONT{c00kie_m0nster_wants_the_4dmin}" # flag crua (placeholder) para referencia
+  },
+  {
+    slug: "template-whisperer",
+    name: "Template Whisperer",
+    category: "web",
+    difficulty: "medium",
+    description: "O campo de nome é renderizado em um template server-side, encontre o caminho até a flag.",
+    xp_reward: 120,
+    tags: %w[ssti rce],
+    technologies: %w[python flask],
+    docker_image: "effront/chal-template-whisperer:latest", # TODO: imagem real do challenge
+    exposed_port: 5000,
+    flag: "EFFRONT{ssti_wh1spers_turned_into_rce}" # flag crua (placeholder) para referencia
+  },
+  {
+    slug: "upload-and-away",
+    name: "Upload and Away",
+    category: "web",
+    difficulty: "medium",
+    description: "O formulário de avatar valida pouco, suba algo que o servidor não deveria executar.",
+    xp_reward: 110,
+    tags: ["file-upload", "rce"],
+    technologies: %w[nodejs],
+    docker_image: "effront/chal-upload-and-away:latest", # TODO: imagem real do challenge
+    exposed_port: 3000,
+    flag: "EFFRONT{upl04d_the_shell_and_away_we_go}" # flag crua (placeholder) para referencia
+  }
+].each do |attrs|
+  challenge = Challenge.find_or_create_by!(slug: attrs[:slug]) do |c|
+    c.name = attrs[:name]
+    c.category = attrs[:category]
+    c.difficulty = attrs[:difficulty]
+    c.description = attrs[:description]
+    c.xp_reward = attrs[:xp_reward]
+    c.is_free = true
+    c.tags = attrs[:tags]
+    c.technologies = attrs[:technologies]
+    c.status = :published
+    c.released_at = Time.current
+  end
+
+  challenge.update!(
+    docker_image: attrs[:docker_image],
+    exposed_port: attrs[:exposed_port],
+    flag_digest: Digest::SHA256.hexdigest(attrs[:flag])
+  )
+end
+
+# --- Outcomes da trilha Pentest Web ---
+
+LearningPath.find_by(slug: "pentest-web")&.update!(
+  outcomes: [
+    "Explorar as principais classes de vulnerabilidades web do OWASP Top 10",
+    "Encadear falhas para alcançar execução remota de código",
+    "Escrever relatórios técnicos com evidência e mitigação"
+  ]
+)
+
+# --- Aulas web faltantes (XXE, SSTI, upload, LFI, desserialização, NoSQL/LDAP, open redirect, SQLi blind, command injection) ---
+
+load File.join(__dir__, "seeds", "web_vulns.rb")
+
+Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes, #{Certification.count} certificacoes, #{Challenge.count} challenges" }

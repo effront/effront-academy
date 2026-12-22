@@ -3,7 +3,7 @@
 module Api
   module V1
     class LabsController < BaseController
-      skip_before_action :authenticate_user!, only: [:templates]
+      skip_before_action :authenticate_user!, only: %i[templates filters]
 
       MAX_SUBNET = 254
 
@@ -11,6 +11,16 @@ module Api
         templates = LabTemplate.order(:difficulty, :name)
         render json: {
           templates: templates.map { |t| template_json(t) }
+        }
+      end
+
+      def filters
+        templates = LabTemplate.all
+        render json: {
+          tags: distinct_values(templates, :tags),
+          technologies: distinct_values(templates, :technologies),
+          difficulties: LabTemplate::DIFFICULTIES,
+          categories: templates.where.not(category: nil).distinct.pluck(:category).compact.sort
         }
       end
 
@@ -155,6 +165,10 @@ module Api
         current_user.lab_sessions.find_by_hashid!(hashid)
       end
 
+      def distinct_values(scope, column)
+        scope.pluck(column).flatten.compact.uniq.sort
+      end
+
       def template_json(t)
         {
           id: t.hashid,
@@ -164,7 +178,15 @@ module Api
           exposed_ports: t.exposed_ports,
           description: t.description,
           difficulty: t.difficulty,
-          category: t.category
+          category: t.category,
+          tags: t.tags,
+          technologies: t.technologies,
+          xp_reward: t.xp_reward,
+          total_solves: t.total_solves,
+          released_at: t.released_at,
+          learning_objectives: t.learning_objectives,
+          lab_info: t.lab_info,
+          story: t.story
         }
       end
 
@@ -180,8 +202,17 @@ module Api
           status: s.status,
           started_at: s.started_at,
           expires_at: s.expires_at,
-          server_region: s.server_region
+          server_region: s.server_region,
+          server_time: Time.current,
+          vpn_connected: vpn_connected?(s)
         }
+      end
+
+      def vpn_connected?(session)
+        return false unless session.running?
+        return false if session.target_ip.blank?
+
+        session.user.vpn_config&.active == true
       end
 
       def vpn_json(vpn)
@@ -200,7 +231,8 @@ module Api
 
       def max_sessions
         case current_user.tier
-        when "premium", "max" then 3
+        when "complete" then 3
+        when "essential" then 2
         else 1
         end
       end

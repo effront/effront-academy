@@ -24,8 +24,8 @@ interface ExamAttempt {
   current_score: number
   max_score: number
   report_submitted_at: string | null
-  report_url: string | null
-  flags: ExamFlag[]
+  has_report?: boolean
+  flags?: ExamFlag[]
   instructor_feedback: string | null
 }
 
@@ -78,8 +78,31 @@ const selectedAttempt = ref<ExamAttempt | null>(null)
 const detailOpen = ref(false)
 
 function openDetail(attempt: ExamAttempt) {
+  // Abre com o resumo da lista e busca o detalhe (flags, relatorio, feedback),
+  // que so vem do endpoint show.
   selectedAttempt.value = attempt
   detailOpen.value = true
+  $api<ExamAttempt>(`/v1/admin/exam_attempts/${attempt.hashid}`)
+    .then((detail) => {
+      selectedAttempt.value = detail
+    })
+    .catch(() => { /* mantem o resumo se o detalhe falhar */ })
+}
+
+const reportDownloading = ref(false)
+
+function downloadReport() {
+  const attempt = selectedAttempt.value
+  if (!attempt || reportDownloading.value) return
+  reportDownloading.value = true
+  $api<{ report_url: string }>(`/v1/admin/exam_attempts/${attempt.hashid}/report`)
+    .then((res) => {
+      window.open(res.report_url, '_blank', 'noopener')
+    })
+    .catch(() => { /* sem relatorio ou expirou */ })
+    .finally(() => {
+      reportDownloading.value = false
+    })
 }
 
 function closeDetail() {
@@ -354,24 +377,25 @@ function formatDate(dateStr: string | null) {
               </div>
 
               <!-- Report download -->
-              <div v-if="selectedAttempt.report_url">
+              <div v-if="selectedAttempt.has_report">
                 <p
                   class="text-[10px] font-bold tracking-widest uppercase text-white/35 mb-3"
                   style="font-family: 'JetBrains Mono', monospace;"
                 >
                   Relatório
                 </p>
-                <a
-                  :href="selectedAttempt.report_url"
-                  target="_blank"
-                  class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.06] text-white/70 text-xs font-medium border border-white/[0.1] hover:bg-white/[0.1] transition-colors"
+                <button
+                  :disabled="reportDownloading"
+                  class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.06] text-white/70 text-xs font-medium border border-white/[0.1] hover:bg-white/[0.1] transition-colors disabled:opacity-50"
+                  @click="downloadReport"
                 >
                   <UIcon
-                    name="i-lucide-download"
+                    :name="reportDownloading ? 'i-lucide-loader-2' : 'i-lucide-download'"
                     class="w-3.5 h-3.5"
+                    :class="{ 'animate-spin': reportDownloading }"
                   />
                   Baixar relatório
-                </a>
+                </button>
               </div>
 
               <!-- Flags -->
@@ -380,11 +404,11 @@ function formatDate(dateStr: string | null) {
                   class="text-[10px] font-bold tracking-widest uppercase text-white/35 mb-3"
                   style="font-family: 'JetBrains Mono', monospace;"
                 >
-                  Flags ({{ selectedAttempt.flags.filter(f => f.submitted).length }}/{{ selectedAttempt.flags.length }})
+                  Flags ({{ (selectedAttempt.flags ?? []).filter(f => f.submitted).length }}/{{ (selectedAttempt.flags ?? []).length }})
                 </p>
                 <div class="space-y-2">
                   <div
-                    v-for="flag in [...selectedAttempt.flags].sort((a, b) => a.order_position - b.order_position)"
+                    v-for="flag in [...(selectedAttempt.flags ?? [])].sort((a, b) => a.order_position - b.order_position)"
                     :key="flag.hashid"
                     class="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03]"
                   >

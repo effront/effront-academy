@@ -91,7 +91,7 @@ async function handleSubmitFlag(flagId: string) {
     if (result.correct && attempt.value) {
       attempt.value.current_score = result.current_score
       attempt.value.max_score = result.max_score
-      const flag = attempt.value.flags.find(f => f.hashid === flagId)
+      const flag = attempt.value.flags?.find(f => f.hashid === flagId)
       if (flag) {
         flag.submitted = true
         flag.submitted_at = new Date().toISOString()
@@ -230,7 +230,7 @@ const statusLabel = new Map<string, string>([
 
 const sortedFlags = computed(() => {
   if (!attempt.value) return []
-  return [...attempt.value.flags].sort((a, b) => a.order_position - b.order_position)
+  return [...(attempt.value.flags ?? [])].sort((a, b) => a.order_position - b.order_position)
 })
 </script>
 
@@ -683,7 +683,7 @@ const sortedFlags = computed(() => {
               {{ attempt.current_score }} / {{ attempt.max_score }} pontos
             </p>
             <p class="text-[10px] text-white/20 mt-1 tabular-nums">
-              {{ attempt.flags.filter(f => f.submitted).length }} de {{ attempt.flags.length }} flags
+              {{ (attempt.flags ?? []).filter(f => f.submitted).length }} de {{ (attempt.flags ?? []).length }} flags
             </p>
           </div>
 

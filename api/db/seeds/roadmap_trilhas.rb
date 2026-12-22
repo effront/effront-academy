@@ -184,7 +184,7 @@ Rails.logger.debug { "Aulas: #{Lesson.count}" }
 path_zero = LearningPath.find_or_create_by!(slug: "do-zero-ao-pentest") do |p|
   p.title = "Do Zero ao Pentest"
   p.description = "O caminho completo: de fundamentos de redes até relatório de pentest. Todos os módulos do roadmap em ordem, com laboratório e critério de conclusão em cada etapa.\nPara quem quer construir a base inteira antes de se especializar."
-  p.difficulty = :beginner
+  p.difficulty = :medium
   p.estimated_hours = 120
   p.status = :published
 end
@@ -193,7 +193,7 @@ end
 path_red = LearningPath.find_or_create_by!(slug: "red-team-fundamentals") do |p|
   p.title = "Red Team Fundamentals"
   p.description = "Active Directory, escalada de privilégio, pivoting, pós-exploração e relatório.\nO caminho de quem quer red team ou pentest interno. Exige base sólida nos módulos anteriores."
-  p.difficulty = :advanced
+  p.difficulty = :hard
   p.estimated_hours = 50
   p.status = :published
 end
@@ -202,7 +202,7 @@ end
 path_ti = LearningPath.find_or_create_by!(slug: "fundamentos-ti-seguranca") do |p|
   p.title = "Fundamentos de TI para Segurança"
   p.description = "Redes, protocolos, Linux, Windows, Docker, proxy e laboratório.\nA base de TI que todo profissional de segurança precisa antes de testar qualquer coisa."
-  p.difficulty = :beginner
+  p.difficulty = :easy
   p.estimated_hours = 20
   p.status = :published
 end

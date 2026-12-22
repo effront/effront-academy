@@ -6,7 +6,7 @@ class LearningPath < ApplicationRecord
 
   pg_search_scope :search, against: %i[title slug description], using: { tsearch: { prefix: true } }
 
-  enum :difficulty, { beginner: 0, intermediate: 1, advanced: 2 }
+  enum :difficulty, { foundational: 0, easy: 1, medium: 2, hard: 3, master: 4 }
   enum :status, { draft: 0, published: 1, archived: 2 }
 
   has_many :path_items, dependent: :destroy

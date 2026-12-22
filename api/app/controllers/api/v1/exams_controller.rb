@@ -14,7 +14,7 @@ module Api
 
       def history
         attempts = current_user.exam_attempts
-                               .includes(:certification)
+                               .includes(:certification, :exam_flags)
                                .order(created_at: :desc)
         render json: ExamAttemptBlueprint.render(attempts)
       end

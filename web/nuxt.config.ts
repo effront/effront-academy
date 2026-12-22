@@ -68,7 +68,33 @@ export default defineNuxtConfig({
   icon: {
     serverBundle: 'remote',
     clientBundle: {
-      scan: true
+      scan: true,
+      // Glyphs de marca usados dinamicamente (LabCard), o scan nao pega nomes
+      // vindos de um Map, entao empacotamos explicitamente pra funcionar offline.
+      icons: [
+        'simple-icons:php',
+        'simple-icons:nodedotjs',
+        'simple-icons:express',
+        'simple-icons:angular',
+        'simple-icons:react',
+        'simple-icons:vuedotjs',
+        'simple-icons:openjdk',
+        'simple-icons:spring',
+        'simple-icons:python',
+        'simple-icons:django',
+        'simple-icons:flask',
+        'simple-icons:ruby',
+        'simple-icons:rubyonrails',
+        'simple-icons:go',
+        'simple-icons:mysql',
+        'simple-icons:sqlite',
+        'simple-icons:postgresql',
+        'simple-icons:mongodb',
+        'simple-icons:apache',
+        'simple-icons:nginx',
+        'simple-icons:wordpress',
+        'simple-icons:docker'
+      ]
     }
   }
 })
