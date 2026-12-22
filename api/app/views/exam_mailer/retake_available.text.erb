@@ -1,0 +1,12 @@
+Olá, <%= @user.name %>!
+
+Seu retake do exame EWPT está liberado.
+
+Certificação: <%= @attempt.certification.title %>
+Tentativa anterior: #<%= @attempt.attempt_number %>
+Nota anterior: <%= @attempt.score %>%
+
+Você pode iniciar uma nova tentativa a qualquer momento na sua área de certificação:
+<%= @url %>
+
+Aproveite o feedback recebido na tentativa anterior para melhorar seu desempenho.

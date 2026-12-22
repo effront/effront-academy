@@ -1,0 +1,20 @@
+Olá, <%= @user.name %>!
+
+Seu exame EWPT foi iniciado com sucesso.
+
+Certificação: <%= @attempt.certification.title %>
+Tentativa: #<%= @attempt.attempt_number %>
+Início: <%= @attempt.started_at.strftime('%d/%m/%Y %H:%M') %>
+Prazo do laboratório: <%= @attempt.lab_expires_at.strftime('%d/%m/%Y %H:%M') %>
+Prazo do relatório: <%= @attempt.report_deadline.strftime('%d/%m/%Y %H:%M') %>
+
+Acesse o painel do exame para ver os detalhes e submeter flags:
+<%= @url %>
+
+Dicas importantes:
+- Documente todas as evidências durante o teste
+- Submeta as flags conforme encontrá-las
+- Comece a redigir o relatório durante o laboratório
+- Envie o relatório antes do prazo final
+
+Boa sorte!

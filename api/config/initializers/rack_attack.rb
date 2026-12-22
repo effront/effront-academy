@@ -81,6 +81,10 @@ module Rack
       req.remote_ip if req.path.match?(%r{/api/v1/certificates/}) && req.get?
     end
 
+    throttle("exam_flag_submit/user", limit: 10, period: 1.minute) do |req|
+      req.env["warden"]&.user&.id&.to_s || req.remote_ip if req.path.match?(%r{/api/v1/exam/submit_flag}) && req.post?
+    end
+
     blocklist("block no user-agent") do |req|
       req.user_agent.blank? && req.request_method != "OPTIONS" &&
         SAFELIST_PATHS.none? { |p| req.path == p }

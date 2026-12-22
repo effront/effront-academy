@@ -51,6 +51,34 @@ Rails.application.routes.draw do
         resources :attempts, only: %i[create index], controller: "quiz_attempts"
       end
 
+      resources :certifications, param: :slug, only: %i[index show] do
+        collection do
+          get :verify
+        end
+        member do
+          get :eligibility
+        end
+      end
+      resources :exam_vouchers, param: :code, only: %i[index show]
+      resource :exam, only: [] do
+        get :current
+        get :history
+        post :start
+        post :submit_flag
+        post :upload_report
+        get :flags
+        get :lab_status
+        post :lab_reset
+        post :retake
+        get :report_template
+      end
+
+      resources :voucher_orders, only: [:create] do
+        member do
+          get :status
+        end
+      end
+
       resources :certificates, only: %i[index show], param: :code
       resources :xp_events, only: [:index]
       resources :ranking, only: [:index] do
@@ -79,6 +107,23 @@ Rails.application.routes.draw do
         resources :learning_paths, param: :slug
         resources :course_modules, param: :slug
         resources :lessons, param: :hashid
+        resources :certifications, param: :slug, only: %i[index show create update] do
+          collection do
+            get :stats
+          end
+        end
+        resources :exam_vouchers, only: [:index] do
+          collection do
+            post :grant
+          end
+        end
+        resources :exam_attempts, only: %i[index show] do
+          member do
+            patch :grade
+            get :report
+          end
+        end
+        resources :exam_environments, only: %i[index show create update]
         resources :import_runs, only: %i[index show create]
         resources :audit_events, only: [:index]
         resources :entitlements
@@ -94,6 +139,7 @@ Rails.application.routes.draw do
       post "webhooks/github", to: "webhooks#github"
       post "webhooks/hotmart", to: "webhooks#hotmart"
       post "webhooks/kiwify", to: "webhooks#kiwify"
+      post "webhooks/propay", to: "webhooks#propay"
     end
   end
 end

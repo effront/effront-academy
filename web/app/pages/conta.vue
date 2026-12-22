@@ -124,6 +124,24 @@ const { data: certificates } = useAsyncData('profile-certs', () =>
   $api<Array<{ code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates'),
 { default: () => [], server: false })
 
+// Exam certifications (EWPT etc)
+interface ExamCertification {
+  hashid: string
+  code: string
+  abbreviation: string
+  certification_title: string
+  issued_at: string
+  score: number | null
+}
+
+const { data: examCerts } = useAsyncData('profile-exam-certs', () =>
+  $api<ExamCertification[]>('/v1/certifications/mine').catch(() => []),
+{ default: () => [], server: false })
+
+const totalCertCount = computed(() =>
+  (certificates.value?.length ?? 0) + (examCerts.value?.length ?? 0)
+)
+
 // VPN state
 interface VpnData {
   assigned_ip: string
@@ -816,32 +834,102 @@ async function saveSocials() {
                   Certificados
                 </p>
                 <p class="text-lg font-bold text-white tabular-nums">
-                  {{ certificates?.length ?? 0 }}
+                  {{ totalCertCount }}
                 </p>
               </div>
             </div>
 
-            <!-- Certificados -->
+            <!-- Certificacoes de exame (EWPT) -->
+            <div
+              v-if="examCerts?.length"
+              class="rounded-xl overflow-hidden"
+              style="background: radial-gradient(120% 85% at 12% 0%, rgba(245,158,11,0.06), transparent 58%), rgba(255,255,255,0.015); border: 1px solid rgba(245,158,11,0.15);"
+            >
+              <div class="px-6 py-4 border-b border-amber-500/10">
+                <div class="flex items-center gap-2">
+                  <UIcon
+                    name="i-lucide-shield-check"
+                    class="w-4 h-4 text-amber-400"
+                  />
+                  <p class="text-sm font-bold text-white">
+                    Certificacoes profissionais
+                  </p>
+                </div>
+                <p class="text-xs text-white/30 mt-1">
+                  Certificacoes obtidas por aprovacao em exame prático
+                </p>
+              </div>
+              <div class="p-6">
+                <div class="flex flex-col gap-3">
+                  <NuxtLink
+                    v-for="ec in examCerts"
+                    :key="ec.hashid"
+                    :to="`/certificados/${ec.code}`"
+                    class="flex items-center gap-4 p-4 rounded-lg border border-amber-500/15 bg-amber-500/[0.03] hover:bg-amber-500/[0.06] transition-colors"
+                  >
+                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                      <UIcon
+                        name="i-lucide-shield-check"
+                        class="w-5 h-5 text-amber-400"
+                      />
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-2">
+                        <p class="text-sm font-bold text-white">
+                          {{ ec.certification_title }}
+                        </p>
+                        <span class="text-[10px] font-bold tracking-widest uppercase text-amber-400 px-1.5 py-0.5 rounded bg-amber-500/10">
+                          {{ ec.abbreviation }}
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-3 mt-1">
+                        <span class="text-xs text-white/30 font-mono">{{ ec.code }}</span>
+                        <span
+                          v-if="ec.score !== null && ec.score !== undefined"
+                          class="text-xs text-white/30 tabular-nums"
+                        >Nota: {{ ec.score }}/100</span>
+                      </div>
+                    </div>
+                    <span class="text-xs text-white/30 tabular-nums shrink-0">{{ formatDate(ec.issued_at) }}</span>
+                  </NuxtLink>
+                </div>
+              </div>
+            </div>
+
+            <!-- Certificados de trilha -->
             <div
               v-if="certificates?.length"
               class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden"
             >
               <div class="px-6 py-4 border-b border-white/[0.06]">
-                <p class="text-sm font-bold text-white">
-                  Certificados
-                </p>
+                <div class="flex items-center gap-2">
+                  <UIcon
+                    name="i-lucide-book-check"
+                    class="w-4 h-4 text-white/30"
+                  />
+                  <p class="text-sm font-bold text-white">
+                    Certificados de trilha
+                  </p>
+                </div>
                 <p class="text-xs text-white/30 mt-1">
-                  Certificados emitidos ao completar trilhas
+                  Certificados emitidos ao completar trilhas de aprendizado
                 </p>
               </div>
               <div class="p-6">
                 <div class="flex flex-col gap-2">
-                  <div
+                  <NuxtLink
                     v-for="cert in certificates"
                     :key="cert.code"
-                    class="flex items-center justify-between p-4 rounded-lg border border-white/[0.06] bg-white/[0.02]"
+                    :to="`/certificados/${cert.code}`"
+                    class="flex items-center gap-4 p-4 rounded-lg border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] transition-colors"
                   >
-                    <div>
+                    <div class="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0">
+                      <UIcon
+                        name="i-lucide-book-check"
+                        class="w-5 h-5 text-white/30"
+                      />
+                    </div>
+                    <div class="flex-1 min-w-0">
                       <p class="text-sm font-bold text-white">
                         {{ cert.learning_path?.title || 'Trilha' }}
                       </p>
@@ -849,8 +937,8 @@ async function saveSocials() {
                         {{ cert.code }}
                       </p>
                     </div>
-                    <span class="text-xs text-white/30 tabular-nums">{{ formatDate(cert.issued_at) }}</span>
-                  </div>
+                    <span class="text-xs text-white/30 tabular-nums shrink-0">{{ formatDate(cert.issued_at) }}</span>
+                  </NuxtLink>
                 </div>
               </div>
             </div>

@@ -22,6 +22,27 @@ module Api
         render json: { status: "queued", git_sha: git_sha }, status: :accepted
       end
 
+      def propay
+        payload = JSON.parse(request.body.read)
+        verify_propay_signature!(payload)
+
+        txid = payload["txid"]
+        status = payload["status"]
+        reference_type = payload["reference_type"]
+        reference_id = payload["reference_id"]
+
+        if status == "paid" && reference_type == "exam_voucher"
+          VoucherGrantJob.perform_later(
+            txid: txid,
+            reference_id: reference_id
+          )
+        end
+
+        render json: { status: "received" }, status: :ok
+      rescue JSON::ParserError
+        render json: { error: "Invalid JSON" }, status: :bad_request
+      end
+
       def hotmart
         process_entitlement_webhook("hotmart")
       end
@@ -49,6 +70,19 @@ module Api
         render json: { error: "User not found" }, status: :not_found
       rescue JSON::ParserError
         render json: { error: "Invalid JSON" }, status: :bad_request
+      end
+
+      def verify_propay_signature!(_payload)
+        secret = ENV["PROPAY_JWT_SECRET"]
+        return head(:unauthorized) if secret.blank?
+
+        header = request.headers["Authorization"]
+        return head(:unauthorized) unless header&.start_with?("Bearer ")
+
+        token = header.split(" ", 2).last
+        JWT.decode(token, secret, true, algorithm: "HS256")
+      rescue JWT::DecodeError
+        head :unauthorized
       end
 
       def verify_github_signature

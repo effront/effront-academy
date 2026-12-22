@@ -17,6 +17,13 @@ interface ProfileCert {
   issued_at: string
 }
 
+interface ProfileExamCert {
+  code: string
+  abbreviation: string
+  certification_title: string
+  issued_at: string
+}
+
 interface ProfileData {
   user: {
     username: string
@@ -46,6 +53,7 @@ interface ProfileData {
   activity: Record<string, number>
   paths: ProfilePath[]
   certificates: ProfileCert[]
+  exam_certifications?: ProfileExamCert[]
 }
 
 const { data: profile, error } = await useAsyncData(
@@ -412,22 +420,68 @@ useHead({
             </div>
           </section>
 
-          <!-- Certificates -->
+          <!-- Exam Certifications (EWPT) -->
+          <section
+            v-if="profile.exam_certifications?.length"
+            class="mb-10"
+          >
+            <p class="text-xs font-bold tracking-widest uppercase text-amber-400/60 mb-4">
+              Certificacoes profissionais
+            </p>
+            <div class="flex flex-col gap-3">
+              <NuxtLink
+                v-for="ec in profile.exam_certifications"
+                :key="ec.code"
+                :to="`/certificados/${ec.code}`"
+                class="flex items-center gap-4 p-5 rounded-md hover:border-amber-500/25 transition-colors"
+                style="background: radial-gradient(120% 85% at 12% 0%, rgba(245,158,11,0.06), transparent 58%), rgba(255,255,255,0.015); border: 1px solid rgba(245,158,11,0.15);"
+              >
+                <div class="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                  <UIcon
+                    name="i-lucide-shield-check"
+                    class="w-5 h-5 text-amber-400"
+                  />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-bold text-white">
+                      {{ ec.certification_title }}
+                    </p>
+                    <span class="text-[10px] font-bold tracking-widest uppercase text-amber-400 px-1.5 py-0.5 rounded bg-amber-500/10">
+                      {{ ec.abbreviation }}
+                    </span>
+                  </div>
+                  <p class="text-xs text-neutral-500 font-mono mt-1">
+                    {{ ec.code }}
+                  </p>
+                </div>
+                <span class="text-xs text-neutral-500 tabular-nums shrink-0">{{ formatDate(ec.issued_at) }}</span>
+              </NuxtLink>
+            </div>
+          </section>
+
+          <!-- Path Certificates -->
           <section
             v-if="profile.certificates.length"
             class="mb-10"
           >
             <p class="text-xs font-bold tracking-widest uppercase text-white/42 mb-4">
-              Certificados
+              Certificados de trilha
             </p>
             <div class="flex flex-col gap-2">
               <NuxtLink
                 v-for="cert in profile.certificates"
                 :key="cert.code"
                 :to="`/certificados/${cert.code}`"
-                class="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.08] rounded-md hover:bg-white/[0.05] hover:border-white/[0.12] transition-colors"
+                class="flex items-center gap-4 p-4 bg-white/[0.03] border border-white/[0.08] rounded-md hover:bg-white/[0.05] hover:border-white/[0.12] transition-colors"
               >
-                <div>
+                <div class="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0">
+                  <UIcon
+                    name="i-lucide-book-check"
+                    class="w-5 h-5 text-white/30"
+                  />
+                </div>
+                <div class="flex-1 min-w-0">
                   <p class="text-sm font-bold text-white">
                     {{ cert.path_title }}
                   </p>
@@ -435,7 +489,7 @@ useHead({
                     {{ cert.code }}
                   </p>
                 </div>
-                <span class="text-xs text-neutral-500 tabular-nums">{{ formatDate(cert.issued_at) }}</span>
+                <span class="text-xs text-neutral-500 tabular-nums shrink-0">{{ formatDate(cert.issued_at) }}</span>
               </NuxtLink>
             </div>
           </section>
