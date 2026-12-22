@@ -20,14 +20,20 @@ module Api
       private
 
       def user_data(user)
+        total_xp = user.total_xp
+        rank = Learning::RankService.for_xp(total_xp)
         {
           username: user.username,
           name: user.name,
           avatar_url: user.avatar_url,
           bio: user.bio,
           created_at: user.created_at,
-          total_xp: user.total_xp,
-          level: user.total_xp / 1000,
+          total_xp: total_xp,
+          level: total_xp / 1000,
+          rank: rank[:rank],
+          next_rank: rank[:next_rank],
+          rank_floor_xp: rank[:rank_floor_xp],
+          next_rank_xp: rank[:next_rank_xp],
           tier: user.tier,
           hat_color: user.hat_color,
           profile_banner: user.profile_banner,

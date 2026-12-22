@@ -36,6 +36,15 @@ Rails.application.routes.draw do
 
       resources :enrollments, only: [:index]
 
+      resources :challenges, param: :slug, only: %i[index show] do
+        member do
+          post :start
+          post :stop
+        end
+      end
+
+      get :recommendations, to: "recommendations#index"
+
       get :search, to: "search#index"
 
       resource :me, only: %i[show update], controller: "me" do
@@ -89,6 +98,7 @@ Rails.application.routes.draw do
 
       scope :labs, controller: "labs" do
         get :templates
+        get :filters
         post "vpn/setup", action: :vpn_setup
         get "vpn/config", action: :vpn_config
         get "vpn/status", action: :vpn_status

@@ -44,6 +44,54 @@ const whyCards = [
   { icon: '/icons/graduation-cap.svg', title: 'Comprove suas habilidades', desc: 'Enfrente desafios que espelham engajamentos reais, complete objetivos técnicos e documente suas descobertas e recomendações.' }
 ]
 
+const proofStats = [
+  { value: '12k+', label: 'Hackers em formação' },
+  { value: '55', label: 'Laboratórios práticos' },
+  { value: '127', label: 'Aulas com execução verificada' },
+  { value: '98%', label: 'Recomendam a plataforma' }
+]
+
+const testimonials = [
+  {
+    name: 'Rafael Nunes',
+    role: 'Analista de segurança ofensiva',
+    text: 'Saí da teoria e fui direto para a prática, os labs sobem em segundos e cada aula tem um alvo real para explorar, foi o que me fez fechar minha primeira vaga de pentest.'
+  },
+  {
+    name: 'Camila Figueiredo',
+    role: 'Estudante de engenharia de computação',
+    text: 'A trilha de fundamentos me deu a base que faltava, consegui entender redes e Linux de verdade antes de partir para web, o acompanhamento de progresso me manteve constante.'
+  },
+  {
+    name: 'Diego Albuquerque',
+    role: 'Analista SOC em transição para red team',
+    text: 'O que mais gosto é a verificação de execução, não dá para avançar sem realmente ter feito, isso mudou a forma como estudo segurança.'
+  }
+]
+
+const faqs = [
+  {
+    label: 'Preciso montar meu próprio ambiente?',
+    content: 'Não, cada laboratório sobe um container isolado direto no navegador com todas as ferramentas prontas, você também pode conectar seu próprio ambiente via VPN WireGuard se preferir, mas nada é obrigatório para começar.'
+  },
+  {
+    label: 'Os alvos são reais ou simulados?',
+    content: 'Os alvos são máquinas e aplicações reais e vulneráveis rodando em containers dedicados, você explora as mesmas falhas que encontraria em um engajamento de verdade, apenas em um ambiente controlado e seguro.'
+  },
+  {
+    label: 'Tem opção gratuita?',
+    content: 'Sim, a trilha de fundamentos e uma seleção de laboratórios introdutórios são gratuitos, você constrói sua base e só avança para os treinamentos especializados quando quiser.'
+  },
+  {
+    label: 'Qual a diferença entre aulas, labs e trilhas?',
+    content: 'As aulas trazem a explicação técnica com um exercício prático acoplado, os labs são ambientes completos para você atacar máquinas vulneráveis do início ao fim, e as trilhas são sequências guiadas que combinam aulas e labs para levar você de um nível ao próximo de forma estruturada.'
+  },
+  {
+    label: 'Como funcionam XP e flags?',
+    content: 'Cada aula concluída e cada flag capturada em um laboratório concedem XP, o XP alimenta seu rank nomeado e sua posição no ranking, as flags comprovam que você realmente resolveu o desafio, não basta ler, é preciso executar.'
+  }
+]
+
 const d = CAP_PUZZLE
 const m = CAP_PUZZLE_MOBILE
 
@@ -327,6 +375,116 @@ function pieceStyle(i: number) {
             />
           </svg>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROVA SOCIAL ==================== -->
+    <section class="py-24 px-6 border-t border-white/[0.08]">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-12">
+          <div
+            class="text-xs font-bold tracking-widest uppercase text-white/50 mb-4"
+            style="font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em;"
+          >
+            Comunidade
+          </div>
+          <h2
+            class="text-3xl sm:text-4xl font-extrabold text-white leading-[1.08]"
+            style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
+          >
+            Mais de 12 mil hackers
+            <span class="text-white/50">treinam na Effront</span>
+          </h2>
+          <p class="mt-5 text-white/40 text-lg leading-relaxed">
+            De quem está começando do zero a profissionais em transição para red team, todos praticam com labs reais e evoluem no seu ritmo.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div
+            v-for="stat in proofStats"
+            :key="stat.label"
+            class="rounded-xl border border-white/[0.06] p-6"
+            style="background: radial-gradient(120% 85% at 12% 0%, rgba(255,255,255,0.04), transparent 58%), rgba(255,255,255,0.015);"
+          >
+            <p
+              class="text-3xl sm:text-4xl font-extrabold text-white tabular-nums"
+              style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
+            >
+              {{ stat.value }}
+            </p>
+            <p class="mt-2 text-xs text-white/40 leading-relaxed">
+              {{ stat.label }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DEPOIMENTOS ==================== -->
+    <section class="py-24 px-6 border-t border-white/[0.08]">
+      <div class="max-w-6xl mx-auto">
+        <h2
+          class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-12"
+          style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
+        >
+          Quem já está na jornada
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <UCard
+            v-for="t in testimonials"
+            :key="t.name"
+            class="bg-white/[0.015] border border-white/[0.06]"
+          >
+            <UIcon
+              name="i-lucide-quote"
+              class="w-6 h-6 text-white/15 mb-4"
+            />
+            <p class="text-sm text-white/55 leading-relaxed mb-6">
+              {{ t.text }}
+            </p>
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center shrink-0">
+                <span class="text-xs font-bold text-white/50">{{ t.name[0] }}</span>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-white tracking-tight">
+                  {{ t.name }}
+                </p>
+                <p class="text-xs text-white/35">
+                  {{ t.role }}
+                </p>
+              </div>
+            </div>
+          </UCard>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ ==================== -->
+    <section class="py-24 px-6 border-t border-white/[0.08]">
+      <div class="max-w-3xl mx-auto">
+        <h2
+          class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-4"
+          style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
+        >
+          Perguntas frequentes
+        </h2>
+        <p class="text-white/40 text-lg leading-relaxed mb-10">
+          O que você precisa saber antes de começar.
+        </p>
+
+        <UAccordion
+          :items="faqs"
+          :ui="{ item: 'border-b border-white/[0.06]' }"
+        >
+          <template #body="{ item }">
+            <p class="text-sm text-white/45 leading-relaxed pb-4">
+              {{ item.content }}
+            </p>
+          </template>
+        </UAccordion>
       </div>
     </section>
 

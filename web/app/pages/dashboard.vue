@@ -57,6 +57,16 @@ const { data: myRank } = useAsyncData('my-rank', () =>
 { default: () => null, server: false }
 )
 
+const { recommendations, fetchRecommendations } = useRecommendations()
+
+onMounted(() => {
+  fetchRecommendations().catch(() => { /* fallback já tratado no composable */ })
+})
+
+const recommendedLabs = computed(() => recommendations.value.recommended.slice(0, 3))
+const rankName = computed(() => recommendations.value.stats?.rank ?? null)
+const nextRankName = computed(() => recommendations.value.stats?.next_rank ?? null)
+
 const pathProgressMap = ref<Record<string, { total: number, completed: number, percentage: number, nextLesson?: { id: string, title: string } }>>({})
 
 async function loadPathProgress() {
@@ -225,8 +235,11 @@ const skills = computed(() => {
           </div>
           <div>
             <h1 class="text-xl font-bold tracking-tight text-ef-primary privacy-sensitive">
-              Olá, {{ user?.name?.split(' ')[0] || 'aluno' }}
+              Bem-vindo de volta, {{ user?.name?.split(' ')[0] || 'aluno' }}
             </h1>
+            <p class="text-sm text-ef-subdued mt-0.5">
+              O que vamos hackear hoje?
+            </p>
           </div>
         </div>
       </div>
@@ -306,6 +319,78 @@ const skills = computed(() => {
               </NuxtLink>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Próximos passos (labs recomendados) -->
+      <section
+        v-if="recommendedLabs.length"
+        class="mb-8"
+      >
+        <div class="flex items-center gap-2 mb-5">
+          <UIcon
+            name="i-lucide-sparkles"
+            class="w-4 h-4 text-ef-hint"
+          />
+          <p class="text-xs font-bold tracking-widest uppercase text-ef-subdued">
+            Próximos passos
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <NuxtLink
+            v-for="rec in recommendedLabs"
+            :key="rec.slug"
+            :to="`/labs/${rec.slug}`"
+            class="ef-card ef-card-line group block p-5"
+          >
+            <div class="flex items-center justify-between mb-3">
+              <span
+                v-if="rec.tag_role"
+                class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-ef-secondary"
+              >{{ rec.tag_role }}</span>
+              <span
+                v-if="rec.xp_reward"
+                class="flex items-center gap-1 text-[10px] font-bold text-amber-300"
+              >
+                <UIcon
+                  name="i-lucide-zap"
+                  class="w-3 h-3"
+                />
+                +{{ rec.xp_reward }} XP
+              </span>
+            </div>
+
+            <h3 class="text-sm font-bold text-ef-primary mb-1.5 group-hover:text-white/90 transition-colors">
+              {{ rec.title || rec.slug }}
+            </h3>
+            <p class="text-xs text-ef-subdued leading-relaxed mb-3 line-clamp-2">
+              {{ rec.reason }}
+            </p>
+
+            <div class="flex items-center gap-3 text-[10px] text-ef-hint">
+              <span
+                v-if="rec.eta"
+                class="flex items-center gap-1"
+              >
+                <UIcon
+                  name="i-lucide-clock"
+                  class="w-3 h-3"
+                />
+                {{ rec.eta }}
+              </span>
+              <span
+                v-if="rec.focus"
+                class="flex items-center gap-1"
+              >
+                <UIcon
+                  name="i-lucide-target"
+                  class="w-3 h-3"
+                />
+                {{ rec.focus }}
+              </span>
+            </div>
+          </NuxtLink>
         </div>
       </section>
 
@@ -503,11 +588,22 @@ const skills = computed(() => {
             to="/ranking"
             class="group block p-5 ef-card ef-card-line transition-colors hover:border-ef-emphasis"
           >
-            <div class="flex items-center gap-3 mb-4">
+            <div class="flex items-center justify-between gap-3 mb-4">
               <div>
                 <p class="text-sm font-bold text-ef-primary group-hover:text-white/90">Ranking</p>
-                <p class="text-[10px] text-ef-hint">Classificacao geral</p>
+                <p class="text-[10px] text-ef-hint">Classificação geral</p>
               </div>
+              <span
+                v-if="rankName"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-bold tracking-wide uppercase"
+                :title="nextRankName ? `Próximo rank: ${nextRankName}` : rankName"
+              >
+                <UIcon
+                  name="i-lucide-shield-check"
+                  class="w-3 h-3"
+                />
+                {{ rankName }}
+              </span>
             </div>
 
             <template v-if="myRank?.rank">

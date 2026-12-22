@@ -33,6 +33,10 @@ interface ProfileData {
     created_at: string
     total_xp: number
     level: number
+    rank?: string | null
+    next_rank?: string | null
+    rank_floor_xp?: number | null
+    next_rank_xp?: number | null
     tier: string
     hat_color: string
     profile_banner: string
@@ -118,6 +122,20 @@ function levelTitle(level: number): string {
   if (level < 20) return 'Especialista'
   return 'Elite'
 }
+
+// Rank nomeado vindo do backend, com fallback para o título por nível
+const rankName = computed(() => profile.value?.user.rank || levelTitle(profile.value?.user.level ?? 0))
+const nextRank = computed(() => profile.value?.user.next_rank ?? null)
+
+const rankProgress = computed(() => {
+  const u = profile.value?.user
+  if (!u) return 0
+  const floor = u.rank_floor_xp ?? 0
+  const ceil = u.next_rank_xp ?? 0
+  if (ceil <= floor) return 100
+  const pct = Math.round(((u.total_xp - floor) / (ceil - floor)) * 100)
+  return Math.min(100, Math.max(0, pct))
+})
 
 useHead({
   title: profile.value?.user?.username
@@ -223,12 +241,47 @@ useHead({
                 {{ profile.user.bio }}
               </p>
               <div class="flex items-center gap-4 mt-3">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px] font-bold tracking-wide uppercase">
-                  Lv. {{ profile.user.level }} - {{ levelTitle(profile.user.level) }}
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px] font-bold tracking-wide uppercase"
+                  :title="nextRank ? `${rankProgress}% rumo a ${nextRank}` : rankName"
+                >
+                  <UIcon
+                    name="i-lucide-shield-check"
+                    class="w-3 h-3"
+                  />
+                  {{ rankName }}
+                </span>
+                <span
+                  v-if="profile.stats.current_streak > 0"
+                  class="inline-flex items-center gap-1 text-[11px] font-bold text-orange-300/80"
+                  :title="`${profile.stats.current_streak} dias seguidos de atividade`"
+                >
+                  <UIcon
+                    name="i-lucide-flame"
+                    class="w-3.5 h-3.5 text-orange-400"
+                  />
+                  {{ profile.stats.current_streak }} dias seguidos
                 </span>
                 <span class="text-[10.5px] text-white/30">
                   Membro desde {{ memberSince(profile.user.created_at) }}
                 </span>
+              </div>
+
+              <!-- Progresso rumo ao próximo rank -->
+              <div
+                v-if="nextRank"
+                class="mt-3 max-w-xs"
+              >
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] text-white/30 tracking-wide uppercase">Próximo rank</span>
+                  <span class="text-[10px] font-bold text-white/50">{{ nextRank }}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                  <div
+                    class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-500"
+                    :style="{ width: `${rankProgress}%` }"
+                  />
+                </div>
               </div>
               <!-- Social links -->
               <div

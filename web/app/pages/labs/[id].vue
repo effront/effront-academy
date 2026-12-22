@@ -3,9 +3,19 @@ definePageMeta({ middleware: 'auth' })
 
 const route = useRoute()
 const { $api } = useApi()
+const { difficultyMeta } = useDifficulty()
 const toast = useToast()
 
 const templateId = route.params.id as string
+
+interface LabInfo {
+  what_is?: string | null
+  who_for?: string | null
+  synopsis?: string | null
+  gain?: string[] | null
+  skills?: string[] | null
+  creator?: { name?: string | null, linkedin?: string | null } | null
+}
 
 interface LabTemplate {
   id: string
@@ -14,8 +24,11 @@ interface LabTemplate {
   ram_limit: number
   exposed_ports: number[]
   description: string
-  difficulty: 'beginner' | 'intermediate' | 'advanced'
+  difficulty: string
   category: string
+  learning_objectives?: string[] | null
+  lab_info?: LabInfo | null
+  story?: string | null
 }
 
 interface LabSession {
@@ -221,11 +234,22 @@ function copyIp() {
   }, 2000)
 }
 
-const difficultyConfig: Record<string, { label: string, color: string, bg: string, border: string }> = {
-  beginner: { label: 'Iniciante', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-  intermediate: { label: 'Intermediario', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20' },
-  advanced: { label: 'Avancado', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' }
-}
+const diffMeta = computed(() => difficultyMeta(template.value?.difficulty))
+
+const objectives = computed(() => template.value?.learning_objectives ?? [])
+const labInfo = computed(() => template.value?.lab_info ?? null)
+const story = computed(() => template.value?.story ?? '')
+
+const hasLabInfo = computed(() => {
+  const info = labInfo.value
+  if (!info) return false
+  return Boolean(
+    info.what_is || info.who_for || info.synopsis
+    || info.gain?.length || info.skills?.length || info.creator?.name
+  )
+})
+
+const hasAbout = computed(() => objectives.value.length > 0 || hasLabInfo.value || Boolean(story.value))
 
 onUnmounted(() => {
   if (timerInterval) clearInterval(timerInterval)
@@ -267,10 +291,10 @@ onUnmounted(() => {
           </h1>
           <div class="flex items-center gap-3 mt-1.5">
             <span
-              v-if="difficultyConfig[template.difficulty]"
+              v-if="template.difficulty"
               class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md border"
-              :class="[difficultyConfig[template.difficulty]!.color, difficultyConfig[template.difficulty]!.bg, difficultyConfig[template.difficulty]!.border]"
-            >{{ difficultyConfig[template.difficulty]!.label }}</span>
+              :class="[diffMeta.text, diffMeta.bg, diffMeta.border]"
+            >{{ diffMeta.label }}</span>
             <span
               v-if="template.category"
               class="text-[10px] text-white/25 uppercase tracking-wider"
@@ -299,6 +323,130 @@ onUnmounted(() => {
             />
             <span>Portas: {{ template.exposed_ports.join(', ') }}</span>
           </div>
+        </div>
+      </div>
+
+      <!-- Sobre este lab -->
+      <div
+        v-if="hasAbout"
+        class="rounded-lg border border-white/[0.06] bg-[#0d1117] p-5 mb-5 space-y-5"
+      >
+        <h2 class="text-sm font-semibold text-white/70">
+          Sobre este lab
+        </h2>
+
+        <!-- Sinopse -->
+        <div v-if="labInfo?.synopsis">
+          <p class="text-sm text-white/45 leading-relaxed whitespace-pre-line">
+            {{ labInfo.synopsis }}
+          </p>
+        </div>
+
+        <!-- O que e -->
+        <div v-if="labInfo?.what_is">
+          <p class="text-[10px] font-medium text-white/20 uppercase tracking-wider mb-2">
+            O que é
+          </p>
+          <p class="text-sm text-white/45 leading-relaxed whitespace-pre-line">
+            {{ labInfo.what_is }}
+          </p>
+        </div>
+
+        <!-- Para quem -->
+        <div v-if="labInfo?.who_for">
+          <p class="text-[10px] font-medium text-white/20 uppercase tracking-wider mb-2">
+            Para quem é
+          </p>
+          <p class="text-sm text-white/45 leading-relaxed whitespace-pre-line">
+            {{ labInfo.who_for }}
+          </p>
+        </div>
+
+        <!-- Objetivos de aprendizado -->
+        <div v-if="objectives.length">
+          <p class="text-[10px] font-medium text-white/20 uppercase tracking-wider mb-2">
+            Objetivos de aprendizado
+          </p>
+          <ul class="space-y-1.5">
+            <li
+              v-for="(obj, i) in objectives"
+              :key="`obj-${i}`"
+              class="flex items-start gap-2 text-sm text-white/45 leading-relaxed"
+            >
+              <UIcon
+                name="i-lucide-target"
+                class="w-3.5 h-3.5 text-white/25 shrink-0 mt-1"
+              />
+              <span>{{ obj }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- O que voce ganha -->
+        <div v-if="labInfo?.gain?.length">
+          <p class="text-[10px] font-medium text-white/20 uppercase tracking-wider mb-2">
+            O que você ganha
+          </p>
+          <ul class="space-y-1.5">
+            <li
+              v-for="(item, i) in labInfo.gain"
+              :key="`gain-${i}`"
+              class="flex items-start gap-2 text-sm text-white/45 leading-relaxed"
+            >
+              <UIcon
+                name="i-lucide-check"
+                class="w-3.5 h-3.5 text-emerald-400/70 shrink-0 mt-1"
+              />
+              <span>{{ item }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Habilidades -->
+        <div v-if="labInfo?.skills?.length">
+          <p class="text-[10px] font-medium text-white/20 uppercase tracking-wider mb-2">
+            Habilidades
+          </p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span
+              v-for="skill in labInfo.skills"
+              :key="`skill-${skill}`"
+              class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] text-white/45"
+            >{{ skill }}</span>
+          </div>
+        </div>
+
+        <!-- Historia -->
+        <div v-if="story">
+          <p class="text-[10px] font-medium text-white/20 uppercase tracking-wider mb-2">
+            Contexto
+          </p>
+          <p class="text-sm text-white/45 leading-relaxed whitespace-pre-line italic">
+            {{ story }}
+          </p>
+        </div>
+
+        <!-- Criador -->
+        <div
+          v-if="labInfo?.creator?.name"
+          class="flex items-center gap-2 pt-1 text-xs text-white/30"
+        >
+          <UIcon
+            name="i-lucide-user"
+            class="w-3.5 h-3.5"
+          />
+          <span>Criado por</span>
+          <a
+            v-if="labInfo.creator.linkedin"
+            :href="labInfo.creator.linkedin"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-white/55 underline underline-offset-2 hover:text-white transition-colors"
+          >{{ labInfo.creator.name }}</a>
+          <span
+            v-else
+            class="text-white/55"
+          >{{ labInfo.creator.name }}</span>
         </div>
       </div>
 
