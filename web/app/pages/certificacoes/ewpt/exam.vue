@@ -112,8 +112,8 @@ const reportError = ref('')
 const reportSuccess = ref(false)
 
 function onFileChange(event: Event) {
-  const target = event.target as HTMLInputElement
-  const file = target.files?.[0]
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
   if (!file) return
   if (file.type !== 'application/pdf') {
     reportError.value = 'Apenas arquivos PDF são aceitos.'
@@ -161,15 +161,18 @@ const labLoading = ref(false)
 const labResetting = ref(false)
 const labResetError = ref('')
 
-async function loadLabStatus() {
+function loadLabStatus(): Promise<void> {
   labLoading.value = true
-  try {
-    lab.value = await fetchLabStatus()
-  } catch {
-    lab.value = null
-  } finally {
-    labLoading.value = false
-  }
+  return fetchLabStatus()
+    .then((status) => {
+      lab.value = status
+    })
+    .catch(() => {
+      lab.value = null
+    })
+    .finally(() => {
+      labLoading.value = false
+    })
 }
 
 async function handleResetLab() {
@@ -190,7 +193,7 @@ async function handleResetLab() {
 }
 
 if (attempt.value) {
-  loadLabStatus()
+  void loadLabStatus()
 }
 
 // Engagement letter toggle

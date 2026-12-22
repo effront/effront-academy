@@ -7,7 +7,7 @@ const { fetchVouchers } = useExamVoucher()
 const { $api } = useApi()
 
 const route = useRoute()
-const promoFromQuery = (route.query.promo as string) ?? ''
+const promoFromQuery = (route.query.promo as string | undefined) ?? ''
 
 const hasVoucher = ref(false)
 const promoCode = ref(promoFromQuery)
@@ -58,7 +58,7 @@ function clearPromo() {
   promoError.value = ''
 }
 
-async function handlePurchase() {
+async function handlePurchase(): Promise<void> {
   processing.value = true
   try {
     const result = await $api<{
@@ -86,19 +86,24 @@ async function handlePurchase() {
   }
 }
 
-function startPolling(txid: string) {
-  pollInterval = setInterval(async () => {
-    try {
-      const result = await $api<{ txid: string, status: string, paid_at: string | null }>(
-        `/v1/voucher_orders/${txid}/status`
-      )
+function pollPaymentStatus(txid: string): Promise<void> {
+  return $api<{ txid: string, status: string, paid_at: string | null }>(
+    `/v1/voucher_orders/${txid}/status`
+  )
+    .then((result) => {
       if (result.status === 'paid') {
         paymentConfirmed.value = true
         if (pollInterval) clearInterval(pollInterval)
       }
-    } catch {
-      // silently retry
-    }
+    })
+    .catch(() => {
+      // silently retry no proximo tick
+    })
+}
+
+function startPolling(txid: string) {
+  pollInterval = setInterval(() => {
+    void pollPaymentStatus(txid)
   }, 5000)
 }
 
@@ -109,7 +114,7 @@ onUnmounted(() => {
 const pixCopied = ref(false)
 function copyPixCode() {
   if (!chargeData.value?.qr_code) return
-  navigator.clipboard.writeText(chargeData.value.qr_code)
+  void navigator.clipboard.writeText(chargeData.value.qr_code)
   pixCopied.value = true
   setTimeout(() => {
     pixCopied.value = false

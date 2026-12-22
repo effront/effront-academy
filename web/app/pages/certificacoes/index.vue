@@ -9,7 +9,7 @@ const serverError = ref(false)
 const { data: certifications } = await useAsyncData('certifications', () =>
   fetchAll().catch((e: unknown) => {
     const err = e as { status?: number, statusCode?: number }
-    const status = err?.status || err?.statusCode || 0
+    const status = err.status || err.statusCode || 0
     if (status >= 500 || status === 0) {
       serverError.value = true
     }
@@ -29,7 +29,7 @@ function getStatusLabel(status: string) {
   return 'Arquivada'
 }
 
-function formatPrice(price: number | null) {
+function formatPrice(price: number | null | undefined) {
   if (price === null || price === undefined) return 'A definir'
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price)
 }

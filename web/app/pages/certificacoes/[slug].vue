@@ -74,7 +74,7 @@ const voucherStatusColor = new Map<string, string>([
   ['expired', 'text-red-400 bg-red-500/10 border-red-500/20']
 ])
 
-function formatPrice(price: number | null) {
+function formatPrice(price: number | null | undefined) {
   if (price === null || price === undefined) return 'A definir'
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price)
 }
