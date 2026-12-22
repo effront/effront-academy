@@ -71,7 +71,7 @@ const downloads = computed(() => [
           ZatchBuster
         </h1>
         <img
-          src="/logos/zatchbuster.png"
+          src="/logos/zatchbuster.webp"
           alt="ZatchBuster"
           class="h-16 w-auto object-contain"
         >
