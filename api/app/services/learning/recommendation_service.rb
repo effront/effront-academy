@@ -86,6 +86,7 @@ module Learning
         title: path.title,
         reason: recommend_reason(info),
         eta: eta_for(path),
+        difficulty: path.difficulty,
         focus: FOCUS_LABELS.fetch(path.difficulty, "Geral"),
         tag_role: role_for(path),
         xp_reward: path_xp(path)

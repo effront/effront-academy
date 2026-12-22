@@ -354,16 +354,10 @@ const skills = computed(() => {
                 />
                 {{ rec.eta }}
               </span>
-              <span
-                v-if="rec.focus"
-                class="flex items-center gap-1"
-              >
-                <UIcon
-                  name="i-lucide-target"
-                  class="w-3 h-3"
-                />
-                {{ rec.focus }}
-              </span>
+              <DifficultyStars
+                v-if="rec.difficulty"
+                :difficulty="rec.difficulty"
+              />
             </div>
           </NuxtLink>
         </div>
