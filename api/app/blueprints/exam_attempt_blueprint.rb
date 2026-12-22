@@ -19,6 +19,14 @@ class ExamAttemptBlueprint < Blueprinter::Base
     attempt.max_score
   end
 
+  field :flags_total do |attempt|
+    attempt.exam_flags.size
+  end
+
+  field :flags_submitted do |attempt|
+    attempt.exam_flags.count(&:submitted)
+  end
+
   view :detail do
     field :engagement_letter
     field :instructor_feedback

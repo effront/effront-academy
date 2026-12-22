@@ -21,8 +21,12 @@ export interface ExamAttempt {
   instructor_feedback: string | null
   current_score: number
   max_score: number
+  flags_total: number
+  flags_submitted: number
   certification: { hashid: string, title: string, abbreviation: string }
-  flags: ExamFlag[]
+  // Presente apenas na view :detail (ex.: /v1/exam/current). Ausente na
+  // listagem (#history) - use flags_total / flags_submitted em listas.
+  flags?: ExamFlag[]
 }
 
 export interface FlagResult {

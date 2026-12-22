@@ -284,7 +284,7 @@ const canRetake = computed(() => hasFailedAttempt.value && !hasActiveAttempt.val
                   Flags
                 </p>
                 <p class="text-xs text-white/60 tabular-nums">
-                  {{ a.flags.filter(f => f.submitted).length }} / {{ a.flags.length }}
+                  {{ a.flags_submitted }} / {{ a.flags_total }}
                 </p>
               </div>
               <div>
