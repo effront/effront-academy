@@ -63,10 +63,10 @@ function formatSolves(n: number): string {
         <DifficultyStars :difficulty="lab.difficulty" />
       </span>
 
-      <!-- XP -->
+      <!-- XP (sem caixa/borda, so o icone + texto com sombra pra legibilidade) -->
       <span
         v-if="xp > 0"
-        class="absolute top-2 right-2 flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-black/40 rounded-md px-1.5 py-0.5 backdrop-blur-sm"
+        class="absolute top-2 right-2 flex items-center gap-1 text-[10px] font-bold text-amber-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
       >
         <XpIcon class="h-4" />
         +{{ xp }} XP
