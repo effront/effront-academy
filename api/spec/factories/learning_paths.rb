@@ -3,7 +3,7 @@ FactoryBot.define do
     sequence(:title) { |n| "Path #{n}" }
     sequence(:slug) { |n| "path-#{n}" }
     description { 'A learning path' }
-    difficulty { :beginner }
+    difficulty { :easy }
     status { :published }
     estimated_hours { 10 }
   end
