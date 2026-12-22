@@ -33,9 +33,11 @@ class CertificatePdfGenerator
     page_w = 842
     page_h = page_w * (TEMPLATE_H / TEMPLATE_W)
 
+    # page_size ja esta em ordem landscape [largura, altura]. NAO usar
+    # page_layout: :landscape junto: o Prawn inverte as coords nesse caso e a
+    # pagina vira retrato, espremendo o template landscape (cert achatado).
     pdf = Prawn::Document.new(
       page_size: [page_w, page_h],
-      page_layout: :landscape,
       margin: 0
     )
 
@@ -242,7 +244,9 @@ class CertificatePdfGenerator
       endpoint: ENV.fetch("SUPABASE_S3_ENDPOINT"),
       force_path_style: true
     )
-    bucket = ENV.fetch("SUPABASE_S3_BUCKET", "academy-avatars")
+    # Bucket proprio dos certificados: precisa aceitar application/pdf. O bucket
+    # de avatars restringe MIME a imagem e rejeita o PDF (InvalidMimeType).
+    bucket = ENV.fetch("SUPABASE_CERTIFICATES_BUCKET", "academy-certificates")
     key = "certificates/#{@cert.code}.pdf"
 
     client.put_object(
