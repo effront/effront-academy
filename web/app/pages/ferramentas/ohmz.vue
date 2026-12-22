@@ -79,7 +79,7 @@ const evasion = [
     <div class="max-w-3xl mx-auto">
       <div class="flex items-center gap-4 mb-2">
         <img
-          src="/logos/ohmz.png"
+          src="/logos/ohmz.webp"
           alt="OhmZ"
           class="w-20 h-20 object-contain"
         >

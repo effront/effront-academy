@@ -51,7 +51,7 @@ const downloads = computed(() => [
     <div class="max-w-3xl mx-auto">
       <div class="flex items-center gap-4 mb-2">
         <img
-          src="/logos/anarcry.png"
+          src="/logos/anarcry.webp"
           alt="AnarCry"
           class="w-28 h-28 object-contain shrink-0"
         >
