@@ -278,6 +278,10 @@ jobs:
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
           git fetch --depth=1 origin "${{ github.sha }}"
           git checkout FETCH_HEAD
+          # Remove o remote: ele guarda o token efemero do Actions no .git/config,
+          # que o TruffleHog (scan do filesystem, inclui .git) detecta como "verified
+          # GitHub result" e falha. Nao e segredo vazado, e o token do proprio CI.
+          git remote remove origin
 
       - name: Install TruffleHog
         env:
@@ -286,9 +290,11 @@ jobs:
           curl -sSfL -o /tmp/trufflehog.tar.gz "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz"
           tar -xzf /tmp/trufflehog.tar.gz -C /usr/local/bin trufflehog
           chmod +x /usr/local/bin/trufflehog
+          /usr/local/bin/trufflehog --version
 
       - name: TruffleHog Filesystem Scan
-        run: trufflehog filesystem --directory=. --only-verified --fail --github-actions
+        # Caminho absoluto garante a versao pinada (o runner pode ter outra no PATH)
+        run: /usr/local/bin/trufflehog filesystem --directory=. --only-verified --fail --github-actions
 
   security-summary:
     name: Security Summary
