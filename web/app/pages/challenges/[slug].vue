@@ -282,10 +282,7 @@ useHead(() => ({ title: `${challenge.value?.name || 'Challenge'} - Effront Acade
               v-if="challenge.xp_reward"
               class="flex items-center gap-1 text-[10px] font-bold text-amber-300"
             >
-              <UIcon
-                name="i-lucide-zap"
-                class="w-3 h-3"
-              />
+              <XpIcon class="h-4" />
               +{{ challenge.xp_reward }} XP
             </span>
             <EfStatusPill

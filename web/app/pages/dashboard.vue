@@ -4,17 +4,23 @@ definePageMeta({ middleware: 'auth' })
 const { user } = useAuth()
 const { $api } = useApi()
 
-interface EnrollmentItem {
+interface NextLesson {
   hashid: string
-  status: string
-  learning_path: { hashid: string, title: string, slug: string, description: string, modules?: Array<{ title: string }> }
+  title: string
 }
 
-interface PathProgressData {
+interface PathProgress {
   total: number
   completed: number
   percentage: number
-  lessons: Array<{ lesson_id: string, lesson_title: string, status: string, completed_at: string | null }>
+  next_lesson: NextLesson | null
+}
+
+interface EnrollmentItem {
+  hashid: string
+  status: string
+  progress: PathProgress
+  learning_path: { hashid: string, title: string, slug: string, description: string, modules?: Array<{ title: string }> }
 }
 
 const serverError = ref(false)
@@ -28,19 +34,23 @@ function handleApiError(e: unknown): [] {
   return []
 }
 
-const { data: enrollments } = useAsyncData('enrollments', () =>
+// Reusa o cache do payload entre navegacoes (evita re-fetch e o flash de vazio).
+const nuxtApp = useNuxtApp()
+const payloadCache = (key: string) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+
+const { data: enrollments, status: enrollmentsStatus } = useAsyncData('enrollments', () =>
   $api<EnrollmentItem[]>('/v1/enrollments').catch(handleApiError),
-{ default: () => [], server: false }
+{ default: () => [], server: false, getCachedData: payloadCache }
 )
 
-const { data: allPaths } = useAsyncData('all-paths', () =>
+const { data: allPaths } = useAsyncData('dashboard-all-paths', () =>
   $api<Array<{ hashid: string, title: string, slug: string }>>('/v1/learning_paths').catch(handleApiError),
-{ default: () => [], server: false }
+{ default: () => [], server: false, getCachedData: payloadCache }
 )
 
 const { data: certificates } = useAsyncData('certificates', () =>
   $api<Array<{ id: string, code: string, issued_at: string, pdf_url: string | null, learning_path?: { title: string, slug: string } }>>('/v1/certificates').catch(handleApiError),
-{ default: () => [], server: false }
+{ default: () => [], server: false, getCachedData: payloadCache }
 )
 
 interface MyRank {
@@ -54,7 +64,7 @@ interface MyRank {
 
 const { data: myRank } = useAsyncData('my-rank', () =>
   $api<MyRank>('/v1/ranking/me').catch(() => null),
-{ default: () => null, server: false }
+{ default: () => null, server: false, getCachedData: payloadCache }
 )
 
 const { recommendations, fetchRecommendations } = useRecommendations()
@@ -63,47 +73,19 @@ onMounted(() => {
   fetchRecommendations().catch(() => { /* fallback já tratado no composable */ })
 })
 
-const recommendedLabs = computed(() => recommendations.value.recommended.slice(0, 3))
+const recommendedPaths = computed(() => recommendations.value.recommended.slice(0, 3))
 const rankName = computed(() => recommendations.value.stats?.rank ?? null)
 const nextRankName = computed(() => recommendations.value.stats?.next_rank ?? null)
 
-const pathProgressMap = ref<Record<string, { total: number, completed: number, percentage: number, nextLesson?: { id: string, title: string } }>>({})
-
-async function loadPathProgress() {
-  if (!enrollments.value?.length) return
-  const promises = enrollments.value.map(async (enrollment) => {
-    try {
-      const data = await $api<PathProgressData>(`/v1/learning_paths/${enrollment.learning_path.slug}/progress`)
-      const nextLesson = (data.lessons || []).find(l => l.status !== 'completed')
-      pathProgressMap.value[enrollment.learning_path.hashid] = {
-        total: data.total || 0,
-        completed: data.completed || 0,
-        percentage: data.percentage || 0,
-        nextLesson: nextLesson ? { id: nextLesson.lesson_id, title: nextLesson.lesson_title } : undefined
-      }
-    } catch (e: unknown) {
-      const err = e as { status?: number, statusCode?: number }
-      const status = err?.status || err?.statusCode || 0
-      if (status >= 500 || status === 0) {
-        serverError.value = true
-      }
-      pathProgressMap.value[enrollment.learning_path.hashid] = { total: 0, completed: 0, percentage: 0 }
-    }
-  })
-  await Promise.all(promises)
-}
-
-await loadPathProgress()
-
 const continueFrom = computed(() => {
   for (const enrollment of (enrollments.value || [])) {
-    const progress = pathProgressMap.value[enrollment.learning_path.hashid]
-    if (progress?.nextLesson) {
+    const progress = enrollment.progress
+    if (progress?.next_lesson) {
       return {
         pathTitle: enrollment.learning_path.title,
         pathSlug: enrollment.learning_path.slug,
-        lessonId: progress.nextLesson.id,
-        lessonTitle: progress.nextLesson.title,
+        lessonId: progress.next_lesson.hashid,
+        lessonTitle: progress.next_lesson.title,
         completed: progress.completed,
         total: progress.total,
         percentage: progress.percentage
@@ -204,7 +186,7 @@ const skills = computed(() => {
 
   return (allPaths.value || []).map((path) => {
     const enrollment = enrollmentMap[path.slug]
-    const progress = enrollment ? pathProgressMap.value[enrollment.learning_path.hashid] : null
+    const progress = enrollment ? enrollment.progress : null
     const pct = progress?.percentage || 0
     const colors = skillColors[path.slug] || defaultSkillColor
     return {
@@ -322,16 +304,12 @@ const skills = computed(() => {
         </div>
       </section>
 
-      <!-- Próximos passos (labs recomendados) -->
+      <!-- Próximos passos (trilhas recomendadas) -->
       <section
-        v-if="recommendedLabs.length"
+        v-if="recommendedPaths.length"
         class="mb-8"
       >
         <div class="flex items-center gap-2 mb-5">
-          <UIcon
-            name="i-lucide-sparkles"
-            class="w-4 h-4 text-ef-hint"
-          />
           <p class="text-xs font-bold tracking-widest uppercase text-ef-subdued">
             Próximos passos
           </p>
@@ -339,9 +317,9 @@ const skills = computed(() => {
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <NuxtLink
-            v-for="rec in recommendedLabs"
+            v-for="rec in recommendedPaths"
             :key="rec.slug"
-            :to="`/labs/${rec.slug}`"
+            :to="`/trilhas/${rec.slug}`"
             class="ef-card ef-card-line group block p-5"
           >
             <div class="flex items-center justify-between mb-3">
@@ -353,10 +331,7 @@ const skills = computed(() => {
                 v-if="rec.xp_reward"
                 class="flex items-center gap-1 text-[10px] font-bold text-amber-300"
               >
-                <UIcon
-                  name="i-lucide-zap"
-                  class="w-3 h-3"
-                />
+                <XpIcon class="h-4" />
                 +{{ rec.xp_reward }} XP
               </span>
             </div>
@@ -453,23 +428,23 @@ const skills = computed(() => {
                     </span>
                   </div>
 
-                  <template v-if="pathProgressMap[enrollment.learning_path.hashid]">
+                  <template v-if="enrollment.progress">
                     <div class="flex items-center gap-3 mb-1.5">
                       <div class="flex-1 bg-ef-track rounded-full h-1.5 overflow-hidden">
                         <div
                           class="h-full rounded-full transition-all duration-500"
                           :style="{
-                            width: `${pathProgressMap[enrollment.learning_path.hashid]?.percentage ?? 0}%`,
-                            backgroundColor: progressBarColor(pathProgressMap[enrollment.learning_path.hashid]?.percentage ?? 0)
+                            width: `${enrollment.progress.percentage ?? 0}%`,
+                            backgroundColor: progressBarColor(enrollment.progress.percentage ?? 0)
                           }"
                         />
                       </div>
                       <span class="text-xs font-bold text-ef-primary tabular-nums shrink-0 privacy-sensitive">
-                        {{ pathProgressMap[enrollment.learning_path.hashid]?.percentage ?? 0 }}%
+                        {{ enrollment.progress.percentage ?? 0 }}%
                       </span>
                     </div>
                     <p class="text-[10px] text-ef-subdued tabular-nums privacy-sensitive">
-                      {{ pathProgressMap[enrollment.learning_path.hashid]?.completed ?? 0 }}/{{ pathProgressMap[enrollment.learning_path.hashid]?.total ?? 0 }} aulas
+                      {{ enrollment.progress.completed ?? 0 }}/{{ enrollment.progress.total ?? 0 }} aulas
                     </p>
                   </template>
                 </div>
@@ -481,6 +456,18 @@ const skills = computed(() => {
                   />
                 </div>
               </NuxtLink>
+            </div>
+
+            <!-- Skeleton enquanto carrega (evita o flash do empty-state) -->
+            <div
+              v-else-if="enrollmentsStatus === 'pending'"
+              class="space-y-3"
+            >
+              <div
+                v-for="n in 3"
+                :key="n"
+                class="ef-card h-[76px] animate-pulse bg-ef-container"
+              />
             </div>
 
             <!-- Empty state -->
