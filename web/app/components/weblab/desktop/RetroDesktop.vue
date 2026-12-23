@@ -209,40 +209,6 @@ onBeforeUnmount(() => {
             :objectives="objectives"
           />
         </RetroWindow>
-
-        <div
-          v-if="aboutOpen"
-          class="ef-desktop__about-backdrop"
-          @click="aboutOpen = false"
-        />
-
-        <div
-          v-if="aboutOpen"
-          class="ef-desktop__about"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Sobre o desktop retro"
-        >
-          <p class="ef-desktop__about-title">
-            {{ title || 'WebLab' }} - desktop retro
-          </p>
-          <p class="ef-desktop__about-text">
-            Um mini ambiente de desktop por cima do WebLab da Effront Academy. O
-            motor e a segurança do laboratório ficam intactos - isto é só a casca.
-          </p>
-          <p class="ef-desktop__about-text">
-            Visual inspirado no projeto my-personal-computer de Stefani Marchi
-            (stefani16bit), sob licença MIT. CSS próprio e escopado, nenhum código
-            copiado.
-          </p>
-          <button
-            type="button"
-            class="ef-desktop__about-close"
-            @click="aboutOpen = false"
-          >
-            Fechar
-          </button>
-        </div>
       </template>
     </div>
 
@@ -258,12 +224,50 @@ onBeforeUnmount(() => {
       @toggle-crt="crtOn = !crtOn"
       @about="aboutOpen = true"
     />
+
+    <!-- Fora da area (contexto de empilhamento proprio) para o modal cobrir
+         tudo, taskbar inclusa. -->
+    <div
+      v-if="aboutOpen"
+      class="ef-desktop__about-backdrop"
+      @click="aboutOpen = false"
+    />
+    <div
+      v-if="aboutOpen"
+      class="ef-desktop__about"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sobre o desktop retro"
+    >
+      <p class="ef-desktop__about-title">
+        {{ title || 'WebLab' }} - desktop retro
+      </p>
+      <p class="ef-desktop__about-text">
+        Um mini ambiente de desktop por cima do WebLab da Effront Academy. O
+        motor e a segurança do laboratório ficam intactos - isto é só a casca.
+      </p>
+      <p class="ef-desktop__about-text">
+        Visual inspirado no projeto my-personal-computer de Stefani Marchi
+        (stefani16bit), sob licença MIT. CSS próprio e escopado, nenhum código
+        copiado.
+      </p>
+      <button
+        type="button"
+        class="ef-desktop__about-close"
+        @click="aboutOpen = false"
+      >
+        Fechar
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .ef-desktop {
   position: relative;
+  /* Contexto de empilhamento proprio: ordena area/taskbar/modal entre si sem
+     vazar pro resto da pagina. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   height: 640px;
@@ -277,6 +281,10 @@ onBeforeUnmount(() => {
 
 .ef-desktop__area {
   position: relative;
+  /* Contexto de empilhamento proprio (z:0): por mais que o z de uma janela
+     cresca a cada foco, ela fica contida aqui, sempre abaixo da taskbar (z:50)
+     e do menu Iniciar. */
+  z-index: 0;
   flex: 1;
   min-height: 0;
   overflow: hidden;
