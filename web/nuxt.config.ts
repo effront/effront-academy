@@ -15,6 +15,12 @@ export default defineNuxtConfig({
     '~/assets/css/privacy.css'
   ],
 
+  // Componentes sem prefixo de diretorio: os existentes ja sao chatos (flat) e
+  // os de weblab/ ficam acessiveis pelo nome do arquivo (WebLabRunner etc).
+  components: [
+    { path: '~/components', pathPrefix: false }
+  ],
+
   ui: {
     eslint: {
       rules: {

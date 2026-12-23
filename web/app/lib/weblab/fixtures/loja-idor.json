@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "loja.weblab.test",
+    "title": "Loja WebLab",
+    "entry_path": "/login",
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "email": "ana@loja.test", "password": "ana123", "name": "Ana Silva" },
+          { "id": "u2", "email": "bruno@loja.test", "password": "bruno123", "name": "Bruno Costa" }
+        ],
+        "orders": [
+          { "id": "1001", "user_id": "u1", "item": "Notebook Pro 14", "total": "4500" },
+          { "id": "1002", "user_id": "u1", "item": "Mouse sem fio", "total": "120" },
+          { "id": "2001", "user_id": "u2", "item": "Teclado mecanico", "total": "350" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "email": "{{body.email}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 401, "template": "login_error" }
+        },
+        {
+          "op": "set_cookie",
+          "name": "sid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "email": "{{user.email}}",
+            "name": "{{user.name}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/orders" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/logout",
+      "handler": [
+        { "op": "clear_cookie", "name": "sid", "destroy_session": true },
+        { "op": "respond", "status": 302, "redirect": "/login" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "orders",
+          "where": { "user_id": "{{session.user_id}}" },
+          "as": "orders"
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "orders_list",
+          "list": {
+            "var": "orders",
+            "item_template": "<li><a href=\"/orders/{{id}}\">Pedido #{{id}} - {{item}} (R$ {{total}})</a></li>",
+            "into": "orders_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/orders/:id",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "orders",
+          "where": { "id": "{{params.id}}" },
+          "as": "order",
+          "single": true,
+          "on_empty": { "status": 404, "template": "not_found" }
+        },
+        { "op": "respond", "status": 200, "template": "order_detail" }
+      ]
+    }
+  ],
+  "templates": {
+    "login": "<main><h1>Loja WebLab</h1><p>Entre para ver seus pedidos.</p><form method=\"POST\" action=\"/login\"><label>Email<input name=\"email\" type=\"email\" value=\"ana@loja.test\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"ana123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login_error": "<main><h1>Loja WebLab</h1><p class=\"error\">Email ou senha incorretos.</p><form method=\"POST\" action=\"/login\"><label>Email<input name=\"email\" type=\"email\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "orders_list": "<main><h1>Seus pedidos</h1><p>Sessao de {{session.email}}</p><ul>{{{orders_html}}}</ul><p><a href=\"/logout\">Sair</a></p></main>",
+    "order_detail": "<main><h1>Pedido #{{order.id}}</h1><p>Item: {{order.item}}</p><p>Total: R$ {{order.total}}</p><p>Dono do pedido: {{order.user_id}}</p><p>Visualizando como: {{session.email}}</p><p><a href=\"/orders\">Voltar aos pedidos</a></p></main>",
+    "not_found": "<main><h1>404</h1><p>Pedido nao encontrado.</p><p><a href=\"/orders\">Voltar aos pedidos</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "idor-order-access",
+      "kind": "request",
+      "title": "Acesse o pedido de outro usuario (IDOR)",
+      "description": "Logado como Bruno (bruno@loja.test), abra a rota GET /orders/1001. O pedido pertence a Ana, mas a aplicacao nao valida o dono e retorna os dados mesmo assim.",
+      "assert": { "method": "GET", "path": "/orders/1001", "status": 200, "body_includes": "Notebook Pro 14" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Loja WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

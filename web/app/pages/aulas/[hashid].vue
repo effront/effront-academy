@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import { marked } from 'marked'
-
-marked.use({ breaks: true })
-
 definePageMeta({ middleware: 'auth' })
 
 type QuestionType = 'text' | 'flag' | 'no_answer'
@@ -18,7 +14,6 @@ const { $api } = useApi()
 const { highlightAllBlocks } = useHighlight()
 const { isLoggedIn } = useAuth()
 
-const { sanitize } = useSanitize()
 const contentRef = ref<HTMLElement | null>(null)
 const hashid = route.params.hashid as string
 const pathSlug = route.query.path as string | undefined
@@ -132,48 +127,16 @@ if (isLoggedIn.value && lesson.value?.front_matter?.room_mode) {
   await loadRoomProgress()
 }
 
-function fixMarkdownTables(html: string): string {
-  const lines = html.split('\n')
-  const result: string[] = []
-  let i = 0
+const { renderedContent } = useLessonMarkdown(() => lesson.value?.content_html)
 
-  while (i < lines.length) {
-    const line = lines[i]!
-    const stripped = line.replace(/<\/?p>/g, '').trim()
-    if (stripped.startsWith('|') && stripped.endsWith('|')) {
-      const tableLines: string[] = []
-      while (i < lines.length) {
-        const raw = lines[i]!.replace(/<\/?p>/g, '').trim()
-        if (!raw.startsWith('|')) break
-        tableLines.push(raw)
-        i++
-      }
-      if (tableLines.length >= 2) {
-        const md = tableLines.join('\n')
-        result.push(marked.parse(md) as string)
-      } else {
-        result.push(...tableLines.map(l => `<p>${l}</p>`))
-      }
-    } else {
-      result.push(line)
-      i++
-    }
-  }
-  return result.join('\n')
-}
-
-const renderedContent = computed(() => {
-  const raw = lesson.value?.content_html
-  if (!raw) return null
-  let html = raw.trim().startsWith('<') ? raw : (marked.parse(raw) as string)
-  html = html.replace(/^<h1[^>]*>.*?<\/h1>\s*/i, '')
-  html = fixMarkdownTables(html)
-  html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"')
-  html = html.replace(/<a ([^>]*)href="(\/[^"]*)"([^>]*)>/g, (_m, before, href, after) => {
-    const clean = `${before}${after}`.replace(/\s*target="[^"]*"/g, '').replace(/\s*rel="[^"]*"/g, '').trim()
-    return `<a href="${href}" data-internal="true"${clean ? ' ' + clean : ''}>`
-  })
-  return sanitize(html)
+// WebLab (motor declarativo no cliente). Espelha o padrao isRoomMode: ligado por
+// front_matter.weblab, que pode ser a slug (string) ou um objeto { slug }.
+const isWebLab = computed(() => !!lesson.value?.front_matter?.weblab)
+const webLabSlug = computed(() => {
+  const value = lesson.value?.front_matter?.weblab
+  if (typeof value === 'string') return value
+  if (value && typeof value === 'object') return String((value as Record<string, unknown>).slug ?? '')
+  return ''
 })
 
 const hasLab = computed(() => !!lesson.value?.lab_type)
@@ -370,6 +333,14 @@ watch(renderedContent, setupContentLinks)
           </div>
 
           <USeparator class="mb-8" />
+
+          <!-- WebLab: motor declarativo no cliente (iframe sandbox) -->
+          <ClientOnly v-if="isWebLab && isLoggedIn && webLabSlug">
+            <WebLabRunner
+              :slug="webLabSlug"
+              class="mb-8"
+            />
+          </ClientOnly>
 
           <!-- Room mode: Machine info card -->
           <MachineInfoCard
