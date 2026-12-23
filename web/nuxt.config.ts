@@ -6,6 +6,12 @@ export default defineNuxtConfig({
     '@nuxt/ui'
   ],
 
+  // Componentes sem prefixo de diretorio: os existentes ja sao chatos (flat) e
+  // os de weblab/ ficam acessiveis pelo nome do arquivo (WebLabRunner etc).
+  components: [
+    { path: '~/components', pathPrefix: false }
+  ],
+
   devtools: {
     enabled: true
   },
@@ -13,12 +19,6 @@ export default defineNuxtConfig({
   css: [
     '~/assets/css/main.css',
     '~/assets/css/privacy.css'
-  ],
-
-  // Componentes sem prefixo de diretorio: os existentes ja sao chatos (flat) e
-  // os de weblab/ ficam acessiveis pelo nome do arquivo (WebLabRunner etc).
-  components: [
-    { path: '~/components', pathPrefix: false }
   ],
 
   ui: {
@@ -99,7 +99,22 @@ export default defineNuxtConfig({
         'simple-icons:apache',
         'simple-icons:nginx',
         'simple-icons:wordpress',
-        'simple-icons:docker'
+        'simple-icons:docker',
+        // Icones do desktop do WebLab, usados via :name dinamico (catalogo/abas),
+        // que o scan tambem nao pega - empacotados pra funcionar offline.
+        'lucide:globe',
+        'lucide:bug',
+        'lucide:terminal',
+        'lucide:target',
+        'lucide:repeat',
+        'lucide:crosshair',
+        'lucide:binary',
+        'lucide:git-compare',
+        'lucide:network',
+        'lucide:radio',
+        'lucide:monitor',
+        'lucide:rotate-ccw',
+        'lucide:info'
       ]
     }
   }

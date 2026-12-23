@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
           @click="doToggleCrt"
         >
           <UIcon
-            name="i-lucide-scan-line"
+            name="i-lucide-monitor"
             class="w-4 h-4"
           />
           <span>{{ crtOn ? 'Desligar CRT' : 'Ligar CRT' }}</span>
@@ -195,13 +195,15 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ef-taskbar {
+  position: relative;
+  z-index: 50;
   display: flex;
   align-items: center;
   gap: 6px;
   height: 36px;
   padding: 3px 6px;
-  background: #16241d;
-  border-top: 2px solid #4f7a66;
+  background: #c3cad1;
+  border-top: 2px solid #eef1f4;
 }
 
 .ef-start {
@@ -213,52 +215,55 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   height: 28px;
-  padding: 0 10px;
-  font-family: "Courier New", monospace;
+  padding: 0 12px 0 10px;
   font-size: 13px;
   font-weight: 700;
-  color: #e9fff4;
-  background: #0f6b45;
+  color: #1c2127;
+  background: #c3cad1;
   border: 2px solid;
-  border-color: #58d39c #06351f #06351f #58d39c;
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
   cursor: pointer;
+}
+
+.ef-start__btn :deep(svg) {
+  color: #1f9d6b;
 }
 
 .ef-start__btn--on,
 .ef-start__btn:active {
-  border-color: #06351f #58d39c #58d39c #06351f;
+  border-color: #5b626a #eef1f4 #eef1f4 #5b626a;
 }
 
 .ef-menu {
   position: absolute;
   bottom: 34px;
   left: 0;
-  width: 190px;
-  padding: 6px;
-  background: #11201a;
+  z-index: 60;
+  width: 200px;
+  padding: 3px;
+  background: #c3cad1;
   border: 2px solid;
-  border-color: #4f7a66 #07100c #07100c #4f7a66;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
+  box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.4);
 }
 
 .ef-menu__title {
-  padding: 4px 8px 8px;
-  font-family: "Courier New", monospace;
+  padding: 6px 10px 8px;
   font-size: 12px;
   font-weight: 700;
-  color: #58d39c;
-  border-bottom: 1px solid #284438;
-  margin-bottom: 4px;
+  color: #fff;
+  background: linear-gradient(90deg, #1f4fd0, #4b82f5);
+  margin-bottom: 3px;
 }
 
 .ef-menu__item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   width: 100%;
-  padding: 6px 8px;
+  padding: 7px 10px;
   font-size: 12px;
-  color: #d4ece0;
+  color: #22272d;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -267,15 +272,16 @@ onBeforeUnmount(() => {
 
 .ef-menu__item:hover,
 .ef-menu__item:focus-visible {
-  background: #0f6b45;
-  color: #e9fff4;
+  background: #1f4fd0;
+  color: #fff;
   outline: none;
 }
 
 .ef-menu__sep {
-  height: 1px;
-  margin: 4px 0;
-  background: #284438;
+  height: 2px;
+  margin: 3px 2px;
+  border-top: 1px solid #8d949c;
+  border-bottom: 1px solid #eef1f4;
 }
 
 .ef-tasks {
@@ -291,12 +297,11 @@ onBeforeUnmount(() => {
   max-width: 160px;
   height: 28px;
   padding: 0 10px;
-  font-family: "Courier New", monospace;
   font-size: 12px;
-  color: #cfe6da;
-  background: #0d1f17;
+  color: #22272d;
+  background: #c3cad1;
   border: 2px solid;
-  border-color: #3b5b4d #0a130f #0a130f #3b5b4d;
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -304,19 +309,18 @@ onBeforeUnmount(() => {
 }
 
 .ef-task--active {
-  color: #e9fff4;
-  background: #16342699;
-  border-color: #0a130f #3b5b4d #3b5b4d #0a130f;
+  color: #11151a;
+  background: #aab2b9;
+  border-color: #5b626a #eef1f4 #eef1f4 #5b626a;
 }
 
 .ef-clock {
   padding: 0 10px;
-  font-family: "Courier New", monospace;
   font-size: 12px;
-  color: #8be6b6;
-  background: #0d1f17;
+  color: #22272d;
+  background: #b4bbc2;
   border: 2px solid;
-  border-color: #0a130f #3b5b4d #3b5b4d #0a130f;
+  border-color: #5b626a #eef1f4 #eef1f4 #5b626a;
   line-height: 26px;
 }
 </style>

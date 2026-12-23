@@ -173,16 +173,12 @@ onMounted(() => {
   flex-direction: column;
   min-width: 260px;
   min-height: 180px;
-  background: #11201a;
+  background: #c3cad1;
   border: 2px solid;
-  border-color: #3b5b4d #0a130f #0a130f #3b5b4d;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   outline: none;
   overflow: hidden;
-}
-
-.ef-win--active {
-  border-color: #4f7a66 #07100c #07100c #4f7a66;
 }
 
 .ef-win__bar {
@@ -191,17 +187,18 @@ onMounted(() => {
   justify-content: space-between;
   gap: 8px;
   height: 26px;
+  margin: 2px;
   padding: 0 4px 0 8px;
   cursor: grab;
   user-select: none;
-  background: linear-gradient(90deg, #1c3a2c, #16241d);
-  color: #7f8f88;
+  background: linear-gradient(90deg, #8d969e, #aab2b9);
+  color: #eef1f5;
   touch-action: none;
 }
 
 .ef-win--active .ef-win__bar {
-  background: linear-gradient(90deg, #0f6b45, #0a3f2c);
-  color: #e9fff4;
+  background: linear-gradient(90deg, #1f4fd0, #4b82f5);
+  color: #ffffff;
 }
 
 .ef-win__bar:active {
@@ -209,10 +206,9 @@ onMounted(() => {
 }
 
 .ef-win__title {
-  font-family: "Courier New", monospace;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -233,26 +229,31 @@ onMounted(() => {
   padding: 0;
   font-size: 12px;
   line-height: 1;
-  color: #06120c;
-  background: #cfe6da;
+  color: #22272d;
+  background: #c3cad1;
   border: 1px solid;
-  border-color: #f2fbf6 #2a4a3a #2a4a3a #f2fbf6;
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
   cursor: pointer;
 }
 
 .ef-win__btn:active {
-  border-color: #2a4a3a #f2fbf6 #f2fbf6 #2a4a3a;
+  border-color: #5b626a #eef1f4 #eef1f4 #5b626a;
 }
 
 .ef-win__btn--close:hover {
-  background: #f1b0b0;
+  background: #e86b6b;
+  color: #fff;
 }
 
 .ef-win__body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  background: #0b1511;
+  margin: 0 2px 2px;
+  background: #121821;
+  color: #d6dbe2;
+  border: 1px solid;
+  border-color: #5b626a #eef1f4 #eef1f4 #5b626a;
   padding: 10px;
 }
 
@@ -268,8 +269,8 @@ onMounted(() => {
     135deg,
     transparent,
     transparent 2px,
-    #4f7a66 2px,
-    #4f7a66 3px
+    #7b828a 2px,
+    #7b828a 3px
   );
 }
 </style>

@@ -14,7 +14,7 @@ const emit = defineEmits<{ open: [] }>()
     type="button"
     class="ef-icon"
     :aria-label="`Abrir ${label}`"
-    @dblclick="emit('open')"
+    @click="emit('open')"
     @keydown.enter.prevent="emit('open')"
     @keydown.space.prevent="emit('open')"
   >
@@ -33,19 +33,20 @@ const emit = defineEmits<{ open: [] }>()
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 76px;
+  gap: 5px;
+  width: 78px;
   padding: 6px 4px;
   background: transparent;
   border: 1px solid transparent;
   cursor: pointer;
-  color: #e9fff4;
+  color: #f4f8f8;
 }
 
 .ef-icon:hover,
 .ef-icon:focus-visible {
-  background: rgba(15, 107, 69, 0.3);
-  border-color: rgba(120, 220, 170, 0.5);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+  border-style: dotted;
   outline: none;
 }
 
@@ -53,20 +54,20 @@ const emit = defineEmits<{ open: [] }>()
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  color: #8be6b6;
-  background: #0d1f17;
+  width: 44px;
+  height: 44px;
+  color: #1f4fd0;
+  background: #d7dce1;
   border: 2px solid;
-  border-color: #3b5b4d #0a130f #0a130f #3b5b4d;
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
 }
 
 .ef-icon__label {
-  font-family: "Courier New", monospace;
   font-size: 11px;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
   word-break: break-word;
 }
 </style>

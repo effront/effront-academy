@@ -48,6 +48,24 @@ function measure(): void {
   const el = areaRef.value
   if (!el) return
   bounds.value = { w: el.clientWidth, h: el.clientHeight }
+  fitWindows()
+}
+
+// Mantem toda janela dentro da area visivel: encolhe o que for maior que o
+// desktop e traz de volta o que estiver vazando (ex.: geometria salva de uma
+// tela mais larga). So mexe no que precisa, nunca nas maximizadas.
+function fitWindows(): void {
+  const { w: bw, h: bh } = bounds.value
+  if (bw <= 0 || bh <= 0) return
+  for (const win of wm.windows.value) {
+    if (win.maximized) continue
+    const nw = Math.min(win.w, bw)
+    const nh = Math.min(win.h, bh)
+    if (nw !== win.w || nh !== win.h) wm.resize(win.id, nw, nh)
+    const nx = Math.min(win.x, Math.max(0, bw - nw))
+    const ny = Math.min(win.y, Math.max(0, bh - nh))
+    if (nx !== win.x || ny !== win.y) wm.move(win.id, nx, ny)
+  }
 }
 
 const activeId = computed<string | null>(() => {
@@ -90,6 +108,7 @@ function bootDefaults(): void {
     wm.open('browser')
     wm.open('objectives')
   }
+  fitWindows()
 }
 
 function onAboutKeydown(e: KeyboardEvent): void {
@@ -169,30 +188,14 @@ onBeforeUnmount(() => {
             :path="currentPath"
             @navigate="onNavigate"
           />
-          <RepeaterApp
-            v-else-if="win.appId === 'repeater'"
+          <ProxyApp
+            v-else-if="win.appId === 'proxy'"
             :history="history"
             :send="sendRequest"
-          />
-          <IntruderApp
-            v-else-if="win.appId === 'intruder'"
-            :send="sendRequest"
-          />
-          <DecoderApp v-else-if="win.appId === 'decoder'" />
-          <ComparerApp
-            v-else-if="win.appId === 'comparer'"
-            :history="history"
-          />
-          <SitemapApp
-            v-else-if="win.appId === 'sitemap'"
             :routes="terminalRoutes"
-            :history="history"
-            @open="onSitemapOpen"
-          />
-          <CollaboratorApp
-            v-else-if="win.appId === 'collaborator'"
             :domain="collaboratorDomain"
             :hits="collaboratorHits"
+            @open="onSitemapOpen"
           />
           <TerminalApp
             v-else-if="win.appId === 'terminal'"
@@ -206,10 +209,6 @@ onBeforeUnmount(() => {
             :objectives="objectives"
           />
         </RetroWindow>
-
-        <p class="ef-desktop__credit">
-          Visual inspirado no projeto de Stefani Marchi - stefani16bit, MIT
-        </p>
 
         <div
           v-if="aboutOpen"
@@ -271,8 +270,8 @@ onBeforeUnmount(() => {
   max-height: 80vh;
   overflow: hidden;
   border: 2px solid;
-  border-color: #3b5b4d #07100c #07100c #3b5b4d;
-  background: #0b1511;
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
+  background: #c3cad1;
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
@@ -282,9 +281,8 @@ onBeforeUnmount(() => {
   min-height: 0;
   overflow: hidden;
   background:
-    radial-gradient(circle at 20% 15%, rgba(15, 107, 69, 0.28), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(10, 60, 40, 0.35), transparent 50%),
-    linear-gradient(160deg, #0a1812 0%, #06100b 100%);
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.10), transparent 45%),
+    linear-gradient(145deg, #2e8f8f 0%, #176a6a 60%, #0f5555 100%);
 }
 
 .ef-desktop__area::before {
@@ -293,9 +291,9 @@ onBeforeUnmount(() => {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(60, 120, 90, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(60, 120, 90, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 
 .ef-desktop__icons {
@@ -304,7 +302,7 @@ onBeforeUnmount(() => {
   left: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -320,23 +318,13 @@ onBeforeUnmount(() => {
   padding: 24px;
   font-family: "Courier New", monospace;
   font-size: 13px;
-  color: #8be6b6;
+  color: #eaf2f2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   text-align: center;
 }
 
 .ef-desktop__notice--error {
-  color: #f1a0a0;
-}
-
-.ef-desktop__credit {
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  font-family: "Courier New", monospace;
-  font-size: 10px;
-  color: rgba(139, 230, 182, 0.4);
-  pointer-events: none;
-  user-select: none;
+  color: #ffd4d4;
 }
 
 .ef-desktop__about-backdrop {
@@ -352,39 +340,43 @@ onBeforeUnmount(() => {
   left: 50%;
   width: min(360px, 90%);
   transform: translate(-50%, -50%);
-  padding: 16px;
   z-index: 9000;
-  background: #11201a;
+  background: #c3cad1;
   border: 2px solid;
-  border-color: #4f7a66 #07100c #07100c #4f7a66;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
 .ef-desktop__about-title {
-  font-family: "Courier New", monospace;
-  font-size: 13px;
+  padding: 5px 10px;
+  font-size: 12px;
   font-weight: 700;
-  color: #58d39c;
-  margin-bottom: 8px;
+  color: #fff;
+  background: linear-gradient(90deg, #1f4fd0, #4b82f5);
 }
 
 .ef-desktop__about-text {
+  padding: 0 14px;
+  margin-top: 10px;
   font-size: 12px;
   line-height: 1.55;
-  color: #cfe6da;
-  margin-bottom: 8px;
+  color: #2a2f35;
 }
 
 .ef-desktop__about-close {
-  margin-top: 4px;
-  padding: 5px 14px;
+  margin: 14px;
+  padding: 5px 16px;
   font-size: 12px;
   font-weight: 700;
-  color: #e9fff4;
-  background: #0f6b45;
+  color: #22272d;
+  background: #c3cad1;
   border: 2px solid;
-  border-color: #58d39c #06351f #06351f #58d39c;
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
   cursor: pointer;
+}
+
+.ef-desktop__about-close:active {
+  border-color: #5b626a #eef1f4 #eef1f4 #5b626a;
 }
 
 .ef-desktop--crt .ef-desktop__area::after {
