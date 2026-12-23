@@ -16,7 +16,7 @@ class LabTemplate < ApplicationRecord
   validates :docker_image, presence: true, uniqueness: true
   validates :ram_limit, numericality: { greater_than: 0 }
   validates :difficulty, inclusion: { in: DIFFICULTIES }
-  validates :image_digest, format: { with: IMAGE_DIGEST_FORMAT }, allow_nil: true
+  validates :image_digest, format: { with: IMAGE_DIGEST_FORMAT }, allow_blank: true
   validate :tmpfs_mounts_are_absolute_paths
   validate :cap_add_entries_are_strings
 

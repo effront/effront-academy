@@ -55,7 +55,7 @@
       "kind": "request",
       "title": "Dispare um XSS refletido na busca",
       "description": "A pagina de busca devolve o termo pesquisado direto no HTML, sem escapar. Envie na busca algo como <script>alert(document.cookie)</script> e observe, na resposta crua do proxy, que o servidor reflete o payload intacto. Num navegador real sem defesa isso executaria no contexto da vitima.",
-      "assert": { "method": "GET", "path": "/busca", "status": 200, "body_includes": "<script>alert(1)</script>" },
+      "assert": { "method": "GET", "path": "/busca", "status": 200, "body_includes": "<script>alert(document.cookie)</script>" },
       "vuln_state": "open"
     }
   ],

@@ -9,6 +9,7 @@ class ContentPackKey < ApplicationRecord
   validates :name, presence: true
   validates :public_key, presence: true
   validates :fingerprint, presence: true, uniqueness: true
+  validate :public_key_is_public_pem, on: :create
 
   before_validation :compute_fingerprint, on: :create
 
@@ -36,5 +37,20 @@ class ContentPackKey < ApplicationRecord
     self.fingerprint = self.class.fingerprint_for(public_key)
   rescue OpenSSL::PKey::PKeyError, ArgumentError
     nil
+  end
+
+  # Aceita so chave publica PEM. Rejeita material privado colado por engano
+  # (que ficaria em claro na coluna) e da um erro de parse legivel.
+  def public_key_is_public_pem
+    return if public_key.blank?
+
+    if public_key.to_s.include?("PRIVATE KEY")
+      errors.add(:public_key, "deve ser uma chave publica; PEM de chave privada detectada")
+      return
+    end
+
+    OpenSSL::PKey.read(public_key.to_s)
+  rescue OpenSSL::PKey::PKeyError, ArgumentError
+    errors.add(:public_key, "nao e uma chave PEM valida")
   end
 end

@@ -100,24 +100,28 @@ onMounted(() => {
 
     <div
       v-else
-      class="grid grid-cols-1 lg:grid-cols-2 gap-5"
+      class="grid grid-cols-1 gap-5"
     >
-      <VirtualBrowser
-        :response="currentResponse"
-        :hostname="hostname"
-        :path="currentPath"
-        @navigate="onNavigate"
-      />
-      <ProxyConsole
-        :history="history"
-        :send="send"
-        :intercept-enabled="interceptEnabled"
-        :pending="pending"
-        @replay="onReplay"
-        @toggle-intercept="onToggleIntercept"
-        @forward="onForward"
-        @drop="onDrop"
-      />
+      <div class="min-w-0">
+        <VirtualBrowser
+          :response="currentResponse"
+          :hostname="hostname"
+          :path="currentPath"
+          @navigate="onNavigate"
+        />
+      </div>
+      <div class="min-w-0">
+        <ProxyConsole
+          :history="history"
+          :send="send"
+          :intercept-enabled="interceptEnabled"
+          :pending="pending"
+          @replay="onReplay"
+          @toggle-intercept="onToggleIntercept"
+          @forward="onForward"
+          @drop="onDrop"
+        />
+      </div>
     </div>
   </EfCard>
 </template>

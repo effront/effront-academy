@@ -47,8 +47,10 @@ fi
 echo "[3/5] Removendo regras anteriores deste script (idempotencia)..."
 # Remove qualquer regra nossa pre-existente (marcada por comentario) antes de
 # reinstalar, evitando acumulo a cada execucao.
-while iptables -S "${CHAIN}" | grep -q -- "--comment \"effront-lab-isolation\""; do
-  RULE="$(iptables -S "${CHAIN}" | grep -m1 -- "--comment \"effront-lab-isolation\"" | sed 's/^-A /-D /')"
+# grep por string fixa do marcador, sem exigir aspas: iptables legacy emite o
+# comentario sem aspas, nf_tables com aspas - -F casa os dois.
+while iptables -S "${CHAIN}" | grep -qF -- "effront-lab-isolation"; do
+  RULE="$(iptables -S "${CHAIN}" | grep -m1 -F -- "effront-lab-isolation" | sed 's/^-A /-D /')"
   # shellcheck disable=SC2086
   iptables ${RULE} || fail "falha ao remover regra antiga: ${RULE}"
 done

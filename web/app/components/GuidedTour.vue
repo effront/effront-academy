@@ -105,6 +105,29 @@ const balloonStyle = computed(() => {
   return placementStyle(currentStep.value?.placement ?? 'bottom', r)
 })
 
+function trapFocus(e: KeyboardEvent): void {
+  const root = balloonRef.value
+  if (!root) return
+  const focusables = root.querySelectorAll<HTMLElement>(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  )
+  const first = focusables.item(0)
+  const last = focusables.item(focusables.length - 1)
+  if (!first || !last) {
+    e.preventDefault()
+    root.focus()
+    return
+  }
+  const here = document.activeElement
+  if (e.shiftKey && (here === first || here === root)) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && here === last) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+
 function onKeydown(e: KeyboardEvent): void {
   if (!active.value) return
   if (e.key === 'Escape') {
@@ -120,7 +143,9 @@ function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'ArrowLeft') {
     e.preventDefault()
     prev()
+    return
   }
+  if (e.key === 'Tab') trapFocus(e)
 }
 
 watch(currentStep, () => {
