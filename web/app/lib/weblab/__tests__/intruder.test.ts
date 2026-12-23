@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { runIntruder } from '../intruder'
+import { runIntruder, INTRUDER_MAX_PAYLOADS } from '../intruder'
 import type { VirtualRequest, VirtualResponse } from '../types'
 
 // send falso: registra as requisicoes e devolve respostas conforme o payload.
@@ -63,5 +63,13 @@ describe('runIntruder', () => {
     const out = runIntruder({ method: 'GET', path: '/x', marker: '§', payloads: ['a'] }, () => null)
     expect(out[0]?.status).toBe(0)
     expect(out[0]?.length).toBe(0)
+  })
+
+  it('corta a lista no teto de payloads (nao dispara mais que o maximo)', () => {
+    const { send, seen } = fakeSend(() => res(200, 'ok'))
+    const payloads = Array.from({ length: INTRUDER_MAX_PAYLOADS + 50 }, (_, i) => String(i))
+    const out = runIntruder({ method: 'GET', path: '/u/§', marker: '§', payloads }, send)
+    expect(out).toHaveLength(INTRUDER_MAX_PAYLOADS)
+    expect(seen).toHaveLength(INTRUDER_MAX_PAYLOADS)
   })
 })

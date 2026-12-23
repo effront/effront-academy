@@ -77,6 +77,12 @@ export function useWindowManager(storageKey: string, catalog: Map<string, Window
     win.minimized = false
   }
 
+  // Coage um numero vindo do localStorage: descarta NaN/Infinity/nao-numero
+  // (defesa em profundidade contra estado corrompido) e cai no fallback.
+  function finiteOr(value: unknown, fallback: number): number {
+    return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+  }
+
   function spawn(appId: string, geo: Partial<PersistedWindow>): string {
     const meta = catalog.get(appId)
     const index = windows.value.length
@@ -86,10 +92,10 @@ export function useWindowManager(storageKey: string, catalog: Map<string, Window
       id: `win-${seq}`,
       appId,
       title: meta?.title ?? appId,
-      x: geo.x ?? 48 + index * 26,
-      y: geo.y ?? 36 + index * 26,
-      w: geo.w ?? meta?.w ?? 420,
-      h: geo.h ?? meta?.h ?? 320,
+      x: finiteOr(geo.x, 48 + index * 26),
+      y: finiteOr(geo.y, 36 + index * 26),
+      w: finiteOr(geo.w, meta?.w ?? 420),
+      h: finiteOr(geo.h, meta?.h ?? 320),
       z: topZ,
       minimized: geo.minimized ?? false,
       maximized: geo.maximized ?? false

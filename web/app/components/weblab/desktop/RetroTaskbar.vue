@@ -22,6 +22,7 @@ const emit = defineEmits<{
 
 const menuOpen = ref(false)
 const clock = ref('--:--:--')
+const startRef = ref<HTMLElement | null>(null)
 let timer: ReturnType<typeof setInterval> | null = null
 
 function tick(): void {
@@ -60,24 +61,43 @@ function isActive(win: DesktopWindow): boolean {
   return win.id === props.activeId && !win.minimized
 }
 
+// Fecha o menu Iniciar ao clicar fora dele ou apertar Esc.
+function onDocPointerDown(e: PointerEvent): void {
+  if (!menuOpen.value) return
+  const root = startRef.value
+  if (root && e.target instanceof Node && !root.contains(e.target)) closeMenu()
+}
+
+function onKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape' && menuOpen.value) closeMenu()
+}
+
 onMounted(() => {
   tick()
   timer = setInterval(tick, 1000)
+  document.addEventListener('pointerdown', onDocPointerDown)
+  window.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
   if (timer) clearInterval(timer)
+  document.removeEventListener('pointerdown', onDocPointerDown)
+  window.removeEventListener('keydown', onKeydown)
 })
 </script>
 
 <template>
   <div class="ef-taskbar">
-    <div class="ef-start">
+    <div
+      ref="startRef"
+      class="ef-start"
+    >
       <button
         type="button"
         class="ef-start__btn"
         :class="{ 'ef-start__btn--on': menuOpen }"
         aria-haspopup="menu"
+        aria-controls="ef-start-menu"
         :aria-expanded="menuOpen"
         @click="toggleMenu"
       >
@@ -90,6 +110,7 @@ onBeforeUnmount(() => {
 
       <div
         v-if="menuOpen"
+        id="ef-start-menu"
         class="ef-menu"
         role="menu"
       >

@@ -92,15 +92,21 @@ function bootDefaults(): void {
   }
 }
 
+function onAboutKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape' && aboutOpen.value) aboutOpen.value = false
+}
+
 onMounted(() => {
   init()
     .then(bootDefaults)
     .catch(() => bootDefaults())
   window.addEventListener('resize', measure)
+  window.addEventListener('keydown', onAboutKeydown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', measure)
+  window.removeEventListener('keydown', onAboutKeydown)
 })
 </script>
 
@@ -207,8 +213,15 @@ onBeforeUnmount(() => {
 
         <div
           v-if="aboutOpen"
+          class="ef-desktop__about-backdrop"
+          @click="aboutOpen = false"
+        />
+
+        <div
+          v-if="aboutOpen"
           class="ef-desktop__about"
           role="dialog"
+          aria-modal="true"
           aria-label="Sobre o desktop retro"
         >
           <p class="ef-desktop__about-title">
@@ -324,6 +337,13 @@ onBeforeUnmount(() => {
   color: rgba(139, 230, 182, 0.4);
   pointer-events: none;
   user-select: none;
+}
+
+.ef-desktop__about-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 8999;
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .ef-desktop__about {

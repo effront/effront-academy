@@ -17,6 +17,10 @@ export interface IntruderConfig {
   payloads: string[]
 }
 
+// Teto de payloads por execucao. So bate no VirtualServer em memoria (sem rede),
+// mas uma lista enorme congelaria a aba; cortamos e avisamos na UI.
+export const INTRUDER_MAX_PAYLOADS = 500
+
 export interface IntruderResult {
   payload: string
   status: number
@@ -67,7 +71,8 @@ export function runIntruder(
   config: IntruderConfig,
   send: (req: VirtualRequest) => VirtualResponse | null
 ): IntruderResult[] {
-  const raw = config.payloads.map((payload) => {
+  const payloads = config.payloads.slice(0, INTRUDER_MAX_PAYLOADS)
+  const raw = payloads.map((payload) => {
     const res = send(buildRequest(config, payload))
     return { payload, status: res?.status ?? 0, length: res?.body.length ?? 0 }
   })

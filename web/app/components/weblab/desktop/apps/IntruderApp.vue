@@ -4,7 +4,7 @@
 // VirtualServer (funcao send injetada). A logica de montagem/comparacao e pura
 // (lib/weblab/intruder); aqui so cuidamos do formulario e da tabela.
 import { computed, ref } from 'vue'
-import { runIntruder, type IntruderResult } from '~/lib/weblab/intruder'
+import { runIntruder, INTRUDER_MAX_PAYLOADS, type IntruderResult } from '~/lib/weblab/intruder'
 import type { VirtualRequest, VirtualResponse } from '~/lib/weblab/types'
 
 const props = defineProps<{
@@ -55,6 +55,8 @@ function run(): void {
 }
 
 const hits = computed(() => results.value.filter(row => row.match).length)
+const payloadCount = computed(() => parsePayloads(payloadsText.value).length)
+const truncated = computed(() => payloadCount.value > INTRUDER_MAX_PAYLOADS)
 </script>
 
 <template>
@@ -127,8 +129,14 @@ const hits = computed(() => results.value.filter(row => row.match).length)
           name="i-lucide-play"
           class="w-3.5 h-3.5"
         />
-        Disparar ({{ parsePayloads(payloadsText).length }})
+        Disparar ({{ payloadCount }})
       </button>
+      <p
+        v-if="truncated"
+        class="mt-1.5 text-amber-300"
+      >
+        Máximo de {{ INTRUDER_MAX_PAYLOADS }} payloads por disparo - o restante é ignorado.
+      </p>
     </div>
 
     <div
