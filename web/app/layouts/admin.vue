@@ -9,6 +9,7 @@ const navLinks = [
   { to: '/admin/aulas', label: 'Aulas' },
   { to: '/admin/content', label: 'Conteúdo' },
   { to: '/admin/imports', label: 'Imports' },
+  { to: '/admin/packs', label: 'Packs' },
   { to: '/admin/entitlements', label: 'Entitlements' },
   { to: '/admin/lab-templates', label: 'Lab Templates' },
   { to: '/admin/lab-sessions', label: 'Lab Sessions' },
