@@ -19,11 +19,14 @@ class LabProvisionJob < ApplicationJob
 
     response = LabServerClient.new.create_session(
       user_id: subnet,
-      template_image: template.docker_image,
+      template_image: template.resolved_image,
       template_ram: template.ram_limit,
       template_ports: template.exposed_ports,
       public_key: vpn.public_key,
-      target_ip: session.target_ip
+      target_ip: session.target_ip,
+      read_only: template.read_only,
+      tmpfs_mounts: template.tmpfs_mounts,
+      cap_add: template.cap_add
     )
 
     session.update!(
