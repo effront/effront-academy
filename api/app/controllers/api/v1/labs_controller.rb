@@ -32,6 +32,12 @@ module Api
       def create
         template = LabTemplate.find_by_hashid!(params.expect(:template_id))
 
+        unless Entitlements::AccessChecker.can_access?(user: current_user, record: template)
+          return render json: {
+            error: { code: "FORBIDDEN", message: "Seu plano nao da acesso a este laboratorio" }
+          }, status: :forbidden
+        end
+
         if current_user.vpn_config.blank?
           return render json: {
             error: { code: "VPN_REQUIRED", message: "Configure sua VPN antes de iniciar um lab" }

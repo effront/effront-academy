@@ -30,6 +30,6 @@ class ChallengePolicy < ApplicationPolicy
   def gated_access?
     return false unless user
 
-    record.is_free? || user.tier != "free"
+    Entitlements::AccessChecker.can_access?(user: user, record: record)
   end
 end

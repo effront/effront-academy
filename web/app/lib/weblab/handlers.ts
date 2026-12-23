@@ -107,10 +107,11 @@ function failToResponse(fail: FailResponse, ctx: HandlerContext): VirtualRespons
 function renderBody(spec: { template?: string, body?: string, list?: ListBinding }, ctx: HandlerContext): string {
   let resolve = ctx.resolve
   if (spec.list) {
-    const rows = asRows(ctx.resolve(spec.list.var))
-    const fragments = rows.map(row => interpolate(spec.list!.item_template, ctx.itemResolver(row)))
+    const list = spec.list
+    const rows = asRows(ctx.resolve(list.var))
+    const fragments = rows.map(row => interpolate(list.item_template, ctx.itemResolver(row)))
     const joined = fragments.join('')
-    const into = spec.list.into
+    const into = list.into
     resolve = ref => (ref === into ? joined : ctx.resolve(ref))
   }
   if (spec.template) {

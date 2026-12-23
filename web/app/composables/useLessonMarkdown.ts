@@ -15,12 +15,12 @@ export function useLessonMarkdown(getHtml: () => string | null | undefined) {
     let i = 0
 
     while (i < lines.length) {
-      const line = lines[i]!
+      const line = lines[i] ?? ''
       const stripped = line.replace(/<\/?p>/g, '').trim()
       if (stripped.startsWith('|') && stripped.endsWith('|')) {
         const tableLines: string[] = []
         while (i < lines.length) {
-          const raw = lines[i]!.replace(/<\/?p>/g, '').trim()
+          const raw = (lines[i] ?? '').replace(/<\/?p>/g, '').trim()
           if (!raw.startsWith('|')) break
           tableLines.push(raw)
           i++
