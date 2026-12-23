@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "blog.weblab.test",
+    "title": "Blog WebLab",
+    "entry_path": "/",
+    "initial_state": {
+      "tables": {
+        "posts": [
+          { "id": "p1", "title": "Primeiros passos em recon", "autor": "Equipe Effront" },
+          { "id": "p2", "title": "Como ler um proxy HTTP", "autor": "Equipe Effront" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "posts",
+          "where": {},
+          "as": "posts"
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "home",
+          "list": {
+            "var": "posts",
+            "item_template": "<li>{{title}} - {{autor}}</li>",
+            "into": "posts_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/busca",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "busca" }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Blog WebLab</h1><p>Leia os posts ou use a busca.</p><ul>{{{posts_html}}}</ul><form method=\"GET\" action=\"/busca\"><label>Buscar<input name=\"q\" type=\"text\"></label><button type=\"submit\">Buscar</button></form></main>",
+    "busca": "<main><h1>Resultado da busca</h1><p>Voce buscou por: {{{query.q}}}</p><p>Nenhum post corresponde ao termo.</p><p><a href=\"/\">Voltar ao inicio</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "xss-reflected-search",
+      "kind": "request",
+      "title": "Dispare um XSS refletido na busca",
+      "description": "A pagina de busca devolve o termo pesquisado direto no HTML, sem escapar. Envie na busca algo como <script>alert(document.cookie)</script> e observe, na resposta crua do proxy, que o servidor reflete o payload intacto. Num navegador real sem defesa isso executaria no contexto da vitima.",
+      "assert": { "method": "GET", "path": "/busca", "status": 200, "body_includes": "<script>alert(1)</script>" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Blog WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

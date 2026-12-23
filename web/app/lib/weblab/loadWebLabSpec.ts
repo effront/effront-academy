@@ -3,16 +3,20 @@
 // pack/API sem mexer no motor. Usa importacao estatica (nunca a forma dinamica,
 // proibida em lib/weblab pelo guard anti-execucao).
 
-import type { WebLabSpec } from './types'
+import { WEBLAB_SCHEMA_VERSION, type WebLabSpec } from './types'
 import lojaIdor from './fixtures/loja-idor.json'
+import bancoSqli from './fixtures/banco-sqli.json'
+import blogXss from './fixtures/blog-xss.json'
 
 const FIXTURES = new Map<string, unknown>([
-  ['loja-idor', lojaIdor]
+  ['loja-idor', lojaIdor],
+  ['banco-sqli', bancoSqli],
+  ['blog-xss', blogXss]
 ])
 
 function parseSpec(raw: unknown): WebLabSpec {
   const spec = raw as Partial<WebLabSpec>
-  if (spec.schema_version !== 1) {
+  if (spec.schema_version !== WEBLAB_SCHEMA_VERSION) {
     throw new Error(`WebLab: schema_version nao suportado: ${String(spec.schema_version)}`)
   }
   if (!spec.site || !Array.isArray(spec.routes)) {

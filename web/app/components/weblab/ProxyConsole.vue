@@ -1,12 +1,23 @@
 <script setup lang="ts">
-// Console do proxy didatico. No B1 so a aba Historico tem conteudo; as outras
-// keys (Repeater/Decoder/Comparer/Intercept) ja ficam declaradas para o B2,
-// com um estado honesto indicando quando chegam.
-import type { TranscriptEntry } from '~/lib/weblab/types'
+// Console do proxy didatico: abas Historico, Repeater, Decoder, Comparer e
+// Intercept. Cada aba e um componente enxuto; este arquivo so troca de aba e
+// repassa props/eventos. O motor nunca e reescrito: Repeater/Intercept usam a
+// funcao send do runner (que roda no mesmo VirtualServer).
+import type { TranscriptEntry, VirtualRequest, VirtualResponse } from '~/lib/weblab/types'
 
-defineProps<{ history: TranscriptEntry[] }>()
+defineProps<{
+  history: TranscriptEntry[]
+  send: (req: VirtualRequest) => VirtualResponse | null
+  interceptEnabled: boolean
+  pending: VirtualRequest | null
+}>()
 
-const emit = defineEmits<{ replay: [entry: TranscriptEntry] }>()
+const emit = defineEmits<{
+  'replay': [entry: TranscriptEntry]
+  'toggle-intercept': [value: boolean]
+  'forward': [req: VirtualRequest]
+  'drop': []
+}>()
 
 const tabs = [
   { key: 'history', label: 'Histórico', icon: 'i-lucide-history' },
@@ -17,10 +28,6 @@ const tabs = [
 ]
 
 const active = ref('history')
-
-function onReplay(entry: TranscriptEntry) {
-  emit('replay', entry)
-}
 </script>
 
 <template>
@@ -32,13 +39,25 @@ function onReplay(entry: TranscriptEntry) {
     <ProxyHistory
       v-if="active === 'history'"
       :history="history"
-      @replay="onReplay"
+      @replay="emit('replay', $event)"
     />
-    <EfEmptyState
-      v-else
-      icon="i-lucide-construction"
-      title="Disponível no B2"
-      description="Repeater, Decoder, Comparer e Intercept chegam na próxima fase do WebLab. O histórico já funciona."
+    <ProxyRepeater
+      v-else-if="active === 'repeater'"
+      :history="history"
+      :send="send"
+    />
+    <ProxyDecoder v-else-if="active === 'decoder'" />
+    <ProxyComparer
+      v-else-if="active === 'comparer'"
+      :history="history"
+    />
+    <ProxyIntercept
+      v-else-if="active === 'intercept'"
+      :enabled="interceptEnabled"
+      :pending="pending"
+      @toggle="emit('toggle-intercept', $event)"
+      @forward="emit('forward', $event)"
+      @drop="emit('drop')"
     />
   </div>
 </template>
