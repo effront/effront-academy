@@ -5,6 +5,9 @@ class LabTemplate < ApplicationRecord
 
   DIFFICULTIES = %w[foundational easy medium hard master].freeze
 
+  enum :access_level, { free: 0, essential: 1, complete: 2 }
+
+  belongs_to :content_pack, optional: true
   has_many :lab_sessions, dependent: :restrict_with_error
 
   validates :name, presence: true

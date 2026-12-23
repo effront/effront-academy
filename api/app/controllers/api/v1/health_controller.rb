@@ -27,7 +27,7 @@ module Api
         render json: {
           status: all_ok ? "ok" : "degraded",
           timestamp: Time.current.iso8601,
-          version: ENV.fetch("APP_VERSION", "dev"),
+          version: Effront::PLATFORM_VERSION,
           uptime_seconds: (Time.current - APP_BOOT_TIME).to_i,
           checks: checks
         }, status: all_ok ? :ok : :service_unavailable

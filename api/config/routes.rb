@@ -90,6 +90,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :content_packs, only: %i[index show], param: :id
+
       resources :certificates, only: %i[index show], param: :code
       resources :xp_events, only: [:index]
       resources :ranking, only: [:index] do
@@ -137,6 +139,14 @@ Rails.application.routes.draw do
         end
         resources :exam_environments, only: %i[index show create update]
         resources :import_runs, only: %i[index show create]
+        resources :content_packs, param: :id do
+          resources :content_pack_versions, only: %i[index show create], param: :id
+        end
+        resources :content_pack_keys, only: %i[index create], param: :id do
+          member do
+            patch :revoke
+          end
+        end
         resources :audit_events, only: [:index]
         resources :entitlements
         resources :lab_templates

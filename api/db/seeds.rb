@@ -601,4 +601,29 @@ LearningPath.find_by(slug: "pentest-web")&.update!(
 
 load File.join(__dir__, "seeds", "web_vulns.rb")
 
+# --- Content packs assinados (F1) ---
+# Chave publica da plataforma: registrada so quando o PEM e fornecido via ENV
+# (material publico, nunca a chave privada). Fingerprint derivada pelo modelo.
+platform_pem = ENV["CONTENT_PACK_PUBLIC_KEY"].presence
+if platform_pem
+  fingerprint = ContentPackKey.fingerprint_for(platform_pem)
+  ContentPackKey.find_or_create_by!(fingerprint: fingerprint) do |k|
+    k.name = "Plataforma Effront"
+    k.public_key = platform_pem
+    k.owner_email = "conteudo@effront.gg"
+  end
+  Rails.logger.debug { "ContentPackKey da plataforma registrada (#{fingerprint[0..15]})" }
+else
+  Rails.logger.debug { "CONTENT_PACK_PUBLIC_KEY ausente, chave da plataforma nao registrada" }
+end
+
+# Pack seed de referencia (draft) para o catalogo e para desenvolvimento.
+ContentPack.find_or_create_by!(slug: "fundamentos-pack") do |p|
+  p.name = "Fundamentos de Seguranca"
+  p.description = "Pack de referencia com aulas de fundamentos de seguranca ofensiva"
+  p.author = "Effront Academy"
+  p.access_level = :free
+  p.status = :draft
+end
+
 Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes, #{Certification.count} certificacoes, #{Challenge.count} challenges" }

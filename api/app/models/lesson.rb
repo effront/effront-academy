@@ -10,6 +10,7 @@ class Lesson < ApplicationRecord
   enum :status, { draft: 0, published: 1, archived: 2 }
 
   belongs_to :course_module
+  belongs_to :content_pack, optional: true
   has_many :lesson_versions, dependent: :destroy
   has_many :path_items, dependent: :destroy
   has_many :learning_paths, through: :path_items

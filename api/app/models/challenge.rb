@@ -6,6 +6,9 @@ class Challenge < ApplicationRecord
   DIFFICULTIES = %w[foundational easy medium hard master].freeze
 
   enum :status, { draft: 0, published: 1, archived: 2 }
+  enum :access_level, { free: 0, essential: 1, complete: 2 }
+
+  belongs_to :content_pack, optional: true
 
   validates :slug, presence: true, uniqueness: true
   validates :name, presence: true

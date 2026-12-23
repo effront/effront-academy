@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_100006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -129,7 +129,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
     t.string "docker_image"
     t.integer "exposed_port"
     t.string "flag_digest"
+    t.uuid "content_pack_id"
+    t.integer "access_level", default: 0, null: false
     t.index ["category"], name: "index_challenges_on_category"
+    t.index ["content_pack_id"], name: "index_challenges_on_content_pack_id"
     t.index ["slug"], name: "index_challenges_on_slug", unique: true
     t.index ["tags"], name: "index_challenges_on_tags", using: :gin
   end
@@ -142,6 +145,66 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.index ["question_id"], name: "index_choices_on_question_id"
+  end
+
+  create_table "content_pack_imports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "content_pack_version_id", null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "logs", default: [], null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["content_pack_version_id"], name: "index_content_pack_imports_on_content_pack_version_id"
+    t.index ["status"], name: "index_content_pack_imports_on_status"
+  end
+
+  create_table "content_pack_keys", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.text "public_key", null: false
+    t.string "fingerprint", null: false
+    t.string "owner_email"
+    t.datetime "revoked_at"
+    t.uuid "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_content_pack_keys_on_created_by_id"
+    t.index ["fingerprint"], name: "index_content_pack_keys_on_fingerprint", unique: true
+  end
+
+  create_table "content_pack_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "content_pack_id", null: false
+    t.string "version", null: false
+    t.jsonb "manifest", default: {}, null: false
+    t.string "files_digest"
+    t.text "signature"
+    t.string "signature_algo", default: "ed25519", null: false
+    t.uuid "content_pack_key_id"
+    t.string "min_platform_version"
+    t.integer "api_version"
+    t.integer "status", default: 0, null: false
+    t.text "error_message"
+    t.datetime "verified_at"
+    t.datetime "imported_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["content_pack_id", "version"], name: "index_content_pack_versions_on_content_pack_id_and_version", unique: true
+    t.index ["content_pack_key_id"], name: "index_content_pack_versions_on_content_pack_key_id"
+    t.index ["status"], name: "index_content_pack_versions_on_status"
+  end
+
+  create_table "content_packs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.string "author"
+    t.integer "access_level", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_content_packs_on_slug", unique: true
+    t.index ["status"], name: "index_content_packs_on_status"
   end
 
   create_table "course_modules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -325,6 +388,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
     t.jsonb "lab_info", default: {}, null: false
     t.text "story"
     t.datetime "released_at"
+    t.uuid "content_pack_id"
+    t.integer "access_level", default: 0, null: false
+    t.index ["content_pack_id"], name: "index_lab_templates_on_content_pack_id"
     t.index ["docker_image"], name: "index_lab_templates_on_docker_image", unique: true
     t.index ["released_at"], name: "index_lab_templates_on_released_at"
     t.index ["tags"], name: "index_lab_templates_on_tags", using: :gin
@@ -395,6 +461,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
     t.string "lab_type"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.uuid "content_pack_id"
+    t.index ["content_pack_id"], name: "index_lessons_on_content_pack_id"
     t.index ["course_module_id", "slug"], name: "index_lessons_on_course_module_id_and_slug", unique: true
     t.index ["course_module_id"], name: "index_lessons_on_course_module_id"
   end
@@ -564,7 +632,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
   add_foreign_key "challenge_sessions", "users"
   add_foreign_key "challenge_solves", "challenges"
   add_foreign_key "challenge_solves", "users"
+  add_foreign_key "challenges", "content_packs", on_delete: :nullify
   add_foreign_key "choices", "questions", name: "fk_choices_questions"
+  add_foreign_key "content_pack_imports", "content_pack_versions", on_delete: :cascade
+  add_foreign_key "content_pack_keys", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "content_pack_versions", "content_pack_keys", on_delete: :restrict
+  add_foreign_key "content_pack_versions", "content_packs", on_delete: :cascade
   add_foreign_key "enrollments", "learning_paths", name: "fk_enrollments_learning_paths"
   add_foreign_key "enrollments", "users", name: "fk_enrollments_users"
   add_foreign_key "entitlements", "users", name: "fk_entitlements_users"
@@ -581,11 +654,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_125212) do
   add_foreign_key "lab_sessions", "lab_templates"
   add_foreign_key "lab_sessions", "lessons"
   add_foreign_key "lab_sessions", "users"
+  add_foreign_key "lab_templates", "content_packs", on_delete: :nullify
   add_foreign_key "learning_path_versions", "learning_paths", name: "fk_lpv_learning_paths"
   add_foreign_key "lesson_progress", "lesson_versions", name: "fk_lesson_progress_lesson_versions"
   add_foreign_key "lesson_progress", "lessons", name: "fk_lesson_progress_lessons"
   add_foreign_key "lesson_progress", "users", name: "fk_lesson_progress_users"
   add_foreign_key "lesson_versions", "lessons", name: "fk_lesson_versions_lessons"
+  add_foreign_key "lessons", "content_packs", on_delete: :nullify
   add_foreign_key "lessons", "course_modules", name: "fk_lessons_course_modules"
   add_foreign_key "path_items", "learning_paths", name: "fk_path_items_learning_paths"
   add_foreign_key "path_items", "lessons", name: "fk_path_items_lessons"
