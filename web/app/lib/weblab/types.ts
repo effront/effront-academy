@@ -23,7 +23,7 @@
 //
 // Operacoes de handler permitidas (allowlist fechada, ver HandlerOp):
 //   check_session, set_cookie, clear_cookie, db_find, db_insert, db_update,
-//   db_delete, render_template, respond.
+//   db_delete, render_template, respond, oob_emit.
 // Um WhereClause vazio ({}) casa TODAS as linhas - util para simular uma
 // consulta sem filtro (ex: SQLi que torna o WHERE sempre verdadeiro).
 //
@@ -102,6 +102,7 @@ export type HandlerOp
     | DbDeleteOp
     | RenderTemplateOp
     | RespondOp
+    | OobEmitOp
 
 export interface FailResponse {
   status?: number
@@ -198,6 +199,28 @@ export interface RespondOp {
   redirect?: string
   headers?: Record<string, string>
   list?: ListBinding
+}
+
+// Emite um "hit" OOB (out-of-band) para o Collaborator quando o alvo resolvido
+// aponta para o dominio de collaborator da sessao. NAO faz rede real: e apenas
+// um registro em memoria que o app Collaborator le. Modela SSRF e vulns cegas -
+// um handler que busca uma URL fornecida pelo usuario (webhook/importar/preview)
+// coloca `oob_emit` com target "{{body.url}}". Se o usuario apontar para o seu
+// dominio de collaborator, o hit aparece.
+export interface OobEmitOp {
+  op: 'oob_emit'
+  // Template que resolve para a URL/host fornecido (ex: "{{body.url}}").
+  target: string
+  // Rotulo do evento mostrado no Collaborator (ex: "webhook", "image-fetch").
+  label?: string
+}
+
+// Hit OOB registrado pelo VirtualServer e lido pelo app Collaborator.
+export interface OobHit {
+  seq: number
+  label: string
+  host: string
+  path: string
 }
 
 // ---------------------------------------------------------------------------

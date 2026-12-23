@@ -7,11 +7,13 @@ import { WEBLAB_SCHEMA_VERSION, type WebLabSpec } from './types'
 import lojaIdor from './fixtures/loja-idor.json'
 import bancoSqli from './fixtures/banco-sqli.json'
 import blogXss from './fixtures/blog-xss.json'
+import docsInterno from './fixtures/docs-interno.json'
 
 const FIXTURES = new Map<string, unknown>([
   ['loja-idor', lojaIdor],
   ['banco-sqli', bancoSqli],
-  ['blog-xss', blogXss]
+  ['blog-xss', blogXss],
+  ['docs-interno', docsInterno]
 ])
 
 function parseSpec(raw: unknown): WebLabSpec {

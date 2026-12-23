@@ -1,6 +1,6 @@
 import { VirtualServer } from '~/lib/weblab/engine'
 import { loadWebLabSpec } from '~/lib/weblab/loadWebLabSpec'
-import type { TranscriptEntry, VirtualRequest, VirtualResponse, WebLabSpec } from '~/lib/weblab/types'
+import type { OobHit, TranscriptEntry, VirtualRequest, VirtualResponse, WebLabSpec } from '~/lib/weblab/types'
 
 // Estado do WebLab no cliente. Mesmo shape de useRoomTasks/useChallenges
 // (nunca Pinia). O motor (VirtualServer) e sincrono e deterministico; aqui so
@@ -13,7 +13,15 @@ export function useWebLab(slug: string) {
   const currentPath = ref('')
   const loading = ref(true)
   const error = ref<string | null>(null)
+  // Collaborator OOB: dominio da sessao + hits recebidos (SSRF/vulns cegas).
+  const collaboratorDomain = ref('')
+  const collaboratorHits = ref<OobHit[]>([])
   let seq = 0
+
+  function syncOob() {
+    const srv = server.value
+    collaboratorHits.value = srv ? [...srv.oobLog] : []
+  }
 
   function record(method: string, path: string, body: Record<string, string> | undefined, res: VirtualResponse) {
     const entry: TranscriptEntry = {
@@ -37,6 +45,7 @@ export function useWebLab(slug: string) {
     if (!srv) return null
     const res = srv.handle(req)
     record(req.method, req.path, req.body, res)
+    syncOob()
     return res
   }
 
@@ -57,16 +66,20 @@ export function useWebLab(slug: string) {
     if (!srv || !loaded) return
     srv.reset()
     history.value = []
+    syncOob()
     navigate('GET', loaded.site.entry_path)
   }
 
   function init(): Promise<void> {
     loading.value = true
     error.value = null
+    const token = `c${Math.random().toString(36).slice(2, 7)}`
     return loadWebLabSpec(slug)
       .then((loaded) => {
         spec.value = loaded
-        server.value = new VirtualServer(loaded)
+        const srv = new VirtualServer(loaded, { collaboratorToken: token })
+        server.value = srv
+        collaboratorDomain.value = srv.collaborator
         navigate('GET', loaded.site.entry_path)
       })
       .catch((e: unknown) => {
@@ -90,6 +103,8 @@ export function useWebLab(slug: string) {
     error,
     hostname,
     title,
+    collaboratorDomain,
+    collaboratorHits,
     init,
     navigate,
     send,

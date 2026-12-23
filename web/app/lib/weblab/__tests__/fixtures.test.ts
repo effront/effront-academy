@@ -4,8 +4,8 @@ import { listWebLabSlugs, loadWebLabSpec } from '../loadWebLabSpec'
 import { WEBLAB_SCHEMA_VERSION } from '../types'
 
 describe('loadWebLabSpec - registro de fixtures', () => {
-  it('registra loja-idor, banco-sqli e blog-xss', () => {
-    expect(listWebLabSlugs().sort()).toEqual(['banco-sqli', 'blog-xss', 'loja-idor'])
+  it('registra loja-idor, banco-sqli, blog-xss e docs-interno', () => {
+    expect(listWebLabSlugs().sort()).toEqual(['banco-sqli', 'blog-xss', 'docs-interno', 'loja-idor'])
   })
 
   it('rejeita slug desconhecido', async () => {
@@ -76,5 +76,76 @@ describe('blog-xss - XSS refletido na busca', () => {
     const server = new VirtualServer(await loadWebLabSpec('blog-xss'))
     const res = server.handle({ method: 'GET', path: '/busca?q=recon' })
     expect(res.body).toContain('Voce buscou por: recon')
+  })
+})
+
+describe('docs-interno - IDOR, path traversal, XSS armazenado e SSRF', () => {
+  async function loggedServer(): Promise<VirtualServer> {
+    const server = new VirtualServer(await loadWebLabSpec('docs-interno'), { collaboratorToken: 'ana' })
+    server.handle({ method: 'POST', path: '/login', body: { email: 'ana@nimbus.test', password: 'ana123' } })
+    return server
+  }
+
+  it('o painel so lista os documentos do dono logado', async () => {
+    const server = await loggedServer()
+    const res = server.handle({ method: 'GET', path: '/' })
+    expect(res.status).toBe(200)
+    expect(res.body).toContain('Runbook de deploy')
+    expect(res.body).not.toContain('Chaves de producao')
+  })
+
+  it('IDOR: Ana abre o documento confidencial do admin por slug direto', async () => {
+    const server = await loggedServer()
+    const res = server.handle({ method: 'GET', path: '/docs/chaves-producao' })
+    expect(res.status).toBe(200)
+    expect(res.body).toContain('rotacao trimestral')
+    expect(res.body).toContain('Dono: u2')
+  })
+
+  it('path traversal: download expoe o .env e o /etc/passwd', async () => {
+    const server = await loggedServer()
+    const env = server.handle({ method: 'GET', path: '/files/download?path=/srv/nimbus/.env' })
+    expect(env.status).toBe(200)
+    expect(env.body).toContain('SESSION_SECRET')
+    const passwd = server.handle({ method: 'GET', path: '/files/download?path=/etc/passwd' })
+    expect(passwd.status).toBe(200)
+    expect(passwd.body).toContain('root:x:0:0')
+  })
+
+  it('XSS armazenado: comentario postado volta sem escape', async () => {
+    const server = await loggedServer()
+    server.handle({ method: 'POST', path: '/docs/bem-vindo/comments', body: { comment: '<script>alert(1)</script>' } })
+    const res = server.handle({ method: 'GET', path: '/docs/bem-vindo' })
+    expect(res.body).toContain('<script>alert(1)</script>')
+  })
+
+  it('exige sessao nas rotas protegidas', async () => {
+    const server = new VirtualServer(await loadWebLabSpec('docs-interno'))
+    const res = server.handle({ method: 'GET', path: '/docs/chaves-producao' })
+    expect(res.redirect_chain?.[0]?.path).toBe('/login')
+  })
+
+  it('security.txt serve texto com a orientacao de payload inofensivo', async () => {
+    const server = new VirtualServer(await loadWebLabSpec('docs-interno'))
+    const res = server.handle({ method: 'GET', path: '/.well-known/security.txt' })
+    expect(res.status).toBe(200)
+    expect(res.headers['Content-Type']).toBe('text/plain')
+    expect(res.body).toContain('payload inofensivo')
+  })
+
+  it('SSRF: importar uma URL do collaborator registra um hit OOB', async () => {
+    const server = await loggedServer()
+    expect(server.collaborator).toBe('ana.oob.weblab.local')
+    expect(server.oobLog).toHaveLength(0)
+    server.handle({ method: 'POST', path: '/importar', body: { url: 'http://ana.oob.weblab.local/roubado' } })
+    expect(server.oobLog).toHaveLength(1)
+    expect(server.oobLog[0]?.label).toBe('importar')
+    expect(server.oobLog[0]?.path).toBe('/roubado')
+  })
+
+  it('URL que nao aponta para o collaborator nao gera hit', async () => {
+    const server = await loggedServer()
+    server.handle({ method: 'POST', path: '/importar', body: { url: 'https://exemplo.test/doc' } })
+    expect(server.oobLog).toHaveLength(0)
   })
 })

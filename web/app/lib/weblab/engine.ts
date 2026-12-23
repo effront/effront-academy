@@ -9,15 +9,36 @@ import {
   type CookieDirective,
   type HandlerContext,
   type MutationIntent,
+  type OobIntent,
   type SessionDirective,
   type VarValue
 } from './handlers'
-import type { HandlerOp, JsonValue, Row, VirtualRequest, VirtualResponse, WebLabSpec } from './types'
+import type { HandlerOp, JsonValue, OobHit, Row, VirtualRequest, VirtualResponse, WebLabSpec } from './types'
 
 const MAX_REDIRECTS = 5
+const OOB_SUFFIX = 'oob.weblab.local'
 
 export interface VirtualServerOptions {
   idGenerator?: () => string
+  // Token do dominio de collaborator desta sessao: <token>.oob.weblab.local.
+  // Injetavel para testes deterministicos; o runner gera um por sessao.
+  collaboratorToken?: string
+}
+
+// Extrai host e path de um alvo OOB cru ("http://x.oob.weblab.local/p?q", "x/p"
+// ou so "x"), sem URL() nem regex, para registrar o hit do collaborator.
+function parseOobTarget(target: string): { host: string, path: string } {
+  let rest = target.trim()
+  const scheme = rest.indexOf('://')
+  if (scheme !== -1) rest = rest.slice(scheme + 3)
+  const slash = rest.indexOf('/')
+  let host = slash === -1 ? rest : rest.slice(0, slash)
+  const path = slash === -1 ? '/' : rest.slice(slash)
+  const at = host.indexOf('@')
+  if (at !== -1) host = host.slice(at + 1)
+  const colon = host.indexOf(':')
+  if (colon !== -1) host = host.slice(0, colon)
+  return { host: host.toLowerCase(), path }
 }
 
 function safeDecode(value: string): string {
@@ -92,15 +113,22 @@ export class VirtualServer {
   private cookieJar = new Map<string, string>()
   private templates = new Map<string, string>()
   private counter = 0
+  private readonly collaboratorDomainValue: string
+  private oobHits: OobHit[] = []
+  private oobSeq = 0
 
   constructor(spec: WebLabSpec, options: VirtualServerOptions = {}) {
     this.spec = spec
     this.idGenerator = options.idGenerator ?? (() => `id-${++this.counter}`)
+    const token = (options.collaboratorToken ?? 'lab').toLowerCase()
+    this.collaboratorDomainValue = `${token}.${OOB_SUFFIX}`
     this.reset()
   }
 
   reset(): void {
     this.counter = 0
+    this.oobSeq = 0
+    this.oobHits = []
     this.cookieJar = new Map()
     this.tables = new Map()
     this.sessions = new Map()
@@ -122,6 +150,23 @@ export class VirtualServer {
 
   get hostname(): string {
     return this.spec.site.hostname
+  }
+
+  // Dominio de collaborator desta sessao, mostrado pelo app Collaborator.
+  get collaborator(): string {
+    return this.collaboratorDomainValue
+  }
+
+  // Hits OOB acumulados (SSRF/vulns cegas), em ordem de chegada.
+  get oobLog(): readonly OobHit[] {
+    return this.oobHits
+  }
+
+  private recordOob(intent: OobIntent): void {
+    const { host, path } = parseOobTarget(intent.target)
+    const domain = this.collaboratorDomainValue
+    if (host !== domain && !host.endsWith(`.${domain}`)) return
+    this.oobHits.push({ seq: ++this.oobSeq, label: intent.label ?? 'oob', host, path })
   }
 
   handle(request: VirtualRequest): VirtualResponse {
@@ -188,6 +233,7 @@ export class VirtualServer {
       if (outcome.vars) this.applyVars(scope, outcome.vars)
       if (outcome.session) this.applySession(outcome.session)
       if (outcome.mutation) this.applyMutation(outcome.mutation)
+      if (outcome.oob) this.recordOob(outcome.oob)
       if (outcome.cookies) pendingCookies.push(...outcome.cookies)
       if (outcome.response) {
         this.applyCookies(pendingCookies)

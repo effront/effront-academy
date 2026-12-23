@@ -362,6 +362,7 @@ watch(renderedContent, setupContentLinks)
           <ClientOnly v-if="isWebLab && isLoggedIn && webLabSlug">
             <WebLabRunner
               :slug="webLabSlug"
+              :lesson-hashid="hashid"
               class="mb-8"
             />
           </ClientOnly>
