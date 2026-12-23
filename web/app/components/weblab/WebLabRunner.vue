@@ -2,7 +2,7 @@
 // Orquestrador do WebLab: layout de duas colunas (navegador virtual + console
 // do proxy) dentro de EfCard. Deve ser montado sempre dentro de <ClientOnly>
 // (depende de iframe/postMessage/crypto).
-import type { TranscriptEntry } from '~/lib/weblab/types'
+import type { TranscriptEntry, VirtualRequest } from '~/lib/weblab/types'
 
 const props = defineProps<{ slug: string }>()
 
@@ -16,16 +16,41 @@ const {
   title,
   init,
   navigate,
+  send,
   replay,
   reset
 } = useWebLab(props.slug)
 
+// Interceptacao: quando ligada, a navegacao do navegador virtual para aqui
+// (pending) antes de ir ao motor, para edicao. Reusa o bridge postMessage ja
+// existente; o runner apenas adia a chamada a navigate.
+const interceptEnabled = ref(false)
+const pending = ref<VirtualRequest | null>(null)
+
 function onNavigate(payload: { method: string, path: string, body?: Record<string, string> }) {
+  if (interceptEnabled.value) {
+    pending.value = { method: payload.method, path: payload.path, body: payload.body }
+    return
+  }
   navigate(payload.method, payload.path, payload.body)
 }
 
 function onReplay(entry: TranscriptEntry) {
   replay(entry)
+}
+
+function onToggleIntercept(value: boolean) {
+  interceptEnabled.value = value
+  if (!value) pending.value = null
+}
+
+function onForward(req: VirtualRequest) {
+  navigate(req.method, req.path, req.body)
+  pending.value = null
+}
+
+function onDrop() {
+  pending.value = null
 }
 
 onMounted(() => {
@@ -85,7 +110,13 @@ onMounted(() => {
       />
       <ProxyConsole
         :history="history"
+        :send="send"
+        :intercept-enabled="interceptEnabled"
+        :pending="pending"
         @replay="onReplay"
+        @toggle-intercept="onToggleIntercept"
+        @forward="onForward"
+        @drop="onDrop"
       />
     </div>
   </EfCard>

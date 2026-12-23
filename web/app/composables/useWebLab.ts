@@ -1,6 +1,6 @@
 import { VirtualServer } from '~/lib/weblab/engine'
 import { loadWebLabSpec } from '~/lib/weblab/loadWebLabSpec'
-import type { TranscriptEntry, VirtualResponse, WebLabSpec } from '~/lib/weblab/types'
+import type { TranscriptEntry, VirtualRequest, VirtualResponse, WebLabSpec } from '~/lib/weblab/types'
 
 // Estado do WebLab no cliente. Mesmo shape de useRoomTasks/useChallenges
 // (nunca Pinia). O motor (VirtualServer) e sincrono e deterministico; aqui so
@@ -29,13 +29,22 @@ export function useWebLab(slug: string) {
     history.value = [...history.value, entry]
   }
 
-  function navigate(method: string, path: string, body?: Record<string, string>) {
+  // Envia uma requisicao pelo motor e registra no historico, devolvendo a
+  // resposta. Nao mexe na view do navegador - e o que o Repeater usa para
+  // reenviar sem sair da pagina atual.
+  function send(req: VirtualRequest): VirtualResponse | null {
     const srv = server.value
-    if (!srv) return
-    const res = srv.handle({ method, path, body })
+    if (!srv) return null
+    const res = srv.handle(req)
+    record(req.method, req.path, req.body, res)
+    return res
+  }
+
+  function navigate(method: string, path: string, body?: Record<string, string>) {
+    const res = send({ method, path, body })
+    if (!res) return
     currentResponse.value = res
     currentPath.value = path
-    record(method, path, body, res)
   }
 
   function replay(entry: TranscriptEntry) {
@@ -83,6 +92,7 @@ export function useWebLab(slug: string) {
     title,
     init,
     navigate,
+    send,
     replay,
     reset
   }

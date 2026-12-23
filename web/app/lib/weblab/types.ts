@@ -1,8 +1,39 @@
-// Tipos do motor declarativo do WebLab (schema v1).
+// Tipos do motor declarativo do WebLab (schema v1 - FECHADO).
 //
 // Todo o comportamento de um site simulado vem destes dados, nunca de codigo
 // executavel do pack. O motor interpreta `routes[].handler` como uma lista de
 // operacoes de uma allowlist fechada (ver handlers.ts), sem eval/Function/import.
+//
+// -------------------------------------------------------------------------
+// SCHEMA v1 - CONTRATO (nao quebrar; mudancas incompativeis = v2)
+// -------------------------------------------------------------------------
+// Uma spec e um JSON com:
+//   schema_version : literal 1.
+//   site           : hostname, title, entry_path e initial_state (tables +
+//                    sessions). Esse e o estado inicial restaurado a cada reset.
+//   routes[]       : casadas por primeiro-match (metodo + path + matchers).
+//                    path suporta `:param`; sem regex (sem ReDoS).
+//   templates      : HTML nomeado, interpolado com {{var}} (escapado) e
+//                    {{{var}}} (cru - so para fragmentos ja produzidos pelo
+//                    motor, ex: listas; usar cru em entrada do usuario e a
+//                    propria vuln de XSS declarada do lab).
+//   objectives[]   : metas hunt/fix/retest (declarativas no B1/B2).
+//   assets?        : mapa de recursos estaticos (reservado).
+//   i18n?          : textos do runner por chave.
+//
+// Operacoes de handler permitidas (allowlist fechada, ver HandlerOp):
+//   check_session, set_cookie, clear_cookie, db_find, db_insert, db_update,
+//   db_delete, render_template, respond.
+// Um WhereClause vazio ({}) casa TODAS as linhas - util para simular uma
+// consulta sem filtro (ex: SQLi que torna o WHERE sempre verdadeiro).
+//
+// Qualquer campo fora deste contrato e ignorado pelo motor. Autoria completa em
+// devdocs/weblab-autoria.md.
+// -------------------------------------------------------------------------
+
+// Versao de schema atualmente suportada pelo motor. loadWebLabSpec rejeita
+// specs com outro valor.
+export const WEBLAB_SCHEMA_VERSION = 1 as const
 
 export type JsonValue
   = | string
