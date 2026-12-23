@@ -15,6 +15,7 @@ import type {
   HandlerOp,
   JsonValue,
   ListBinding,
+  OobEmitOp,
   RenderTemplateOp,
   RespondOp,
   Row,
@@ -46,12 +47,18 @@ export interface SessionDirective {
   destroyCookieValue?: string | null
 }
 
+export interface OobIntent {
+  target: string
+  label?: string
+}
+
 export interface OpOutcome {
   response?: VirtualResponse
   vars?: Array<[string, VarValue]>
   cookies?: CookieDirective[]
   mutation?: MutationIntent
   session?: SessionDirective
+  oob?: OobIntent
 }
 
 export interface HandlerContext {
@@ -195,6 +202,10 @@ function handleRenderTemplate(op: RenderTemplateOp, ctx: HandlerContext): OpOutc
   return { response: { status: op.status ?? 200, headers: { 'Content-Type': 'text/html' }, body } }
 }
 
+function handleOobEmit(op: OobEmitOp, ctx: HandlerContext): OpOutcome {
+  return { oob: { target: interpolate(op.target, ctx.resolve), label: op.label } }
+}
+
 function handleRespond(op: RespondOp, ctx: HandlerContext): OpOutcome {
   if (op.redirect) {
     const headers = { ...(op.headers ?? {}), Location: op.redirect }
@@ -218,6 +229,7 @@ export function runOp(op: HandlerOp, ctx: HandlerContext): OpOutcome {
     case 'db_delete': return handleDbDelete(op, ctx)
     case 'render_template': return handleRenderTemplate(op, ctx)
     case 'respond': return handleRespond(op, ctx)
+    case 'oob_emit': return handleOobEmit(op, ctx)
     default: {
       const unknown = op as { op?: string }
       throw new Error(`WebLab: operacao de handler nao permitida: ${String(unknown.op)}`)

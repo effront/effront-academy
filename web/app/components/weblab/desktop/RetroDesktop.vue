@@ -28,6 +28,8 @@ const {
   error,
   hostname,
   title,
+  collaboratorDomain,
+  collaboratorHits,
   init,
   navigate,
   send,
@@ -69,6 +71,12 @@ const objectives = computed(() => spec.value?.objectives ?? [])
 
 function onNavigate(payload: { method: string, path: string, body?: Record<string, string> }): void {
   navigate(payload.method, payload.path, payload.body)
+}
+
+// Sitemap pede para abrir uma rota: navega e garante o Navegador aberto.
+function onSitemapOpen(payload: { method: string, path: string }): void {
+  navigate(payload.method, payload.path)
+  wm.open('browser')
 }
 
 function sendRequest(req: VirtualRequest) {
@@ -160,10 +168,25 @@ onBeforeUnmount(() => {
             :history="history"
             :send="sendRequest"
           />
+          <IntruderApp
+            v-else-if="win.appId === 'intruder'"
+            :send="sendRequest"
+          />
           <DecoderApp v-else-if="win.appId === 'decoder'" />
           <ComparerApp
             v-else-if="win.appId === 'comparer'"
             :history="history"
+          />
+          <SitemapApp
+            v-else-if="win.appId === 'sitemap'"
+            :routes="terminalRoutes"
+            :history="history"
+            @open="onSitemapOpen"
+          />
+          <CollaboratorApp
+            v-else-if="win.appId === 'collaborator'"
+            :domain="collaboratorDomain"
+            :hits="collaboratorHits"
           />
           <TerminalApp
             v-else-if="win.appId === 'terminal'"

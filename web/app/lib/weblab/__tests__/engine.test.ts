@@ -125,6 +125,55 @@ describe('cookies e sessao (loja-idor)', () => {
   })
 })
 
+describe('oob_emit - collaborator', () => {
+  function oobSpec(): WebLabSpec {
+    return specWith([
+      {
+        method: 'POST',
+        path: '/fetch',
+        handler: [
+          { op: 'oob_emit', target: '{{body.url}}', label: 'webhook' },
+          { op: 'respond', status: 200, body: 'ok' }
+        ]
+      }
+    ])
+  }
+
+  it('deriva o dominio do token injetado', () => {
+    const server = new VirtualServer(oobSpec(), { collaboratorToken: 'abc' })
+    expect(server.collaborator).toBe('abc.oob.weblab.local')
+  })
+
+  it('registra hit quando o alvo aponta para o dominio', () => {
+    const server = new VirtualServer(oobSpec(), { collaboratorToken: 'abc' })
+    server.handle({ method: 'POST', path: '/fetch', body: { url: 'http://abc.oob.weblab.local/x?y=1' } })
+    expect(server.oobLog).toHaveLength(1)
+    expect(server.oobLog[0]).toMatchObject({ seq: 1, label: 'webhook', host: 'abc.oob.weblab.local', path: '/x?y=1' })
+  })
+
+  it('aceita subdominio do collaborator', () => {
+    const server = new VirtualServer(oobSpec(), { collaboratorToken: 'abc' })
+    server.handle({ method: 'POST', path: '/fetch', body: { url: 'sub.abc.oob.weblab.local' } })
+    expect(server.oobLog).toHaveLength(1)
+    expect(server.oobLog[0]?.path).toBe('/')
+  })
+
+  it('ignora alvos de outros dominios', () => {
+    const server = new VirtualServer(oobSpec(), { collaboratorToken: 'abc' })
+    server.handle({ method: 'POST', path: '/fetch', body: { url: 'http://evil.test/x' } })
+    expect(server.oobLog).toHaveLength(0)
+  })
+
+  it('reset limpa os hits e reinicia a numeracao', () => {
+    const server = new VirtualServer(oobSpec(), { collaboratorToken: 'abc' })
+    server.handle({ method: 'POST', path: '/fetch', body: { url: 'http://abc.oob.weblab.local/a' } })
+    server.reset()
+    expect(server.oobLog).toHaveLength(0)
+    server.handle({ method: 'POST', path: '/fetch', body: { url: 'http://abc.oob.weblab.local/b' } })
+    expect(server.oobLog[0]?.seq).toBe(1)
+  })
+})
+
 describe('replay determinístico', () => {
   function run(server: VirtualServer): VirtualResponse {
     server.handle({ method: 'POST', path: '/login', body: { email: 'bruno@loja.test', password: 'bruno123' } })
