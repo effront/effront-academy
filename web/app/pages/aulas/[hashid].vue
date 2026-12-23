@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { GuidedTourStep } from '~/composables/useGuidedTour'
+
 definePageMeta({ middleware: 'auth' })
 
 type QuestionType = 'text' | 'flag' | 'no_answer'
@@ -96,6 +98,19 @@ async function loadProgress() {
 
 await loadProgress()
 
+// Onboarding guiado (F3): passos do tour vem de front_matter.tutorial
+function isTourStep(step: unknown): step is GuidedTourStep {
+  if (typeof step !== 'object' || step === null) return false
+  const obj = step as { title?: unknown, body?: unknown }
+  return typeof obj.title === 'string' && typeof obj.body === 'string'
+}
+
+const tutorialSteps = computed<GuidedTourStep[]>(() => {
+  const raw = lesson.value?.front_matter?.tutorial
+  if (!Array.isArray(raw)) return []
+  return raw.filter(isTourStep)
+})
+
 // Room mode
 const isRoomMode = computed(() => !!lesson.value?.front_matter?.room_mode)
 const roomTasks = computed(() => lesson.value?.tasks || [])
@@ -178,6 +193,15 @@ watch(renderedContent, setupContentLinks)
 
 <template>
   <div class="py-10 px-6">
+    <!-- Onboarding guiado (F3): so monta no cliente, com aula carregada, logado e tour configurado -->
+    <ClientOnly>
+      <GuidedTour
+        v-if="isLoggedIn && lesson && tutorialSteps.length"
+        :lesson-hashid="lesson.hashid"
+        :steps="tutorialSteps"
+      />
+    </ClientOnly>
+
     <div class="max-w-7xl mx-auto">
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-1.5 text-xs text-white/30 mb-6 flex-wrap">
