@@ -17,6 +17,8 @@ Rails.application.routes.draw do
       get "health", to: "health#show"
       get "health/detailed", to: "health#detailed"
 
+      post "csp_reports", to: "csp_reports#create"
+
       resources :learning_paths, only: %i[index show], param: :slug do
         member do
           post :enroll
