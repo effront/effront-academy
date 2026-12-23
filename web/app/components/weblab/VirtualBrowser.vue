@@ -17,6 +17,11 @@ const props = defineProps<{
   response: VirtualResponse | null
   hostname: string
   path: string
+  // Esconde o chip "Endereço" quando quem embute ja tem barra propria (ex.: o
+  // BrowserApp do desktop, que desenha a moldura de navegador).
+  hideAddress?: boolean
+  // Faz o iframe preencher a altura disponivel em vez da altura fixa.
+  fill?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -59,20 +64,28 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
+  <div
+    class="flex flex-col gap-3"
+    :class="{ 'h-full min-h-0 gap-0': fill }"
+  >
     <EfEntryPoint
+      v-if="!hideAddress"
       label="Endereço"
       :copy-value="fullUrl"
     >
       {{ fullUrl }}
     </EfEntryPoint>
-    <div class="rounded-lg border border-ef-primary bg-white overflow-hidden">
+    <div
+      class="bg-white overflow-hidden"
+      :class="fill ? 'flex-1 min-h-0' : 'rounded-lg border border-ef-primary'"
+    >
       <iframe
         ref="iframeRef"
         title="Navegador virtual do WebLab"
         sandbox="allow-scripts"
         :srcdoc="srcdoc"
-        class="w-full h-[28rem] bg-[#0a0a0a]"
+        class="w-full bg-[#0a0a0a]"
+        :class="fill ? 'h-full' : 'h-[28rem]'"
       />
     </div>
   </div>

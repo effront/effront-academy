@@ -114,7 +114,11 @@ export default defineNuxtConfig({
         'lucide:radio',
         'lucide:monitor',
         'lucide:rotate-ccw',
-        'lucide:info'
+        'lucide:info',
+        'lucide:arrow-left',
+        'lucide:arrow-right',
+        'lucide:rotate-cw',
+        'lucide:lock'
       ]
     }
   }
