@@ -1,0 +1,143 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# CLI de autoria de content packs da Effront Academy.
+#
+# Comandos:
+#   keygen  --out <arquivo.pem>            Gera par Ed25519; grava a chave privada
+#                                          FORA do repo e imprime a publica + fingerprint.
+#   build   <dir>                          Valida estrutura e imprime o payload canonico
+#                                          (manifest + sha256 por arquivo).
+#   sign    <dir> --key <privada.pem>      Assina o payload canonico e grava pack.sig.
+#   verify  <dir> [--key <publica.pem>]    Recomputa o payload e, se dada a chave, verifica.
+#
+# O formato canonico e compartilhado com Content::PackVerifier (app/services/content/pack_payload.rb),
+# nunca duplicado.
+
+require "openssl"
+require "digest"
+require "base64"
+require "json"
+require "pathname"
+require "optparse"
+
+require_relative "../app/services/content/pack_payload"
+
+module ContentPackCLI
+  ALLOWED_EXTENSIONS = %w[.md .json .svg].freeze
+
+  module_function
+
+  def run(argv)
+    command = argv.shift
+    case command
+    when "keygen" then keygen(argv)
+    when "build"  then build(argv)
+    when "sign"   then sign(argv)
+    when "verify" then verify(argv)
+    else usage
+    end
+  end
+
+  def usage
+    warn "uso: content_pack {keygen|build|sign|verify} [opcoes]"
+    exit 1
+  end
+
+  def options(argv)
+    opts = {}
+    parser = OptionParser.new do |o|
+      o.on("--out PATH") { |v| opts[:out] = v }
+      o.on("--key PATH") { |v| opts[:key] = v }
+    end
+    rest = parser.parse(argv)
+    [opts, rest]
+  end
+
+  def keygen(argv)
+    opts, = options(argv)
+    out = opts[:out] or abort("informe --out <arquivo.pem> fora do repositorio")
+    abort("arquivo ja existe: #{out}") if File.exist?(out)
+
+    key = OpenSSL::PKey.generate_key("ED25519")
+    File.write(out, key.private_to_pem)
+    File.chmod(0o600, out)
+    puts "chave privada gravada em #{out} (mantenha fora do repositorio)"
+    puts "--- chave publica (PEM) ---"
+    puts key.public_to_pem
+    puts "fingerprint: #{Digest::SHA256.hexdigest(key.public_to_der)}"
+  end
+
+  def build(argv)
+    _opts, rest = options(argv)
+    dir = rest.first or abort("informe o diretorio do pack")
+    slug, version = manifest_identity(dir)
+    puts canonical_payload(dir, slug, version)
+  end
+
+  def sign(argv)
+    opts, rest = options(argv)
+    dir = rest.first or abort("informe o diretorio do pack")
+    key_path = opts[:key] or abort("informe --key <privada.pem>")
+    slug, version = manifest_identity(dir)
+    payload = canonical_payload(dir, slug, version)
+    key = OpenSSL::PKey.read(File.read(key_path))
+    signature = Base64.strict_encode64(key.sign(nil, payload))
+    sig_path = File.join(dir, Content::PackPayload::SIGNATURE_FILENAME)
+    File.write(sig_path, signature)
+    puts "assinatura gravada em #{sig_path}"
+  end
+
+  def verify(argv)
+    opts, rest = options(argv)
+    dir = rest.first or abort("informe o diretorio do pack")
+    slug, version = manifest_identity(dir)
+    payload = canonical_payload(dir, slug, version)
+    sig_path = File.join(dir, Content::PackPayload::SIGNATURE_FILENAME)
+    abort("pack.sig ausente") unless File.file?(sig_path)
+
+    signature = Base64.strict_decode64(File.read(sig_path).strip)
+    report_verify(opts[:key], payload, signature)
+  end
+
+  def report_verify(key_path, payload, signature)
+    unless key_path
+      puts "pack.sig presente (#{signature.bytesize} bytes); informe --key para verificar a assinatura"
+      return
+    end
+
+    pkey = OpenSSL::PKey.read(File.read(key_path))
+    ok = pkey.verify(nil, signature, payload)
+    puts(ok ? "assinatura VALIDA" : "assinatura INVALIDA")
+    exit(ok ? 0 : 1)
+  end
+
+  def manifest_identity(dir)
+    manifest = JSON.parse(File.read(File.join(dir, Content::PackPayload::MANIFEST_FILENAME)))
+    [manifest.fetch("id"), manifest.fetch("version")]
+  rescue Errno::ENOENT
+    abort("manifest.json ausente em #{dir}")
+  end
+
+  def canonical_payload(dir, slug, version)
+    digests = {}
+    signable_files(dir).each do |rel, abs|
+      digests[rel] = Digest::SHA256.file(abs).hexdigest
+    end
+    Content::PackPayload.build(slug: slug, version: version, file_digests: digests)
+  end
+
+  def signable_files(dir)
+    base = Pathname.new(dir)
+    Dir.glob(File.join(dir, "**", "*")).filter_map do |abs|
+      next if File.directory?(abs)
+
+      rel = Pathname.new(abs).relative_path_from(base).to_s
+      next unless Content::PackPayload.signable?(rel)
+
+      [rel, abs]
+    end
+  end
+end
+
+ContentPackCLI.run(ARGV)

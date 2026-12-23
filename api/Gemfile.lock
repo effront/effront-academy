@@ -380,6 +380,7 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
+    rubyzip (3.9.0)
     sanitize (7.0.4)
       crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
@@ -467,6 +468,7 @@ DEPENDENCIES
   rubocop
   rubocop-rails
   ruby-vips (~> 2.2)
+  rubyzip
   sanitize
   sentry-rails
   sentry-ruby

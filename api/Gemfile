@@ -26,6 +26,7 @@ gem "redis", "~> 5.0"
 # Content
 gem "redcarpet"
 gem "rouge"
+gem "rubyzip", require: "zip"
 gem "sanitize"
 
 # Search
