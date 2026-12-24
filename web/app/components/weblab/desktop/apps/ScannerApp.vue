@@ -51,7 +51,9 @@ function step(rows: ScanRow[], index: number): void {
   const row = rows[index]
   if (row) revealed.value = [...revealed.value, row]
   done.value = index + 1
-  timer = setTimeout(() => step(rows, index + 1), 140)
+  timer = setTimeout(() => {
+    step(rows, index + 1)
+  }, 140)
 }
 
 function scan(): void {
