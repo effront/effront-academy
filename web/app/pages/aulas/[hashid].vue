@@ -171,6 +171,29 @@ const accessColor: Record<string, string> = {
 const sidebarOpen = ref(false)
 const resourcePanelOpen = ref(false)
 
+// Em aula de WebLab o monitor precisa de largura: o painel direito (recursos +
+// Notepad) comeca recolhido e abre no botao. Em aulas normais segue aberto.
+const rightRailCollapsed = ref(false)
+watch(isWebLab, (value) => {
+  rightRailCollapsed.value = value
+}, { immediate: true })
+
+// Botao "voltar ao topo": aparece depois de rolar um pouco.
+const showBackToTop = ref(false)
+function onPageScroll(): void {
+  showBackToTop.value = window.scrollY > 500
+}
+function scrollToTop(): void {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+onMounted(() => {
+  window.addEventListener('scroll', onPageScroll, { passive: true })
+  onPageScroll()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onPageScroll)
+})
+
 const router = useRouter()
 
 function setupContentLinks() {
@@ -202,7 +225,10 @@ watch(renderedContent, setupContentLinks)
       />
     </ClientOnly>
 
-    <div class="max-w-7xl mx-auto">
+    <div
+      class="mx-auto"
+      :class="isWebLab ? 'max-w-[1600px]' : 'max-w-7xl'"
+    >
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-1.5 text-xs text-white/30 mb-6 flex-wrap">
         <NuxtLink
@@ -369,7 +395,7 @@ watch(renderedContent, setupContentLinks)
 
           <!-- Room mode: Machine info card -->
           <MachineInfoCard
-            v-if="isRoomMode && isLoggedIn && lesson?.lab_type"
+            v-if="isRoomMode && !isWebLab && isLoggedIn && lesson?.lab_type"
             :lesson-hashid="hashid"
             :lab-type="lesson.lab_type"
             class="mb-6"
@@ -377,7 +403,7 @@ watch(renderedContent, setupContentLinks)
 
           <!-- Room mode: Progress bar -->
           <RoomProgress
-            v-if="isRoomMode && roomProgress && roomProgress.tasks.length > 0"
+            v-if="isRoomMode && !isWebLab && roomProgress && roomProgress.tasks.length > 0"
             :tasks="roomProgress.tasks"
             :total-questions="roomProgress.total_questions"
             :correct-count="roomProgress.correct_count"
@@ -442,7 +468,7 @@ watch(renderedContent, setupContentLinks)
 
           <!-- Room mode: Task panels -->
           <div
-            v-if="isRoomMode && roomTasks.length > 0"
+            v-if="isRoomMode && !isWebLab && roomTasks.length > 0"
             class="mt-10 space-y-6"
           >
             <RoomTaskPanel
@@ -458,7 +484,7 @@ watch(renderedContent, setupContentLinks)
           </div>
 
           <LessonProgress
-            v-if="lesson?.hashid && (!isRoomMode || !roomTasks.length)"
+            v-if="lesson?.hashid && (isWebLab || !isRoomMode || !roomTasks.length)"
             :hashid="lesson.hashid"
             @completed="loadProgress"
           />
@@ -491,21 +517,43 @@ watch(renderedContent, setupContentLinks)
           </div>
         </div>
 
-        <!-- Resource panel + Notepad (right sidebar, desktop) -->
-        <aside
+        <!-- Toggle do painel direito (desktop): recolhe/mostra recursos e Notepad
+             com efeito sanfona. Recolhido, a coluna principal (monitor) ocupa a
+             largura toda. -->
+        <button
           v-if="isLoggedIn && lesson"
-          class="hidden xl:block w-72 shrink-0"
+          type="button"
+          class="hidden xl:flex shrink-0 self-start sticky top-20 w-8 h-8 items-center justify-center rounded-md bg-white/5 border border-white/10 text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+          :title="rightRailCollapsed ? 'Mostrar recursos e anotações' : 'Recolher painel'"
+          @click="rightRailCollapsed = !rightRailCollapsed"
         >
-          <div class="sticky top-20 space-y-3 max-h-[calc(100vh-6rem)] overflow-y-auto pr-0.5">
+          <UIcon
+            name="i-lucide-chevrons-left"
+            class="w-4 h-4 transition-transform duration-300"
+            :class="{ 'rotate-180': !rightRailCollapsed }"
+          />
+        </button>
+
+        <!-- Resource panel + Notepad (right sidebar, desktop) - sanfona horizontal:
+             anima largura/opacidade. O sticky fica no proprio wrapper (overflow
+             no elemento sticky nao quebra o sticky dele), para o painel
+             acompanhar o scroll da aula. -->
+        <div
+          v-if="isLoggedIn && lesson"
+          class="hidden xl:block shrink-0 self-start sticky top-20 overflow-hidden transition-[width,opacity] duration-300 ease-out"
+          :class="rightRailCollapsed ? 'w-0 opacity-0 pointer-events-none' : 'w-72 opacity-100'"
+          :aria-hidden="rightRailCollapsed"
+        >
+          <div class="w-72 space-y-3 max-h-[calc(100vh-6rem)] overflow-y-auto pr-0.5">
             <ResourcePanel
               :lesson-hashid="lesson.hashid"
               :lab-type="lesson.lab_type"
               :front-matter="lesson.front_matter"
-              :has-lab="hasLab"
+              :has-lab="hasLab && !isWebLab"
             />
             <LessonNotepad :lesson-hashid="lesson.hashid" />
           </div>
-        </aside>
+        </div>
       </div>
 
       <!-- Resource panel mobile toggle -->
@@ -537,7 +585,7 @@ watch(renderedContent, setupContentLinks)
               :lesson-hashid="lesson.hashid"
               :lab-type="lesson.lab_type"
               :front-matter="lesson.front_matter"
-              :has-lab="hasLab"
+              :has-lab="hasLab && !isWebLab"
             />
             <LessonNotepad
               v-if="lesson"
@@ -545,6 +593,23 @@ watch(renderedContent, setupContentLinks)
             />
           </div>
         </div>
+      </Transition>
+
+      <!-- Voltar ao topo -->
+      <Transition name="fade">
+        <button
+          v-if="showBackToTop"
+          type="button"
+          class="fixed right-4 bottom-16 xl:bottom-4 z-30 flex items-center gap-1.5 h-10 px-3 rounded-full bg-white/10 border border-white/15 text-white/70 hover:text-white hover:bg-white/15 backdrop-blur transition-colors"
+          title="Voltar ao topo"
+          @click="scrollToTop"
+        >
+          <UIcon
+            name="i-lucide-arrow-up"
+            class="w-4 h-4"
+          />
+          <span class="text-xs font-medium hidden sm:inline">Topo</span>
+        </button>
       </Transition>
     </div>
   </div>
@@ -567,6 +632,16 @@ watch(renderedContent, setupContentLinks)
 .slide-right-enter-from,
 .slide-right-leave-to {
   transform: translateX(100%);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 .lesson-content {

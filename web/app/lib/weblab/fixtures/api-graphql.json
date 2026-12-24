@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "api.loja.weblab.test",
+    "title": "Loja API (GraphQL)",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Loja API (GraphQL)" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Loja API (GraphQL)" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "cliente", "email": "cliente@loja.test", "role": "cliente", "token": "tok-cliente" },
+          { "id": "u2", "username": "admin", "email": "admin@loja.test", "role": "admin", "token": "tok-admin-SECRETO" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/graphql",
+      "match": { "body": { "query": "{__schema{types{name fields{name}}}}" } },
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"data\":{\"__schema\":{\"types\":[{\"name\":\"Query\",\"fields\":[{\"name\":\"user\"},{\"name\":\"me\"}]},{\"name\":\"User\",\"fields\":[{\"name\":\"id\"},{\"name\":\"username\"},{\"name\":\"email\"},{\"name\":\"password\"},{\"name\":\"role\"},{\"name\":\"token\"}]}]}}}"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/graphql",
+      "match": { "body": { "query": "{ usr { id } }" } },
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"usr\\\" on type \\\"Query\\\". Did you mean \\\"user\\\"?\"}]}"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/graphql",
+      "match": { "body": { "query": "{ user(id:\"u2\"){ email role token } }" } },
+      "handler": [
+        { "op": "db_find", "table": "users", "where": { "id": "u2" }, "as": "linhas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"data\":{\"user\":{{{user_json}}}}}",
+          "list": {
+            "var": "linhas",
+            "item_template": "{\"id\":\"{{id}}\",\"email\":\"{{email}}\",\"role\":\"{{role}}\",\"token\":\"{{token}}\"}",
+            "into": "user_json"
+          }
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/graphql",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"data\":{\"me\":{\"id\":\"u1\",\"username\":\"cliente\",\"email\":\"cliente@loja.test\"}}}"
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Loja API (GraphQL)</h1><p>Endpoint unico em <code>POST /graphql</code>. Use o Repeater para enviar consultas no corpo, no campo <code>query</code>, exatamente como indicado em cada objetivo.</p><h2>Consultas de exemplo</h2><ul><li>Schema (introspection): <code>{__schema{types{name fields{name}}}}</code></li><li>Campo invalido (sugestao): <code>{ usr { id } }</code></li><li>Seu proprio perfil: <code>{ me { email } }</code></li></ul><p>A introspection esta habilitada e os resolvers confiam no id recebido, sem checar o contexto do usuario autenticado.</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "gql-introspection",
+      "kind": "request",
+      "title": "Extraia o schema via introspection",
+      "description": "A introspection do GraphQL esta aberta. No Repeater, envie um POST para /graphql com o corpo contendo o campo query exatamente igual a {__schema{types{name fields{name}}}} (o match e por igualdade exata de string, cole sem espaco ou quebra extra). A resposta devolve os tipos e campos, incluindo o campo sensivel token do tipo User.",
+      "assert": { "method": "POST", "path": "/graphql", "status": 200, "body_includes": "\"name\":\"token\"" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "gql-field-suggestion",
+      "kind": "request",
+      "title": "Vaze um nome de campo pela sugestao de erro",
+      "description": "Mesmo com introspection fechada, o GraphQL vaza nomes de campo na mensagem de erro. Envie um POST para /graphql com o corpo query igual a { usr { id } } (igualdade exata de string). O servidor responde com status 200 e um erro que sugere o campo correto, revelando a estrutura da API.",
+      "assert": { "method": "POST", "path": "/graphql", "status": 200, "body_includes": "Did you mean" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "gql-idor-campo",
+      "kind": "request",
+      "title": "Leia os dados de outro usuario por id (BOLA)",
+      "description": "O resolver de user confia no id passado e nao valida o dono do recurso (Broken Object Level Authorization). Envie um POST para /graphql com o corpo query igual a { user(id:\"u2\"){ email role token } } (igualdade exata de string, mantenha as aspas). A resposta expoe o email, o papel e o token do administrador.",
+      "assert": { "method": "POST", "path": "/graphql", "status": 200, "body_includes": "tok-admin-SECRETO" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Loja API (GraphQL)",
+    "runner.address_label": "Endereco"
+  }
+}

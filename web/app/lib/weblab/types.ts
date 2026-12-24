@@ -65,10 +65,22 @@ export interface WebLabSite {
   hostname: string
   title: string
   entry_path: string
+  // Servicos/portas declarados para o scanner estilo OhmZ (opcional). Sem rede
+  // real: e so dado para o app de scan renderizar. Se ausente, o scanner usa um
+  // padrao derivado do host (HTTP/HTTPS).
+  services?: WebLabService[]
   initial_state: {
     tables: Record<string, Array<Record<string, JsonValue>>>
     sessions: Record<string, Record<string, JsonValue>>
   }
+}
+
+export interface WebLabService {
+  port: number
+  proto?: string
+  service?: string
+  state?: 'open' | 'closed' | 'filtered'
+  banner?: string
 }
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -229,8 +241,11 @@ export interface OobHit {
 // ---------------------------------------------------------------------------
 
 export interface WebLabObjective {
+  // 'request': resolvido ao fazer uma requisicao que bate com o assert.
+  // 'discovery': o aluno precisa DESCOBRIR a rota (ex: via Fuzzer) - a dica nao
+  // revela o path, so orienta a usar a ferramenta.
   id: string
-  kind: 'request'
+  kind: 'request' | 'discovery'
   title: string
   description?: string
   assert: ObjectiveAssert

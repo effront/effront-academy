@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "saas.weblab.test",
+    "title": "SaaS Perfil WebLab",
+    "entry_path": "/login",
+    "services": [
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "nginx - SaaS Perfil" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "joao", "password": "joao123", "nome": "Joao Lima", "role": "cliente" },
+          { "id": "u2", "username": "root", "password": "nao-use", "nome": "Root", "role": "admin" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{body.username}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 401, "template": "login_error" }
+        },
+        {
+          "op": "set_cookie",
+          "name": "sid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "username": "{{user.username}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/perfil" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/perfil",
+      "match": { "body": { "role": "admin" } },
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_update",
+          "table": "users",
+          "where": { "id": "{{session.user_id}}" },
+          "set": { "nome": "{{body.nome}}", "role": "{{body.role}}" }
+        },
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "id": "{{session.user_id}}" },
+          "as": "user",
+          "single": true
+        },
+        { "op": "respond", "status": 200, "template": "perfil" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/perfil",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_update",
+          "table": "users",
+          "where": { "id": "{{session.user_id}}" },
+          "set": { "nome": "{{body.nome}}" }
+        },
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "id": "{{session.user_id}}" },
+          "as": "user",
+          "single": true
+        },
+        { "op": "respond", "status": 200, "template": "perfil" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/perfil",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "id": "{{session.user_id}}" },
+          "as": "user",
+          "single": true
+        },
+        { "op": "respond", "status": 200, "template": "perfil" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "id": "{{session.user_id}}", "role": "admin" },
+          "as": "adm",
+          "single": true,
+          "on_empty": { "status": 403, "template": "admin_negado" }
+        },
+        { "op": "db_find", "table": "users", "where": {}, "as": "linhas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "admin_ok",
+          "list": {
+            "var": "linhas",
+            "item_template": "<tr><td>{{username}}</td><td>{{role}}</td></tr>",
+            "into": "linhas_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/logout",
+      "handler": [
+        { "op": "clear_cookie", "name": "sid", "destroy_session": true },
+        { "op": "respond", "status": 302, "redirect": "/login" }
+      ]
+    }
+  ],
+  "templates": {
+    "login": "<main><h1>SaaS Perfil WebLab</h1><p>Entre para gerenciar seu perfil.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\" value=\"joao\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"joao123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login_error": "<main><h1>SaaS Perfil WebLab</h1><p class=\"error\">Credenciais invalidas.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "perfil": "<main><h1>Meu perfil</h1><p>Nome: {{user.nome}}</p><p>Papel atual: {{user.role}}</p><form method=\"POST\" action=\"/perfil\"><label>Nome<input name=\"nome\" value=\"{{user.nome}}\"></label><button type=\"submit\">Salvar</button></form><p>Depois tente acessar <code>GET /admin</code>.</p><p><a href=\"/logout\">Sair</a></p></main>",
+    "admin_negado": "<main><h1>403</h1><p>Apenas administradores podem acessar esta area.</p><p><a href=\"/perfil\">Voltar ao perfil</a></p></main>",
+    "admin_ok": "<main><h1>Painel de administracao</h1><p>Acesso liberado pelo papel registrado no banco.</p><table><thead><tr><th>Usuario</th><th>Papel</th></tr></thead><tbody>{{{linhas_html}}}</tbody></table><p><a href=\"/perfil\">Voltar ao perfil</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "mass-assign-role",
+      "kind": "request",
+      "title": "Eleve seu papel por mass assignment",
+      "description": "A atualizacao de perfil liga o corpo da requisicao direto ao modelo, entao adicionar o campo role=admin no POST /perfil grava um atributo que a interface nunca expoe (CWE-915). Logado como joao, reenvie o POST /perfil no Repeater incluindo nome=Joao Lima e role=admin, a resposta passa a mostrar Papel atual: admin.",
+      "assert": { "method": "POST", "path": "/perfil", "status": 200, "body_includes": "Papel atual: admin" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "admin-access",
+      "kind": "request",
+      "title": "Acesse o painel administrativo apos a escalada",
+      "description": "Com o papel ja elevado para admin, a funcao administrativa libera porque o gate consulta o papel gravado no banco e nao a sessao do login. Depois do mass assignment, chame GET /admin e o painel abre expondo a lista de usuarios.",
+      "assert": { "method": "GET", "path": "/admin", "status": 200, "body_includes": "Painel de administracao" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "SaaS Perfil WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

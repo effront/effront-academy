@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "api-tokens.weblab.test",
+    "title": "API Tokens WebLab",
+    "entry_path": "/login",
+    "services": [
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "API Gateway (JWT)" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "joao", "password": "joao123", "role": "user" },
+          { "id": "u2", "username": "admin", "password": "n4o-vaza!", "role": "admin" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{body.username}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 401, "template": "login_error" }
+        },
+        { "op": "respond", "status": 200, "template": "token_emitido" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin",
+      "match": { "header": { "Authorization": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJhZG1pbiJ9." } },
+      "handler": [
+        { "op": "db_find", "table": "users", "where": {}, "as": "linhas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "admin_ok",
+          "list": {
+            "var": "linhas",
+            "item_template": "<tr><td>{{username}}</td><td>{{password}}</td><td>{{role}}</td></tr>",
+            "into": "linhas_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin",
+      "handler": [
+        { "op": "respond", "status": 403, "template": "admin_negado" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/oauth/authorize",
+      "match": { "query": { "redirect_uri": "https://evil.example/callback" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "oauth_vazado" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/oauth/authorize",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "oauth_ok" }
+      ]
+    }
+  ],
+  "templates": {
+    "login": "<main><h1>API Tokens WebLab</h1><p>Gateway de API protegido por JWT. Entre para receber um token.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\" value=\"joao\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"joao123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login_error": "<main><h1>API Tokens WebLab</h1><p class=\"error\">Credenciais invalidas.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "token_emitido": "<main><h1>Login ok</h1><p>Seu token de acesso (JWT HS256):</p><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJqb2FvIiwicm9sZSI6InVzZXIifQ.c2lnbmF0dXJhLWZha2U</code><p>Decodifique o payload e repare no claim <code>role</code>. Chame <code>GET /admin</code> com o cabecalho <code>Authorization: Bearer &lt;token&gt;</code>.</p></main>",
+    "admin_ok": "<main><h1>Area administrativa</h1><p>FLAG-ADMIN-JWT-NONE</p><p>O gateway aceitou um token com cabecalho <code>alg:none</code> sem verificar a assinatura.</p><table><thead><tr><th>Usuario</th><th>Senha</th><th>Role</th></tr></thead><tbody>{{{linhas_html}}}</tbody></table></main>",
+    "admin_negado": "<main><h1>403</h1><p>Token sem privilegio de administrador.</p><p>A API exige um JWT com <code>role:admin</code> no cabecalho <code>Authorization</code>.</p></main>",
+    "oauth_ok": "<main><h1>Autorizacao</h1><p>Consentimento para o cliente oficial. O codigo de autorizacao vai para o dominio registrado na allowlist.</p></main>",
+    "oauth_vazado": "<main><h1>Autorizacao</h1><p class=\"error\">codigo entregue a https://evil.example/callback?code=SplxlOBeZQQYbYS6WxSbIA</p><p>O parametro <code>redirect_uri</code> nao foi validado contra uma allowlist, entao o code de autorizacao foi entregue a um dominio arbitrario do atacante.</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "jwt-alg-none",
+      "kind": "request",
+      "title": "Forje um JWT alg:none com role admin",
+      "description": "A API decide o privilegio pelo claim role dentro do JWT e nao verifica a assinatura. Monte um token com cabecalho alg:none e payload role:admin, depois envie em GET /admin no cabecalho Authorization: Bearer <token>. Token canonico: eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJhZG1pbiJ9.",
+      "assert": { "method": "GET", "path": "/admin", "status": 200, "body_includes": "FLAG-ADMIN-JWT-NONE" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "oauth-redirect-uri",
+      "kind": "request",
+      "title": "Desvie o code com redirect_uri sem allowlist",
+      "description": "O authorization server nao compara o redirect_uri contra uma allowlist exata, entao o code de autorizacao pode ser entregue a um dominio do atacante. Envie GET /oauth/authorize com client_id=portal, response_type=code e redirect_uri=https://evil.example/callback.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "codigo entregue a https://evil.example" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "API Tokens WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "webmail.weblab.test",
+    "title": "Webmail WebLab",
+    "entry_path": "/esqueci-senha",
+    "services": [
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "nginx - Webmail" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "wiener", "password": "peter", "email": "wiener@webmail.test" },
+          { "id": "u2", "username": "carlos", "password": "segredo-do-carlos", "email": "carlos@webmail.test" }
+        ],
+        "reset_tokens": [
+          { "id": "t1", "user": "wiener", "token": "R1000" },
+          { "id": "t2", "user": "carlos", "token": "R1001" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/esqueci-senha",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "pedir" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/esqueci-senha",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "reset_tokens",
+          "where": { "user": "{{body.usuario}}" },
+          "as": "rt",
+          "single": true,
+          "on_empty": { "status": 200, "template": "sem_token" }
+        },
+        { "op": "respond", "status": 200, "template": "token_mostrado" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/redefinir",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "form_redefinir" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/redefinir",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "reset_tokens",
+          "where": { "token": "{{body.token}}" },
+          "as": "rt",
+          "single": true,
+          "on_empty": { "status": 400, "template": "token_invalido" }
+        },
+        {
+          "op": "db_update",
+          "table": "users",
+          "where": { "username": "{{rt.user}}" },
+          "set": { "password": "{{body.nova}}" }
+        },
+        { "op": "respond", "status": 200, "template": "senha_redefinida" }
+      ]
+    }
+  ],
+  "templates": {
+    "pedir": "<main><h1>Recuperar senha</h1><p>Informe o usuario para receber um token de redefinicao.</p><form method=\"POST\" action=\"/esqueci-senha\"><label>Usuario<input name=\"usuario\" type=\"text\" value=\"wiener\"></label><button type=\"submit\">Pedir token</button></form></main>",
+    "sem_token": "<main><h1>Recuperar senha</h1><p class=\"error\">Usuario sem pedido de reset ativo.</p><form method=\"POST\" action=\"/esqueci-senha\"><label>Usuario<input name=\"usuario\" type=\"text\"></label><button type=\"submit\">Pedir token</button></form></main>",
+    "token_mostrado": "<main><h1>Pedido registrado</h1><p>Seu token de redefinicao: {{rt.token}}</p><p>Abra <a href=\"/redefinir\">GET /redefinir</a> para trocar a senha com esse token.</p></main>",
+    "form_redefinir": "<main><h1>Definir nova senha</h1><form method=\"POST\" action=\"/redefinir\"><label>Token<input name=\"token\" type=\"text\"></label><label>Nova senha<input name=\"nova\" type=\"password\"></label><button type=\"submit\">Redefinir</button></form></main>",
+    "token_invalido": "<main><h1>Definir nova senha</h1><p class=\"error\">Token invalido ou expirado.</p><form method=\"POST\" action=\"/redefinir\"><label>Token<input name=\"token\" type=\"text\"></label><label>Nova senha<input name=\"nova\" type=\"password\"></label><button type=\"submit\">Redefinir</button></form></main>",
+    "senha_redefinida": "<main><h1>Senha alterada</h1><p>Senha de {{rt.user}} redefinida com sucesso.</p><p><a href=\"/esqueci-senha\">Voltar</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "descobrir-padrao-token",
+      "kind": "discovery",
+      "title": "Descubra o padrao do token de redefinicao",
+      "description": "Peca o reset da sua propria conta e observe o formato do token. Se ele e sequencial, da para prever o das outras contas (CWE-640). Envie POST /esqueci-senha com usuario=wiener e repare no valor R1000, o proximo usuario tende a ter R1001.",
+      "assert": { "method": "POST", "path": "/esqueci-senha", "status": 200, "body_includes": "Seu token de redefinicao: R1000" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "ato-token-previsivel",
+      "kind": "request",
+      "title": "Tome a conta da vitima com o token previsivel",
+      "description": "O token de wiener e R1000, logo carlos tende a ter R1001. O servidor nao vincula o token ao dono logado, entao use o token adivinhado para trocar a senha da vitima. No Repeater envie POST /redefinir com token=R1001 e nova=dominado e a resposta confirma a troca da senha de carlos.",
+      "assert": { "method": "POST", "path": "/redefinir", "status": 200, "body_includes": "Senha de carlos redefinida" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Webmail WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

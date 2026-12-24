@@ -118,7 +118,14 @@ export default defineNuxtConfig({
         'lucide:arrow-left',
         'lucide:arrow-right',
         'lucide:rotate-cw',
-        'lucide:lock'
+        'lucide:lock',
+        'lucide:power',
+        'lucide:download',
+        'lucide:radar',
+        'lucide:server',
+        'lucide:chevrons-left',
+        'lucide:file-text',
+        'lucide:arrow-up'
       ]
     }
   }

@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "portal-rh.weblab.test",
+    "title": "Portal RH WebLab",
+    "entry_path": "/login",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Portal RH" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Portal RH" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "admin", "password": "S3nh@-RH!2024", "papel": "Administrador" },
+          { "id": "u2", "username": "joao", "password": "joao123", "papel": "Funcionario" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{body.username}}" },
+          "as": "byname",
+          "single": true,
+          "on_empty": { "status": 200, "template": "erro_usuario" }
+        },
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{body.username}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 200, "template": "erro_senha" }
+        },
+        {
+          "op": "set_cookie",
+          "name": "sid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "username": "{{user.username}}",
+            "papel": "{{user.papel}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/painel" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/painel",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "respond", "status": 200, "template": "painel" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/trocar-senha",
+      "match": { "body": { "step": "2" } },
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_update",
+          "table": "users",
+          "where": { "username": "{{session.username}}" },
+          "set": { "password": "{{body.nova}}" }
+        },
+        { "op": "respond", "status": 200, "template": "senha_ok" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/trocar-senha",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "respond", "status": 200, "template": "captcha_step1" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/logout",
+      "handler": [
+        { "op": "clear_cookie", "name": "sid", "destroy_session": true },
+        { "op": "respond", "status": 302, "redirect": "/login" }
+      ]
+    }
+  ],
+  "templates": {
+    "login": "<main><h1>Portal RH WebLab</h1><p>Area restrita dos colaboradores. Entre com suas credenciais.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\" value=\"joao\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"joao123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "erro_usuario": "<main><h1>Portal RH WebLab</h1><p class=\"error\">Usuario nao cadastrado.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "erro_senha": "<main><h1>Portal RH WebLab</h1><p class=\"error\">Senha incorreta.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "painel": "<main><h1>Painel do colaborador</h1><p>Autenticado como {{session.username}} ({{session.papel}}).</p><h2>Trocar senha</h2><form method=\"POST\" action=\"/trocar-senha\"><input type=\"hidden\" name=\"step\" value=\"1\"><label>Nova senha<input name=\"nova\" type=\"password\"></label><button type=\"submit\">Continuar</button></form><p><a href=\"/logout\">Sair</a></p></main>",
+    "captcha_step1": "<main><h1>Trocar senha</h1><p>Resolva o desafio de seguranca para continuar (passo 1 de 2).</p><pre class=\"captcha\"> 7 + 4 = ? </pre><form method=\"POST\" action=\"/trocar-senha\"><input type=\"hidden\" name=\"step\" value=\"2\"><label>Resposta do desafio<input name=\"captcha\" type=\"text\"></label><label>Nova senha<input name=\"nova\" type=\"password\"></label><button type=\"submit\">Gravar</button></form></main>",
+    "senha_ok": "<main><h1>Senha trocada</h1><p>Senha redefinida sem resolver o desafio para {{session.username}}.</p><p><a href=\"/painel\">Voltar ao painel</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "enum-usuario",
+      "kind": "request",
+      "title": "Enumere contas validas pela resposta do login",
+      "description": "O login responde de forma diferente quando o usuario nao existe e quando so a senha esta errada, isso permite confirmar contas validas antes de tentar senhas. No campo Usuario envie um nome que nao existe (ex: fantasma) e compare a mensagem com a de uma senha errada para joao.",
+      "assert": { "method": "POST", "path": "/login", "status": 200, "body_includes": "Usuario nao cadastrado" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "workflow-skip",
+      "kind": "request",
+      "title": "Pule a etapa do desafio na troca de senha",
+      "description": "A troca de senha tem passo 1 (resolver o desafio) e passo 2 (gravar). O servidor nao valida a sequencia, entao enviar o passo 2 direto grava a senha sem resolver o desafio (CWE-841). Logue como joao com a senha joao123 e envie POST /trocar-senha com step=2 e nova=hacked.",
+      "assert": { "method": "POST", "path": "/trocar-senha", "status": 200, "body_includes": "Senha redefinida sem resolver o desafio" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Portal RH WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

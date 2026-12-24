@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "intranet.weblab.test",
+    "title": "Intranet WebLab",
+    "entry_path": "/login",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "Apache - Intranet" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Intranet" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "maria", "password": "maria123", "saldo": "R$ 12.400,00" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{body.username}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 401, "template": "login_error" }
+        },
+        {
+          "op": "set_cookie",
+          "name": "sid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "username": "{{user.username}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/conta" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/conta/senha",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_update",
+          "table": "users",
+          "where": { "username": "{{session.username}}" },
+          "set": { "password": "{{query.nova}}" }
+        },
+        { "op": "respond", "status": 200, "template": "senha_alterada" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/saldo",
+      "match": { "header": { "Origin": "https://evil.example" } },
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{session.username}}" },
+          "as": "me",
+          "single": true
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "saldo_cors",
+          "headers": {
+            "Access-Control-Allow-Origin": "https://evil.example",
+            "Access-Control-Allow-Credentials": "true",
+            "Vary": "Origin"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/saldo",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{session.username}}" },
+          "as": "me",
+          "single": true
+        },
+        { "op": "respond", "status": 200, "template": "saldo_ok" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/conta",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "respond", "status": 200, "template": "conta" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/logout",
+      "handler": [
+        { "op": "clear_cookie", "name": "sid", "destroy_session": true },
+        { "op": "respond", "status": 302, "redirect": "/login" }
+      ]
+    }
+  ],
+  "templates": {
+    "login": "<main><h1>Intranet WebLab</h1><p>Area interna da empresa. Entre com suas credenciais.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\" value=\"maria\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"maria123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login_error": "<main><h1>Intranet WebLab</h1><p class=\"error\">Credenciais invalidas.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "conta": "<main><h1>Minha conta</h1><p>Ola {{session.username}}.</p><p>Para trocar a senha abra <code>GET /conta/senha?nova=NOVA_SENHA</code> (sem token de protecao).</p><p>Saldo via API: <code>GET /api/saldo</code>.</p><p><a href=\"/logout\">Sair</a></p></main>",
+    "senha_alterada": "<main><h1>Senha trocada</h1><p>Senha alterada via GET sem token para o usuario {{session.username}}.</p><p>Nenhum token CSRF foi exigido, qualquer pagina de outra origem poderia disparar esta acao com o cookie da vitima.</p><p><a href=\"/conta\">Voltar a conta</a></p></main>",
+    "saldo_ok": "<main><h1>Saldo</h1><p>Saldo de {{me.username}}: {{me.saldo}}</p><p><a href=\"/conta\">Voltar a conta</a></p></main>",
+    "saldo_cors": "<main><h1>Saldo</h1><p>ACESSO-CROSS-ORIGIN-LIBERADO</p><p>Origem evil.example refletida em Access-Control-Allow-Origin com Allow-Credentials true, uma pagina atacante consegue ler esta resposta autenticada. Saldo exposto: {{me.saldo}}</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "csrf-get-sem-token",
+      "kind": "request",
+      "title": "Troque a senha por CSRF via GET",
+      "description": "A troca de senha acontece por GET com a nova senha na query e sem token CSRF, entao qualquer pagina de outra origem dispara a acao usando o cookie da vitima (CWE-352). Logado como maria, abra GET /conta/senha?nova=hacked e a senha muda sem nenhuma confirmacao.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "Senha alterada via GET sem token" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "cors-origin-refletida",
+      "kind": "request",
+      "title": "Leia o saldo com CORS mal configurado",
+      "description": "A API de saldo reflete a Origin recebida em Access-Control-Allow-Origin com Allow-Credentials true, entao uma pagina atacante consegue ler a resposta autenticada. Logado, reenvie GET /api/saldo no Repeater adicionando o header Origin: https://evil.example e o corpo confirma o acesso cross-origin liberado.",
+      "assert": { "method": "GET", "path": "/api/saldo", "status": 200, "body_includes": "ACESSO-CROSS-ORIGIN-LIBERADO" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Intranet WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

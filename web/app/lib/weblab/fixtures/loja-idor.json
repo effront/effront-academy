@@ -111,7 +111,7 @@
     }
   ],
   "templates": {
-    "login": "<main><h1>Loja WebLab</h1><p>Entre para ver seus pedidos.</p><form method=\"POST\" action=\"/login\"><label>Email<input name=\"email\" type=\"email\" value=\"ana@loja.test\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"ana123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login": "<main><h1>Loja WebLab</h1><p>Entre para ver seus pedidos. Voce esta logado como Bruno.</p><form method=\"POST\" action=\"/login\"><label>Email<input name=\"email\" type=\"email\" value=\"bruno@loja.test\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"bruno123\"></label><button type=\"submit\">Entrar</button></form></main>",
     "login_error": "<main><h1>Loja WebLab</h1><p class=\"error\">Email ou senha incorretos.</p><form method=\"POST\" action=\"/login\"><label>Email<input name=\"email\" type=\"email\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
     "orders_list": "<main><h1>Seus pedidos</h1><p>Sessao de {{session.email}}</p><ul>{{{orders_html}}}</ul><p><a href=\"/logout\">Sair</a></p></main>",
     "order_detail": "<main><h1>Pedido #{{order.id}}</h1><p>Item: {{order.item}}</p><p>Total: R$ {{order.total}}</p><p>Dono do pedido: {{order.user_id}}</p><p>Visualizando como: {{session.email}}</p><p><a href=\"/orders\">Voltar aos pedidos</a></p></main>",

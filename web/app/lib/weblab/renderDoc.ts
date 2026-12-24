@@ -22,6 +22,10 @@ const SHIM = [
   'function send(m,p,b){parent.postMessage({type:"weblab:navigate",nonce:N,method:m,path:p,body:b},"*");}',
   'document.addEventListener("click",function(e){var t=e.target;var a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;e.preventDefault();send("GET",a.getAttribute("href")||"/");});',
   'document.addEventListener("submit",function(e){e.preventDefault();var f=e.target;var m=(f.getAttribute("method")||"GET").toUpperCase();var p=f.getAttribute("action")||"/";var b={};new FormData(f).forEach(function(v,k){b[k]=String(v);});send(m,p,b);});',
+  // Mesmo bloqueio de menu de contexto do resto do app: o iframe e um contexto
+  // separado, entao o contextmenu nao chega no document do pai sozinho; o shim
+  // bloqueia o menu nativo e avisa o pai, que dispara o RightClickGuard.
+  'document.addEventListener("contextmenu",function(e){e.preventDefault();parent.postMessage({type:"weblab:contextmenu",nonce:N,x:e.clientX,y:e.clientY},"*");});',
   '})();'
 ].join('')
 

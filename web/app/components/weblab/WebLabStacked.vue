@@ -115,6 +115,7 @@ onMounted(() => {
         <ProxyConsole
           :history="history"
           :send="send"
+          :host="hostname"
           :intercept-enabled="interceptEnabled"
           :pending="pending"
           @replay="onReplay"

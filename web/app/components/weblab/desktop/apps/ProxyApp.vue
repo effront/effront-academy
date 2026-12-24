@@ -12,6 +12,7 @@ const props = defineProps<{
   send: (req: VirtualRequest) => VirtualResponse | null
   routes: TerminalRouteInfo[]
   domain: string
+  host: string
   hits: OobHit[]
 }>()
 
@@ -67,6 +68,7 @@ const active = ref('repeater')
         v-if="active === 'repeater'"
         :history="props.history"
         :send="props.send"
+        :host="props.host"
       />
       <IntruderApp
         v-else-if="active === 'intruder'"

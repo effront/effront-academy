@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "portal.vortex.weblab.test",
+    "title": "Vortex Portal",
+    "entry_path": "/upload",
+    "services": [
+      { "port": 21, "proto": "tcp", "service": "ftp", "state": "filtered", "banner": "vsftpd (interno)" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "Apache - Vortex Portal" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Vortex Portal" }
+    ],
+    "initial_state": {
+      "tables": {
+        "uploads": [
+          { "id": "f1", "filename": "boas-vindas.png", "content": "Imagem institucional de boas-vindas (binario de exemplo)." }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/upload",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "upload_form" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/upload",
+      "match": { "body": { "filename": "avatar.jpg" } },
+      "handler": [
+        {
+          "op": "db_insert",
+          "table": "uploads",
+          "values": {
+            "filename": "{{body.filename}}",
+            "content": "{{{body.content}}}"
+          }
+        },
+        { "op": "respond", "status": 200, "template": "upload_ok" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/upload",
+      "match": { "body": { "filename": "shell.php.jpg" } },
+      "handler": [
+        {
+          "op": "db_insert",
+          "table": "uploads",
+          "values": {
+            "filename": "{{body.filename}}",
+            "content": "{{{body.content}}}"
+          }
+        },
+        { "op": "respond", "status": 200, "template": "upload_bypass" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/upload",
+      "handler": [
+        { "op": "respond", "status": 400, "template": "upload_rejected" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/uploads/:arquivo",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "uploads",
+          "where": { "filename": "{{params.arquivo}}" },
+          "as": "file",
+          "single": true,
+          "on_empty": { "status": 404, "template": "not_found" }
+        },
+        { "op": "respond", "status": 200, "template": "uploads_exec" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/arquivos",
+      "handler": [
+        { "op": "db_find", "table": "uploads", "where": {}, "as": "files" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "arquivos",
+          "list": {
+            "var": "files",
+            "item_template": "<li><a href=\"/uploads/{{filename}}\">{{filename}}</a></li>",
+            "into": "files_html"
+          }
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "upload_form": "<main><h1>Vortex Portal - Enviar anexo</h1><p>Envie seu avatar ou anexo. Apenas imagens sao permitidas (jpg, png, gif).</p><form method=\"POST\" action=\"/upload\"><label>Arquivo<input name=\"filename\" type=\"text\" value=\"avatar.jpg\"></label><label>Conteudo<textarea name=\"content\">conteudo de exemplo</textarea></label><button type=\"submit\">Enviar</button></form><p><a href=\"/arquivos\">Ver arquivos enviados</a></p></main>",
+    "upload_ok": "<main><h1>Envio concluido</h1><p>A imagem {{body.filename}} foi enviada com sucesso e esta disponivel em /uploads/{{body.filename}}.</p><p><a href=\"/upload\">Enviar outro</a> - <a href=\"/arquivos\">Ver arquivos</a></p></main>",
+    "upload_bypass": "<main><h1>Envio concluido</h1><p class=\"warn\">A validacao de extensao so olhou o final do nome e aceitou {{body.filename}} como imagem. Marcador: UPLOAD-BYPASS-4F21. O servidor ainda executa a extensao .php do meio do nome.</p><p>Acesse o arquivo em /uploads/{{body.filename}} para dispara-lo.</p><p><a href=\"/arquivos\">Ver arquivos</a></p></main>",
+    "upload_rejected": "<main><h1>Envio recusado</h1><p class=\"error\">Extensao nao permitida. Envie um arquivo .jpg, .png ou .gif.</p><p><a href=\"/upload\">Voltar</a></p></main>",
+    "uploads_exec": "<main><h1>Saida da execucao</h1><p class=\"warn\">O servidor processou {{file.filename}} como codigo no lado do servidor e devolveu a saida abaixo.</p><pre>{{{file.content}}}</pre><p><a href=\"/arquivos\">Ver arquivos</a></p></main>",
+    "arquivos": "<main><h1>Arquivos enviados</h1><ul>{{{files_html}}}</ul><p><a href=\"/upload\">Enviar novo</a></p></main>",
+    "not_found": "<main><h1>404</h1><p>Arquivo nao encontrado.</p><p><a href=\"/arquivos\">Ver arquivos</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "upload-bypass-extensao",
+      "kind": "request",
+      "title": "Burle a validacao de extensao do upload",
+      "description": "O portal so aceita imagens, mas a validacao apenas confere se o nome termina em .jpg. Envie um arquivo com dupla extensao shell.php.jpg pelo formulario (campo Arquivo) e o servidor aceita como se fosse imagem. A resposta confirma o bypass com o marcador UPLOAD-BYPASS-4F21.",
+      "assert": { "method": "POST", "path": "/upload", "status": 200, "body_includes": "UPLOAD-BYPASS-4F21" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "upload-rce-webshell",
+      "kind": "request",
+      "title": "Execute o webshell enviado (RCE)",
+      "description": "Depois de enviar shell.php.jpg com um webshell no campo Conteudo, acesse GET /uploads/shell.php.jpg. O servidor executa a extensao .php do meio do nome e devolve a saida do seu codigo. A resposta reflete o payload com o marcador UPLOAD-RCE-9C2B, confirmando a execucao remota.",
+      "assert": { "method": "GET", "path": "/uploads/shell.php.jpg", "status": 200, "body_includes": "UPLOAD-RCE-9C2B" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Vortex Portal",
+    "runner.address_label": "Endereco"
+  }
+}

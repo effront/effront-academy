@@ -4,11 +4,18 @@
     "hostname": "blog.weblab.test",
     "title": "Blog WebLab",
     "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Blog WebLab" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.3 - Blog WebLab" }
+    ],
     "initial_state": {
       "tables": {
         "posts": [
-          { "id": "p1", "title": "Primeiros passos em recon", "autor": "Equipe Effront" },
-          { "id": "p2", "title": "Como ler um proxy HTTP", "autor": "Equipe Effront" }
+          { "id": "p1", "title": "Primeiros passos em recon", "autor": "Equipe Effront", "corpo": "Recon e a primeira fase de um pentest: mapear o alvo antes de atacar." },
+          { "id": "p2", "title": "Como ler um proxy HTTP", "autor": "Equipe Effront", "corpo": "O proxy mostra cada requisicao e resposta crua, essencial para entender a aplicacao." }
+        ],
+        "comments": [
+          { "id": "c1", "post_id": "p1", "autor": "ana", "texto": "Otimo post, ajudou bastante!" }
         ]
       },
       "sessions": {}
@@ -19,19 +26,14 @@
       "method": "GET",
       "path": "/",
       "handler": [
-        {
-          "op": "db_find",
-          "table": "posts",
-          "where": {},
-          "as": "posts"
-        },
+        { "op": "db_find", "table": "posts", "where": {}, "as": "posts" },
         {
           "op": "respond",
           "status": 200,
           "template": "home",
           "list": {
             "var": "posts",
-            "item_template": "<li>{{title}} - {{autor}}</li>",
+            "item_template": "<li><a href=\"/post/{{id}}\">{{title}}</a> - {{autor}}</li>",
             "into": "posts_html"
           }
         }
@@ -43,19 +45,83 @@
       "handler": [
         { "op": "respond", "status": 200, "template": "busca" }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/post/:id",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "posts",
+          "where": { "id": "{{params.id}}" },
+          "as": "post",
+          "single": true,
+          "on_empty": { "status": 404, "body": "<main><h1>Post nao encontrado</h1><p><a href=\"/\">Voltar</a></p></main>" }
+        },
+        { "op": "db_find", "table": "comments", "where": { "post_id": "{{params.id}}" }, "as": "comments" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "post",
+          "list": {
+            "var": "comments",
+            "item_template": "<li class=\"c\"><b>{{autor}}:</b> {{{texto}}}</li>",
+            "into": "comments_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/comentar",
+      "handler": [
+        {
+          "op": "db_insert",
+          "table": "comments",
+          "values": { "post_id": "{{body.post_id}}", "autor": "{{body.autor}}", "texto": "{{{body.texto}}}" }
+        },
+        {
+          "op": "db_find",
+          "table": "posts",
+          "where": { "id": "{{body.post_id}}" },
+          "as": "post",
+          "single": true,
+          "on_empty": { "status": 404, "body": "<main><h1>Post nao encontrado</h1></main>" }
+        },
+        { "op": "db_find", "table": "comments", "where": { "post_id": "{{body.post_id}}" }, "as": "comments" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "post",
+          "list": {
+            "var": "comments",
+            "item_template": "<li class=\"c\"><b>{{autor}}:</b> {{{texto}}}</li>",
+            "into": "comments_html"
+          }
+        }
+      ]
     }
   ],
   "templates": {
     "home": "<main><h1>Blog WebLab</h1><p>Leia os posts ou use a busca.</p><ul>{{{posts_html}}}</ul><form method=\"GET\" action=\"/busca\"><label>Buscar<input name=\"q\" type=\"text\"></label><button type=\"submit\">Buscar</button></form></main>",
-    "busca": "<main><h1>Resultado da busca</h1><p>Voce buscou por: {{{query.q}}}</p><p>Nenhum post corresponde ao termo.</p><p><a href=\"/\">Voltar ao inicio</a></p></main>"
+    "busca": "<main><h1>Resultado da busca</h1><p>Voce buscou por: {{{query.q}}}</p><p>Nenhum post corresponde ao termo.</p><p><a href=\"/\">Voltar ao inicio</a></p></main>",
+    "post": "<main><h1>{{post.title}}</h1><p>por {{post.autor}}</p><p>{{post.corpo}}</p><h2>Comentarios</h2><ul>{{{comments_html}}}</ul><form method=\"POST\" action=\"/comentar\"><input type=\"hidden\" name=\"post_id\" value=\"{{post.id}}\"><label>Nome<input name=\"autor\" value=\"visitante\"></label><label>Comentario<input name=\"texto\"></label><button type=\"submit\">Comentar</button></form><p><a href=\"/\">Voltar ao inicio</a></p></main>"
   },
   "objectives": [
     {
       "id": "xss-reflected-search",
       "kind": "request",
       "title": "Dispare um XSS refletido na busca",
-      "description": "A pagina de busca devolve o termo pesquisado direto no HTML, sem escapar. Envie na busca algo como <script>alert(document.cookie)</script> e observe, na resposta crua do proxy, que o servidor reflete o payload intacto. Num navegador real sem defesa isso executaria no contexto da vitima.",
-      "assert": { "method": "GET", "path": "/busca", "status": 200, "body_includes": "<script>alert(document.cookie)</script>" },
+      "description": "A pagina de busca devolve o termo pesquisado direto no HTML, sem escapar. Na busca envie <script>alert(document.cookie)</script> e veja, na resposta crua do proxy, o payload refletido intacto. Num navegador real sem defesa isso executaria no contexto da vitima.",
+      "assert": { "status": 200, "body_includes": "buscou por: <script" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "xss-stored-comment",
+      "kind": "request",
+      "title": "Armazene um XSS num comentario",
+      "description": "O comentario de um post e salvo e renderizado sem escapar para todos que abrem a pagina. Abra um post, comente com <script>alert(document.cookie)</script> e, ao recarregar, o payload fica gravado no HTML - um XSS persistente que atinge qualquer visitante.",
+      "assert": { "status": 200, "body_includes": "</b> <script" },
       "vuln_state": "open"
     }
   ],

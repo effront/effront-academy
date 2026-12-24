@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "portal.weblab.test",
+    "title": "Portal Exemplo",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Portal Exemplo" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Portal Exemplo" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "aluno", "password": "senha123", "nome": "Aluno Exemplo" }
+        ],
+        "produtos": [
+          { "id": "p1", "nome": "Caderno", "preco": "19,90" },
+          { "id": "p2", "nome": "Caneta", "preco": "4,50" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "db_find", "table": "produtos", "where": {}, "as": "produtos" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "home",
+          "list": {
+            "var": "produtos",
+            "item_template": "<li>{{nome}} - R$ {{preco}}</li>",
+            "into": "produtos_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/busca",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "busca" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{body.username}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 401, "template": "login_error" }
+        },
+        {
+          "op": "set_cookie",
+          "name": "sid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "username": "{{user.username}}",
+            "nome": "{{user.nome}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/conta" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/conta",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "respond", "status": 200, "template": "conta" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/logout",
+      "handler": [
+        { "op": "clear_cookie", "name": "sid", "destroy_session": true },
+        { "op": "respond", "status": 302, "redirect": "/" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/produtos",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"produtos\": [\n    { \"id\": \"p1\", \"nome\": \"Caderno\", \"preco\": \"19,90\" },\n    { \"id\": \"p2\", \"nome\": \"Caneta\", \"preco\": \"4,50\" }\n  ]\n}"
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Portal Exemplo</h1><p>Bem-vindo ao portal. Use os links abaixo para explorar como cliente e servidor conversam.</p><ul><li><a href=\"/busca?q=exemplo\">Buscar no portal</a></li><li><a href=\"/login\">Entrar na sua conta</a></li><li><a href=\"/api/produtos\">API de produtos (JSON)</a></li></ul><h2>Catálogo</h2><ul>{{{produtos_html}}}</ul></main>",
+    "busca": "<main><h1>Busca</h1><p>Digite um termo e observe ele viajar na URL como parâmetro de query e voltar na resposta.</p><form method=\"GET\" action=\"/busca\"><label>Termo <input name=\"q\" value=\"\"></label><button type=\"submit\">Buscar</button></form><p>Você pesquisou por {{query.q}}</p></main>",
+    "login": "<main><h1>Portal Exemplo</h1><p>Área restrita. Entre com suas credenciais para o servidor criar um cookie de sessão.</p><form method=\"POST\" action=\"/login\"><label>Usuário <input name=\"username\" type=\"text\" value=\"aluno\"></label><label>Senha <input name=\"password\" type=\"password\" value=\"senha123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login_error": "<main><h1>Portal Exemplo</h1><p class=\"error\">Usuário ou senha incorretos.</p><form method=\"POST\" action=\"/login\"><label>Usuário <input name=\"username\" type=\"text\"></label><label>Senha <input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "conta": "<main><h1>Área da conta</h1><p>Olá, {{session.nome}}. Você está autenticado pelo cookie de sessão que o servidor devolveu no login.</p><p><a href=\"/logout\">Sair</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "web-param-reflexo",
+      "kind": "request",
+      "title": "Veja um parâmetro de query ser refletido",
+      "description": "O servidor recebe o que você envia na URL e devolve de volta na pagina. Na busca, envie GET /busca?q=ef-ping-42 (pelo navegador ou pelo Repeater) e procure o marcador ef-ping-42 aparecer na resposta. Sem o parametro q a pagina nao mostra o marcador.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "ef-ping-42" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "web-cookie-sessao",
+      "kind": "request",
+      "title": "Autentique e use o cookie de sessão",
+      "description": "Faca POST /login com username=aluno e password=senha123. O servidor cria um cookie de sessao (sid) e redireciona para /conta, a area restrita. O motor segue o redirect, entao a resposta final ja traz a area da conta. Sem login, /conta volta para a tela de entrada.",
+      "assert": { "method": "POST", "path": "/login", "status": 200, "body_includes": "Área da conta" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "web-api-json",
+      "kind": "request",
+      "title": "Leia uma resposta de API em JSON",
+      "description": "Nem toda rota devolve HTML. Faca GET /api/produtos e observe a resposta em JSON (Content-Type application/json), com o produto Caderno no corpo. E o mesmo dado do catalogo, mas em formato de dados e nao de pagina.",
+      "assert": { "method": "GET", "path": "/api/produtos", "status": 200, "body_includes": "Caderno" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Portal Exemplo",
+    "runner.address_label": "Endereço"
+  }
+}

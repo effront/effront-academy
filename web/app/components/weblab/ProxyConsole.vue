@@ -8,6 +8,7 @@ import type { TranscriptEntry, VirtualRequest, VirtualResponse } from '~/lib/web
 defineProps<{
   history: TranscriptEntry[]
   send: (req: VirtualRequest) => VirtualResponse | null
+  host: string
   interceptEnabled: boolean
   pending: VirtualRequest | null
 }>()
@@ -45,6 +46,7 @@ const active = ref('history')
       v-else-if="active === 'repeater'"
       :history="history"
       :send="send"
+      :host="host"
     />
     <ProxyDecoder v-else-if="active === 'decoder'" />
     <ProxyComparer

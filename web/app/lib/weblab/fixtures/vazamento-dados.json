@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "shop.weblab.test",
+    "title": "Loja Vitrine",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Loja Vitrine" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Loja Vitrine" }
+    ],
+    "initial_state": {
+      "tables": {
+        "pedidos": [
+          { "id": "1001", "cliente": "Ana Lima", "total": "R$ 149,90" },
+          { "id": "1002", "cliente": "Bruno Souza", "total": "R$ 89,00" },
+          { "id": "1003", "cliente": "Carla Nunes", "total": "R$ 312,45" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/.env",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "text/plain" },
+          "body": "# Arquivo de ambiente - NAO versionar\nAPP_ENV=production\nSECRET_KEY_BASE=3f9ab17c2d4e5f6a7b8c9d0e1f2a3b4c\nDATABASE_URL=postgres://loja_app:Squ1d-Pg-2024@db.internal:5432/loja_prod\nSMTP_HOST=smtp.loja.test\nSMTP_USER=no-reply@loja.test\nSMTP_PASSWORD=Enviar-2024!\n"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/relatorio",
+      "match": { "query": { "formato": "xml" } },
+      "handler": [
+        { "op": "respond", "status": 500, "template": "stacktrace" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/relatorio",
+      "handler": [
+        { "op": "db_find", "table": "pedidos", "where": {}, "as": "pedidos" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "relatorio_ok",
+          "list": {
+            "var": "pedidos",
+            "item_template": "<tr><td>#{{id}}</td><td>{{cliente}}</td><td>{{total}}</td></tr>",
+            "into": "pedidos_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "X-Powered-By": "Rails 7.1.2" },
+          "template": "status"
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Loja Vitrine</h1><p>Bem-vindo a Loja Vitrine. Navegue pela vitrine, acompanhe pedidos e consulte o status do servico.</p><ul><li><a href=\"/relatorio\">Relatorio de pedidos</a></li><li><a href=\"/status\">Status do servico</a></li></ul></main>",
+    "stacktrace": "<main><h1>500 - Erro interno do servidor</h1><p class=\"error\">A exportacao falhou e o aplicativo devolveu o rastreamento completo em producao.</p><pre>PG::ConnectionBad: could not connect to server: Connection refused\n  DSN: postgres://loja_app:Squ1d-Pg-2024@db.internal:5432/loja_prod\n  app/services/relatorio_service.rb:42:in `exportar_xml'\n  app/controllers/relatorios_controller.rb:18:in `show'</pre></main>",
+    "relatorio_ok": "<main><h1>Relatorio de pedidos</h1><p>Formato padrao (PDF). Acrescente ?formato=xml para exportar em XML.</p><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Total</th></tr></thead><tbody>{{{pedidos_html}}}</tbody></table><p><a href=\"/\">Voltar</a></p></main>",
+    "status": "<main><h1>Status do servico</h1><p>Todos os sistemas operacionais.</p><!-- X-Internal-Token: adm-7f3a-NAO-COMMITAR --><p>A versao da API e publicada no cabecalho de resposta.</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "disc-env-exposto",
+      "kind": "request",
+      "title": "Leia o arquivo .env servido por engano",
+      "description": "O servidor web entrega o arquivo .env como texto puro porque ele ficou dentro da raiz publica. Acesse GET /.env e leia as variaveis de ambiente: alem da DATABASE_URL com senha, o arquivo expoe SMTP_PASSWORD, uma credencial que nunca deveria sair do servidor.",
+      "assert": { "method": "GET", "path": "/.env", "status": 200, "body_includes": "SMTP_PASSWORD" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "disc-stacktrace",
+      "kind": "request",
+      "title": "Force um erro e leia o stacktrace verboso",
+      "description": "A rota de relatorio quebra ao receber um formato que nao sabe tratar e, por estar com depuracao ligada em producao, devolve o rastreamento completo. Envie GET /relatorio?formato=xml e leia o stacktrace: ele vaza PG::ConnectionBad com o DSN interno do banco (host, usuario e senha). O formato normal (pdf) responde 200 sem erro.",
+      "assert": { "method": "GET", "status": 500, "body_includes": "PG::ConnectionBad" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "disc-comentario-html",
+      "kind": "request",
+      "title": "Ache um segredo escondido em comentario HTML",
+      "description": "A pagina de status parece inofensiva, mas um desenvolvedor deixou um comentario HTML com um token interno no fonte da pagina. Acesse GET /status e inspecione o HTML: o comentario revela X-Internal-Token com o valor adm-7f3a-NAO-COMMITAR, e o cabecalho X-Powered-By ainda entrega a versao exata do framework.",
+      "assert": { "method": "GET", "path": "/status", "status": 200, "body_includes": "adm-7f3a-NAO-COMMITAR" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Loja Vitrine",
+    "runner.address_label": "Endereco"
+  }
+}

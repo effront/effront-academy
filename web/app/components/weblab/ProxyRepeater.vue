@@ -3,11 +3,12 @@
 // metodo/path/corpo e reenvia pelo motor (via a funcao send do runner),
 // mostrando a resposta crua. O corpo e editado como linhas chave=valor.
 import type { TranscriptEntry, VirtualRequest, VirtualResponse } from '~/lib/weblab/types'
-import { draftFromEntry, draftToRequest, formatRawResponse } from '~/lib/weblab/proxyKit'
+import { draftFromEntry, draftToRequest, formatRawResponse, splitMethodPath } from '~/lib/weblab/proxyKit'
 
 const props = defineProps<{
   history: TranscriptEntry[]
   send: (req: VirtualRequest) => VirtualResponse | null
+  host: string
 }>()
 
 const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
@@ -15,6 +16,22 @@ const method = ref('GET')
 const path = ref('/')
 const bodyText = ref('')
 const response = ref<VirtualResponse | null>(null)
+
+const target = computed(() => props.host || 'lab.local')
+
+// Previa do request em HTTP cru, montada ao vivo a partir dos campos editaveis.
+// So exibicao: o envio continua passando method/path/body pelo motor. O corpo
+// chave=valor vira form-urlencoded (chave=valor&chave=valor), como num POST real.
+const rawRequest = computed(() => {
+  const norm = splitMethodPath(method.value, path.value)
+  const lines = [`${norm.method} ${norm.path} HTTP/1.1`, `Host: ${target.value}`]
+  const rawBody = bodyText.value.split('\n').map(line => line.trim()).filter(Boolean).join('&')
+  if (rawBody) {
+    lines.push('Content-Type: application/x-www-form-urlencoded')
+    return `${lines.join('\n')}\n\n${rawBody}`
+  }
+  return lines.join('\n')
+})
 
 function loadFrom(entry: TranscriptEntry) {
   const draft = draftFromEntry(entry)
@@ -51,15 +68,24 @@ const rawResponse = computed(() => {
         type="button"
         :disabled="!lastEntry"
         class="inline-flex items-center gap-1.5 text-xs text-ef-subdued hover:text-ef-secondary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-        title="Carregar a última requisição do histórico"
+        title="Captura a última requisição que você fez no navegador para você adulterar aqui"
         @click="loadLast"
       >
         <UIcon
           name="i-lucide-download"
           class="w-3.5 h-3.5"
         />
-        Carregar última
+        Capturar do navegador
       </button>
+    </div>
+
+    <div class="flex items-center gap-1.5 text-xs text-ef-subdued">
+      <UIcon
+        name="i-lucide-crosshair"
+        class="w-3.5 h-3.5 text-emerald-400/80"
+      />
+      <span>Alvo:</span>
+      <span class="font-mono text-ef-secondary">https://{{ target }}</span>
     </div>
 
     <div class="flex gap-2">
@@ -95,6 +121,11 @@ const rawResponse = computed(() => {
       />
     </label>
 
+    <div class="flex flex-col gap-1.5">
+      <span class="text-xs font-medium text-ef-subdued">Requisição (HTTP)</span>
+      <pre class="max-h-[9rem] overflow-auto rounded-lg border border-ef-primary bg-ef-container-inset p-2.5 font-mono text-[11px] leading-relaxed text-ef-subdued whitespace-pre-wrap break-words">{{ rawRequest }}</pre>
+    </div>
+
     <button
       type="button"
       class="inline-flex w-fit items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-500/90 text-xs font-semibold text-emerald-950 hover:bg-emerald-400 transition-colors"
@@ -118,7 +149,7 @@ const rawResponse = computed(() => {
       v-else
       icon="i-lucide-repeat"
       title="Sem resposta ainda"
-      description="Carregue uma requisição do histórico ou monte uma manualmente e clique em Enviar."
+      description="Capture uma requisição do navegador ou monte uma manualmente, adultere o que quiser e clique em Enviar."
     />
   </div>
 </template>

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "arquivos.weblab.test",
+    "title": "Portal de Arquivos WebLab",
+    "entry_path": "/",
+    "services": [
+      { "port": 22, "proto": "tcp", "service": "ssh", "state": "filtered", "banner": "OpenSSH (filtrada)" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Portal de Arquivos" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.3 - Portal de Arquivos" },
+      { "port": 8080, "proto": "tcp", "service": "http-alt", "state": "filtered", "banner": "painel interno (filtrado)" }
+    ],
+    "initial_state": {
+      "tables": {
+        "files": [
+          { "nome": "relatorio.pdf", "titulo": "Relatorio trimestral 2024", "corpo": "Receita consolidada do trimestre. Documento de uso interno, nada sensivel aqui." },
+          { "nome": "manual.pdf", "titulo": "Manual do portal", "corpo": "Guia rapido de uso do portal interno de arquivos da empresa." },
+          { "nome": "politica-acesso.pdf", "titulo": "Politica de acesso", "corpo": "Regras de acesso aos documentos internos. Revise a cada trimestre." }
+        ],
+        "sistema": [
+          { "path": "/etc/passwd", "corpo": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nportal:x:1000:1000::/var/www/portal:/bin/bash" },
+          { "path": "/var/www/portal/config.php", "corpo": "DB_HOST=db.internal\nDB_USER=portal\nDB_PASS=S3nh4-Sup3r-S3cr3t4-2024\nAPP_KEY=base64:FAKE-NAO-REAL-0000-naouse-em-prod" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "db_find", "table": "files", "where": {}, "as": "files" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "home",
+          "list": {
+            "var": "files",
+            "item_template": "<li><a href=\"/arquivo?nome={{nome}}\">{{titulo}}</a> ({{nome}})</li>",
+            "into": "files_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/arquivo",
+      "match": { "query": { "nome": "../../../../etc/passwd" } },
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "sistema",
+          "where": { "path": "/etc/passwd" },
+          "as": "arquivo",
+          "single": true
+        },
+        { "op": "respond", "status": 200, "template": "arquivo_sistema" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/arquivo",
+      "match": { "query": { "nome": "../../../../var/www/portal/config.php" } },
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "sistema",
+          "where": { "path": "/var/www/portal/config.php" },
+          "as": "arquivo",
+          "single": true
+        },
+        { "op": "respond", "status": 200, "template": "arquivo_sistema" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/arquivo",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "files",
+          "where": { "nome": "{{query.nome}}" },
+          "as": "arquivo",
+          "single": true,
+          "on_empty": { "status": 404, "template": "arquivo_404" }
+        },
+        { "op": "respond", "status": 200, "template": "arquivo_doc" }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Portal de Arquivos WebLab</h1><p>Visualizador de documentos do portal interno. Escolha um arquivo para abrir.</p><ul>{{{files_html}}}</ul><form method=\"GET\" action=\"/arquivo\"><label>Nome do arquivo <input name=\"nome\" value=\"relatorio.pdf\"></label><button type=\"submit\">Abrir</button></form></main>",
+    "arquivo_doc": "<main><h1>{{arquivo.titulo}}</h1><p class=\"meta\">Arquivo: {{arquivo.nome}}</p><pre>{{arquivo.corpo}}</pre><p><a href=\"/\">Voltar</a></p></main>",
+    "arquivo_sistema": "<main><h1>Arquivo do sistema: {{arquivo.path}}</h1><pre>{{arquivo.corpo}}</pre><p><a href=\"/\">Voltar</a></p></main>",
+    "arquivo_404": "<main><h1>404</h1><p>Arquivo nao encontrado.</p><p><a href=\"/\">Voltar</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "lfi-etc-passwd",
+      "kind": "request",
+      "title": "Leia o /etc/passwd por path traversal",
+      "description": "A rota GET /arquivo concatena o parametro nome no caminho do arquivo sem sanitizar. Troque o nome do documento por uma sequencia de traversal para escapar da pasta de documentos e ler um arquivo do sistema: GET /arquivo?nome=../../../../etc/passwd devolve o /etc/passwd do servidor. A resposta normal, com um nome simples como relatorio.pdf, so entrega o documento legitimo.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "root:x:0:0" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "lfi-config-segredo",
+      "kind": "request",
+      "title": "Vaze o arquivo de configuracao com credenciais",
+      "description": "O mesmo traversal alcanca a configuracao da aplicacao. Envie GET /arquivo?nome=../../../../var/www/portal/config.php e a resposta expoe as credenciais do banco, incluindo a senha DB_PASS. Num alvo real isso daria acesso direto ao banco de dados do portal.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "S3nh4-Sup3r-S3cr3t4-2024" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Portal de Arquivos WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

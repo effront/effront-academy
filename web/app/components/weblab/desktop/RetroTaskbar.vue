@@ -125,7 +125,15 @@ onBeforeUnmount(() => {
           role="menuitem"
           @click="openApp(app.id)"
         >
+          <img
+            v-if="app.iconImg"
+            :src="app.iconImg"
+            :alt="app.title"
+            class="w-4 h-4 object-contain"
+            draggable="false"
+          >
           <UIcon
+            v-else
             :name="app.icon"
             class="w-4 h-4"
           />

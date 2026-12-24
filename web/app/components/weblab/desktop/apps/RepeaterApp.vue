@@ -6,6 +6,7 @@ import type { TranscriptEntry, VirtualRequest, VirtualResponse } from '~/lib/web
 defineProps<{
   history: TranscriptEntry[]
   send: (req: VirtualRequest) => VirtualResponse | null
+  host: string
 }>()
 </script>
 
@@ -13,5 +14,6 @@ defineProps<{
   <ProxyRepeater
     :history="history"
     :send="send"
+    :host="host"
   />
 </template>

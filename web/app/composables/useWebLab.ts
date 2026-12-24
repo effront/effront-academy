@@ -1,5 +1,6 @@
 import { VirtualServer } from '~/lib/weblab/engine'
 import { loadWebLabSpec } from '~/lib/weblab/loadWebLabSpec'
+import { completedObjectiveIds } from '~/lib/weblab/objectives'
 import type { OobHit, TranscriptEntry, VirtualRequest, VirtualResponse, WebLabSpec } from '~/lib/weblab/types'
 
 // Estado do WebLab no cliente. Mesmo shape de useRoomTasks/useChallenges
@@ -92,6 +93,11 @@ export function useWebLab(slug: string) {
 
   const hostname = computed(() => spec.value?.site.hostname ?? '')
   const title = computed(() => spec.value?.site.title ?? '')
+  // Objetivos concluidos: derivado do historico (toda requisicao feita pelo
+  // navegador/proxy entra em history), reavaliado a cada nova entrada.
+  const completedObjectives = computed<Set<string>>(() =>
+    completedObjectiveIds(spec.value?.objectives ?? [], history.value)
+  )
 
   return {
     spec,
@@ -103,6 +109,7 @@ export function useWebLab(slug: string) {
     error,
     hostname,
     title,
+    completedObjectives,
     collaboratorDomain,
     collaboratorHits,
     init,

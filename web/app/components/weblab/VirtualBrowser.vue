@@ -2,8 +2,13 @@
 // Navegador virtual: renderiza a resposta do motor num <iframe sandbox srcdoc>.
 //
 // Seguranca (decisao 8 do plano):
-// - sandbox="allow-scripts" SEM allow-same-origin (origem opaca) e SEM
-//   allow-forms/popups/top-navigation. O pai nao le location/forms do iframe.
+// - sandbox="allow-scripts allow-forms" SEM allow-same-origin (origem opaca),
+//   popups ou top-navigation. O allow-forms e necessario apenas para o evento
+//   submit disparar: sem ele o form "nao pode navegar" e o submit nem chega a
+//   acontecer, entao o shim nunca intercepta. O shim da preventDefault em todo
+//   submit, e como backstop a CSP (form-action 'none') + a ausencia de rede
+//   (default-src 'none', srcdoc) impedem qualquer navegacao real para fora.
+//   O pai nao le location/forms do iframe.
 // - O corpo e sanitizado (sanitizeDoc) ANTES de virar srcdoc.
 // - Um shim confiavel, escrito por nos (nunca pelo pack), e injetado depois da
 //   sanitizacao e autorizado por um nonce na CSP do srcdoc. Ele intercepta
@@ -45,12 +50,29 @@ watch(() => props.response, (res) => {
 
 const fullUrl = computed(() => `https://${props.hostname}${props.path}`)
 
+// Reencaminha o right-click do iframe para o RightClickGuard do app: dispara um
+// contextmenu sintetico no document do pai, na posicao equivalente do cursor.
+function forwardContextMenu(iframe: HTMLIFrameElement, x: number, y: number): void {
+  const rect = iframe.getBoundingClientRect()
+  const evt = new MouseEvent('contextmenu', {
+    bubbles: true,
+    cancelable: true,
+    clientX: rect.left + x,
+    clientY: rect.top + y
+  })
+  document.dispatchEvent(evt)
+}
+
 function onMessage(event: MessageEvent) {
   const iframe = iframeRef.value
   if (!iframe || event.source !== iframe.contentWindow) return
-  const data = event.data as { type?: string, nonce?: string, method?: string, path?: string, body?: Record<string, string> }
-  if (data?.type !== 'weblab:navigate') return
-  if (data.nonce !== nonce.value) return
+  const data = event.data as { type?: string, nonce?: string, method?: string, path?: string, body?: Record<string, string>, x?: number, y?: number }
+  if (data?.nonce !== nonce.value) return
+  if (data.type === 'weblab:contextmenu') {
+    forwardContextMenu(iframe, data.x ?? 0, data.y ?? 0)
+    return
+  }
+  if (data.type !== 'weblab:navigate') return
   if (typeof data.path !== 'string') return
   emit('navigate', {
     method: (data.method ?? 'GET').toUpperCase(),
@@ -82,7 +104,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
       <iframe
         ref="iframeRef"
         title="Navegador virtual do WebLab"
-        sandbox="allow-scripts"
+        sandbox="allow-scripts allow-forms"
         :srcdoc="srcdoc"
         class="w-full bg-[#0a0a0a]"
         :class="fill ? 'h-full' : 'h-[28rem]'"

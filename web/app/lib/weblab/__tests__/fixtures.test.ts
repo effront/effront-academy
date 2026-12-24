@@ -4,8 +4,35 @@ import { listWebLabSlugs, loadWebLabSpec } from '../loadWebLabSpec'
 import { WEBLAB_SCHEMA_VERSION } from '../types'
 
 describe('loadWebLabSpec - registro de fixtures', () => {
-  it('registra loja-idor, banco-sqli, blog-xss e docs-interno', () => {
-    expect(listWebLabSlugs().sort()).toEqual(['banco-sqli', 'blog-xss', 'docs-interno', 'loja-idor'])
+  it('registra todas as fixtures de WebLab', () => {
+    expect(listWebLabSlugs().sort()).toEqual([
+      'api-graphql',
+      'api-tokens',
+      'arquivos-lfi',
+      'banco-sqli',
+      'blog-xss',
+      'cache-poison',
+      'chat-ia',
+      'corp-api',
+      'descoberta-rotas',
+      'deserial-insegura',
+      'docs-interno',
+      'importador-xxe',
+      'intranet-csrf',
+      'intro-http',
+      'intro-web',
+      'loja-idor',
+      'painel-cmdi',
+      'portal-corp',
+      'portal-redirect',
+      'portal-rh',
+      'render-ssti',
+      'saas-perfil',
+      'ssrf-nuvem',
+      'upload-inseguro',
+      'vazamento-dados',
+      'webmail-reset'
+    ])
   })
 
   it('rejeita slug desconhecido', async () => {

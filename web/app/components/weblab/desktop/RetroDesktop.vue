@@ -8,7 +8,7 @@
 // Esta e apenas a casca (window manager). O motor declarativo e TODA a seguranca
 // do WebLab (iframe sandbox/nonce, sanitizacao, allowlist de handlers) ficam
 // intactos: aqui so orquestramos janelas sobre os componentes que ja existem.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { DesktopWindow } from '~/composables/useWindowManager'
 import type { TerminalRouteInfo } from '~/lib/weblab/terminal'
 import type { VirtualRequest } from '~/lib/weblab/types'
@@ -28,6 +28,7 @@ const {
   error,
   hostname,
   title,
+  completedObjectives,
   collaboratorDomain,
   collaboratorHits,
   init,
@@ -43,6 +44,56 @@ const areaRef = ref<HTMLElement | null>(null)
 const bounds = ref({ w: 960, h: 560 })
 const crtOn = ref(false)
 const aboutOpen = ref(false)
+const toast = ref('')
+let toastTimer: ReturnType<typeof setTimeout> | null = null
+// Monitor desligado -> clique pra ligar. Esconde o delay do init(): os dados
+// carregam em segundo plano enquanto a tela de power esta na frente, e o boot e
+// so uma animacao curta disparada pelo clique.
+const powered = ref(false)
+const booting = ref(false)
+let bootTimer: ReturnType<typeof setTimeout> | null = null
+
+function powerOn(): void {
+  if (powered.value || booting.value) return
+  booting.value = true
+  bootTimer = setTimeout(() => {
+    booting.value = false
+    powered.value = true
+    void nextTick(() => {
+      measure()
+      fitWindows()
+    })
+  }, 900)
+}
+
+// Botao de power fixo na moldura: liga (com boot) ou desliga direto, voltando o
+// monitor ao standby sem reinicializar o motor.
+function togglePower(): void {
+  if (booting.value) return
+  if (powered.value) {
+    powered.value = false
+    return
+  }
+  powerOn()
+}
+
+function flashToast(message: string): void {
+  toast.value = message
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.value = ''
+  }, 1800)
+}
+
+// "Reiniciar lab": zera o motor (sessao/dados), traz o Navegador pra frente pra
+// mostrar o estado limpo e avisa, pra deixar claro que algo aconteceu mesmo que
+// a tela de destino (login pre-preenchido) pareca igual.
+function onReset(): void {
+  reset()
+  wm.closeAll()
+  wm.open('objectives')
+  flashToast('Lab reiniciado')
+}
 
 function measure(): void {
   const el = areaRef.value
@@ -86,6 +137,12 @@ const terminalRoutes = computed<TerminalRouteInfo[]>(() => {
 })
 
 const objectives = computed(() => spec.value?.objectives ?? [])
+const services = computed(() => spec.value?.site.services ?? [])
+
+// Avisa quando um novo objetivo e concluido (o estado vem derivado do historico).
+watch(() => completedObjectives.value.size, (now, prev) => {
+  if (now > (prev ?? 0)) flashToast('Objetivo concluído')
+})
 
 function onNavigate(payload: { method: string, path: string, body?: Record<string, string> }): void {
   navigate(payload.method, payload.path, payload.body)
@@ -104,8 +161,9 @@ function sendRequest(req: VirtualRequest) {
 function bootDefaults(): void {
   measure()
   wm.restore()
+  // Lab novo abre so com os Objetivos; o aluno abre as ferramentas (Navegador,
+  // Proxy, Fuzzer, Scanner) pelos icones ou pelo menu Iniciar.
   if (!wm.windows.value.length) {
-    wm.open('browser')
     wm.open('objectives')
   }
   fitWindows()
@@ -126,6 +184,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', measure)
   window.removeEventListener('keydown', onAboutKeydown)
+  if (toastTimer) clearTimeout(toastTimer)
+  if (bootTimer) clearTimeout(bootTimer)
 })
 </script>
 
@@ -134,148 +194,234 @@ onBeforeUnmount(() => {
     class="ef-desktop"
     :class="{ 'ef-desktop--crt': crtOn }"
   >
-    <div
-      ref="areaRef"
-      class="ef-desktop__area"
-    >
+    <!-- Moldura do monitor CRT: casca permanente. A tela mostra o standby quando
+         desligado e o desktop inteiro quando ligado. -->
+    <div class="ef-crt">
       <div
-        v-if="error"
-        class="ef-desktop__notice ef-desktop__notice--error"
+        class="ef-crt__screen"
+        :class="{ 'ef-crt__screen--off': !powered, 'ef-crt__screen--booting': booting }"
       >
-        {{ error }}
-      </div>
-      <div
-        v-else-if="loading"
-        class="ef-desktop__notice"
-      >
-        Inicializando o ambiente...
-      </div>
-
-      <template v-else>
-        <ul class="ef-desktop__icons">
-          <li
-            v-for="app in DESKTOP_APPS"
-            :key="app.id"
-          >
-            <DesktopIcon
-              :icon="app.icon"
-              :label="app.title"
-              @open="wm.open(app.id)"
-            />
-          </li>
-        </ul>
-
-        <RetroWindow
-          v-for="win in wm.windows.value"
-          v-show="!win.minimized"
-          :key="win.id"
-          :win="win"
-          :active="win.id === activeId"
-          :bounds="bounds"
-          @focus="wm.focus(win.id)"
-          @close="wm.close(win.id)"
-          @minimize="wm.minimize(win.id)"
-          @maximize="wm.toggleMaximize(win.id)"
-          @move="(x, y) => wm.move(win.id, x, y)"
-          @moveend="wm.persist()"
-          @resize="(w, h) => wm.resize(win.id, w, h)"
-          @resizeend="wm.persist()"
+        <!-- Desligado / ligando -->
+        <div
+          v-if="!powered"
+          class="ef-crt__standby-wrap"
         >
-          <BrowserApp
-            v-if="win.appId === 'browser'"
-            :response="currentResponse"
-            :hostname="hostname"
-            :path="currentPath"
-            @navigate="onNavigate"
-          />
-          <ProxyApp
-            v-else-if="win.appId === 'proxy'"
-            :history="history"
-            :send="sendRequest"
-            :routes="terminalRoutes"
-            :domain="collaboratorDomain"
-            :hits="collaboratorHits"
-            @open="onSitemapOpen"
-          />
-          <TerminalApp
-            v-else-if="win.appId === 'terminal'"
-            :send="sendRequest"
-            :reset="reset"
-            :routes="terminalRoutes"
-            :hostname="hostname"
-          />
-          <ObjectivesApp
-            v-else-if="win.appId === 'objectives'"
-            :objectives="objectives"
-          />
-        </RetroWindow>
-      </template>
-    </div>
+          <div
+            v-if="booting"
+            class="ef-crt__boot"
+          >
+            <p class="ef-crt__boot-line">
+              Effront WebLab BIOS v1.0
+            </p>
+            <p class="ef-crt__boot-line ef-crt__boot-line--dim">
+              Inicializando ambiente...
+            </p>
+          </div>
+          <p
+            v-else
+            class="ef-crt__standby"
+          >
+            Clique no botão de power para ligar o laboratório
+          </p>
+        </div>
 
-    <RetroTaskbar
-      v-if="!loading && !error"
-      :windows="wm.windows.value"
-      :apps="DESKTOP_APPS"
-      :crt-on="crtOn"
-      :active-id="activeId"
-      @open="wm.open($event)"
-      @focus-window="wm.focus($event)"
-      @reset="reset"
-      @toggle-crt="crtOn = !crtOn"
-      @about="aboutOpen = true"
-    />
+        <!-- Ligado: o desktop dentro da tela -->
+        <div
+          v-else
+          class="ef-crt__inner"
+        >
+          <div
+            ref="areaRef"
+            class="ef-desktop__area"
+          >
+            <div
+              v-if="error"
+              class="ef-desktop__notice ef-desktop__notice--error"
+            >
+              {{ error }}
+            </div>
+            <div
+              v-else-if="loading"
+              class="ef-desktop__notice"
+            >
+              Inicializando o ambiente...
+            </div>
 
-    <!-- Fora da area (contexto de empilhamento proprio) para o modal cobrir
-         tudo, taskbar inclusa. -->
-    <div
-      v-if="aboutOpen"
-      class="ef-desktop__about-backdrop"
-      @click="aboutOpen = false"
-    />
-    <div
-      v-if="aboutOpen"
-      class="ef-desktop__about"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Sobre o desktop retro"
-    >
-      <p class="ef-desktop__about-title">
-        {{ title || 'WebLab' }} - desktop retro
-      </p>
-      <p class="ef-desktop__about-text">
-        Um mini ambiente de desktop por cima do WebLab da Effront Academy. O
-        motor e a segurança do laboratório ficam intactos - isto é só a casca.
-      </p>
-      <p class="ef-desktop__about-text">
-        Visual inspirado no projeto my-personal-computer de Stefani Marchi
-        (stefani16bit), sob licença MIT. CSS próprio e escopado, nenhum código
-        copiado.
-      </p>
-      <button
-        type="button"
-        class="ef-desktop__about-close"
-        @click="aboutOpen = false"
-      >
-        Fechar
-      </button>
+            <template v-else>
+              <ul class="ef-desktop__icons">
+                <li
+                  v-for="app in DESKTOP_APPS"
+                  :key="app.id"
+                >
+                  <DesktopIcon
+                    :icon="app.icon"
+                    :icon-img="app.iconImg"
+                    :label="app.title"
+                    @open="wm.open(app.id)"
+                  />
+                </li>
+              </ul>
+
+              <RetroWindow
+                v-for="win in wm.windows.value"
+                v-show="!win.minimized"
+                :key="win.id"
+                :win="win"
+                :active="win.id === activeId"
+                :bounds="bounds"
+                @focus="wm.focus(win.id)"
+                @close="wm.close(win.id)"
+                @minimize="wm.minimize(win.id)"
+                @maximize="wm.toggleMaximize(win.id)"
+                @move="(x, y) => wm.move(win.id, x, y)"
+                @moveend="wm.persist()"
+                @resize="(w, h) => wm.resize(win.id, w, h)"
+                @resizeend="wm.persist()"
+              >
+                <BrowserApp
+                  v-if="win.appId === 'browser'"
+                  :response="currentResponse"
+                  :hostname="hostname"
+                  :path="currentPath"
+                  @navigate="onNavigate"
+                />
+                <ProxyApp
+                  v-else-if="win.appId === 'proxy'"
+                  :history="history"
+                  :send="sendRequest"
+                  :routes="terminalRoutes"
+                  :domain="collaboratorDomain"
+                  :host="hostname"
+                  :hits="collaboratorHits"
+                  @open="onSitemapOpen"
+                />
+                <FuzzerApp
+                  v-else-if="win.appId === 'fuzzer'"
+                  :send="sendRequest"
+                  :host="hostname"
+                  @open="onSitemapOpen"
+                />
+                <ScannerApp
+                  v-else-if="win.appId === 'scanner'"
+                  :host="hostname"
+                  :services="services"
+                  @open="onSitemapOpen"
+                />
+                <TerminalApp
+                  v-else-if="win.appId === 'terminal'"
+                  :send="sendRequest"
+                  :reset="reset"
+                  :routes="terminalRoutes"
+                  :hostname="hostname"
+                />
+                <ObjectivesApp
+                  v-else-if="win.appId === 'objectives'"
+                  :objectives="objectives"
+                  :completed="completedObjectives"
+                />
+              </RetroWindow>
+            </template>
+          </div>
+
+          <RetroTaskbar
+            v-if="!loading && !error"
+            :windows="wm.windows.value"
+            :apps="DESKTOP_APPS"
+            :crt-on="crtOn"
+            :active-id="activeId"
+            @open="wm.open($event)"
+            @focus-window="wm.focus($event)"
+            @reset="onReset"
+            @toggle-crt="crtOn = !crtOn"
+            @about="aboutOpen = true"
+          />
+
+          <Transition name="ef-toast">
+            <div
+              v-if="toast"
+              class="ef-desktop__toast"
+              role="status"
+            >
+              {{ toast }}
+            </div>
+          </Transition>
+
+          <div
+            v-if="aboutOpen"
+            class="ef-desktop__about-backdrop"
+            @click="aboutOpen = false"
+          />
+          <div
+            v-if="aboutOpen"
+            class="ef-desktop__about"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sobre o desktop retro"
+          >
+            <p class="ef-desktop__about-title">
+              {{ title || 'WebLab' }} - desktop retro
+            </p>
+            <p class="ef-desktop__about-text">
+              Um mini ambiente de desktop por cima do WebLab da Effront Academy. O
+              motor e a segurança do laboratório ficam intactos - isto é só a casca.
+            </p>
+            <p class="ef-desktop__about-text">
+              Visual inspirado no projeto my-personal-computer de Stefani Marchi
+              (stefani16bit), sob licença MIT. CSS próprio e escopado, nenhum código
+              copiado.
+            </p>
+            <button
+              type="button"
+              class="ef-desktop__about-close"
+              @click="aboutOpen = false"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ef-crt__panel">
+        <span class="ef-crt__brand">EFFRONT</span>
+        <span
+          class="ef-crt__led"
+          :class="{ 'ef-crt__led--on': powered || booting }"
+        />
+        <button
+          type="button"
+          class="ef-crt__power"
+          :class="{ 'ef-crt__power--pulse': !powered && !booting }"
+          :aria-label="powered ? 'Desligar o laboratório' : 'Ligar o laboratório'"
+          @click="togglePower"
+        >
+          <UIcon
+            name="i-lucide-power"
+            class="w-4 h-4"
+          />
+        </button>
+      </div>
     </div>
+    <div class="ef-crt__neck" />
+    <div class="ef-crt__base" />
   </div>
 </template>
 
 <style scoped>
 .ef-desktop {
   position: relative;
-  /* Contexto de empilhamento proprio: ordena area/taskbar/modal entre si sem
-     vazar pro resto da pagina. */
+  /* Contexto de empilhamento proprio. Agora e o "quarto escuro" que segura o
+     monitor CRT (moldura fixa); o desktop renderiza dentro da tela. */
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  height: 640px;
-  max-height: 80vh;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  height: min(840px, 86vh);
+  min-height: 560px;
   overflow: hidden;
-  border: 2px solid;
-  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
-  background: #c3cad1;
+  padding: 10px;
+  background: radial-gradient(circle at 50% 40%, #15191d 0%, #0a0c0f 70%, #050607 100%);
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
@@ -387,6 +533,32 @@ onBeforeUnmount(() => {
   border-color: #5b626a #eef1f4 #eef1f4 #5b626a;
 }
 
+.ef-desktop__toast {
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  z-index: 70;
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #22272d;
+  background: #c3cad1;
+  border: 2px solid;
+  border-color: #eef1f4 #5b626a #5b626a #eef1f4;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.ef-toast-enter-active,
+.ef-toast-leave-active {
+  transition: opacity 0.18s ease;
+}
+
+.ef-toast-enter-from,
+.ef-toast-leave-to {
+  opacity: 0;
+}
+
 .ef-desktop--crt .ef-desktop__area::after {
   content: "";
   position: absolute;
@@ -400,5 +572,211 @@ onBeforeUnmount(() => {
     transparent 2px,
     transparent 3px
   );
+}
+
+/* Moldura (plastico bege com bisel) fixa: casca permanente do monitor. Preenche
+   o box: cresce em altura e ocupa quase toda a largura. */
+.ef-crt {
+  width: min(98%, 1240px);
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 0;
+  background: #cdc6b3;
+  border-radius: 16px 16px 10px 10px;
+  border: 2px solid #b4ac95;
+  box-shadow:
+    inset 4px 4px 0 0 #ece8da,
+    inset -5px -5px 0 0 #918973,
+    0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* Tela do monitor: moldura escura do tubo. O conteudo (standby ou desktop) vive
+   dentro dela. */
+.ef-crt__screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 45%, #0c1512 0%, #060a08 70%, #030504 100%);
+  box-shadow:
+    inset 0 0 0 8px #1c1a15,
+    inset 0 0 36px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+/* Desktop dentro da tela: preenche toda a area util. */
+.ef-crt__inner {
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* Standby/boot: centralizado, com as linhas de varredura CRT (so quando off). */
+.ef-crt__standby-wrap {
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ef-crt__standby-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.16) 0,
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 2px,
+    transparent 3px
+  );
+}
+
+.ef-crt__screen--booting {
+  animation: ef-crt-flicker 0.9s steps(2) 1;
+}
+
+.ef-crt__standby {
+  font-family: "Courier New", monospace;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  color: #3a5247;
+}
+
+.ef-crt__boot {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: "Courier New", monospace;
+  font-size: 15px;
+  color: #7ff0ae;
+  text-shadow: 0 0 6px rgba(34, 197, 94, 0.55);
+}
+
+.ef-crt__boot-line--dim {
+  color: #3f7a5c;
+}
+
+/* Faixa inferior da moldura: marca + LED + botao de power */
+.ef-crt__panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 6px;
+}
+
+.ef-crt__brand {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #6f6752;
+}
+
+.ef-crt__led {
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #ff4040;
+  box-shadow: 0 0 6px rgba(255, 64, 64, 0.8), inset 0 0 2px #ffd0d0;
+}
+
+.ef-crt__led--on {
+  background: #22ff6a;
+  box-shadow: 0 0 8px rgba(34, 255, 106, 0.9), inset 0 0 2px #d0ffd8;
+}
+
+.ef-crt__power {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 26px;
+  color: #4a443a;
+  background: #cdc6b3;
+  border: none;
+  box-shadow:
+    inset 3px 3px 0 0 #ece8da,
+    inset -3px -3px 0 0 #918973,
+    0 0 0 2px #3d3a33;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.ef-crt__power:hover {
+  color: #1f8a5a;
+}
+
+.ef-crt__power:active {
+  box-shadow:
+    inset -3px -3px 0 0 #ece8da,
+    inset 3px 3px 0 0 #807b70,
+    0 0 0 2px #3d3a33;
+}
+
+.ef-crt__power:focus-visible {
+  outline: 2px solid #22ff6a;
+  outline-offset: 3px;
+}
+
+.ef-crt__power--pulse {
+  animation: ef-power-pulse 2s ease-in-out infinite;
+}
+
+/* Pescoco + base do monitor */
+.ef-crt__neck {
+  width: 90px;
+  height: 20px;
+  background: #b4ac95;
+  border-left: 2px solid #918973;
+  border-right: 2px solid #918973;
+}
+
+.ef-crt__base {
+  width: clamp(160px, 32%, 240px);
+  height: 16px;
+  background: #cdc6b3;
+  border-radius: 4px 4px 8px 8px;
+  box-shadow:
+    inset 3px 3px 0 0 #ece8da,
+    inset -4px -4px 0 0 #918973,
+    0 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes ef-power-pulse {
+  0%, 100% { color: #4a443a; }
+  50% { color: #1f8a5a; }
+}
+
+@keyframes ef-crt-flicker {
+  0% { opacity: 1; }
+  45% { opacity: 0.8; }
+  50% { opacity: 0.3; }
+  55% { opacity: 0.9; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-crt__power--pulse,
+  .ef-crt__screen--booting {
+    animation: none;
+  }
 }
 </style>

@@ -3,6 +3,7 @@
 // (teclado). E um botao real, focavel e com aria-label.
 defineProps<{
   icon: string
+  iconImg?: string
   label: string
 }>()
 
@@ -18,8 +19,19 @@ const emit = defineEmits<{ open: [] }>()
     @keydown.enter.prevent="emit('open')"
     @keydown.space.prevent="emit('open')"
   >
-    <span class="ef-icon__glyph">
+    <span
+      class="ef-icon__glyph"
+      :class="{ 'ef-icon__glyph--img': iconImg }"
+    >
+      <img
+        v-if="iconImg"
+        :src="iconImg"
+        :alt="label"
+        class="ef-icon__img"
+        draggable="false"
+      >
       <UIcon
+        v-else
         :name="icon"
         class="w-7 h-7"
       />
@@ -60,6 +72,19 @@ const emit = defineEmits<{ open: [] }>()
   background: #d7dce1;
   border: 2px solid;
   border-color: #eef1f4 #5b626a #5b626a #eef1f4;
+}
+
+/* Com imagem, sem o chanfro cinza: o icone-app aparece limpo. */
+.ef-icon__glyph--img {
+  background: transparent;
+  border: none;
+}
+
+.ef-icon__img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
 
 .ef-icon__label {

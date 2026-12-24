@@ -53,9 +53,29 @@ export function draftFromRequest(req: VirtualRequest | null): DraftRequest {
   }
 }
 
+const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
+
+// Separa metodo e path, tolerando o aluno colar a "request line" inteira no
+// campo de path (ex: "GET /docs/x" ou "GET /docs/x HTTP/1.1"). Nesse caso o
+// metodo embutido vence o do seletor. Sempre devolve um path comecando em "/".
+export function splitMethodPath(method: string, path: string): { method: string, path: string } {
+  let verb = method.trim().toUpperCase() || 'GET'
+  let rest = path.trim() || '/'
+  const match = /^([A-Za-z]+)\s+(\/\S*)/.exec(rest)
+  if (match) {
+    const embedded = (match[1] ?? '').toUpperCase()
+    const embeddedPath = match[2] ?? ''
+    if (HTTP_METHODS.includes(embedded) && embeddedPath) {
+      verb = embedded
+      rest = embeddedPath
+    }
+  }
+  if (!rest.startsWith('/')) rest = `/${rest}`
+  return { method: verb, path: rest }
+}
+
 export function draftToRequest(draft: DraftRequest): VirtualRequest {
-  const method = draft.method.trim().toUpperCase() || 'GET'
-  const path = draft.path.trim() || '/'
+  const { method, path } = splitMethodPath(draft.method, draft.path)
   const body = parseBody(draft.bodyText)
   return body ? { method, path, body } : { method, path }
 }

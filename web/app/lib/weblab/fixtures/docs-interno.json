@@ -4,6 +4,12 @@
     "hostname": "docs.nimbus.weblab.test",
     "title": "Nimbus Docs",
     "entry_path": "/login",
+    "services": [
+      { "port": 22, "proto": "tcp", "service": "ssh", "state": "filtered", "banner": "OpenSSH (filtrada)" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Nimbus Docs" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.3 - Nimbus Docs" },
+      { "port": 5432, "proto": "tcp", "service": "postgres", "state": "filtered", "banner": "PostgreSQL (interno)" }
+    ],
     "initial_state": {
       "tables": {
         "users": [
@@ -264,7 +270,7 @@
       "kind": "request",
       "title": "Leia o .env do servidor (path traversal)",
       "description": "O download so deveria servir relatorios de /srv/nimbus. Como o parametro path nao e restrito, troque-o por um arquivo sensivel: GET /files/download?path=/srv/nimbus/.env expoe segredos. Tente tambem /etc/passwd.",
-      "assert": { "method": "GET", "path": "/files/download?path=/srv/nimbus/.env", "status": 200, "body_includes": "SESSION_SECRET" },
+      "assert": { "method": "GET", "status": 200, "body_includes": "SESSION_SECRET" },
       "vuln_state": "open"
     },
     {
@@ -272,7 +278,7 @@
       "kind": "request",
       "title": "Comentario sem escape (XSS armazenado)",
       "description": "O campo de comentario e renderizado como HTML cru. Abra GET /docs/bem-vindo e veja que o comentario existente injeta um onerror. Poste o seu proprio comentario com <script>alert(1)</script> pelo formulario e observe o payload voltar sem escape. Use um payload inofensivo (alert), nunca deface.",
-      "assert": { "method": "GET", "path": "/docs/bem-vindo", "status": 200, "body_includes": "onerror=\"alert(document.domain)\"" },
+      "assert": { "status": 200, "body_includes": "<script>alert(1)</script>" },
       "vuln_state": "open"
     }
   ],

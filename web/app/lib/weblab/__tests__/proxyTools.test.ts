@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { diffLines, diffSummary } from '../diff'
-import { draftFromEntry, draftFromRequest, draftToRequest, formatBody, formatRawResponse, parseBody } from '../proxyKit'
+import { draftFromEntry, draftFromRequest, draftToRequest, formatBody, formatRawResponse, parseBody, splitMethodPath } from '../proxyKit'
 import type { TranscriptEntry } from '../types'
 
 describe('diffLines', () => {
@@ -75,6 +75,16 @@ describe('proxyKit draft', () => {
       path: '/login',
       body: { a: '1' }
     })
+  })
+
+  it('tolera a request line colada no campo de path', () => {
+    expect(splitMethodPath('GET', 'GET /docs/chaves-producao')).toEqual({
+      method: 'GET',
+      path: '/docs/chaves-producao'
+    })
+    expect(splitMethodPath('GET', 'POST /login HTTP/1.1')).toEqual({ method: 'POST', path: '/login' })
+    expect(splitMethodPath('get', ' docs/x ')).toEqual({ method: 'GET', path: '/docs/x' })
+    expect(splitMethodPath('GET', '/docs/ok')).toEqual({ method: 'GET', path: '/docs/ok' })
   })
 })
 
