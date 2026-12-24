@@ -63,7 +63,9 @@ function step(words: string[], index: number): void {
     }]
   }
   done.value = index + 1
-  timer = setTimeout(() => step(words, index + 1), 30)
+  timer = setTimeout(() => {
+    step(words, index + 1)
+  }, 30)
 }
 
 function run(): void {

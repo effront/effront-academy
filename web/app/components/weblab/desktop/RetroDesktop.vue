@@ -176,7 +176,7 @@ function onAboutKeydown(e: KeyboardEvent): void {
 onMounted(() => {
   init()
     .then(bootDefaults)
-    .catch(() => bootDefaults())
+    .catch(() => { bootDefaults() })
   window.addEventListener('resize', measure)
   window.addEventListener('keydown', onAboutKeydown)
 })

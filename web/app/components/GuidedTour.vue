@@ -68,7 +68,7 @@ function locateTarget(): void {
     el = null
   }
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  nextTick(() => {
+  void nextTick(() => {
     updateRect()
   })
 }

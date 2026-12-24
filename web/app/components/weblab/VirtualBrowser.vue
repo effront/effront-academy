@@ -81,8 +81,12 @@ function onMessage(event: MessageEvent) {
   })
 }
 
-onMounted(() => window.addEventListener('message', onMessage))
-onBeforeUnmount(() => window.removeEventListener('message', onMessage))
+onMounted(() => {
+  window.addEventListener('message', onMessage)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('message', onMessage)
+})
 </script>
 
 <template>

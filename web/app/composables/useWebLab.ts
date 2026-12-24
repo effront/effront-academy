@@ -74,7 +74,7 @@ export function useWebLab(slug: string) {
   function init(): Promise<void> {
     loading.value = true
     error.value = null
-    const token = `c${Math.random().toString(36).slice(2, 7)}`
+    const token = `c${crypto.randomUUID().replace(/-/g, '').slice(0, 5)}`
     return loadWebLabSpec(slug)
       .then((loaded) => {
         spec.value = loaded

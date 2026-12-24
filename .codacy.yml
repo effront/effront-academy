@@ -29,3 +29,12 @@ exclude_paths:
   - "api/config/locales/**"
   # GitHub workflows under api/ subdirectory - Opengrep misreads pinned action line numbers
   - "api/.github/**"
+  # Test files (vitest) - Nuxt auto-imports trip no-undef, drive() pattern trips duplication;
+  # tests are not production code (mirrors api/spec/** exclusion above)
+  - "web/**/__tests__/**"
+  # WebLab fixtures are DATA: simulated attack payloads and fake secrets/JWTs for teaching,
+  # not real credentials; their repetitive schema also inflates duplication
+  - "web/app/lib/weblab/fixtures/**"
+  # Lesson content is markdown prose (security training material), not code; code fences
+  # with real tool commands trip secret/command scanners as false positives
+  - "api/db/seeds/content_gaps/**"
