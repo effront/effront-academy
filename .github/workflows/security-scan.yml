@@ -201,6 +201,9 @@ jobs:
             --exclude 'api/log/' \
             --exclude 'api/db/schema.rb' \
             --exclude 'api/spec/' \
+            --exclude 'web/app/lib/weblab/fixtures/' \
+            --exclude 'web/app/lib/weblab/__tests__/' \
+            --exclude 'web/app/composables/__tests__/' \
             --verbose \
             || true
 
