@@ -74,7 +74,9 @@ module RoomSeeder
               },
               {
                 "id" => "q6",
-                "text" => "Extraia a versao do banco com: 1' UNION SELECT null, version()#. Qual e?",
+                "text" => "Extraia a versao do banco com: 1' UNION SELECT null, version()#. " \
+                          "Confirme que a string de versao do MySQL/MariaDB aparece no " \
+                          "resultado da consulta, depois clique em Completar.",
                 "type" => "no_answer",
                 "answer_hash" => nil
               }
@@ -141,7 +143,8 @@ module RoomSeeder
               },
               {
                 "id" => "q5",
-                "text" => "Quantos usuarios estao listados no painel admin?",
+                "text" => "Acesse o painel de administracao e confirme que a lista de usuarios " \
+                          "e exibida, incluindo o e-mail da conta de administrador, depois clique em Completar.",
                 "type" => "no_answer",
                 "answer_hash" => nil
               }
@@ -153,7 +156,9 @@ module RoomSeeder
             "questions" => [
               {
                 "id" => "q6",
-                "text" => "Acesse /#/score-board. Quantos desafios existem no total?",
+                "text" => "Acesse /#/score-board e confirme que o quadro de desafios carrega, " \
+                          "mostrando os desafios agrupados por categoria e nivel de dificuldade, " \
+                          "depois clique em Completar.",
                 "type" => "no_answer",
                 "answer_hash" => nil
               },

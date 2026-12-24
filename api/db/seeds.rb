@@ -195,11 +195,10 @@ mod_dfir = CourseModule.find_or_create_by!(slug: "forense-resposta") do |m|
 end
 mod_dfir.update!(description: "Análise forense digital, coleta de evidências, resposta a incidentes, timeline analysis e chain of custody")
 
+# Nota: escalacao-privilegios-linux/windows, pivoting-tunneling removidos (stubs vazios
+# redundantes com linux/windows-privilege-escalation e pivoting-movimento-lateral).
 [
-  { slug: "shells-reversos", title: "Shells Reversos e Bind Shells", access_level: :essential, duration_minutes: 45, xp: 90 },
-  { slug: "escalacao-privilegios-linux", title: "Escalação de Privilégios - Linux", access_level: :essential, duration_minutes: 60, xp: 120 },
-  { slug: "escalacao-privilegios-windows", title: "Escalação de Privilégios - Windows", access_level: :complete, duration_minutes: 60, xp: 120 },
-  { slug: "pivoting-tunneling", title: "Pivoting e Tunneling", access_level: :complete, duration_minutes: 50, xp: 100 }
+  { slug: "shells-reversos", title: "Shells Reversos e Bind Shells", access_level: :essential, duration_minutes: 45, xp: 90 }
 ].each do |attrs|
   Lesson.find_or_create_by!(course_module: mod_infra, slug: attrs[:slug]) do |l|
     l.title = attrs[:title]
@@ -210,10 +209,9 @@ mod_dfir.update!(description: "Análise forense digital, coleta de evidências, 
   end
 end
 
+# Nota: persistencia-linux/windows e movimentacao-lateral removidos (stubs vazios
+# redundantes com pos-exploracao-persistencia e pivoting-movimento-lateral).
 [
-  { slug: "persistencia-linux", title: "Persistência em Linux", access_level: :complete, duration_minutes: 40, xp: 80 },
-  { slug: "persistencia-windows", title: "Persistência em Windows", access_level: :complete, duration_minutes: 45, xp: 90 },
-  { slug: "movimentacao-lateral", title: "Movimentação Lateral", access_level: :complete, duration_minutes: 55, xp: 110 },
   { slug: "evasao-defesas", title: "Evasão de Defesas e AV Bypass", access_level: :complete, duration_minutes: 50, xp: 100 },
   { slug: "exfiltracao-dados", title: "Exfiltração de Dados", access_level: :complete, duration_minutes: 35, xp: 70 }
 ].each do |attrs|
@@ -600,6 +598,7 @@ LearningPath.find_by(slug: "pentest-web")&.update!(
 # --- Aulas web faltantes (XXE, SSTI, upload, LFI, desserialização, NoSQL/LDAP, open redirect, SQLi blind, command injection) ---
 
 load File.join(__dir__, "seeds", "web_vulns.rb")
+load File.join(__dir__, "seeds", "content_gaps.rb")
 
 # --- Content packs assinados (F1) ---
 # Chave publica da plataforma: registrada so quando o PEM e fornecido via ENV
@@ -624,6 +623,51 @@ ContentPack.find_or_create_by!(slug: "fundamentos-pack") do |p|
   p.author = "Effront Academy"
   p.access_level = :free
   p.status = :draft
+end
+
+# --- WebLab: liga specs declarativos (web/app/lib/weblab/fixtures/<slug>.json) a aulas ---
+# Merge idempotente da chave "weblab" no front_matter da versao publicada. Nao
+# mexe em room_mode/tasks nem recria versao, e roda a cada deploy via db:seed.
+weblab_wiring = {
+  "sqli" => "banco-sqli",
+  "xss" => "blog-xss",
+  "lfi-path-traversal" => "arquivos-lfi",
+  "command-injection" => "painel-cmdi",
+  "ssti-server-side-template-injection" => "render-ssti",
+  "xxe-xml-external-entity" => "importador-xxe",
+  "open-redirect" => "portal-redirect",
+  "idor" => "loja-idor",
+  "idor-bola" => "loja-idor",
+  "ssrf" => "ssrf-nuvem",
+  "nosql-ldap-injection" => "portal-corp",
+  "autenticacao-gestao-sessao" => "portal-rh",
+  "jwt-oauth-oidc" => "api-tokens",
+  "csrf-cors-same-origin" => "intranet-csrf",
+  "mass-assignment-escalada" => "saas-perfil",
+  "account-takeover-reset" => "webmail-reset",
+  "seguranca-api-key-leaks" => "corp-api",
+  "fundamentos-da-web" => "intro-web",
+  "enumeracao-web" => "descoberta-rotas",
+  "information-disclosure" => "vazamento-dados",
+  "api-graphql-avancado" => "api-graphql",
+  "request-smuggling-cache-poisoning" => "cache-poison",
+  "llm-security-prompt-injection" => "chat-ia",
+  "file-upload-inseguro" => "upload-inseguro",
+  "desserializacao-insegura" => "deserial-insegura",
+  "dns-http-https" => "intro-http",
+  "colisao-hash-jwt" => "api-tokens"
+}
+weblab_wiring.each do |lesson_slug, weblab_slug|
+  lesson = Lesson.find_by(slug: lesson_slug)
+  next unless lesson
+
+  version = lesson.lesson_versions.where(status: :published).order(created_at: :desc).first
+  next unless version
+
+  fm = version.front_matter || {}
+  next if fm["weblab"] == weblab_slug
+
+  version.update!(front_matter: fm.merge("weblab" => weblab_slug))
 end
 
 Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes, #{Certification.count} certificacoes, #{Challenge.count} challenges" }

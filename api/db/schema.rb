@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -21,8 +21,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.uuid "choice_id"
     t.text "text_answer"
     t.boolean "correct", default: false, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["choice_id"], name: "index_answers_on_choice_id"
     t.index ["question_id"], name: "index_answers_on_question_id"
     t.index ["quiz_attempt_id"], name: "index_answers_on_quiz_attempt_id"
@@ -35,10 +35,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.uuid "auditable_id"
     t.jsonb "metadata", default: {}
     t.string "ip_address"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["action"], name: "index_audit_events_on_action"
-    t.index ["auditable_type", "auditable_id"], name: "index_audit_events_on_auditable"
+    t.index ["auditable_type", "auditable_id"], name: "index_audit_events_on_auditable_type_and_auditable_id"
     t.index ["created_at"], name: "index_audit_events_on_created_at"
     t.index ["user_id"], name: "index_audit_events_on_user_id"
   end
@@ -47,10 +47,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.uuid "user_id", null: false
     t.uuid "learning_path_id", null: false
     t.string "code", null: false
-    t.datetime "issued_at", precision: nil, null: false
+    t.datetime "issued_at", null: false
     t.string "pdf_url"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.uuid "certification_id"
     t.uuid "exam_attempt_id"
     t.index ["certification_id"], name: "index_certificates_on_certification_id"
@@ -142,8 +142,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.text "body", null: false
     t.boolean "correct", default: false, null: false
     t.integer "position", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["question_id"], name: "index_choices_on_question_id"
   end
 
@@ -212,8 +212,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.string "title", null: false
     t.text "description"
     t.integer "position", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_course_modules_on_slug", unique: true
   end
 
@@ -221,9 +221,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.uuid "user_id", null: false
     t.uuid "learning_path_id", null: false
     t.integer "status", default: 0, null: false
-    t.datetime "completed_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["learning_path_id"], name: "index_enrollments_on_learning_path_id"
     t.index ["user_id", "learning_path_id"], name: "index_enrollments_on_user_id_and_learning_path_id", unique: true
     t.index ["user_id"], name: "index_enrollments_on_user_id"
@@ -232,11 +232,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
   create_table "entitlements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.integer "tier", default: 0, null: false
-    t.datetime "starts_at", precision: nil, null: false
-    t.datetime "expires_at", precision: nil
+    t.datetime "starts_at", null: false
+    t.datetime "expires_at"
     t.string "source"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id", "tier"], name: "index_entitlements_on_user_id_and_tier"
     t.index ["user_id"], name: "index_entitlements_on_user_id"
   end
@@ -333,10 +333,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.string "git_sha", null: false
     t.integer "status", default: 0, null: false
     t.jsonb "logs", default: []
-    t.datetime "started_at", precision: nil
-    t.datetime "finished_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["git_sha"], name: "index_import_runs_on_git_sha"
   end
 
@@ -404,10 +404,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
   create_table "learning_path_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "learning_path_id", null: false
     t.jsonb "snapshot", default: {}, null: false
-    t.datetime "published_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["learning_path_id", "published_at"], name: "idx_lpv_path_published"
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["learning_path_id", "published_at"], name: "idx_on_learning_path_id_published_at_73f467f47b"
     t.index ["learning_path_id"], name: "index_learning_path_versions_on_learning_path_id"
   end
 
@@ -418,8 +418,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.integer "difficulty", default: 0, null: false
     t.integer "status", default: 0, null: false
     t.integer "estimated_hours"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "position", default: 0, null: false
     t.jsonb "outcomes", default: [], null: false
     t.index ["slug"], name: "index_learning_paths_on_slug", unique: true
@@ -430,10 +430,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.uuid "lesson_id", null: false
     t.uuid "lesson_version_id"
     t.integer "status", default: 0, null: false
-    t.datetime "completed_at", precision: nil
+    t.datetime "completed_at"
     t.jsonb "checklist_state", default: {}
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["lesson_id"], name: "index_lesson_progress_on_lesson_id"
     t.index ["lesson_version_id"], name: "index_lesson_progress_on_lesson_version_id"
     t.index ["user_id", "lesson_id"], name: "index_lesson_progress_on_user_id_and_lesson_id", unique: true
@@ -448,8 +448,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.text "content_raw", null: false
     t.jsonb "front_matter", default: {}
     t.integer "status", default: 0, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["lesson_id", "git_sha"], name: "index_lesson_versions_on_lesson_id_and_git_sha", unique: true
     t.index ["lesson_id"], name: "index_lesson_versions_on_lesson_id"
   end
@@ -463,8 +463,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.integer "duration_minutes"
     t.integer "xp", default: 0
     t.string "lab_type"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.uuid "content_pack_id"
     t.index ["content_pack_id"], name: "index_lessons_on_content_pack_id"
     t.index ["course_module_id", "slug"], name: "index_lessons_on_course_module_id_and_slug", unique: true
@@ -476,8 +476,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.uuid "lesson_id", null: false
     t.integer "position", null: false
     t.boolean "required", default: true, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "phase"
     t.string "group_title"
     t.text "group_description"
@@ -489,8 +489,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
   create_table "prerequisites", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "lesson_id", null: false
     t.uuid "required_lesson_id", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["lesson_id", "required_lesson_id"], name: "index_prerequisites_on_lesson_id_and_required_lesson_id", unique: true
     t.index ["lesson_id"], name: "index_prerequisites_on_lesson_id"
     t.index ["required_lesson_id"], name: "index_prerequisites_on_required_lesson_id"
@@ -502,8 +502,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.integer "question_type", default: 0, null: false
     t.integer "position", null: false
     t.text "explanation"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["quiz_id"], name: "index_questions_on_quiz_id"
   end
 
@@ -512,9 +512,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.uuid "quiz_id", null: false
     t.integer "score"
     t.boolean "passed", default: false, null: false
-    t.datetime "submitted_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "submitted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["quiz_id"], name: "index_quiz_attempts_on_quiz_id"
     t.index ["user_id"], name: "index_quiz_attempts_on_user_id"
   end
@@ -526,8 +526,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.integer "max_attempts", default: 3, null: false
     t.integer "cooldown_hours", default: 24, null: false
     t.integer "status", default: 0, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["lesson_id", "version"], name: "index_quizzes_on_lesson_id_and_version", unique: true
     t.index ["lesson_id"], name: "index_quizzes_on_lesson_id"
   end
@@ -550,15 +550,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "reset_password_token"
-    t.datetime "reset_password_sent_at", precision: nil
-    t.datetime "remember_created_at", precision: nil
+    t.datetime "reset_password_sent_at"
+    t.datetime "remember_created_at"
     t.string "confirmation_token"
-    t.datetime "confirmed_at", precision: nil
-    t.datetime "confirmation_sent_at", precision: nil
+    t.datetime "confirmed_at"
+    t.datetime "confirmation_sent_at"
     t.string "name"
     t.integer "role", default: 0, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "unconfirmed_email"
     t.string "username"
     t.string "avatar_url"
@@ -615,36 +615,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
     t.integer "points", null: false
     t.string "source_type"
     t.uuid "source_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["source_type", "source_id"], name: "index_xp_events_on_source"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["source_type", "source_id"], name: "index_xp_events_on_source_type_and_source_id"
     t.index ["user_id", "created_at"], name: "index_xp_events_on_user_id_and_created_at"
     t.index ["user_id", "event_type", "source_type", "source_id"], name: "index_xp_events_unique_per_source", unique: true, where: "((source_type IS NOT NULL) AND (source_id IS NOT NULL))"
     t.index ["user_id"], name: "index_xp_events_on_user_id"
   end
 
-  add_foreign_key "answers", "choices", name: "fk_answers_choices"
-  add_foreign_key "answers", "questions", name: "fk_answers_questions"
-  add_foreign_key "answers", "quiz_attempts", name: "fk_answers_quiz_attempts"
-  add_foreign_key "audit_events", "users", name: "fk_audit_events_users"
+  add_foreign_key "answers", "choices"
+  add_foreign_key "answers", "questions"
+  add_foreign_key "answers", "quiz_attempts"
+  add_foreign_key "audit_events", "users"
   add_foreign_key "certificates", "certifications"
   add_foreign_key "certificates", "exam_attempts"
-  add_foreign_key "certificates", "learning_paths", name: "fk_certificates_learning_paths"
-  add_foreign_key "certificates", "users", name: "fk_certificates_users"
+  add_foreign_key "certificates", "learning_paths"
+  add_foreign_key "certificates", "users"
   add_foreign_key "certifications", "learning_paths", column: "required_path_id"
   add_foreign_key "challenge_sessions", "challenges"
   add_foreign_key "challenge_sessions", "users"
   add_foreign_key "challenge_solves", "challenges"
   add_foreign_key "challenge_solves", "users"
   add_foreign_key "challenges", "content_packs", on_delete: :nullify
-  add_foreign_key "choices", "questions", name: "fk_choices_questions"
+  add_foreign_key "choices", "questions"
   add_foreign_key "content_pack_imports", "content_pack_versions", on_delete: :cascade
   add_foreign_key "content_pack_keys", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "content_pack_versions", "content_pack_keys", on_delete: :restrict
   add_foreign_key "content_pack_versions", "content_packs", on_delete: :cascade
-  add_foreign_key "enrollments", "learning_paths", name: "fk_enrollments_learning_paths"
-  add_foreign_key "enrollments", "users", name: "fk_enrollments_users"
-  add_foreign_key "entitlements", "users", name: "fk_entitlements_users"
+  add_foreign_key "enrollments", "learning_paths"
+  add_foreign_key "enrollments", "users"
+  add_foreign_key "entitlements", "users"
   add_foreign_key "exam_attempts", "certifications"
   add_foreign_key "exam_attempts", "exam_vouchers"
   add_foreign_key "exam_attempts", "users"
@@ -659,24 +659,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100007) do
   add_foreign_key "lab_sessions", "lessons"
   add_foreign_key "lab_sessions", "users"
   add_foreign_key "lab_templates", "content_packs", on_delete: :nullify
-  add_foreign_key "learning_path_versions", "learning_paths", name: "fk_lpv_learning_paths"
-  add_foreign_key "lesson_progress", "lesson_versions", name: "fk_lesson_progress_lesson_versions"
-  add_foreign_key "lesson_progress", "lessons", name: "fk_lesson_progress_lessons"
-  add_foreign_key "lesson_progress", "users", name: "fk_lesson_progress_users"
-  add_foreign_key "lesson_versions", "lessons", name: "fk_lesson_versions_lessons"
+  add_foreign_key "learning_path_versions", "learning_paths"
+  add_foreign_key "lesson_progress", "lesson_versions"
+  add_foreign_key "lesson_progress", "lessons"
+  add_foreign_key "lesson_progress", "users"
+  add_foreign_key "lesson_versions", "lessons"
   add_foreign_key "lessons", "content_packs", on_delete: :nullify
-  add_foreign_key "lessons", "course_modules", name: "fk_lessons_course_modules"
-  add_foreign_key "path_items", "learning_paths", name: "fk_path_items_learning_paths"
-  add_foreign_key "path_items", "lessons", name: "fk_path_items_lessons"
-  add_foreign_key "prerequisites", "lessons", column: "required_lesson_id", name: "fk_prerequisites_required_lessons"
-  add_foreign_key "prerequisites", "lessons", name: "fk_prerequisites_lessons"
-  add_foreign_key "questions", "quizzes", name: "fk_questions_quizzes"
-  add_foreign_key "quiz_attempts", "quizzes", name: "fk_quiz_attempts_quizzes"
-  add_foreign_key "quiz_attempts", "users", name: "fk_quiz_attempts_users"
-  add_foreign_key "quizzes", "lessons", name: "fk_quizzes_lessons"
+  add_foreign_key "lessons", "course_modules"
+  add_foreign_key "path_items", "learning_paths"
+  add_foreign_key "path_items", "lessons"
+  add_foreign_key "prerequisites", "lessons"
+  add_foreign_key "prerequisites", "lessons", column: "required_lesson_id"
+  add_foreign_key "questions", "quizzes"
+  add_foreign_key "quiz_attempts", "quizzes"
+  add_foreign_key "quiz_attempts", "users"
+  add_foreign_key "quizzes", "lessons"
   add_foreign_key "task_submissions", "lessons"
   add_foreign_key "task_submissions", "users"
   add_foreign_key "users", "invite_codes"
   add_foreign_key "vpn_configs", "users"
-  add_foreign_key "xp_events", "users", name: "fk_xp_events_users"
+  add_foreign_key "xp_events", "users"
 end
