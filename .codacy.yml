@@ -17,6 +17,10 @@ engines:
       - "web/app/components/SanitizedHtml.vue"
 
 exclude_paths:
+  # Docker Compose uses only ${VAR} env refs, never literal secrets; engines other
+  # than Semgrep (Opengrep/CodePatterns) also flag these as hardcoded tokens, so the
+  # Semgrep-only exclusion above is not enough - exclude top-level for all engines
+  - "docker/docker-compose.production.yml"
   # DOMPurify IS the sanitizer - all engines flag it as XSS, none accept inline suppression
   - "web/app/composables/useSanitize.ts"
   # SanitizedHtml renders DOMPurify-sanitized HTML - v-html is safe by design
