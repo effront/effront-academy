@@ -751,6 +751,40 @@ end
       "who_for" => "Quem já enumera serviços e quer aprender a mapear um CVE e adaptar um exploit público para o alvo real.",
       "skills" => %w[cve-mapping shellshock rce exploit-development]
     }
+  },
+  {
+    docker_image: "effront/lab-target-linux-essencial:latest",
+    attacker_image: nil,
+    attacker_ram: nil,
+    terminal_box: "target",
+    shell_user: "student",
+    allow_privilege_escalation: false,
+    name: "Linux Essencial - Sandbox de Terminal",
+    ram_limit: 256,
+    exposed_ports: [],
+    description: "Sandbox de pratica da trilha gratis Fundamentos de TI para Segurança. O aluno " \
+                 "abre um terminal Linux real dentro de uma maquina Debian amigavel, como o usuario " \
+                 "sem privilegio student, e treina os comandos da aula Linux Essencial em um home " \
+                 "preparado com pastas para navegar, arquivos de texto para ler, um log para filtrar " \
+                 "com grep e pipe, permissoes para inspecionar e uma missao progressiva que termina " \
+                 "num cofre escondido numa pasta oculta, com uma flag didatica de recompensa. Nao ha " \
+                 "exploracao, vulnerabilidade nem SUID, e so pratica de linha de comando para iniciante.",
+    difficulty: "foundational",
+    category: "fundamentals",
+    tags: %w[linux terminal fundamentos linha-de-comando],
+    technologies: %w[bash coreutils grep find],
+    xp_reward: 80,
+    learning_objectives: [
+      "Navegar no sistema de arquivos com pwd, cd e ls, inclusive vendo arquivos ocultos",
+      "Ler arquivos de texto com cat, head, tail e less",
+      "Buscar conteudo com grep e arquivos com find, encadeando comandos por pipe",
+      "Inspecionar e alterar permissoes dos proprios arquivos com ls -l e chmod"
+    ],
+    lab_info: {
+      "synopsis" => "Uma maquina Linux acolhedora onde cada comando da aula vira pratica, ate abrir um cofre escondido no proprio home.",
+      "who_for" => "Quem esta comecando e quer ganhar confianca no terminal Linux antes de seguir no curso.",
+      "skills" => %w[navegacao-de-arquivos leitura-de-arquivos grep-e-find permissoes]
+    }
   }
 ].each do |attrs|
   template = LabTemplate.find_or_create_by!(docker_image: attrs[:docker_image]) do |t|
@@ -1012,11 +1046,80 @@ recon_lab_extras = {
   ]
 }
 
-# A aula 1 de fundamentos (Modelo TCP/IP) herdou por engano o lab "DVWA" (app web
-# vulneravel) de um import antigo, resíduo que o importador nunca limpa; o alvo
-# on-topic de uma aula de redes e o de recon (portas e serviços via nmap/ping/ss).
-tcpip_lesson = Lesson.find_by(slug: "modelo-tcpip")
-tcpip_lesson&.update!(lab_type: "Recon Nmap")
+# Duas aulas de fundamentos reusam o alvo de recon (sem imagem nova): a aula 1
+# (Modelo TCP/IP), que herdou por engano o lab "DVWA" de um import antigo (residuo
+# que o importador nunca limpa), e ferramentas-recon. Alem do lab_type, precisam de
+# front_matter.lab para o painel de lab real renderizar (isRealLab checa lab).
+recon_reuse = {
+  "modelo-tcpip" => {
+    "objectives" => [
+      "Enxergar na pratica o que sao portas e servicos escaneando um alvo real",
+      "Relacionar cada porta aberta a uma camada e a um protocolo do modelo TCP/IP",
+      "Interpretar a saida de um scan basico e registrar os achados"
+    ],
+    "checklist" => [
+      "Confirmar que o alvo esta de pe com um ping no IP",
+      "Descobrir as portas abertas do alvo",
+      "Identificar o servico e a versao de cada porta",
+      "Relacionar cada porta ao protocolo e a camada TCP/IP",
+      "Acessar um servico aberto pelo navegador ou por um cliente",
+      "Anotar o IP, as portas e os servicos encontrados"
+    ],
+    "hints" => [
+      "Use o IP do alvo que aparece na barra do lab",
+      "ping -c 3 <alvo> confirma se ele responde",
+      "nmap <alvo> lista as portas abertas",
+      "nmap -sV <alvo> revela o servico e a versao de cada porta",
+      "A porta 80 e HTTP, da camada de aplicacao, abra http://<alvo> no navegador"
+    ]
+  },
+  "ferramentas-recon" => {
+    "objectives" => [
+      "Usar as ferramentas de reconhecimento contra um alvo real",
+      "Comparar a saida de ferramentas diferentes sobre o mesmo alvo",
+      "Montar um panorama inicial do alvo a partir dos achados"
+    ],
+    "checklist" => [
+      "Descobrir as portas abertas com o nmap",
+      "Levantar servicos e versoes com nmap -sV",
+      "Rodar os scripts padrao do nmap com nmap -sC",
+      "Enumerar o servico web, se houver",
+      "Cruzar os achados das ferramentas",
+      "Registrar o resumo do reconhecimento"
+    ],
+    "hints" => [
+      "Comece por nmap <alvo> para o mapa de portas",
+      "nmap -sV -sC <alvo> junta versao e scripts padrao",
+      "Para web, use whatweb http://<alvo> ou curl -I http://<alvo>",
+      "Anote cada servico com a sua porta e versao",
+      "Use os achados para decidir o proximo passo do recon"
+    ]
+  }
+}
+recon_reuse_resources = [
+  { "title" => "Nmap - Referencia oficial", "url" => "https://nmap.org/book/man.html" },
+  { "title" => "OWASP WSTG - Coleta de informacoes", "url" => "https://owasp.org/www-project-web-security-testing-guide/" }
+]
+recon_reuse.each do |reuse_slug, reuse_extras|
+  reuse_lesson = Lesson.find_by(slug: reuse_slug)
+  next unless reuse_lesson
+
+  reuse_lesson.update!(lab_type: "Recon Nmap")
+  reuse_version = reuse_lesson.lesson_versions.where(status: :published).order(created_at: :desc).first
+  next unless reuse_version
+
+  reuse_version.update!(
+    front_matter: reuse_version.front_matter.merge("lab" => true, "resources" => recon_reuse_resources).merge(reuse_extras)
+  )
+end
+
+# Aulas de ferramentas/metodologia dos fundamentos viram rooms (exercicio
+# interativo). O lab_type "DVWA"/"WebGoat" era residuo de import antigo e, sem
+# front_matter.lab, nao renderizava painel nenhum; limpamos para ficarem rooms
+# puras (sem o machine card de um lab web que nao esta configurado como lab real).
+%w[metodologias docker-labs-vulneraveis burp-suite-proxy].each do |room_only_slug|
+  Lesson.find_by(slug: room_only_slug)&.update!(lab_type: nil)
+end
 
 recon_lesson = Lesson.find_by(slug: "nmap-basico")
 if recon_lesson
@@ -2476,5 +2579,158 @@ else
     status: :published
   )
 end
+
+# Liga o LabTemplate "Linux Essencial - Sandbox de Terminal" a aula linux-essencial da
+# trilha gratis Fundamentos de TI para Segurança. Lab de pratica (nao de exploracao): o
+# terminal abre DENTRO da maquina como student (terminal_box=target, shell_user=student) e o
+# orquestrador sobe o alvo COM no-new-privileges, pois nao se escala nada
+# (allow_privilege_escalation=false). A aula e o modulo nascem em roadmap_trilhas.rb, por isso
+# os find_or_create_by! garantem que existam num db:seed limpo de producao.
+linux_essencial_lab_extras = {
+  "lab" => true,
+  "objectives" => [
+    "Navegar no sistema de arquivos com pwd, cd e ls, e enxergar arquivos ocultos com ls -a",
+    "Ler arquivos de texto com cat, head, tail e less sem medo de quebrar nada",
+    "Buscar texto com grep e arquivos com find, e encadear comandos com o pipe para filtrar e contar",
+    "Entender permissoes em tres blocos rwx e ajustar as dos proprios arquivos com chmod",
+    "Seguir uma missao passo a passo ate um objetivo escondido, ganhando confianca no terminal"
+  ],
+  "checklist" => [
+    "Abrir a aba Lab, iniciar o ambiente e ler o roteiro com cat ~/MISSAO.txt",
+    "Navegar pelas pastas com pwd, cd e ls, voltando ao home com cd ~",
+    "Listar tudo com ls -la (ou tree -a ~) e achar a pasta oculta .segredos",
+    "Ler os arquivos do diario com cat, head e tail ate encontrar a pista",
+    "Buscar: contar as linhas de ERRO do log com grep ERRO logs/servidor.log | wc -l e localizar o arquivo da chave com find",
+    "Inspecionar permissoes com ls -l, dar chmod +x no script e abrir o cofre lendo a flag EFFRONT{...}"
+  ],
+  "hints" => [
+    "Comece pelo roteiro: cat ~/MISSAO.txt mostra as seis tarefas em ordem. Use pwd para saber onde esta e ls para ver o que ha ao redor.",
+    "O ls comum esconde arquivos que comecam com ponto. Rode ls -la (ou tree -a ~) para revelar a pasta oculta .segredos no seu home.",
+    "A entrada mais recente do diario, em documentos/diario, deixa uma dica. Leia com cat documentos/diario/2026-01-07.txt.",
+    "Para filtrar texto use o pipe: grep ERRO logs/servidor.log | wc -l conta as linhas de erro (sao 7). Para achar o arquivo da chave: find ~ -iname \"*chave*\".",
+    "Reta final: ls -la ~/.segredos mostra o bilhete e a subpasta cofre. Leia a flag com cat ~/.segredos/cofre/chave-secreta.txt."
+  ],
+  "resources" => [
+    { "title" => "The Linux Command Line (William Shotts, livro gratuito)", "url" => "https://linuxcommand.org/tlcl.php" },
+    { "title" => "Manual do Linux (man pages online)", "url" => "https://man7.org/linux/man-pages/" },
+    { "title" => "explainshell - explica qualquer linha de comando", "url" => "https://explainshell.com/" }
+  ]
+}
+
+mod_fundamentos_redes = CourseModule.find_or_create_by!(slug: "fundamentos-redes") do |m|
+  m.title = "Fundamentos de Redes e Sistemas"
+  m.position = 0
+end
+
+linux_essencial_lesson = Lesson.find_or_create_by!(course_module: mod_fundamentos_redes, slug: "linux-essencial") do |l|
+  l.title = "Linux Essencial"
+  l.access_level = :free
+  l.duration_minutes = 50
+  l.xp = 80
+  l.status = :published
+end
+
+linux_essencial_lesson.update!(lab_type: "Linux Essencial - Sandbox de Terminal")
+linux_essencial_version = linux_essencial_lesson.lesson_versions.where(status: :published).order(created_at: :desc).first
+
+if linux_essencial_version
+  linux_essencial_fm = linux_essencial_version.front_matter || {}
+  unless linux_essencial_fm["lab"] == true
+    linux_essencial_version.update!(front_matter: linux_essencial_fm.merge(linux_essencial_lab_extras))
+  end
+else
+  linux_essencial_body = <<~LINUX
+    # Linux Essencial
+
+    Linux roda na maioria dos servidores, containers e dispositivos de rede que voce vai
+    encontrar no curso, e quase sempre so ha o terminal. Ficar confortavel na linha de
+    comando e a base de tudo que vem depois. Nesta aula voce pratica em um terminal Linux
+    real e so seu, sem medo de quebrar nada.
+
+    O terminal embutido ja abre dentro de uma maquina Debian amigavel, como o usuario comum
+    `student`. Abra a aba **Lab**, inicie o ambiente e espere o terminal conectar. Depois
+    leia o roteiro da missao:
+
+    ```bash
+    cat ~/MISSAO.txt
+    ```
+
+    ## Navegando no sistema de arquivos
+
+    Tres comandos resolvem quase toda a navegacao:
+
+    ```bash
+    pwd        # mostra o diretorio atual
+    ls         # lista o conteudo do diretorio
+    cd pasta   # entra numa pasta (cd ~ volta ao seu home)
+    ```
+
+    Caminhos absolutos comecam com `/` e funcionam de qualquer lugar, caminhos relativos
+    partem de onde voce esta. O `~` e um atalho para o seu home.
+
+    ## Listando, inclusive o que esta oculto
+
+    Arquivos e pastas que comecam com ponto sao ocultos. O `ls` comum nao os mostra:
+
+    ```bash
+    ls -la     # lista tudo, com detalhes, inclusive ocultos
+    tree -a ~  # desenha a arvore inteira do home
+    ```
+
+    ## Lendo arquivos
+
+    ```bash
+    cat arquivo        # mostra o conteudo inteiro
+    head -n 5 arquivo  # as primeiras linhas
+    tail -n 5 arquivo  # as ultimas linhas
+    less arquivo       # abre textos longos (saia com q)
+    ```
+
+    ## Buscando e filtrando com pipe
+
+    O `grep` acha texto dentro de arquivos e o `find` acha arquivos pelo nome. O pipe `|`
+    encadeia comandos, mandando a saida de um para a entrada do outro:
+
+    ```bash
+    grep ERRO logs/servidor.log           # linhas que contem ERRO
+    grep ERRO logs/servidor.log | wc -l   # conta essas linhas
+    find ~ -iname "*chave*"               # arquivos cujo nome tem "chave"
+    ```
+
+    ## Permissoes
+
+    Toda permissao se le em tres blocos `rwx`: dono, grupo e outros. Veja e ajuste as dos
+    seus proprios arquivos:
+
+    ```bash
+    ls -l arquivo         # mostra as permissoes
+    chmod +x script.sh    # da permissao de execucao
+    ```
+
+    ## A missao
+
+    O arquivo `~/MISSAO.txt` tem seis tarefas em ordem, da navegacao ate abrir um cofre
+    escondido numa pasta oculta do seu home. Ao final ha uma flag `EFFRONT{...}` de
+    recompensa, a prova de que voce dominou o basico do terminal. Siga o roteiro com calma,
+    cada tarefa pratica um conjunto de comandos da aula.
+  LINUX
+
+  linux_essencial_html = Content::MarkdownSanitizer.call(Content::MarkdownParser.call(linux_essencial_body))
+  LessonVersion.create!(
+    lesson: linux_essencial_lesson,
+    content_raw: linux_essencial_body,
+    content_html: linux_essencial_html,
+    checksum: Digest::SHA256.hexdigest(linux_essencial_body),
+    git_sha: "seed-linux-essencial-v1",
+    front_matter: linux_essencial_lab_extras,
+    status: :published
+  )
+end
+
+# Rooms (room_mode + tasks): o RoomSeeder vive no rake de rooms, mas o db:seed
+# tambem aplica as definicoes aqui para que o deploy (que roda db:seed, nao
+# rooms:seed) popule as rooms em producao. Idempotente.
+load Rails.root.join("lib/tasks/rooms.rake")
+RoomSeeder.seed!(quiet: true)
 
 Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes, #{Certification.count} certificacoes, #{Challenge.count} challenges" }
