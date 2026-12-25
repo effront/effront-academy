@@ -17,9 +17,23 @@ module Propay
       end
     end
 
+    # Erros de conexao com o ProPay (fora do ar / nao provisionado) mapeados para
+    # indisponibilidade (503), em vez de estourar 500 no controller.
+    CONNECTION_ERRORS = [
+      SocketError, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ETIMEDOUT,
+      Net::OpenTimeout, Net::ReadTimeout, Timeout::Error, IOError
+    ].freeze
+
     def initialize
       @base_url = ENV.fetch("PROPAY_URL", "http://localhost:5555")
-      @jwt_secret = ENV.fetch("PROPAY_JWT_SECRET")
+      # Sem fetch!: se o secret nao esta configurado, nao estouramos aqui; o
+      # chamador checa configured? e degrada para 503.
+      @jwt_secret = ENV["PROPAY_JWT_SECRET"]
+    end
+
+    # true quando o gateway esta minimamente configurado para ser chamado.
+    def configured?
+      @base_url.present? && @jwt_secret.present?
     end
 
     def ensure_customer(user)
@@ -65,11 +79,7 @@ module Propay
       req["Idempotency-Key"] = idempotency_key || SecureRandom.uuid
       req.body = body.to_json
 
-      response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https") do |http|
-        http.request(req)
-      end
-
-      parse_response(response)
+      parse_response(perform(uri, req))
     end
 
     def get(path, user_id:)
@@ -77,11 +87,15 @@ module Propay
       req = Net::HTTP::Get.new(uri)
       req["Authorization"] = "Bearer #{jwt_token(user_id: user_id)}"
 
-      response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https") do |http|
+      parse_response(perform(uri, req))
+    end
+
+    def perform(uri, req)
+      Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https") do |http|
         http.request(req)
       end
-
-      parse_response(response)
+    rescue *CONNECTION_ERRORS => e
+      raise Error.new("Serviço de pagamento indisponível", status: 503, body: { reason: e.class.name })
     end
 
     def parse_response(response)
