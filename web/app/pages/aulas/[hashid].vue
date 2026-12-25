@@ -156,6 +156,15 @@ const webLabSlug = computed(() => {
 
 const hasLab = computed(() => !!lesson.value?.lab_type)
 
+// Lab real (container + rede isolada): ligado por front_matter.lab, espelha o
+// padrao do WebLab. Toma a area de conteudo com a casca de desktop (RealLabRunner)
+// e, por isso, dispensa a aba "Lab" do menu lateral.
+const isRealLab = computed(() => !isWebLab.value && !!lesson.value?.front_matter?.lab)
+const labFrontMatter = computed(() => {
+  const fm = lesson.value?.front_matter
+  return (fm ?? {}) as { lab?: boolean, checklist?: string[], hints?: string[] }
+})
+
 const accessLabel: Record<string, string> = {
   free: 'Grátis',
   essential: 'Premium',
@@ -174,7 +183,7 @@ const resourcePanelOpen = ref(false)
 // Em aula de WebLab o monitor precisa de largura: o painel direito (recursos +
 // Notepad) comeca recolhido e abre no botao. Em aulas normais segue aberto.
 const rightRailCollapsed = ref(false)
-watch(isWebLab, (value) => {
+watch(() => isWebLab.value || isRealLab.value, (value) => {
   rightRailCollapsed.value = value
 }, { immediate: true })
 
@@ -227,7 +236,7 @@ watch(renderedContent, setupContentLinks)
 
     <div
       class="mx-auto"
-      :class="isWebLab ? 'max-w-[1600px]' : 'max-w-7xl'"
+      :class="(isWebLab || isRealLab) ? 'max-w-[1600px]' : 'max-w-7xl'"
     >
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-1.5 text-xs text-white/30 mb-6 flex-wrap">
@@ -393,6 +402,17 @@ watch(renderedContent, setupContentLinks)
             />
           </ClientOnly>
 
+          <!-- Lab real: casca de desktop (container + terminal real). Espelha o
+               WebLab; toma a area de conteudo quando front_matter.lab esta ligado. -->
+          <ClientOnly v-if="isRealLab && isLoggedIn">
+            <RealLabRunner
+              :lesson-hashid="hashid"
+              :lab-type="lesson?.lab_type ?? undefined"
+              :front-matter="labFrontMatter"
+              class="mb-8"
+            />
+          </ClientOnly>
+
           <!-- Room mode: Machine info card -->
           <MachineInfoCard
             v-if="isRoomMode && !isWebLab && isLoggedIn && lesson?.lab_type"
@@ -549,7 +569,7 @@ watch(renderedContent, setupContentLinks)
               :lesson-hashid="lesson.hashid"
               :lab-type="lesson.lab_type"
               :front-matter="lesson.front_matter"
-              :has-lab="hasLab && !isWebLab"
+              :has-lab="hasLab && !isWebLab && !isRealLab"
             />
             <LessonNotepad :lesson-hashid="lesson.hashid" />
           </div>
@@ -585,7 +605,7 @@ watch(renderedContent, setupContentLinks)
               :lesson-hashid="lesson.hashid"
               :lab-type="lesson.lab_type"
               :front-matter="lesson.front_matter"
-              :has-lab="hasLab && !isWebLab"
+              :has-lab="hasLab && !isWebLab && !isRealLab"
             />
             <LessonNotepad
               v-if="lesson"

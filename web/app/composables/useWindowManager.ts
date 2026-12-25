@@ -151,7 +151,10 @@ export function useWindowManager(storageKey: string, catalog: Map<string, Window
   }
 
   // Restaura o estado salvo. Ignora apps desconhecidos e estado corrompido.
+  // So reconstroi num gerenciador vazio (primeiro boot): se ja ha janelas vivas
+  // (ex.: religar o monitor sem destruir a sessao), re-spawnar duplicaria tudo.
   function restore(): void {
+    if (windows.value.length) return
     const store = storage()
     if (!store) return
     const raw = store.getItem(storageKey)

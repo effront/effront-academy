@@ -18,7 +18,8 @@ export default defineNuxtConfig({
 
   css: [
     '~/assets/css/main.css',
-    '~/assets/css/privacy.css'
+    '~/assets/css/privacy.css',
+    '@xterm/xterm/css/xterm.css'
   ],
 
   ui: {
@@ -33,6 +34,10 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     apiInternal: process.env.API_INTERNAL_URL || 'http://localhost:3001/api',
+    // Agente de lab (lab-orchestrator): usados SO no servidor (Nitro) pra fazer
+    // proxy do websocket do terminal real. O token nunca chega ao browser.
+    labAgentWsUrl: process.env.LAB_AGENT_WS_URL || 'ws://127.0.0.1:8000',
+    labAgentToken: process.env.LAB_SERVER_TOKEN || '',
     public: {
       apiBase: '/api'
     }
@@ -49,6 +54,9 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   nitro: {
+    experimental: {
+      websocket: true
+    },
     devProxy: {
       '/api/': {
         target: process.env.API_URL || 'http://localhost:3001/api/',

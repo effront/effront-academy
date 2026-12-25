@@ -3,6 +3,9 @@ const props = defineProps<{
   lessonHashid: string
   templateId?: string
   labType?: string
+  // Quando true, com a sessao rodando, embute o terminal real (xterm) no browser
+  // via proxy do Nitro. Ligado por front_matter.lab em aulas de lab real.
+  interactive?: boolean
 }>()
 
 const { $api } = useApi()
@@ -162,6 +165,8 @@ function updateRemaining() {
     timerInterval = null
   }
 }
+
+const terminalWsPath = computed(() => (session.value ? `/ws/labs/${session.value.id}/terminal` : ''))
 
 const timerDisplay = computed(() => {
   const m = Math.floor(remainingSeconds.value / 60)
@@ -391,6 +396,17 @@ onUnmounted(() => {
             >{{ port }}</span>
           </div>
         </div>
+
+        <!-- Terminal real embutido (lab interativo): shell de verdade no browser -->
+        <ClientOnly>
+          <div
+            v-if="interactive"
+            class="mb-4 rounded-lg overflow-hidden border border-white/[0.08]"
+            style="height: 340px;"
+          >
+            <RealTerminalApp :ws-path="terminalWsPath" />
+          </div>
+        </ClientOnly>
 
         <!-- Actions -->
         <div class="flex items-center gap-2">

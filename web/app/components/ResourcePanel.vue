@@ -23,6 +23,10 @@ const resources = computed<Array<{ title: string, url: string }>>(() => {
   return Array.isArray(items) ? items : []
 })
 
+// front_matter.lab marca aula de lab real interativo: liga o terminal embutido
+// (xterm) no LabControls quando a sessao estiver rodando.
+const interactiveLab = computed<boolean>(() => !!props.frontMatter?.lab)
+
 interface Tab {
   key: string
   icon: string
@@ -96,6 +100,7 @@ function revealNextHint() {
         <LabControls
           :lesson-hashid="lessonHashid"
           :lab-type="labType || undefined"
+          :interactive="interactiveLab"
         />
       </div>
 
