@@ -81,6 +81,12 @@ module Rack
       req.remote_ip if req.path.match?(%r{/api/v1/certificates/}) && req.get?
     end
 
+    # Perfil publico (/api/v1/u/:username): existe por design, mas o 200/404
+    # permite enumerar contas. Throttle reduz o ritmo de enumeracao.
+    throttle("profile_lookup/ip", limit: 30, period: 1.minute) do |req|
+      req.remote_ip if req.path.match?(%r{\A/api/v1/u/[^/]+(\.\w+)?\z}) && req.get?
+    end
+
     # Coletor de violacoes de CSP: throttle leve para nao virar flood de log
     throttle("csp_reports/ip", limit: 30, period: 1.minute) do |req|
       req.remote_ip if req.path.match?(%r{\A/api/v1/csp_reports(\.\w+)?\z}) && req.post?

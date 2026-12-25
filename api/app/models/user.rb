@@ -43,6 +43,10 @@ class User < ApplicationRecord
   before_save :stamp_username_changed_at, if: :username_changed?
   before_create :generate_username, unless: -> { username.present? }
   before_create :generate_session_token, unless: -> { session_token.present? }
+  # Troca de senha (reset por token ou PATCH /api/v1/users) invalida todas as
+  # sessoes anteriores: o session_token muda e BaseController#validate_session_token!
+  # derruba qualquer cookie que ainda carregue o token antigo.
+  after_update :rotate_session_token!, if: :saved_change_to_encrypted_password?
 
   def rotate_session_token!
     update_column(:session_token, SecureRandom.hex(16)) # rubocop:disable Rails/SkipsModelValidations
