@@ -89,6 +89,7 @@ services:
       GITHUB_WEBHOOK_SECRET: '${GITHUB_WEBHOOK_SECRET}'
       LAB_SERVER_URL: 'http://host.docker.internal:8000'
       LAB_SERVER_TOKEN: '${LAB_SERVER_TOKEN}'
+      WEBLAB_TERMINAL_ENABLED: '${WEBLAB_TERMINAL_ENABLED:-true}'
       WIREGUARD_SERVER_PUBLIC_KEY: '${WIREGUARD_SERVER_PUBLIC_KEY}'
       WIREGUARD_ENDPOINT: '${WIREGUARD_ENDPOINT}'
       AR_ENCRYPTION_PRIMARY_KEY: '${AR_ENCRYPTION_PRIMARY_KEY}'
@@ -144,6 +145,7 @@ services:
       SMTP_DOMAIN: '${SMTP_DOMAIN:-effront.gg}'
       LAB_SERVER_URL: 'http://host.docker.internal:8000'
       LAB_SERVER_TOKEN: '${LAB_SERVER_TOKEN}'
+      WEBLAB_TERMINAL_ENABLED: '${WEBLAB_TERMINAL_ENABLED:-true}'
       WIREGUARD_SERVER_PUBLIC_KEY: '${WIREGUARD_SERVER_PUBLIC_KEY}'
       WIREGUARD_ENDPOINT: '${WIREGUARD_ENDPOINT}'
       AR_ENCRYPTION_PRIMARY_KEY: '${AR_ENCRYPTION_PRIMARY_KEY}'
@@ -167,6 +169,8 @@ services:
       dockerfile: docker/Dockerfile.web
     container_name: academy-web
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - internal
     ports:
@@ -181,6 +185,10 @@ services:
       NITRO_PORT: '3000'
       NUXT_PUBLIC_API_BASE: '/api'
       API_URL: 'http://academy-api:3000'
+      API_INTERNAL_URL: 'http://academy-api:3000/api'
+      LAB_AGENT_WS_URL: 'ws://host.docker.internal:8000'
+      LAB_SERVER_TOKEN: '${LAB_SERVER_TOKEN}'
+      WEBLAB_TERMINAL_ENABLED: '${WEBLAB_TERMINAL_ENABLED:-true}'
     depends_on:
       academy-api:
         condition: service_healthy
