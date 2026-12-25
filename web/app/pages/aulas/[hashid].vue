@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, watch } from 'vue'
 import type { GuidedTourStep } from '~/composables/useGuidedTour'
 
 definePageMeta({ middleware: 'auth' })

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // App "Dicas" do desktop de lab real: dicas da aula (front_matter.hints) reveladas
 // uma a uma, pra o aluno so abrir quando travar. Texto sempre escapado, nunca HTML.
+import { ref } from 'vue'
+
 const props = defineProps<{ items: string[] }>()
 
 const revealed = ref<Set<number>>(new Set())

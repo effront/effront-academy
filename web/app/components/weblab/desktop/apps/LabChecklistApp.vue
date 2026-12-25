@@ -3,6 +3,8 @@
 // (objetivos.md: gutter de linhas, checklist em markdown, barra de status). O
 // progresso e local (marca/desmarca no cliente), serve de guia e nao vale nota.
 // Texto sempre escapado, nunca HTML.
+import { computed, ref } from 'vue'
+
 const props = defineProps<{ items: string[] }>()
 
 const checked = ref<Set<number>>(new Set())

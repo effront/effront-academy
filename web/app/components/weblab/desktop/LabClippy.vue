@@ -3,6 +3,8 @@
 // Portado do portfolio do autor (clippy.gif + balao estilo Office), substitui a
 // janela de "Dicas": clicar no Clippy abre o balao e navega pelas dicas da aula
 // (front_matter.hints). Texto sempre escapado, nunca HTML.
+import { computed, ref } from 'vue'
+
 const props = defineProps<{ hints: string[] }>()
 
 const open = ref(false)

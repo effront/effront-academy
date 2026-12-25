@@ -23,7 +23,7 @@ const bridges = new Map<string, Bridge>()
 
 function parseLabId(url: string): string | null {
   const match = url.match(/\/labs\/([^/?#]+)\/terminal/)
-  return match ? match[1] ?? null : null
+  return match?.[1] ?? null
 }
 
 function normalizeBox(value: string): string {

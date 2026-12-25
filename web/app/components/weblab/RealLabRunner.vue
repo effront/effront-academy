@@ -4,6 +4,9 @@
 // - desktop (>= 1024px, sem toque): RealLabDesktop - mini PC retro com janelas.
 // - telas estreitas/toque: RealLabStacked - cartoes empilhados.
 // Deve ser montado dentro de <ClientOnly> (depende de xterm/WebSocket/matchMedia).
+import { computed } from 'vue'
+import { useMediaQuery } from '~/composables/useMediaQuery'
+
 interface LabFrontMatter {
   lab?: boolean
   checklist?: string[]

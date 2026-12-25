@@ -2,6 +2,9 @@
 // RealLabStacked - apresentacao empilhada do LAB REAL para telas estreitas/toque
 // (sem janelas arrastaveis). Reusa o mesmo ciclo de vida (useLabSession) e os
 // apps do desktop (status, terminal, objetivos, dicas), em cartoes legiveis.
+import { computed, onMounted } from 'vue'
+import { useLabSession } from '~/composables/useLabSession'
+
 interface LabFrontMatter {
   lab?: boolean
   checklist?: string[]

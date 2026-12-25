@@ -8,7 +8,9 @@
 // Visual inspirado no projeto my-personal-computer de Stefani Marchi
 // (stefani16bit), licenca MIT. CSS retro proprio, escopado a este componente.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { DesktopWindow } from '~/composables/useWindowManager'
+import { useWindowManager, type DesktopWindow } from '~/composables/useWindowManager'
+import { useLabSession } from '~/composables/useLabSession'
+import { useAuth } from '~/composables/useAuth'
 import type { DesktopAppMeta } from './catalog'
 
 interface LabFrontMatter {

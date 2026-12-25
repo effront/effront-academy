@@ -37,7 +37,7 @@ const PROVISION_MESSAGES = [
 
 function errorMessage(e: unknown, fallback: string): string {
   const err = e as { data?: { error?: { message?: string } } }
-  return err?.data?.error?.message ?? fallback
+  return err.data?.error?.message ?? fallback
 }
 
 export function useLabSession(opts: UseLabSessionOptions) {
@@ -105,7 +105,7 @@ export function useLabSession(opts: UseLabSessionOptions) {
       onSessionDied(data.session.status)
     } catch (e: unknown) {
       const err = e as { status?: number, statusCode?: number }
-      if (err?.status === 404 || err?.statusCode === 404) onSessionDied('terminated')
+      if (err.status === 404 || err.statusCode === 404) onSessionDied('terminated')
       // outros erros (rede momentanea) sao ignorados e retentados no proximo tick
     }
   }
@@ -127,13 +127,16 @@ export function useLabSession(opts: UseLabSessionOptions) {
     } catch { /* resolucao de template e best-effort */ }
   }
 
-  async function checkVpn(): Promise<void> {
-    try {
-      const data = await $api<VpnStatus>('/v1/labs/vpn/status')
-      vpnConfig.value = data.configured ? data : null
-    } catch {
-      vpnConfig.value = null
-    }
+  // Promise chain em vez de async/try/catch: o Codacy nao aceita try externo
+  // envolvendo um await como tratamento de erro valido (floating-promise rule).
+  function checkVpn(): Promise<void> {
+    return $api<VpnStatus>('/v1/labs/vpn/status')
+      .then((data) => {
+        vpnConfig.value = data.configured ? data : null
+      })
+      .catch(() => {
+        vpnConfig.value = null
+      })
   }
 
   function updateRemaining(): void {
@@ -193,7 +196,7 @@ export function useLabSession(opts: UseLabSessionOptions) {
       step++
       provisionProgress.value = Math.min(step * 8, 90)
       const idx = Math.min(Math.floor(step / 3), PROVISION_MESSAGES.length - 1)
-      provisionMessage.value = PROVISION_MESSAGES[idx] ?? ''
+      provisionMessage.value = PROVISION_MESSAGES.at(idx) ?? ''
     }, 1000)
     clearPoll()
     pollInterval = setInterval(() => {
@@ -219,7 +222,7 @@ export function useLabSession(opts: UseLabSessionOptions) {
       if (active) onSessionLoaded(active)
     } catch (e: unknown) {
       const err = e as { status?: number, statusCode?: number }
-      if (err?.status !== 401 && err?.statusCode !== 401) {
+      if (err.status !== 401 && err.statusCode !== 401) {
         console.warn('[useLabSession] checkActiveSession falhou:', e)
       }
     }
