@@ -185,12 +185,15 @@ services:
       NITRO_PORT: '3000'
       NUXT_PUBLIC_API_BASE: '/api'
       API_URL: 'http://academy-api:3000'
-      API_INTERNAL_URL: 'http://academy-api:3000/api'
+      # Nuxt so sobrescreve runtimeConfig via env com prefixo NUXT_ (camelCase ->
+      # SCREAMING_SNAKE). Sem o prefixo, apiInternal/labAgentWsUrl/labAgentToken
+      # caem nos defaults localhost e o proxy de terminal quebra.
+      NUXT_API_INTERNAL: 'http://academy-api:3000/api'
       # URL do agente orchestrator para o proxy de terminal (WebSocket). Valor no
       # .env: conexao interna container->host (host-gateway), sem TLS, nunca sai da
       # maquina; o TLS publico e o Caddy. Ver o valor no arquivo .env.
-      LAB_AGENT_WS_URL: '${LAB_AGENT_WS_URL}'
-      LAB_SERVER_TOKEN: '${LAB_SERVER_TOKEN}'
+      NUXT_LAB_AGENT_WS_URL: '${LAB_AGENT_WS_URL}'
+      NUXT_LAB_AGENT_TOKEN: '${LAB_SERVER_TOKEN}'
       WEBLAB_TERMINAL_ENABLED: '${WEBLAB_TERMINAL_ENABLED:-true}'
     depends_on:
       academy-api:
