@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "rede.weblab.test",
+    "title": "Laboratório de redes TCP/IP",
+    "entry_path": "/",
+    "services": [
+      { "port": 21, "proto": "tcp", "service": "ftp", "state": "open", "banner": "vsftpd - transferência de arquivos, camada de aplicação" },
+      { "port": 22, "proto": "tcp", "service": "ssh", "state": "open", "banner": "OpenSSH - acesso remoto cifrado, camada de aplicação" },
+      { "port": 53, "proto": "udp", "service": "dns", "state": "open", "banner": "dnsmasq - resolução de nomes sobre UDP" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - web em texto claro sobre TCP" },
+      { "port": 123, "proto": "udp", "service": "ntp", "state": "open", "banner": "ntpd - sincronização de relógio sobre UDP" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "nginx - web cifrada com TLS sobre TCP" }
+    ],
+    "initial_state": {
+      "tables": {},
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/camadas",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": {
+            "Server": "nginx/1.25.3",
+            "Content-Type": "text/html; charset=utf-8"
+          },
+          "body": "<main><h1>As quatro camadas do modelo TCP/IP</h1><p>Toda comunicação na internet é dividida em camadas, e cada uma resolve um problema diferente. Da mais alta para a mais baixa: a camada de <strong>Aplicação</strong> é onde moram protocolos como HTTP, DNS e SSH, a camada de <strong>Transporte</strong> entrega os dados fim a fim com TCP ou UDP, a camada de <strong>Internet</strong> endereça e roteia os pacotes com o IP, e a camada de <strong>Acesso à rede</strong> coloca os bits no meio físico.</p><p>Cada serviço que você vê no scanner pertence à camada de aplicação, roda sobre TCP ou UDP na camada de transporte, e chega até aqui carregado por pacotes IP na camada de internet.</p><p>Marcador desta rota: CAMADAS-TCPIP-4A1F</p></main>"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/portas",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": {
+            "Server": "nginx/1.25.3",
+            "Content-Type": "text/html; charset=utf-8"
+          },
+          "body": "<main><h1>Portas e serviços</h1><p>Um mesmo endereço IP atende vários serviços ao mesmo tempo, e a porta é o número que diz a qual serviço cada pacote pertence. É por isso que um scanner de portas é o primeiro passo do reconhecimento: ele revela quais portas estão abertas e, com isso, que serviços o alvo expõe.</p><p>Neste laboratório o alvo abre a porta 80 para HTTP, a 443 para HTTPS, a 22 para SSH, a 21 para FTP, a 53 para DNS e a 123 para NTP. Rode o scanner e confira cada uma, relacionando a porta ao serviço e ao protocolo de transporte.</p><p>Marcador desta rota: PORTAS-SERVICOS-7C2D</p></main>"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tcp-vs-udp",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": {
+            "Server": "nginx/1.25.3",
+            "Content-Type": "text/html; charset=utf-8"
+          },
+          "body": "<main><h1>TCP e UDP, dois jeitos de transportar</h1><p>Na camada de transporte existem duas opções. O <strong>TCP</strong> é orientado à conexão: ele estabelece um canal com o aperto de mão de três vias, numera os segmentos, confirma o que chegou e retransmite o que se perdeu, então é confiável mas tem mais custo. HTTP, HTTPS, SSH e FTP usam TCP.</p><p>O <strong>UDP</strong> não estabelece conexão nem confirma entrega: ele só dispara datagramas, o que o torna leve e rápido, ao preço de poder perder pacotes. DNS e NTP usam UDP, porque uma consulta pequena e repetível compensa mais do que o custo de abrir uma conexão.</p><p>Marcador desta rota: TCP-UDP-9E3B</p></main>"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/pacote",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": {
+            "Server": "nginx/1.25.3",
+            "Content-Type": "text/html; charset=utf-8"
+          },
+          "body": "<main><h1>Anatomia de um pacote</h1><p>Quando você envia esta requisição, cada camada embrulha os dados da camada de cima com o seu próprio cabeçalho, num processo chamado encapsulamento. A aplicação gera a mensagem HTTP, o transporte adiciona o cabeçalho TCP com as portas de origem e destino, a internet adiciona o cabeçalho IP com os endereços de origem e destino, e o acesso à rede adiciona o quadro com os endereços físicos.</p><p>No destino acontece o caminho inverso: cada camada remove o seu cabeçalho e entrega o conteúdo para a camada de cima, até a aplicação receber a mensagem original.</p><p>Marcador desta rota: PACOTE-ENCAP-2F8A</p></main>"
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Laboratório de redes TCP/IP</h1><p>Esta aula mostra, na prática, como o modelo TCP/IP organiza a comunicação em camadas, o que são portas e serviços, e a diferença entre TCP e UDP. Comece rodando o scanner para descobrir as portas abertas do alvo, depois use o navegador ou o Repeater para visitar cada rota e ler a explicação.</p><ul><li><a href=\"/camadas\">As quatro camadas do modelo TCP/IP</a></li><li><a href=\"/portas\">Portas e serviços - relacione cada porta a um protocolo</a></li><li><a href=\"/tcp-vs-udp\">TCP e UDP - quando usar cada um</a></li><li><a href=\"/pacote\">Anatomia de um pacote e o encapsulamento</a></li></ul></main>"
+  },
+  "objectives": [
+    {
+      "id": "tcpip-camadas",
+      "kind": "request",
+      "title": "Identifique as camadas do modelo TCP/IP",
+      "description": "No navegador ou no Repeater, faça GET /camadas e leia como as quatro camadas se dividem. Procure o marcador CAMADAS-TCPIP-4A1F no corpo da resposta. Cada serviço aberto do alvo pertence à camada de aplicação e roda sobre a camada de transporte.",
+      "assert": { "method": "GET", "path": "/camadas", "status": 200, "body_includes": "CAMADAS-TCPIP-4A1F" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "tcpip-portas",
+      "kind": "request",
+      "title": "Relacione portas a serviços",
+      "description": "Rode o scanner para ver as portas abertas e depois faça GET /portas para entender por que uma porta identifica um serviço. Procure o marcador PORTAS-SERVICOS-7C2D no corpo da resposta.",
+      "assert": { "method": "GET", "path": "/portas", "status": 200, "body_includes": "PORTAS-SERVICOS-7C2D" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "tcpip-tcp-udp",
+      "kind": "request",
+      "title": "Diferencie TCP de UDP",
+      "description": "Faça GET /tcp-vs-udp e compare os dois protocolos de transporte. Repare que HTTP e SSH usam TCP, enquanto DNS e NTP usam UDP. Procure o marcador TCP-UDP-9E3B no corpo da resposta.",
+      "assert": { "method": "GET", "path": "/tcp-vs-udp", "status": 200, "body_includes": "TCP-UDP-9E3B" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Laboratório de redes TCP/IP",
+    "runner.address_label": "Endereço"
+  }
+}

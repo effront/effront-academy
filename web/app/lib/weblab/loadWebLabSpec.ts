@@ -30,6 +30,7 @@ import chatIa from './fixtures/chat-ia.json'
 import uploadInseguro from './fixtures/upload-inseguro.json'
 import deserialInsegura from './fixtures/deserial-insegura.json'
 import introHttp from './fixtures/intro-http.json'
+import redeTcpip from './fixtures/rede-tcpip.json'
 
 const FIXTURES = new Map<string, unknown>([
   ['loja-idor', lojaIdor],
@@ -57,7 +58,8 @@ const FIXTURES = new Map<string, unknown>([
   ['chat-ia', chatIa],
   ['upload-inseguro', uploadInseguro],
   ['deserial-insegura', deserialInsegura],
-  ['intro-http', introHttp]
+  ['intro-http', introHttp],
+  ['rede-tcpip', redeTcpip]
 ])
 
 function parseSpec(raw: unknown): WebLabSpec {
