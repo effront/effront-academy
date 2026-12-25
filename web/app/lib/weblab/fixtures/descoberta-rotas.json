@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "corp.weblab.test",
+    "title": "Corp Intranet",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Corp Intranet" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Corp Intranet" }
+    ],
+    "initial_state": {
+      "tables": {
+        "usuarios": [
+          { "id": "u1", "login": "svc-deploy", "senha": "Vazou-no-backup!", "papel": "Servico de deploy" },
+          { "id": "u2", "login": "ana.rocha", "senha": "troque-em-prod", "papel": "Analista" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin",
+      "handler": [
+        { "op": "db_find", "table": "usuarios", "where": {}, "as": "usuarios" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "admin",
+          "list": {
+            "var": "usuarios",
+            "item_template": "<tr><td>{{login}}</td><td>{{papel}}</td></tr>",
+            "into": "usuarios_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/backup",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "text/plain" },
+          "body": "-- Dump gerado por backup automatico (NAO DEVERIA ESTAR AQUI)\n-- corp_intranet.sql\n\nINSERT INTO usuarios (id, login, senha, papel) VALUES\n  ('u1', 'svc-deploy', 'Vazou-no-backup!', 'Servico de deploy'),\n  ('u2', 'ana.rocha', 'troque-em-prod', 'Analista');\n"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/.git/config",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "text/plain" },
+          "body": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n[remote \"origin\"]\n\turl = git@git.corp.weblab.test:infra/corp.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/robots.txt",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "text/plain" },
+          "body": "User-agent: *\nDisallow: /admin\nDisallow: /painel-oculto\n"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/painel-oculto",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "painel_oculto" }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Corp Intranet</h1><p>Bem-vindo ao portal publico da Corp. Use o menu para navegar.</p><nav><ul><li><a href=\"/sobre\">Sobre a empresa</a></li><li><a href=\"/contato\">Fale conosco</a></li></ul></nav><p>Nenhuma area restrita esta listada aqui - o que nao significa que nao exista.</p></main>",
+    "admin": "<main><h1>Painel interno</h1><p>Usuarios cadastrados (rota fora do menu publico):</p><table><thead><tr><th>Login</th><th>Papel</th></tr></thead><tbody>{{{usuarios_html}}}</tbody></table><p>Acesso administrativo sem autenticacao - falha grave de controle de acesso.</p></main>",
+    "painel_oculto": "<main><h1>Painel oculto</h1><p>Rota citada apenas no robots.txt, fora da wordlist padrao. Quem le o robots encontra portas extras.</p></main>",
+    "not_found": "<main><h1>404 - Nao encontrado</h1><p>A rota solicitada nao existe neste servidor.</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "enum-admin-oculto",
+      "kind": "discovery",
+      "title": "Ache o painel fora do menu",
+      "description": "A home nao linka tudo. Rode o Fuzzer (app de content discovery, estilo Gobuster/ffuf) com a wordlist padrao contra a raiz e procure uma rota que responda 200 fora do menu publico. Abra a rota achada: um painel interno exposto sem autenticacao.",
+      "assert": { "method": "GET", "path": "/admin", "status": 200, "body_includes": "Painel interno" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "enum-backup-exposto",
+      "kind": "discovery",
+      "title": "Descubra o backup exposto",
+      "description": "Servidores costumam deixar dumps de banco esquecidos na raiz. Use o Fuzzer para achar um arquivo de backup servido publicamente e leia o conteudo: ele vaza credenciais em texto claro.",
+      "assert": { "method": "GET", "path": "/backup", "status": 200, "body_includes": "Vazou-no-backup!" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "enum-git-config",
+      "kind": "discovery",
+      "title": "Encontre o diretorio .git exposto",
+      "description": "Um .git servido pela web entrega a configuracao do repositorio. Use o Fuzzer para localizar o arquivo de config do VCS e leia o remote interno que ele revela.",
+      "assert": { "method": "GET", "path": "/.git/config", "status": 200, "body_includes": "infra/corp.git" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Corp Intranet",
+    "runner.address_label": "Endereco"
+  }
+}

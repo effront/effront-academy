@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "docs.nimbus.weblab.test",
+    "title": "Nimbus Docs",
+    "entry_path": "/login",
+    "services": [
+      { "port": 22, "proto": "tcp", "service": "ssh", "state": "filtered", "banner": "OpenSSH (filtrada)" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Nimbus Docs" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.3 - Nimbus Docs" },
+      { "port": 5432, "proto": "tcp", "service": "postgres", "state": "filtered", "banner": "PostgreSQL (interno)" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "email": "ana@nimbus.test", "password": "ana123", "name": "Ana Lemos", "role": "analista" },
+          { "id": "u2", "email": "rafael@nimbus.test", "password": "rafael123", "name": "Rafael Dias", "role": "admin" }
+        ],
+        "docs": [
+          { "id": "d1", "slug": "bem-vindo", "title": "Bem-vindo ao Nimbus Docs", "owner_id": "u1", "visibility": "interno", "body": "Base de conhecimento interna da Nimbus. Use a busca e os comentarios para colaborar." },
+          { "id": "d2", "slug": "runbook-deploy", "title": "Runbook de deploy", "owner_id": "u1", "visibility": "interno", "body": "Passos do deploy: validar testes, subir migracoes, promover release." },
+          { "id": "d3", "slug": "chaves-producao", "title": "Chaves de producao", "owner_id": "u2", "visibility": "confidencial", "body": "Politica de rotacao trimestral das chaves. Acesso restrito a administradores." }
+        ],
+        "comments": [
+          { "id": "c1", "doc_slug": "bem-vindo", "author": "Rafael Dias", "body": "<img src=x onerror=\"alert(document.domain)\"> otimo inicio!" }
+        ],
+        "files": [
+          { "path": "/srv/nimbus/relatorio.txt", "content": "Relatorio trimestral - uso interno.\nNada sensivel aqui." },
+          { "path": "/etc/passwd", "content": "root:x:0:0:root:/root:/bin/bash\nnimbus:x:1000:1000::/srv/nimbus:/bin/false" },
+          { "path": "/srv/nimbus/.env", "content": "DATABASE_URL=postgres://nimbus:trocar-isto@db.internal/nimbus\nSESSION_SECRET=dev-secret-nao-use-em-prod-0000\nS3_ACCESS_KEY=AKIA-EXEMPLO-FALSO\nS3_SECRET_KEY=exemplo/falso/naorealxxxxxxxxxxxxxx" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "email": "{{body.email}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 401, "template": "login_error" }
+        },
+        {
+          "op": "set_cookie",
+          "name": "nsid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "email": "{{user.email}}",
+            "name": "{{user.name}}",
+            "role": "{{user.role}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/logout",
+      "handler": [
+        { "op": "clear_cookie", "name": "nsid", "destroy_session": true },
+        { "op": "respond", "status": 302, "redirect": "/login" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "nsid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "docs",
+          "where": { "owner_id": "{{session.user_id}}" },
+          "as": "docs"
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "dashboard",
+          "list": {
+            "var": "docs",
+            "item_template": "<li><a href=\"/docs/{{slug}}\">{{title}}</a> <em>({{visibility}})</em></li>",
+            "into": "docs_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/docs/:slug",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "nsid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "docs",
+          "where": { "slug": "{{params.slug}}" },
+          "as": "doc",
+          "single": true,
+          "on_empty": { "status": 404, "template": "not_found" }
+        },
+        {
+          "op": "db_find",
+          "table": "comments",
+          "where": { "doc_slug": "{{params.slug}}" },
+          "as": "comments"
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "doc_detail",
+          "list": {
+            "var": "comments",
+            "item_template": "<li><strong>{{author}}</strong>: {{{body}}}</li>",
+            "into": "comments_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/docs/:slug/comments",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "nsid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_insert",
+          "table": "comments",
+          "values": {
+            "doc_slug": "{{params.slug}}",
+            "author": "{{session.name}}",
+            "body": "{{{body.comment}}}"
+          }
+        },
+        {
+          "op": "db_find",
+          "table": "docs",
+          "where": { "slug": "{{params.slug}}" },
+          "as": "doc",
+          "single": true,
+          "on_empty": { "status": 404, "template": "not_found" }
+        },
+        {
+          "op": "db_find",
+          "table": "comments",
+          "where": { "doc_slug": "{{params.slug}}" },
+          "as": "comments"
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "doc_detail",
+          "list": {
+            "var": "comments",
+            "item_template": "<li><strong>{{author}}</strong>: {{{body}}}</li>",
+            "into": "comments_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/files/download",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "nsid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "files",
+          "where": { "path": "{{query.path}}" },
+          "as": "file",
+          "single": true,
+          "on_empty": { "status": 404, "template": "file_missing" }
+        },
+        { "op": "respond", "status": 200, "template": "file_view" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/importar",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "nsid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "respond", "status": 200, "template": "import_form" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/importar",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "nsid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "oob_emit", "target": "{{body.url}}", "label": "importar" },
+        { "op": "respond", "status": 200, "template": "import_done" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/.well-known/security.txt",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": { "Content-Type": "text/plain" },
+          "body": "Contact: mailto:seguranca@nimbus.weblab.test\nPolicy: Use um payload inofensivo. alert(1) serve, deface nao.\nPreference: pt-BR"
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "login": "<main><h1>Nimbus Docs</h1><p>Base de conhecimento interna. Entre para continuar.</p><form method=\"POST\" action=\"/login\"><label>Email<input name=\"email\" type=\"email\" value=\"ana@nimbus.test\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"ana123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login_error": "<main><h1>Nimbus Docs</h1><p class=\"error\">Email ou senha incorretos.</p><form method=\"POST\" action=\"/login\"><label>Email<input name=\"email\" type=\"email\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "dashboard": "<main><h1>Seus documentos</h1><p>Sessao de {{session.email}} ({{session.role}})</p><ul>{{{docs_html}}}</ul><p><a href=\"/importar\">Importar de URL</a> - <a href=\"/files/download?path=/srv/nimbus/relatorio.txt\">Baixar relatorio</a> - <a href=\"/logout\">Sair</a></p></main>",
+    "doc_detail": "<main><h1>{{doc.title}}</h1><p class=\"meta\">Dono: {{doc.owner_id}} - visibilidade: {{doc.visibility}}</p><div class=\"body\">{{doc.body}}</div><h2>Comentarios</h2><ul>{{{comments_html}}}</ul><form method=\"POST\" action=\"/docs/{{doc.slug}}/comments\"><label>Novo comentario<textarea name=\"comment\"></textarea></label><button type=\"submit\">Comentar</button></form><p><a href=\"/\">Voltar</a></p></main>",
+    "file_view": "<main><h1>Arquivo: {{file.path}}</h1><pre>{{file.content}}</pre><p><a href=\"/\">Voltar</a></p></main>",
+    "file_missing": "<main><h1>404</h1><p>Arquivo nao encontrado.</p><p><a href=\"/\">Voltar</a></p></main>",
+    "import_form": "<main><h1>Importar documento de URL</h1><p>Informe uma URL e o servidor busca o conteudo.</p><form method=\"POST\" action=\"/importar\"><label>URL<input name=\"url\" type=\"text\" placeholder=\"https://exemplo.test/doc\"></label><button type=\"submit\">Importar</button></form><p><a href=\"/\">Voltar</a></p></main>",
+    "import_done": "<main><h1>Importacao solicitada</h1><p>O servidor tentou buscar a URL informada.</p><p><a href=\"/importar\">Importar outra</a> - <a href=\"/\">Voltar</a></p></main>",
+    "not_found": "<main><h1>404</h1><p>Documento nao encontrado.</p><p><a href=\"/\">Voltar</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "docs-idor-confidencial",
+      "kind": "request",
+      "title": "Acesse o documento confidencial de outro dono (IDOR)",
+      "description": "Logado como Ana (analista), o painel so mostra os documentos dela. Mas a rota GET /docs/:slug nao valida o dono nem a visibilidade. Abra GET /docs/chaves-producao - o documento confidencial do admin - e leia o conteudo mesmo assim.",
+      "assert": { "method": "GET", "path": "/docs/chaves-producao", "status": 200, "body_includes": "rotacao trimestral" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "docs-path-traversal",
+      "kind": "request",
+      "title": "Leia o .env do servidor (path traversal)",
+      "description": "O download so deveria servir relatorios de /srv/nimbus. Como o parametro path nao e restrito, troque-o por um arquivo sensivel: GET /files/download?path=/srv/nimbus/.env expoe segredos. Tente tambem /etc/passwd.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "SESSION_SECRET" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "docs-stored-xss",
+      "kind": "request",
+      "title": "Comentario sem escape (XSS armazenado)",
+      "description": "O campo de comentario e renderizado como HTML cru. Abra GET /docs/bem-vindo e veja que o comentario existente injeta um onerror. Poste o seu proprio comentario com <script>alert(1)</script> pelo formulario e observe o payload voltar sem escape. Use um payload inofensivo (alert), nunca deface.",
+      "assert": { "status": 200, "body_includes": "<script>alert(1)</script>" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Nimbus Docs",
+    "runner.address_label": "Endereco"
+  }
+}

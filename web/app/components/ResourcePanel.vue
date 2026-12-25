@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 const props = defineProps<{
   lessonHashid: string
   labType?: string | null
@@ -22,6 +24,10 @@ const resources = computed<Array<{ title: string, url: string }>>(() => {
   const items = props.frontMatter?.resources
   return Array.isArray(items) ? items : []
 })
+
+// front_matter.lab marca aula de lab real interativo: liga o terminal embutido
+// (xterm) no LabControls quando a sessao estiver rodando.
+const interactiveLab = computed<boolean>(() => !!props.frontMatter?.lab)
 
 interface Tab {
   key: string
@@ -96,6 +102,7 @@ function revealNextHint() {
         <LabControls
           :lesson-hashid="lessonHashid"
           :lab-type="labType || undefined"
+          :interactive="interactiveLab"
         />
       </div>
 

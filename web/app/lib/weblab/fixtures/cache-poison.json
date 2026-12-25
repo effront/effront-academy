@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "noticias.weblab.test",
+    "title": "Portal Noticias WebLab",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Portal Noticias (cache compartilhado)" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Portal Noticias" }
+    ],
+    "initial_state": {
+      "tables": {
+        "cache": [
+          { "id": "artigo", "asset_host": "cdn.noticias.weblab.test" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/artigo",
+      "match": { "header": { "X-Forwarded-Host": "evil.attacker.test" } },
+      "handler": [
+        {
+          "op": "db_update",
+          "table": "cache",
+          "where": { "id": "artigo" },
+          "set": { "asset_host": "evil.attacker.test" }
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "artigo_cacheado",
+          "headers": { "X-Cache": "miss" }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/artigo",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "cache",
+          "where": { "id": "artigo" },
+          "as": "c",
+          "single": true
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "artigo",
+          "headers": { "X-Cache": "hit" }
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Portal Noticias</h1><p>Edicao do dia servida por tras de um cache compartilhado com CDN.</p><ul><li><a href=\"/artigo\">Vazamento de dados expoe milhares de contas</a></li></ul><p class=\"hint\">Cada pagina e cacheada e reaproveitada entre todos os leitores.</p></main>",
+    "artigo": "<main><h1>Vazamento de dados expoe milhares de contas</h1><p>Especialistas alertam para a reutilizacao de senhas apos o incidente.</p><p>Scripts e estilos sao carregados do host de CDN registrado no cache compartilhado.</p><script src=\"https://{{c.asset_host}}/app.js\"></script><p><a href=\"/\">Voltar a capa</a></p></main>",
+    "artigo_cacheado": "<main><h1>Vazamento de dados expoe milhares de contas</h1><p>Artigo cacheado.</p><p>A entrada do cache foi atualizada para este recurso.</p><p><a href=\"/\">Voltar a capa</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "cache-poison-xfh",
+      "kind": "request",
+      "title": "Envenene o cache compartilhado via header nao chaveado",
+      "description": "O cache reaproveita a resposta de /artigo entre todos os leitores, mas a chave do cache ignora o header X-Forwarded-Host, que o servidor usa para montar a URL de assets. Faca uma primeira requisicao GET /artigo com o header X-Forwarded-Host: evil.attacker.test - essa entrada envenena o cache sem refletir o host na propria resposta. Em seguida faca GET /artigo sem nenhum header, como uma vitima faria, e a pagina cacheada passa a carregar o script de https://evil.attacker.test/app.js. A visita benigna, antes do envenenamento, aponta para cdn.noticias.weblab.test.",
+      "assert": { "method": "GET", "path": "/artigo", "status": 200, "body_includes": "evil.attacker.test" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Portal Noticias WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "deserial.weblab.test",
+    "title": "Painel de Sessao WebLab",
+    "entry_path": "/",
+    "services": [
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "nginx - Painel de Sessao" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "joao", "role": "user" },
+          { "id": "u2", "username": "root", "role": "admin" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/session/restore",
+      "match": { "body": { "session": "Tzo0OiJVc2VyIjoyOntzOjQ6Im5hbWUiO3M6NDoiam9hbyI7czo0OiJyb2xlIjtzOjU6ImFkbWluIjt9" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "restore_admin" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/session/restore",
+      "match": { "body": { "session": "TzoxNDoiU3lzdGVtQ29tbWFuZCI6MTp7czozOiJjbWQiO3M6Njoid2hvYW1pIjt9" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "restore_rce" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/session/restore",
+      "match": { "body": { "session": "Tzo0OiJVc2VyIjoyOntzOjQ6Im5hbWUiO3M6NDoiam9hbyI7czo0OiJyb2xlIjtzOjQ6InVzZXIiO30=" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "restore_user" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/session/restore",
+      "handler": [
+        { "op": "respond", "status": 400, "template": "restore_erro" }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Painel de Sessao WebLab</h1><p>O servidor guarda a sua sessao em um objeto serializado e codificado em base64, enviado de volta no campo <code>session</code> para ser restaurado. O servidor confia no objeto e o desserializa sem validar a origem nem o conteudo.</p><p>Token de sessao legitimo do usuario <strong>joao</strong> (papel user):</p><code>Tzo0OiJVc2VyIjoyOntzOjQ6Im5hbWUiO3M6NDoiam9hbyI7czo0OiJyb2xlIjtzOjQ6InVzZXIiO30=</code><p>Decodifique, repare no atributo <code>role</code> e observe o que acontece ao enviar um objeto adulterado.</p><form method=\"POST\" action=\"/session/restore\"><label>Objeto de sessao (base64)<input name=\"session\" value=\"Tzo0OiJVc2VyIjoyOntzOjQ6Im5hbWUiO3M6NDoiam9hbyI7czo0OiJyb2xlIjtzOjQ6InVzZXIiO30=\"></label><button type=\"submit\">Restaurar sessao</button></form></main>",
+    "restore_user": "<main><h1>Sessao restaurada</h1><p>Objeto desserializado com sucesso.</p><p>Bem-vindo, <strong>joao</strong>. Papel atribuido: <code>user</code>.</p><p>Voce esta em uma sessao de usuario comum, sem acesso administrativo.</p><p><a href=\"/\">Voltar</a></p></main>",
+    "restore_admin": "<main><h1>Sessao restaurada</h1><p class=\"error\">Objeto desserializado sem validacao: o atributo <code>role</code> foi lido do proprio objeto enviado.</p><p>Bem-vindo, <strong>joao</strong>. Papel atribuido: <code>admin</code>.</p><p>Elevacao de privilegio concluida. O servidor reconstruiu a sessao confiando no atributo <code>role</code> adulterado dentro do objeto serializado.</p><p>Marcador: <code>DESERIAL-PRIV-7F3A2B</code></p><p><a href=\"/\">Voltar</a></p></main>",
+    "restore_rce": "<main><h1>Falha ao restaurar sessao</h1><p class=\"error\">O objeto enviado nao era da classe User, e sim da classe <code>SystemCommand</code>. Ao desserializar, o gadget disparou a execucao do comando declarado no atributo <code>cmd</code>.</p><p>Comando executado: <code>whoami</code></p><pre>www-data</pre><p>Execucao de comando via desserializacao insegura (gadget) concluida.</p><p>Marcador: <code>DESERIAL-RCE-9C1E55</code></p><p><a href=\"/\">Voltar</a></p></main>",
+    "restore_erro": "<main><h1>Falha ao restaurar sessao</h1><p class=\"error\">Objeto serializado invalido ou corrompido.</p><p><a href=\"/\">Voltar</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "deserial-priv-escalation",
+      "kind": "request",
+      "title": "Eleve privilegio adulterando o objeto serializado",
+      "description": "O campo session carrega um objeto User serializado e codificado em base64. Decodifique o token legitimo, troque o atributo role de user para admin (ajustando o tamanho da string de s:4 para s:5), recodifique em base64 e envie em POST /session/restore. O servidor confia no atributo role vindo do objeto e restaura a sessao como administrador. Payload adulterado: Tzo0OiJVc2VyIjoyOntzOjQ6Im5hbWUiO3M6NDoiam9hbyI7czo0OiJyb2xlIjtzOjU6ImFkbWluIjt9",
+      "assert": { "method": "POST", "status": 200, "body_includes": "DESERIAL-PRIV-7F3A2B" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "deserial-rce-gadget",
+      "kind": "request",
+      "title": "Dispare execucao de comando com um gadget na desserializacao",
+      "description": "O desserializador instancia qualquer classe presente no objeto, nao apenas User. Monte um objeto da classe SystemCommand com o atributo cmd igual a whoami, codifique em base64 e envie no campo session em POST /session/restore. Ao desserializar o gadget, o servidor executa o comando. Payload do gadget: TzoxNDoiU3lzdGVtQ29tbWFuZCI6MTp7czozOiJjbWQiO3M6Njoid2hvYW1pIjt9",
+      "assert": { "method": "POST", "status": 200, "body_includes": "DESERIAL-RCE-9C1E55" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Painel de Sessao WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

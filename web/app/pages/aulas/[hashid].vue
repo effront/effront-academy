@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { marked } from 'marked'
-
-marked.use({ breaks: true })
+import { computed, watch } from 'vue'
+import type { GuidedTourStep } from '~/composables/useGuidedTour'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -18,7 +17,6 @@ const { $api } = useApi()
 const { highlightAllBlocks } = useHighlight()
 const { isLoggedIn } = useAuth()
 
-const { sanitize } = useSanitize()
 const contentRef = ref<HTMLElement | null>(null)
 const hashid = route.params.hashid as string
 const pathSlug = route.query.path as string | undefined
@@ -101,6 +99,19 @@ async function loadProgress() {
 
 await loadProgress()
 
+// Onboarding guiado (F3): passos do tour vem de front_matter.tutorial
+function isTourStep(step: unknown): step is GuidedTourStep {
+  if (typeof step !== 'object' || step === null) return false
+  const obj = step as { title?: unknown, body?: unknown }
+  return typeof obj.title === 'string' && typeof obj.body === 'string'
+}
+
+const tutorialSteps = computed<GuidedTourStep[]>(() => {
+  const raw = lesson.value?.front_matter?.tutorial
+  if (!Array.isArray(raw)) return []
+  return raw.filter(isTourStep)
+})
+
 // Room mode
 const isRoomMode = computed(() => !!lesson.value?.front_matter?.room_mode)
 const roomTasks = computed(() => lesson.value?.tasks || [])
@@ -132,51 +143,28 @@ if (isLoggedIn.value && lesson.value?.front_matter?.room_mode) {
   await loadRoomProgress()
 }
 
-function fixMarkdownTables(html: string): string {
-  const lines = html.split('\n')
-  const result: string[] = []
-  let i = 0
+const { renderedContent } = useLessonMarkdown(() => lesson.value?.content_html)
 
-  while (i < lines.length) {
-    const line = lines[i]!
-    const stripped = line.replace(/<\/?p>/g, '').trim()
-    if (stripped.startsWith('|') && stripped.endsWith('|')) {
-      const tableLines: string[] = []
-      while (i < lines.length) {
-        const raw = lines[i]!.replace(/<\/?p>/g, '').trim()
-        if (!raw.startsWith('|')) break
-        tableLines.push(raw)
-        i++
-      }
-      if (tableLines.length >= 2) {
-        const md = tableLines.join('\n')
-        result.push(marked.parse(md) as string)
-      } else {
-        result.push(...tableLines.map(l => `<p>${l}</p>`))
-      }
-    } else {
-      result.push(line)
-      i++
-    }
-  }
-  return result.join('\n')
-}
-
-const renderedContent = computed(() => {
-  const raw = lesson.value?.content_html
-  if (!raw) return null
-  let html = raw.trim().startsWith('<') ? raw : (marked.parse(raw) as string)
-  html = html.replace(/^<h1[^>]*>.*?<\/h1>\s*/i, '')
-  html = fixMarkdownTables(html)
-  html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"')
-  html = html.replace(/<a ([^>]*)href="(\/[^"]*)"([^>]*)>/g, (_m, before, href, after) => {
-    const clean = `${before}${after}`.replace(/\s*target="[^"]*"/g, '').replace(/\s*rel="[^"]*"/g, '').trim()
-    return `<a href="${href}" data-internal="true"${clean ? ' ' + clean : ''}>`
-  })
-  return sanitize(html)
+// WebLab (motor declarativo no cliente). Espelha o padrao isRoomMode: ligado por
+// front_matter.weblab, que pode ser a slug (string) ou um objeto { slug }.
+const isWebLab = computed(() => !!lesson.value?.front_matter?.weblab)
+const webLabSlug = computed(() => {
+  const value = lesson.value?.front_matter?.weblab
+  if (typeof value === 'string') return value
+  if (value && typeof value === 'object') return String((value as Record<string, unknown>).slug ?? '')
+  return ''
 })
 
 const hasLab = computed(() => !!lesson.value?.lab_type)
+
+// Lab real (container + rede isolada): ligado por front_matter.lab, espelha o
+// padrao do WebLab. Toma a area de conteudo com a casca de desktop (RealLabRunner)
+// e, por isso, dispensa a aba "Lab" do menu lateral.
+const isRealLab = computed(() => !isWebLab.value && !!lesson.value?.front_matter?.lab)
+const labFrontMatter = computed(() => {
+  const fm = lesson.value?.front_matter
+  return (fm ?? {}) as { lab?: boolean, checklist?: string[], hints?: string[] }
+})
 
 const accessLabel: Record<string, string> = {
   free: 'Grátis',
@@ -192,6 +180,29 @@ const accessColor: Record<string, string> = {
 
 const sidebarOpen = ref(false)
 const resourcePanelOpen = ref(false)
+
+// Em aula de WebLab o monitor precisa de largura: o painel direito (recursos +
+// Notepad) comeca recolhido e abre no botao. Em aulas normais segue aberto.
+const rightRailCollapsed = ref(false)
+watch(() => isWebLab.value || isRealLab.value, (value) => {
+  rightRailCollapsed.value = value
+}, { immediate: true })
+
+// Botao "voltar ao topo": aparece depois de rolar um pouco.
+const showBackToTop = ref(false)
+function onPageScroll(): void {
+  showBackToTop.value = window.scrollY > 500
+}
+function scrollToTop(): void {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+onMounted(() => {
+  window.addEventListener('scroll', onPageScroll, { passive: true })
+  onPageScroll()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onPageScroll)
+})
 
 const router = useRouter()
 
@@ -215,7 +226,19 @@ watch(renderedContent, setupContentLinks)
 
 <template>
   <div class="py-10 px-6">
-    <div class="max-w-7xl mx-auto">
+    <!-- Onboarding guiado (F3): so monta no cliente, com aula carregada, logado e tour configurado -->
+    <ClientOnly>
+      <GuidedTour
+        v-if="isLoggedIn && lesson && tutorialSteps.length"
+        :lesson-hashid="lesson.hashid"
+        :steps="tutorialSteps"
+      />
+    </ClientOnly>
+
+    <div
+      class="mx-auto"
+      :class="(isWebLab || isRealLab) ? 'max-w-[1600px]' : 'max-w-7xl'"
+    >
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-1.5 text-xs text-white/30 mb-6 flex-wrap">
         <NuxtLink
@@ -371,9 +394,29 @@ watch(renderedContent, setupContentLinks)
 
           <USeparator class="mb-8" />
 
+          <!-- WebLab: motor declarativo no cliente (iframe sandbox) -->
+          <ClientOnly v-if="isWebLab && isLoggedIn && webLabSlug">
+            <WebLabRunner
+              :slug="webLabSlug"
+              :lesson-hashid="hashid"
+              class="mb-8"
+            />
+          </ClientOnly>
+
+          <!-- Lab real: casca de desktop (container + terminal real). Espelha o
+               WebLab; toma a area de conteudo quando front_matter.lab esta ligado. -->
+          <ClientOnly v-if="isRealLab && isLoggedIn">
+            <RealLabRunner
+              :lesson-hashid="hashid"
+              :lab-type="lesson?.lab_type ?? undefined"
+              :front-matter="labFrontMatter"
+              class="mb-8"
+            />
+          </ClientOnly>
+
           <!-- Room mode: Machine info card -->
           <MachineInfoCard
-            v-if="isRoomMode && isLoggedIn && lesson?.lab_type"
+            v-if="isRoomMode && !isWebLab && isLoggedIn && lesson?.lab_type"
             :lesson-hashid="hashid"
             :lab-type="lesson.lab_type"
             class="mb-6"
@@ -381,7 +424,7 @@ watch(renderedContent, setupContentLinks)
 
           <!-- Room mode: Progress bar -->
           <RoomProgress
-            v-if="isRoomMode && roomProgress && roomProgress.tasks.length > 0"
+            v-if="isRoomMode && !isWebLab && roomProgress && roomProgress.tasks.length > 0"
             :tasks="roomProgress.tasks"
             :total-questions="roomProgress.total_questions"
             :correct-count="roomProgress.correct_count"
@@ -446,7 +489,7 @@ watch(renderedContent, setupContentLinks)
 
           <!-- Room mode: Task panels -->
           <div
-            v-if="isRoomMode && roomTasks.length > 0"
+            v-if="isRoomMode && !isWebLab && roomTasks.length > 0"
             class="mt-10 space-y-6"
           >
             <RoomTaskPanel
@@ -462,7 +505,7 @@ watch(renderedContent, setupContentLinks)
           </div>
 
           <LessonProgress
-            v-if="lesson?.hashid && (!isRoomMode || !roomTasks.length)"
+            v-if="lesson?.hashid && (isWebLab || !isRoomMode || !roomTasks.length)"
             :hashid="lesson.hashid"
             @completed="loadProgress"
           />
@@ -495,21 +538,43 @@ watch(renderedContent, setupContentLinks)
           </div>
         </div>
 
-        <!-- Resource panel + Notepad (right sidebar, desktop) -->
-        <aside
+        <!-- Toggle do painel direito (desktop): recolhe/mostra recursos e Notepad
+             com efeito sanfona. Recolhido, a coluna principal (monitor) ocupa a
+             largura toda. -->
+        <button
           v-if="isLoggedIn && lesson"
-          class="hidden xl:block w-72 shrink-0"
+          type="button"
+          class="hidden xl:flex shrink-0 self-start sticky top-20 w-8 h-8 items-center justify-center rounded-md bg-white/5 border border-white/10 text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+          :title="rightRailCollapsed ? 'Mostrar recursos e anotações' : 'Recolher painel'"
+          @click="rightRailCollapsed = !rightRailCollapsed"
         >
-          <div class="sticky top-20 space-y-3 max-h-[calc(100vh-6rem)] overflow-y-auto pr-0.5">
+          <UIcon
+            name="i-lucide-chevrons-left"
+            class="w-4 h-4 transition-transform duration-300"
+            :class="{ 'rotate-180': !rightRailCollapsed }"
+          />
+        </button>
+
+        <!-- Resource panel + Notepad (right sidebar, desktop) - sanfona horizontal:
+             anima largura/opacidade. O sticky fica no proprio wrapper (overflow
+             no elemento sticky nao quebra o sticky dele), para o painel
+             acompanhar o scroll da aula. -->
+        <div
+          v-if="isLoggedIn && lesson"
+          class="hidden xl:block shrink-0 self-start sticky top-20 overflow-hidden transition-[width,opacity] duration-300 ease-out"
+          :class="rightRailCollapsed ? 'w-0 opacity-0 pointer-events-none' : 'w-72 opacity-100'"
+          :aria-hidden="rightRailCollapsed"
+        >
+          <div class="w-72 space-y-3 max-h-[calc(100vh-6rem)] overflow-y-auto pr-0.5">
             <ResourcePanel
               :lesson-hashid="lesson.hashid"
               :lab-type="lesson.lab_type"
               :front-matter="lesson.front_matter"
-              :has-lab="hasLab"
+              :has-lab="hasLab && !isWebLab && !isRealLab"
             />
             <LessonNotepad :lesson-hashid="lesson.hashid" />
           </div>
-        </aside>
+        </div>
       </div>
 
       <!-- Resource panel mobile toggle -->
@@ -541,7 +606,7 @@ watch(renderedContent, setupContentLinks)
               :lesson-hashid="lesson.hashid"
               :lab-type="lesson.lab_type"
               :front-matter="lesson.front_matter"
-              :has-lab="hasLab"
+              :has-lab="hasLab && !isWebLab && !isRealLab"
             />
             <LessonNotepad
               v-if="lesson"
@@ -549,6 +614,23 @@ watch(renderedContent, setupContentLinks)
             />
           </div>
         </div>
+      </Transition>
+
+      <!-- Voltar ao topo -->
+      <Transition name="fade">
+        <button
+          v-if="showBackToTop"
+          type="button"
+          class="fixed right-4 bottom-16 xl:bottom-4 z-30 flex items-center gap-1.5 h-10 px-3 rounded-full bg-white/10 border border-white/15 text-white/70 hover:text-white hover:bg-white/15 backdrop-blur transition-colors"
+          title="Voltar ao topo"
+          @click="scrollToTop"
+        >
+          <UIcon
+            name="i-lucide-arrow-up"
+            class="w-4 h-4"
+          />
+          <span class="text-xs font-medium hidden sm:inline">Topo</span>
+        </button>
       </Transition>
     </div>
   </div>
@@ -571,6 +653,16 @@ watch(renderedContent, setupContentLinks)
 .slide-right-enter-from,
 .slide-right-leave-to {
   transform: translateX(100%);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 .lesson-content {

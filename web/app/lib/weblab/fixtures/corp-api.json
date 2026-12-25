@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "corp-api.weblab.test",
+    "title": "Corp API WebLab",
+    "entry_path": "/",
+    "services": [
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "API Gateway v2" },
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "1", "email": "root@corp.weblab.test", "role": "admin" },
+          { "id": "2", "email": "ana@corp.weblab.test", "role": "user" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "index" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/static/app.js",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "bundle_js",
+          "headers": { "Content-Type": "application/javascript" }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/usuarios",
+      "handler": [
+        { "op": "db_find", "table": "users", "where": {}, "as": "linhas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "usuarios_v1",
+          "list": {
+            "var": "linhas",
+            "item_template": "<tr><td>{{email}}</td><td>{{role}}</td></tr>",
+            "into": "linhas_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/usuarios",
+      "match": { "header": { "X-API-Key": "sk_live_corp_9f3a1c7d" } },
+      "handler": [
+        { "op": "db_find", "table": "users", "where": {}, "as": "linhas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "usuarios_v2",
+          "list": {
+            "var": "linhas",
+            "item_template": "<tr><td>{{email}}</td><td>{{role}}</td></tr>",
+            "into": "linhas_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/usuarios",
+      "handler": [
+        { "op": "respond", "status": 401, "template": "nao_autorizado" }
+      ]
+    }
+  ],
+  "templates": {
+    "index": "<main><h1>Corp Portal</h1><p>A aplicacao carrega <code>/static/app.js</code>. Mapeie a API: compare <code>/api/v1/usuarios</code> com <code>/api/v2/usuarios</code>.</p></main>",
+    "bundle_js": "// app bundle\nconst API_BASE = \"/api/v2\";\nconst API_KEY = \"sk_live_corp_9f3a1c7d\";\nfetch(API_BASE + \"/usuarios\", { headers: { \"X-API-Key\": API_KEY } });",
+    "usuarios_v1": "<main><h1>Usuarios (v1)</h1><p class=\"error\">v1 sem autenticacao, a lista completa vaza sem chave.</p><table><thead><tr><th>Email</th><th>Papel</th></tr></thead><tbody>{{{linhas_html}}}</tbody></table></main>",
+    "usuarios_v2": "<main><h1>Usuarios (v2)</h1><p>Chave aceita, acesso privilegiado liberado.</p><table><thead><tr><th>Email</th><th>Papel</th></tr></thead><tbody>{{{linhas_html}}}</tbody></table></main>",
+    "nao_autorizado": "<main><h1>401</h1><p>Informe uma X-API-Key valida para acessar a v2.</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "vazar-chave-bundle",
+      "kind": "discovery",
+      "title": "Encontre a chave de API vazada no bundle",
+      "description": "O bundle JavaScript da aplicacao carrega uma chave de API em claro, qualquer visitante baixa o arquivo estatico e le o segredo. Baixe GET /static/app.js e procure por prefixos de chave como sk_live_, api_key ou AIza.",
+      "assert": { "method": "GET", "path": "/static/app.js", "status": 200, "body_includes": "sk_live_" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "versao-antiga-aberta",
+      "kind": "request",
+      "title": "Explore a versao antiga sem autenticacao",
+      "description": "A v2 exige a chave, mas a v1 ficou viva e sem autenticacao, entregando a lista completa de usuarios. Chame GET /api/v1/usuarios e veja os dados expostos sem nenhuma credencial.",
+      "assert": { "method": "GET", "path": "/api/v1/usuarios", "status": 200, "body_includes": "v1 sem autenticacao" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "reusar-chave-vazada",
+      "kind": "request",
+      "title": "Reuse a chave vazada no endpoint protegido",
+      "description": "Use a chave achada no bundle para acessar o endpoint protegido da v2. Reenvie GET /api/v2/usuarios no Repeater com o header X-API-Key: sk_live_corp_9f3a1c7d e confira o acesso ao usuario administrador.",
+      "assert": { "method": "GET", "path": "/api/v2/usuarios", "status": 200, "body_includes": "root@corp.weblab.test" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Corp API WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

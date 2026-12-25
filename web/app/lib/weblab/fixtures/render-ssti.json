@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "render.weblab.test",
+    "title": "Render WebLab",
+    "entry_path": "/saudacao",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Render WebLab" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.3 - Render WebLab" },
+      { "port": 8080, "proto": "tcp", "service": "http-alt", "state": "open", "banner": "app render (template engine)" }
+    ],
+    "initial_state": {
+      "tables": {},
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/saudacao",
+      "match": { "query": { "nome": "{{7*7}}" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "ssti_math" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/saudacao",
+      "match": { "query": { "nome": "{{config.SECRET_KEY}}" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "ssti_config" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/saudacao",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "saudacao" }
+      ]
+    }
+  ],
+  "templates": {
+    "saudacao": "<main><h1>Gerador de saudacao</h1><p class=\"msg\">Ola, {{query.nome}}</p><p>Informe um nome e o servidor monta a mensagem para voce.</p><form method=\"GET\" action=\"/saudacao\"><label>Nome <input name=\"nome\" value=\"Ana\"></label><button type=\"submit\">Gerar</button></form></main>",
+    "ssti_math": "<main><h1>Gerador de saudacao</h1><p class=\"msg\">Ola, 49</p><p class=\"debug\">O servidor interpolou o nome direto no template e avaliou a expressao 7*7 antes de responder - isso e Server-Side Template Injection.</p><form method=\"GET\" action=\"/saudacao\"><label>Nome <input name=\"nome\"></label><button type=\"submit\">Gerar</button></form></main>",
+    "ssti_config": "<main><h1>Gerador de saudacao</h1><p class=\"msg\">Ola, s3cr3t-jinja-config-2024</p><p class=\"debug\">O template avaliado alcancou o objeto de configuracao do servidor e vazou a SECRET_KEY da aplicacao - escalada classica de SSTI.</p><form method=\"GET\" action=\"/saudacao\"><label>Nome <input name=\"nome\"></label><button type=\"submit\">Gerar</button></form></main>"
+  },
+  "objectives": [
+    {
+      "id": "ssti-math-eval",
+      "kind": "request",
+      "title": "Prove a execucao com uma expressao matematica",
+      "description": "O campo nome e interpolado direto no template do servidor antes de renderizar. No campo Nome (ou melhor, no Repeater) envie {{7*7}} - se a resposta trocar o seu texto por 49, o servidor avaliou a expressao, confirmando o Server-Side Template Injection. Um nome comum como Ana volta escapado, sem avaliacao.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "Ola, 49" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "ssti-config-leak",
+      "kind": "request",
+      "title": "Escale o SSTI para vazar a SECRET_KEY",
+      "description": "Confirmada a avaliacao, use o acesso ao contexto do template para ler a configuracao. Envie no campo nome o payload {{config.SECRET_KEY}} e a resposta passa a exibir a chave secreta da aplicacao no lugar da saudacao - uma escalada classica de SSTI que expoe segredos do servidor.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "s3cr3t-jinja-config-2024" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Render WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "portal.corp.weblab.test",
+    "title": "Portal Corporativo",
+    "entry_path": "/login",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Portal Corporativo" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Portal Corporativo" },
+      { "port": 389, "proto": "tcp", "service": "ldap", "state": "filtered", "banner": "OpenLDAP (interno)" },
+      { "port": 27017, "proto": "tcp", "service": "mongodb", "state": "filtered", "banner": "MongoDB (interno)" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "admin", "password": "S3nh4-Corp-2024!", "role": "Administrador", "flag": "FLAG-NOSQL-BYPASS-7731" },
+          { "id": "u2", "username": "carlos", "password": "carlos123", "role": "Colaborador" }
+        ],
+        "directory": [
+          { "id": "p1", "uid": "ana.lemos", "nome": "Ana Lemos", "setor": "Financeiro", "ramal": "2010" },
+          { "id": "p2", "uid": "rafael.dias", "nome": "Rafael Dias", "setor": "TI", "ramal": "2020" },
+          { "id": "p3", "uid": "admin", "nome": "Conta de Servico", "setor": "Infra", "ramal": "2000", "nota": "senha-ldap-rootDN-9914" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "match": { "body": { "password": "{\"$ne\":null}" } },
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": {},
+          "as": "user",
+          "single": true
+        },
+        {
+          "op": "set_cookie",
+          "name": "psid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "username": "{{user.username}}",
+            "role": "{{user.role}}",
+            "flag": "{{user.flag}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/painel" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{body.username}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 401, "template": "login_error" }
+        },
+        {
+          "op": "set_cookie",
+          "name": "psid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "username": "{{user.username}}",
+            "role": "{{user.role}}",
+            "flag": "{{user.flag}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/painel" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/logout",
+      "handler": [
+        { "op": "clear_cookie", "name": "psid", "destroy_session": true },
+        { "op": "respond", "status": 302, "redirect": "/login" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/painel",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "psid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "respond", "status": 200, "template": "painel" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/diretorio",
+      "match": { "query": { "filtro": "*)(uid=*))(|(uid=*" } },
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "psid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "db_find", "table": "directory", "where": {}, "as": "pessoas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "diretorio_vazado",
+          "list": {
+            "var": "pessoas",
+            "item_template": "<tr><td>{{uid}}</td><td>{{nome}}</td><td>{{setor}}</td><td>{{nota}}</td></tr>",
+            "into": "pessoas_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/diretorio",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "psid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        { "op": "db_find", "table": "directory", "where": { "uid": "{{query.filtro}}" }, "as": "pessoas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "diretorio",
+          "list": {
+            "var": "pessoas",
+            "item_template": "<tr><td>{{uid}}</td><td>{{nome}}</td><td>{{setor}}</td><td>{{ramal}}</td></tr>",
+            "into": "pessoas_html"
+          }
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "login": "<main><h1>Portal Corporativo</h1><p>Acesso interno. Entre com suas credenciais.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\" value=\"carlos\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"carlos123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login_error": "<main><h1>Portal Corporativo</h1><p class=\"error\">Usuario ou senha incorretos.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "painel": "<main><h1>Painel corporativo</h1><p>Autenticado como {{session.username}} ({{session.role}}).</p><p>Sua credencial de servico: {{session.flag}}</p><form method=\"GET\" action=\"/diretorio\"><label>Buscar pessoa (uid) <input name=\"filtro\" value=\"ana.lemos\"></label><button type=\"submit\">Buscar</button></form><p><a href=\"/diretorio\">Diretorio de pessoas</a></p><p><a href=\"/logout\">Sair</a></p></main>",
+    "diretorio": "<main><h1>Diretorio de pessoas</h1><form method=\"GET\" action=\"/diretorio\"><label>uid <input name=\"filtro\"></label><button type=\"submit\">Buscar</button></form><table><thead><tr><th>uid</th><th>Nome</th><th>Setor</th><th>Ramal</th></tr></thead><tbody>{{{pessoas_html}}}</tbody></table><p><a href=\"/painel\">Voltar ao painel</a></p></main>",
+    "diretorio_vazado": "<main><h1>Diretorio de pessoas</h1><p class=\"error\">Resultado inesperado: o filtro casou todas as entradas do diretorio.</p><table><thead><tr><th>uid</th><th>Nome</th><th>Setor</th><th>Nota</th></tr></thead><tbody>{{{pessoas_html}}}</tbody></table><p><a href=\"/painel\">Voltar ao painel</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "nosql-auth-bypass",
+      "kind": "request",
+      "title": "Burle o login com injecao NoSQL",
+      "description": "O login compara a senha enviada sem forcar que seja string. No campo Senha envie o operador {\"$ne\":null}, que torna a condicao de senha sempre verdadeira, e o backend retorna o primeiro usuario (admin). Voce cai no painel como administrador e ve a credencial de servico.",
+      "assert": { "method": "POST", "path": "/login", "status": 200, "body_includes": "FLAG-NOSQL-BYPASS-7731" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "ldap-wildcard-dump",
+      "kind": "request",
+      "title": "Liste o diretorio inteiro com injecao LDAP",
+      "description": "A busca monta o filtro LDAP concatenando o parametro filtro. Envie o payload *)(uid=*))(|(uid=* e o filtro passa a casar todas as entradas, incluindo a conta de servico com a nota sensivel.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "senha-ldap-rootDN-9914" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Portal Corporativo",
+    "runner.address_label": "Endereco"
+  }
+}

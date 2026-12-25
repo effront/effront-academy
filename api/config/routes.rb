@@ -17,6 +17,8 @@ Rails.application.routes.draw do
       get "health", to: "health#show"
       get "health/detailed", to: "health#detailed"
 
+      post "csp_reports", to: "csp_reports#create"
+
       resources :learning_paths, only: %i[index show], param: :slug do
         member do
           post :enroll
@@ -90,6 +92,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :content_packs, only: %i[index show], param: :id
+
       resources :certificates, only: %i[index show], param: :code
       resources :xp_events, only: [:index]
       resources :ranking, only: [:index] do
@@ -107,6 +111,7 @@ Rails.application.routes.draw do
         post "sessions", action: :create, as: :lab_sessions
         get "sessions/active", action: :active, as: :lab_sessions_active
         get "sessions/:id", action: :show, as: :lab_session
+        get "sessions/:id/terminal", action: :terminal, as: :lab_session_terminal
         delete "sessions/:id", action: :destroy
         post "sessions/:id/extend", action: :extend_time, as: :lab_session_extend
       end
@@ -137,6 +142,14 @@ Rails.application.routes.draw do
         end
         resources :exam_environments, only: %i[index show create update]
         resources :import_runs, only: %i[index show create]
+        resources :content_packs, param: :id do
+          resources :content_pack_versions, only: %i[index show create], param: :id
+        end
+        resources :content_pack_keys, only: %i[index create], param: :id do
+          member do
+            patch :revoke
+          end
+        end
         resources :audit_events, only: [:index]
         resources :entitlements
         resources :lab_templates

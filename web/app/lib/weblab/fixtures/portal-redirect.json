@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "portal.weblab.test",
+    "title": "Portal Effront",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Portal Effront" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.3 - Portal Effront" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "parceiro", "nome": "Parceiro Effront", "role": "Parceiro" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/painel",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "painel" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sair",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "sair" }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Portal Effront</h1><p>Bem-vindo ao portal de parceiros. Use o link abaixo para continuar a navegacao.</p><p><a href=\"/sair?url=/painel\">Entrar no painel</a></p><p>Ao clicar em sair, o portal monta a pagina de saida em <code>/sair?url=destino</code> e envia voce para o endereco informado no parametro url.</p></main>",
+    "painel": "<main><h1>Painel do parceiro</h1><p>Area interna do portal Effront.</p><p><a href=\"/sair?url=/\">Sair para o inicio</a></p><p><a href=\"/\">Voltar ao portal</a></p></main>",
+    "sair": "<main><h1>Saindo do portal</h1><p>Redirecionando para {{{query.url}}} ...</p><p>Se o navegador nao seguir sozinho, <a href=\"{{{query.url}}}\">clique aqui para continuar</a>.</p><p><a href=\"/\">Cancelar e voltar ao portal</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "open-redirect-externo",
+      "kind": "request",
+      "title": "Redirecione o usuario para um site externo",
+      "description": "A pagina de saida monta o destino a partir do parametro url sem validar se ele aponta para dentro do portal. O caminho legitimo usa um endereco relativo interno, como /sair?url=/painel. Troque o destino por uma URL externa de atacante, por exemplo /sair?url=https://evil.example/login, e a pagina de saida passa a mandar o usuario para o dominio externo sem nenhuma checagem. Em um portal real isso vira phishing: o atacante hospeda uma copia da tela de login e rouba as credenciais de quem confia no link do portal.",
+      "assert": { "status": 200, "body_includes": "Redirecionando para https://evil" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Portal Effront",
+    "runner.address_label": "Endereco"
+  }
+}

@@ -11,11 +11,22 @@ module Api
 
       rescue_from Pundit::NotAuthorizedError, with: :forbidden
       rescue_from ActiveRecord::RecordNotFound, with: :not_found
+      rescue_from ActiveRecord::RecordInvalid, with: :unprocessable
 
       private
 
       def forbidden
         render json: { error: { code: "FORBIDDEN", message: "Not authorized" } }, status: :forbidden
+      end
+
+      def unprocessable(exception)
+        render json: {
+          error: {
+            code: "VALIDATION_ERROR",
+            message: exception.record.errors.full_messages.to_sentence,
+            details: exception.record.errors.full_messages
+          }
+        }, status: :unprocessable_content
       end
 
       def not_found

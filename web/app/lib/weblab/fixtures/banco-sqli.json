@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "banco.weblab.test",
+    "title": "Banco WebLab",
+    "entry_path": "/login",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Banco WebLab" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Banco WebLab" },
+      { "port": 3306, "proto": "tcp", "service": "mysql", "state": "filtered", "banner": "MySQL (interno)" }
+    ],
+    "initial_state": {
+      "tables": {
+        "users": [
+          { "id": "u1", "username": "admin", "password": "C0fr3-F0rt3!2024", "role": "Administrador" },
+          { "id": "u2", "username": "joao", "password": "joao123", "role": "Cliente" }
+        ],
+        "accounts": [
+          { "id": "0001", "titular": "Ana Paula", "saldo": "18450,00" },
+          { "id": "0002", "titular": "Bruno Dias", "saldo": "2310,75" },
+          { "id": "0003", "titular": "Carla Nunes", "saldo": "97200,10" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "login" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "match": { "body": { "password": "' OR '1'='1" } },
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": {},
+          "as": "user",
+          "single": true
+        },
+        {
+          "op": "set_cookie",
+          "name": "sid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "username": "{{user.username}}",
+            "role": "{{user.role}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/painel" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "handler": [
+        {
+          "op": "db_find",
+          "table": "users",
+          "where": { "username": "{{body.username}}", "password": "{{body.password}}" },
+          "as": "user",
+          "single": true,
+          "on_empty": { "status": 401, "template": "login_error" }
+        },
+        {
+          "op": "set_cookie",
+          "name": "sid",
+          "http_only": true,
+          "session": {
+            "user_id": "{{user.id}}",
+            "username": "{{user.username}}",
+            "role": "{{user.role}}"
+          }
+        },
+        { "op": "respond", "status": 302, "redirect": "/painel" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/logout",
+      "handler": [
+        { "op": "clear_cookie", "name": "sid", "destroy_session": true },
+        { "op": "respond", "status": 302, "redirect": "/login" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/painel",
+      "handler": [
+        {
+          "op": "check_session",
+          "cookie": "sid",
+          "as": "session",
+          "on_fail": { "status": 302, "redirect": "/login" }
+        },
+        {
+          "op": "db_find",
+          "table": "accounts",
+          "where": {},
+          "as": "accounts"
+        },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "painel",
+          "list": {
+            "var": "accounts",
+            "item_template": "<li>Conta #{{id}} - {{titular}} (R$ {{saldo}})</li>",
+            "into": "accounts_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/consulta",
+      "match": { "query": { "conta": "0' UNION SELECT username,password,role FROM users-- -" } },
+      "handler": [
+        { "op": "check_session", "cookie": "sid", "as": "session", "on_fail": { "status": 302, "redirect": "/login" } },
+        { "op": "db_find", "table": "users", "where": {}, "as": "linhas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "consulta_vazada",
+          "list": {
+            "var": "linhas",
+            "item_template": "<tr><td>{{username}}</td><td>{{password}}</td><td>{{role}}</td></tr>",
+            "into": "linhas_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/consulta",
+      "handler": [
+        { "op": "check_session", "cookie": "sid", "as": "session", "on_fail": { "status": 302, "redirect": "/login" } },
+        { "op": "db_find", "table": "accounts", "where": { "id": "{{query.conta}}" }, "as": "linhas" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "consulta",
+          "list": {
+            "var": "linhas",
+            "item_template": "<tr><td>#{{id}}</td><td>{{titular}}</td><td>R$ {{saldo}}</td></tr>",
+            "into": "linhas_html"
+          }
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "login": "<main><h1>Banco WebLab</h1><p>Area restrita. Entre com suas credenciais.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\" value=\"joao\"></label><label>Senha<input name=\"password\" type=\"password\" value=\"joao123\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "login_error": "<main><h1>Banco WebLab</h1><p class=\"error\">Usuario ou senha incorretos.</p><form method=\"POST\" action=\"/login\"><label>Usuario<input name=\"username\" type=\"text\"></label><label>Senha<input name=\"password\" type=\"password\"></label><button type=\"submit\">Entrar</button></form></main>",
+    "painel": "<main><h1>Painel administrativo</h1><p>Autenticado como {{session.username}} ({{session.role}}).</p><form method=\"GET\" action=\"/consulta\"><label>Buscar conta Nº <input name=\"conta\" value=\"0001\"></label><button type=\"submit\">Buscar</button></form><h2>Contas do banco</h2><ul>{{{accounts_html}}}</ul><p><a href=\"/logout\">Sair</a></p></main>",
+    "consulta": "<main><h1>Consulta de contas</h1><form method=\"GET\" action=\"/consulta\"><label>Nº da conta <input name=\"conta\"></label><button type=\"submit\">Buscar</button></form><table><thead><tr><th>Conta</th><th>Titular</th><th>Saldo</th></tr></thead><tbody>{{{linhas_html}}}</tbody></table><p><a href=\"/painel\">Voltar ao painel</a></p></main>",
+    "consulta_vazada": "<main><h1>Consulta de contas</h1><p class=\"error\">Resultado inesperado: a consulta retornou colunas de outra tabela.</p><table><thead><tr><th>Usuario</th><th>Senha</th><th>Papel</th></tr></thead><tbody>{{{linhas_html}}}</tbody></table><p><a href=\"/painel\">Voltar ao painel</a></p></main>"
+  },
+  "objectives": [
+    {
+      "id": "sqli-login-bypass",
+      "kind": "request",
+      "title": "Burle o login com SQL injection",
+      "description": "O formulario monta a consulta concatenando a senha sem parametrizar. No campo Senha digite ' OR '1'='1 (com qualquer usuario) e a condicao sempre verdadeira retorna a primeira linha da tabela, o admin. Voce cai no painel sem saber a senha real.",
+      "assert": { "method": "POST", "path": "/login", "status": 200, "body_includes": "Painel administrativo" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "sqli-union-extract",
+      "kind": "request",
+      "title": "Extraia as credenciais com UNION SELECT",
+      "description": "A busca de contas concatena o parametro conta direto na query SQL. Use UNION para trazer colunas de outra tabela: no campo de busca (ou melhor, no Repeater) envie  0' UNION SELECT username,password,role FROM users-- -  e a resposta passa a listar usuarios e senhas no lugar das contas.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "C0fr3-F0rt3!2024" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Banco WebLab",
+    "runner.address_label": "Endereco"
+  }
+}

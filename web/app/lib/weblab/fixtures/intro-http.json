@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "intro.weblab.test",
+    "title": "Laboratório de introdução ao HTTP",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - canal HTTP em texto claro" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.3 - canal HTTPS cifrado" }
+    ],
+    "initial_state": {
+      "tables": {},
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/boas-vindas",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": {
+            "Server": "nginx/1.25.3",
+            "Content-Type": "text/html; charset=utf-8",
+            "X-Powered-By": "WebLab Didatico"
+          },
+          "body": "<main><h1>Resposta recebida</h1><p>Você acabou de fazer uma requisição GET e o servidor devolveu esta resposta. Observe no proxy a linha de status 200 e os cabeçalhos Server e Content-Type que acompanham o corpo.</p><p>Marcador desta resposta: HTTP-OK-7F3A</p></main>"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/inseguro",
+      "handler": [
+        { "op": "respond", "status": 301, "redirect": "/seguro" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/seguro",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": {
+            "Server": "nginx/1.25.3",
+            "Content-Type": "text/html; charset=utf-8",
+            "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+          },
+          "body": "<main><h1>Conexão migrada para HTTPS</h1><p>A versão em texto claro respondeu 301 e mandou o navegador seguir para a versão cifrada. O motor seguiu o redirecionamento, por isso esta já é a resposta final e segura. Repare também no cabeçalho Strict-Transport-Security, presente só no canal HTTPS.</p><p>Marcador do canal cifrado: CANAL-SEGURO-9D2E</p><p>Marcador de segurança: HSTS-ATIVO-4B8C</p></main>"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sem-tls",
+      "handler": [
+        {
+          "op": "respond",
+          "status": 200,
+          "headers": {
+            "Server": "nginx/1.25.3",
+            "Content-Type": "text/html; charset=utf-8"
+          },
+          "body": "<main><h1>Canal HTTP em texto claro</h1><p>Esta resposta chega sem cifragem e sem o cabeçalho Strict-Transport-Security. Qualquer pessoa no caminho conseguiria ler o conteúdo. Compare com a versão protegida para ver a diferença de segurança.</p><p>Marcador deste canal: HTTP-SEM-TLS-5C1B</p></main>"
+        }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Laboratório de introdução ao HTTP</h1><p>Esta aula mostra, na prática, a anatomia de uma requisição e de uma resposta HTTP, além da diferença entre HTTP e HTTPS. Use o navegador ou o Repeater para visitar cada rota e observe o status, os cabeçalhos e o corpo de cada resposta.</p><ul><li><a href=\"/boas-vindas\">GET simples - veja o corpo e os cabeçalhos da resposta</a></li><li><a href=\"/inseguro\">Rota insegura - redireciona de HTTP para HTTPS</a></li><li><a href=\"/seguro\">Versão HTTPS - inclui cabeçalho de segurança</a></li><li><a href=\"/sem-tls\">Versão HTTP sem TLS - para comparar</a></li></ul></main>"
+  },
+  "objectives": [
+    {
+      "id": "http-get-observar",
+      "kind": "request",
+      "title": "Faça um GET e observe a resposta",
+      "description": "No Repeater ou no navegador, faça GET /boas-vindas. Observe a linha de status 200, o cabeçalho Server (nginx/1.25.3) e o Content-Type, e procure o marcador HTTP-OK-7F3A no corpo da resposta. Esse é o ciclo básico: você envia uma requisição e o servidor devolve status, cabeçalhos e corpo.",
+      "assert": { "method": "GET", "path": "/boas-vindas", "status": 200, "body_includes": "HTTP-OK-7F3A" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "http-para-https-redirect",
+      "kind": "request",
+      "title": "Siga um redirecionamento de HTTP para HTTPS",
+      "description": "Faça GET /inseguro. O servidor responde 301 com um Location apontando para a versão HTTPS, e o motor segue o redirecionamento automaticamente. Por isso a resposta final já é a segura e traz o marcador CANAL-SEGURO-9D2E no corpo. Repare na cadeia de redirecionamento registrada pelo proxy.",
+      "assert": { "method": "GET", "path": "/inseguro", "status": 200, "body_includes": "CANAL-SEGURO-9D2E" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "https-cabecalho-hsts",
+      "kind": "request",
+      "title": "Observe o cabeçalho de segurança do HTTPS",
+      "description": "Acesse diretamente GET /seguro e compare com /sem-tls. Só a versão HTTPS inclui o cabeçalho Strict-Transport-Security, e o corpo confirma com o marcador HSTS-ATIVO-4B8C. A versão HTTP em texto claro não tem esse cabeçalho - essa é uma diferença concreta de segurança entre os dois canais.",
+      "assert": { "method": "GET", "path": "/seguro", "status": 200, "body_includes": "HSTS-ATIVO-4B8C" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Laboratório de introdução ao HTTP",
+    "runner.address_label": "Endereço"
+  }
+}

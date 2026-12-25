@@ -216,6 +216,8 @@ services:
       LAB_MAX_SESSIONS: '30'
       LAB_LOG_LEVEL: info
       LAB_HOST: '0.0.0.0'
+      LAB_EXPLOITATION_RUNTIME: '${LAB_EXPLOITATION_RUNTIME:-}'
+      LAB_IMAGE_REGISTRY: '${LAB_IMAGE_REGISTRY:-}'
     healthcheck:
       test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')\""]
       interval: 30s

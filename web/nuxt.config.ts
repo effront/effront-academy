@@ -6,13 +6,20 @@ export default defineNuxtConfig({
     '@nuxt/ui'
   ],
 
+  // Componentes sem prefixo de diretorio: os existentes ja sao chatos (flat) e
+  // os de weblab/ ficam acessiveis pelo nome do arquivo (WebLabRunner etc).
+  components: [
+    { path: '~/components', pathPrefix: false }
+  ],
+
   devtools: {
     enabled: true
   },
 
   css: [
     '~/assets/css/main.css',
-    '~/assets/css/privacy.css'
+    '~/assets/css/privacy.css',
+    '@xterm/xterm/css/xterm.css'
   ],
 
   ui: {
@@ -27,6 +34,10 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     apiInternal: process.env.API_INTERNAL_URL || 'http://localhost:3001/api',
+    // Agente de lab (lab-orchestrator): usados SO no servidor (Nitro) pra fazer
+    // proxy do websocket do terminal real. O token nunca chega ao browser.
+    labAgentWsUrl: process.env.LAB_AGENT_WS_URL || 'ws://127.0.0.1:8000',
+    labAgentToken: process.env.LAB_SERVER_TOKEN || '',
     public: {
       apiBase: '/api'
     }
@@ -43,6 +54,9 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   nitro: {
+    experimental: {
+      websocket: true
+    },
     devProxy: {
       '/api/': {
         target: process.env.API_URL || 'http://localhost:3001/api/',
@@ -93,7 +107,33 @@ export default defineNuxtConfig({
         'simple-icons:apache',
         'simple-icons:nginx',
         'simple-icons:wordpress',
-        'simple-icons:docker'
+        'simple-icons:docker',
+        // Icones do desktop do WebLab, usados via :name dinamico (catalogo/abas),
+        // que o scan tambem nao pega - empacotados pra funcionar offline.
+        'lucide:globe',
+        'lucide:bug',
+        'lucide:terminal',
+        'lucide:target',
+        'lucide:repeat',
+        'lucide:crosshair',
+        'lucide:binary',
+        'lucide:git-compare',
+        'lucide:network',
+        'lucide:radio',
+        'lucide:monitor',
+        'lucide:rotate-ccw',
+        'lucide:info',
+        'lucide:arrow-left',
+        'lucide:arrow-right',
+        'lucide:rotate-cw',
+        'lucide:lock',
+        'lucide:power',
+        'lucide:download',
+        'lucide:radar',
+        'lucide:server',
+        'lucide:chevrons-left',
+        'lucide:file-text',
+        'lucide:arrow-up'
       ]
     }
   }
