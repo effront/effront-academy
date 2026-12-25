@@ -1,39 +1,17 @@
 import { computed, onUnmounted, ref } from 'vue'
+import type { LabSession, UseLabSessionOptions, VpnStatus } from './labSessionTypes'
+import { useLabTimer } from './useLabTimer'
+import { useLabProvisioning } from './useLabProvisioning'
+import { useLabLiveness } from './useLabLiveness'
 
-// Ciclo de vida de uma sessao de lab real (container + rede isolada), extraido do
-// LabControls para ser compartilhado entre o painel lateral e a casca de desktop
-// (RealLabDesktop). Cuida de VPN, template, start/poll/stop/extend, timer e do
-// caminho do WebSocket do terminal. Fonte unica de verdade do estado do lab.
+// Orquestrador do ciclo de vida de uma sessao de lab real (container + rede
+// isolada), compartilhado entre o painel lateral e a casca de desktop
+// (RealLabDesktop). Coordena VPN, template, start/stop/extend e tres dominios
+// extraidos: timer (useLabTimer), provisionamento (useLabProvisioning) e liveness
+// (useLabLiveness). Fonte unica de verdade do estado do lab.
 
-export interface LabSession {
-  id: string
-  template: { id: string, name: string, exposed_ports: number[] }
-  target_ip: string
-  status: 'provisioning' | 'running' | 'expired' | 'terminated' | 'failed'
-  started_at: string
-  expires_at: string
-  extendable?: boolean
-  max_duration_hours?: number
-}
-
-export interface VpnStatus {
-  configured: boolean
-  active: boolean
-  assigned_ip: string | null
-}
-
-export interface UseLabSessionOptions {
-  lessonHashid: string
-  templateId?: string
-  labType?: string
-}
-
-const PROVISION_MESSAGES = [
-  'Preparando seu ambiente...',
-  'Configurando rede isolada...',
-  'Iniciando container...',
-  'Quase pronto...'
-]
+// Reexporta os tipos: consumidores (ex.: LabStatusApp) importam LabSession daqui.
+export type { LabSession, VpnStatus, UseLabSessionOptions } from './labSessionTypes'
 
 function errorMessage(e: unknown, fallback: string): string {
   const err = e as { data?: { error?: { message?: string } } }
@@ -49,73 +27,54 @@ export function useLabSession(opts: UseLabSessionOptions) {
   const vpnConfig = ref<VpnStatus | null | undefined>(undefined)
   const loading = ref(false)
   const initialLoading = ref(true)
-  const provisionProgress = ref(0)
-  const provisionMessage = ref<string>(PROVISION_MESSAGES[0] ?? '')
-  const remainingSeconds = ref(0)
   const copied = ref(false)
   const stopping = ref(false)
 
-  let timerInterval: ReturnType<typeof setInterval> | null = null
-  let pollInterval: ReturnType<typeof setInterval> | null = null
-  let fakeInterval: ReturnType<typeof setInterval> | null = null
-  let liveInterval: ReturnType<typeof setInterval> | null = null
+  const fetchSession = (id: string) => $api<{ session: LabSession }>(`/v1/labs/sessions/${id}`)
 
-  function clearTimer(): void {
-    if (!timerInterval) return
-    clearInterval(timerInterval)
-    timerInterval = null
-  }
-  function clearPoll(): void {
-    if (!pollInterval) return
-    clearInterval(pollInterval)
-    pollInterval = null
-  }
-  function clearFake(): void {
-    if (!fakeInterval) return
-    clearInterval(fakeInterval)
-    fakeInterval = null
-  }
-  function clearLiveness(): void {
-    if (!liveInterval) return
-    clearInterval(liveInterval)
-    liveInterval = null
-  }
+  const timer = useLabTimer(session)
 
   // Marca a sessao como morta no servidor (encerrada, expirada, falhou ou sumiu) e
   // transiciona a UI para a tela de fim, em vez de deixar barra e timer pendurados.
   function onSessionDied(st: LabSession['status']): void {
-    clearTimer()
-    clearLiveness()
-    remainingSeconds.value = 0
+    timer.clearTimer()
+    liveness.clearLiveness()
+    timer.remainingSeconds.value = 0
     if (session.value) session.value = { ...session.value, status: st }
     toast.add({ title: 'A sessão do lab foi encerrada', color: 'warning' })
   }
 
-  // Confere no servidor se a sessao ainda esta viva. Chamado periodicamente enquanto
-  // roda e sob demanda quando o terminal cai, para detectar morte server-side.
-  async function revalidate(): Promise<void> {
-    const id = session.value?.id
-    if (!id || stopping.value) return
-    try {
-      const data = await $api<{ session: LabSession }>(`/v1/labs/sessions/${id}`)
-      if (data.session.status === 'running') {
-        session.value = data.session
-        return
-      }
-      onSessionDied(data.session.status)
-    } catch (e: unknown) {
-      const err = e as { status?: number, statusCode?: number }
-      if (err.status === 404 || err.statusCode === 404) onSessionDied('terminated')
-      // outros erros (rede momentanea) sao ignorados e retentados no proximo tick
-    }
+  const liveness = useLabLiveness({
+    session,
+    fetchSession,
+    onDead: onSessionDied,
+    isStopping: () => stopping.value
+  })
+
+  function onProvisioned(s: LabSession): void {
+    provisioning.stop()
+    provisioning.markReady()
+    session.value = s
+    loading.value = false
+    timer.startTimer()
+    liveness.startLiveness()
+    toast.add({ title: 'Lab pronto', color: 'success' })
   }
 
-  function startLiveness(): void {
-    clearLiveness()
-    liveInterval = setInterval(() => {
-      void revalidate()
-    }, 25000)
+  function onProvisionFailed(s: LabSession): void {
+    provisioning.stop()
+    liveness.clearLiveness()
+    loading.value = false
+    session.value = s
+    toast.add({ title: 'Falha ao provisionar o lab', color: 'error' })
   }
+
+  const provisioning = useLabProvisioning({
+    session,
+    fetchSession,
+    onRunning: onProvisioned,
+    onFailed: onProvisionFailed
+  })
 
   async function resolveTemplate(): Promise<void> {
     if (resolvedTemplateId.value || !opts.labType) return
@@ -139,79 +98,14 @@ export function useLabSession(opts: UseLabSessionOptions) {
       })
   }
 
-  function updateRemaining(): void {
-    const expires = session.value?.expires_at
-    if (!expires) return
-    const diff = Math.max(0, Math.floor((new Date(expires).getTime() - Date.now()) / 1000))
-    remainingSeconds.value = diff
-    if (diff <= 0) {
-      if (session.value) session.value.status = 'expired'
-      clearTimer()
-    }
-  }
-
-  function startTimer(): void {
-    if (!session.value?.expires_at) return
-    updateRemaining()
-    clearTimer()
-    timerInterval = setInterval(updateRemaining, 1000)
-  }
-
-  function onProvisioned(s: LabSession): void {
-    clearFake()
-    clearPoll()
-    provisionProgress.value = 100
-    provisionMessage.value = 'Pronto!'
-    session.value = s
-    loading.value = false
-    startTimer()
-    startLiveness()
-    toast.add({ title: 'Lab pronto', color: 'success' })
-  }
-
-  function onProvisionFailed(s: LabSession): void {
-    clearFake()
-    clearPoll()
-    clearLiveness()
-    loading.value = false
-    session.value = s
-    toast.add({ title: 'Falha ao provisionar o lab', color: 'error' })
-  }
-
-  async function pollOnce(): Promise<void> {
-    const id = session.value?.id
-    if (!id) return
-    try {
-      const data = await $api<{ session: LabSession }>(`/v1/labs/sessions/${id}`)
-      const st = data.session.status
-      if (st === 'running') onProvisioned(data.session)
-      else if (st === 'failed' || st === 'terminated' || st === 'expired') onProvisionFailed(data.session)
-    } catch { /* poll falho e retentado no proximo tick */ }
-  }
-
-  function startPolling(): void {
-    let step = 0
-    clearFake()
-    fakeInterval = setInterval(() => {
-      step++
-      provisionProgress.value = Math.min(step * 8, 90)
-      const idx = Math.min(Math.floor(step / 3), PROVISION_MESSAGES.length - 1)
-      provisionMessage.value = PROVISION_MESSAGES.at(idx) ?? ''
-    }, 1000)
-    clearPoll()
-    pollInterval = setInterval(() => {
-      void pollOnce()
-    }, 3000)
-  }
-
   function onSessionLoaded(active: LabSession): void {
     session.value = active
     if (active.status === 'running') {
-      startTimer()
-      startLiveness()
+      timer.startTimer()
+      liveness.startLiveness()
     } else if (active.status === 'provisioning') {
       loading.value = true
-      startPolling()
+      provisioning.start()
     }
   }
 
@@ -238,15 +132,14 @@ export function useLabSession(opts: UseLabSessionOptions) {
       return
     }
     loading.value = true
-    provisionProgress.value = 0
-    provisionMessage.value = PROVISION_MESSAGES[0] ?? ''
+    provisioning.reset()
     try {
       const data = await $api<{ session: LabSession }>('/v1/labs/sessions', {
         method: 'POST',
         body: { template_id: resolvedTemplateId.value, lesson_id: opts.lessonHashid }
       })
       session.value = data.session
-      if (data.session.status === 'provisioning') startPolling()
+      if (data.session.status === 'provisioning') provisioning.start()
       else if (data.session.status === 'running') onProvisioned(data.session)
     } catch (e: unknown) {
       loading.value = false
@@ -261,9 +154,9 @@ export function useLabSession(opts: UseLabSessionOptions) {
     try {
       await $api(`/v1/labs/sessions/${id}`, { method: 'DELETE' })
       session.value = null
-      remainingSeconds.value = 0
-      clearTimer()
-      clearLiveness()
+      timer.remainingSeconds.value = 0
+      timer.clearTimer()
+      liveness.clearLiveness()
       toast.add({ title: 'Lab encerrado', color: 'neutral' })
     } catch {
       toast.add({ title: 'Erro ao encerrar lab', color: 'error' })
@@ -278,7 +171,7 @@ export function useLabSession(opts: UseLabSessionOptions) {
     try {
       const data = await $api<{ session: LabSession }>(`/v1/labs/sessions/${id}/extend`, { method: 'POST' })
       session.value = data.session
-      updateRemaining()
+      timer.updateRemaining()
       toast.add({ title: '+1 hora adicionada', color: 'success' })
     } catch (e: unknown) {
       toast.add({ title: errorMessage(e, 'Erro ao estender'), color: 'error' })
@@ -305,26 +198,12 @@ export function useLabSession(opts: UseLabSessionOptions) {
   }
 
   const terminalWsPath = computed(() => (session.value ? `/ws/labs/${session.value.id}/terminal` : ''))
-
-  const timerDisplay = computed(() => {
-    const m = Math.floor(remainingSeconds.value / 60)
-    const s = remainingSeconds.value % 60
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-  })
-
-  const timerColor = computed(() => {
-    if (remainingSeconds.value <= 60) return 'text-red-400'
-    if (remainingSeconds.value <= 300) return 'text-orange-400'
-    return 'text-white/60'
-  })
-
   const status = computed(() => session.value?.status ?? null)
 
   onUnmounted(() => {
-    clearTimer()
-    clearPoll()
-    clearFake()
-    clearLiveness()
+    timer.clearTimer()
+    provisioning.stop()
+    liveness.clearLiveness()
   })
 
   return {
@@ -332,15 +211,15 @@ export function useLabSession(opts: UseLabSessionOptions) {
     vpnConfig,
     loading,
     initialLoading,
-    provisionProgress,
-    provisionMessage,
-    remainingSeconds,
+    provisionProgress: provisioning.provisionProgress,
+    provisionMessage: provisioning.provisionMessage,
+    remainingSeconds: timer.remainingSeconds,
     copied,
     stopping,
     resolvedTemplateId,
     terminalWsPath,
-    timerDisplay,
-    timerColor,
+    timerDisplay: timer.timerDisplay,
+    timerColor: timer.timerColor,
     status,
     init,
     startLab,
@@ -348,6 +227,6 @@ export function useLabSession(opts: UseLabSessionOptions) {
     extendLab,
     copyIp,
     resetSession,
-    revalidate
+    revalidate: liveness.revalidate
   }
 }

@@ -10,6 +10,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useWindowManager, type DesktopWindow } from '~/composables/useWindowManager'
 import { useLabSession } from '~/composables/useLabSession'
+import { useLabMonitor } from '~/composables/useLabMonitor'
 import { useAuth } from '~/composables/useAuth'
 import type { DesktopAppMeta } from './catalog'
 
@@ -45,33 +46,21 @@ const bounds = ref({ w: 960, h: 560 })
 const crtOn = ref(false)
 const aboutOpen = ref(false)
 const confirmStop = ref(false)
-// Monitor comeca DESLIGADO (como no WebLab). Ligar mostra o login do Timer Cafe;
-// so depois de "Conectar" (entered) o aluno entra no desktop. As infos do lab
-// carregam em segundo plano (lab.init) enquanto o monitor esta off, entao nao ha
-// atraso ao entrar.
-const powered = ref(false)
-const booting = ref(false)
-const entered = ref(false)
-const toast = ref('')
-let toastTimer: ReturnType<typeof setTimeout> | null = null
-let bootTimer: ReturnType<typeof setTimeout> | null = null
-
-type Screen = 'off' | 'bootanim' | 'login' | 'novpn' | 'connecting' | 'desktop' | 'expired' | 'failed'
-
-const screen = computed<Screen>(() => {
-  if (!powered.value && !booting.value) return 'off'
-  if (booting.value) return 'bootanim'
-  if (!entered.value) return 'login'
-  if (!lab.vpnConfig.value) return 'novpn'
-  if (lab.loading.value) return 'connecting'
-  const st = lab.status.value
-  if (st === 'running') return 'desktop'
-  if (st === 'expired') return 'expired'
-  if (st === 'failed' || st === 'terminated') return 'failed'
-  return 'connecting'
+// Monitor/energia do lab (power, boot, login, tela derivada do estado do lab). O
+// monitor comeca DESLIGADO; as infos do lab carregam em segundo plano (lab.init)
+// enquanto esta off, entao nao ha atraso ao entrar.
+const { entered, screen, screenOn, onPower, onConnect } = useLabMonitor({
+  status: () => lab.status.value,
+  loading: () => lab.loading.value,
+  vpnOk: () => !!lab.vpnConfig.value,
+  onStart: () => {
+    lab.resetSession()
+    void lab.startLab()
+  }
 })
 
-const screenOn = computed(() => powered.value || booting.value)
+const toast = ref('')
+let toastTimer: ReturnType<typeof setTimeout> | null = null
 
 // Credencial nostalgica pre-preenchida (so casca): nick do aluno, servico = lab,
 // numero da estacao derivado do 3o octeto do IP-alvo (ex.: 10.13.3.10 -> 03).
@@ -90,42 +79,6 @@ function flashToast(message: string): void {
   toastTimer = setTimeout(() => {
     toast.value = ''
   }, 1800)
-}
-
-function powerOn(): void {
-  if (powered.value || booting.value) return
-  // Se o lab ja esta de pe e o aluno ja tinha entrado, religar o monitor volta
-  // direto pro desktop, sem reprisar a BIOS nem o login.
-  if (entered.value && lab.status.value === 'running') {
-    powered.value = true
-    return
-  }
-  booting.value = true
-  bootTimer = setTimeout(() => {
-    booting.value = false
-    powered.value = true
-  }, 900)
-}
-
-function onPower(): void {
-  if (!powered.value && !booting.value) {
-    powerOn()
-    return
-  }
-  // Desligar o monitor e so standby: nao destroi a sessao nem perde o estado do
-  // desktop (janelas, login). Religar cai direto onde parou se o lab segue de pe.
-  powered.value = false
-}
-
-// "Conectar" no login do Timer Cafe: entra no desktop; se nao houver sessao
-// rodando, inicia o lab (o estado 'connecting' cobre o provisionamento).
-function onConnect(): void {
-  if (!lab.vpnConfig.value) return
-  entered.value = true
-  const st = lab.status.value
-  if (st === 'running' || lab.loading.value) return
-  lab.resetSession()
-  void lab.startLab()
 }
 
 function measure(): void {
@@ -219,7 +172,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', measure)
   window.removeEventListener('keydown', onAboutKeydown)
   if (toastTimer) clearTimeout(toastTimer)
-  if (bootTimer) clearTimeout(bootTimer)
 })
 </script>
 
