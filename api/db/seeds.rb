@@ -385,6 +385,8 @@ end
 [
   {
     docker_image: "vulnerables/web-dvwa",
+    attacker_image: "effront/lab-attacker-recon:latest",
+    attacker_ram: 512,
     name: "DVWA",
     ram_limit: 200,
     exposed_ports: [80],
@@ -407,6 +409,8 @@ end
   },
   {
     docker_image: "bkimminich/juice-shop",
+    attacker_image: "effront/lab-attacker-recon:latest",
+    attacker_ram: 512,
     name: "Juice Shop",
     ram_limit: 300,
     exposed_ports: [3000],
@@ -429,6 +433,8 @@ end
   },
   {
     docker_image: "webgoat/webgoat",
+    attacker_image: "effront/lab-attacker-recon:latest",
+    attacker_ram: 512,
     name: "WebGoat",
     ram_limit: 400,
     exposed_ports: [8080, 9090],
