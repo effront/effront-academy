@@ -20,6 +20,8 @@ module Api
         reference_id = "#{current_user.id}_#{cert.slug}_#{Time.current.to_i}"
 
         client = Propay::Client.new
+        return render_payment_unavailable unless client.configured?
+
         charge = client.create_charge(
           user: current_user,
           amount_cents: total_cents,
@@ -37,11 +39,13 @@ module Api
           expires_at: charge["expires_at"]
         }, status: :created
       rescue Propay::Client::Error => e
-        render json: { error: { code: "PAYMENT_ERROR", message: e.message } }, status: :unprocessable_entity
+        render_payment_error(e)
       end
 
       def status
         client = Propay::Client.new
+        return render_payment_unavailable unless client.configured?
+
         charge = client.charge_status(user: current_user, txid: params[:id])
 
         render json: {
@@ -50,13 +54,28 @@ module Api
           paid_at: charge["paid_at"]
         }
       rescue Propay::Client::Error => e
-        render json: { error: { code: "PAYMENT_ERROR", message: e.message } }, status: :unprocessable_entity
+        render_payment_error(e)
       end
 
       private
 
       def order_params
         params.expect(voucher_order: %i[certification_slug promo_code])
+      end
+
+      def render_payment_unavailable
+        message = "Pagamento indisponível no momento, tente novamente mais tarde"
+        render json: {
+          error: { code: "PAYMENT_UNAVAILABLE", message: message }
+        }, status: :service_unavailable
+      end
+
+      # Erro de indisponibilidade (503) vira PAYMENT_UNAVAILABLE; os demais seguem
+      # como PAYMENT_ERROR (422), preservando o contrato atual.
+      def render_payment_error(err)
+        return render_payment_unavailable if err.status == 503
+
+        render json: { error: { code: "PAYMENT_ERROR", message: err.message } }, status: :unprocessable_entity
       end
     end
   end
