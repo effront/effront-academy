@@ -86,3 +86,23 @@ export function formatRawResponse(status: number, headers: Record<string, string
   const head = Object.entries(headers).map(([key, value]) => `${key}: ${value}`).join('\n')
   return `HTTP ${status}\n${head}\n\n${body}`
 }
+
+// Monta a request line + Host (+ corpo form-urlencoded) de uma requisicao para
+// exibicao no proxy. So texto: o envio real continua passando method/path/body
+// pelo motor.
+export function formatRawRequest(
+  method: string,
+  path: string,
+  host: string,
+  body?: Record<string, string>
+): string {
+  const lines = [`${method} ${path} HTTP/1.1`, `Host: ${host || 'lab.local'}`]
+  if (body) {
+    const raw = Object.entries(body).map(([key, value]) => `${key}=${value}`).join('&')
+    if (raw) {
+      lines.push('Content-Type: application/x-www-form-urlencoded')
+      return `${lines.join('\n')}\n\n${raw}`
+    }
+  }
+  return lines.join('\n')
+}

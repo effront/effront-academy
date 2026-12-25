@@ -2,6 +2,7 @@
 // Repeater do proxy didatico: pega uma requisicao do historico, deixa editar
 // metodo/path/corpo e reenvia pelo motor (via a funcao send do runner),
 // mostrando a resposta crua. O corpo e editado como linhas chave=valor.
+import { computed, ref, watch } from 'vue'
 import type { TranscriptEntry, VirtualRequest, VirtualResponse } from '~/lib/weblab/types'
 import { draftFromEntry, draftToRequest, formatRawResponse, splitMethodPath } from '~/lib/weblab/proxyKit'
 
@@ -9,6 +10,8 @@ const props = defineProps<{
   history: TranscriptEntry[]
   send: (req: VirtualRequest) => VirtualResponse | null
   host: string
+  // Requisicao enviada pela aba HTTP history ("To Repeater"). Carrega no editor.
+  seed?: TranscriptEntry | null
 }>()
 
 const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
@@ -47,6 +50,11 @@ function loadLast() {
   const entry = lastEntry.value
   if (entry) loadFrom(entry)
 }
+
+// Uma nova semente vinda do HTTP history carrega direto no editor.
+watch(() => props.seed, (entry) => {
+  if (entry) loadFrom(entry)
+})
 
 function sendRequest() {
   const req = draftToRequest({ method: method.value, path: path.value, bodyText: bodyText.value })
