@@ -186,9 +186,10 @@ services:
       NUXT_PUBLIC_API_BASE: '/api'
       API_URL: 'http://academy-api:3000'
       API_INTERNAL_URL: 'http://academy-api:3000/api'
-      # Conexao interna container->host (host-gateway), nunca sai da maquina; o
-      # orchestrator nao faz TLS e o TLS publico e o Caddy. ws:// e correto aqui.
-      LAB_AGENT_WS_URL: 'ws://host.docker.internal:8000' # nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
+      # URL do agente orchestrator para o proxy de terminal (WebSocket). Valor no
+      # .env: conexao interna container->host (host-gateway), sem TLS, nunca sai da
+      # maquina; o TLS publico e o Caddy. Ex: ws://host.docker.internal:8000
+      LAB_AGENT_WS_URL: '${LAB_AGENT_WS_URL}'
       LAB_SERVER_TOKEN: '${LAB_SERVER_TOKEN}'
       WEBLAB_TERMINAL_ENABLED: '${WEBLAB_TERMINAL_ENABLED:-true}'
     depends_on:
