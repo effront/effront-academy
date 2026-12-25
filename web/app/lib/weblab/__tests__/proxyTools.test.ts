@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { diffLines, diffSummary } from '../diff'
-import { draftFromEntry, draftFromRequest, draftToRequest, formatBody, formatRawResponse, parseBody, splitMethodPath } from '../proxyKit'
+import { draftFromEntry, draftFromRequest, draftToRequest, formatBody, formatRawRequest, formatRawResponse, parseBody, splitMethodPath } from '../proxyKit'
 import type { TranscriptEntry } from '../types'
 
 describe('diffLines', () => {
@@ -92,5 +92,20 @@ describe('formatRawResponse', () => {
   it('monta um raw HTTP legivel', () => {
     const raw = formatRawResponse(200, { 'Content-Type': 'text/html' }, '<h1>oi</h1>')
     expect(raw).toBe('HTTP 200\nContent-Type: text/html\n\n<h1>oi</h1>')
+  })
+})
+
+describe('formatRawRequest', () => {
+  it('monta request line e Host sem corpo', () => {
+    expect(formatRawRequest('GET', '/orders/1', 'loja.test')).toBe('GET /orders/1 HTTP/1.1\nHost: loja.test')
+  })
+
+  it('inclui corpo form-urlencoded quando ha body', () => {
+    const raw = formatRawRequest('POST', '/login', 'loja.test', { email: 'a@x', password: 'p' })
+    expect(raw).toBe('POST /login HTTP/1.1\nHost: loja.test\nContent-Type: application/x-www-form-urlencoded\n\nemail=a@x&password=p')
+  })
+
+  it('usa host padrao quando vazio', () => {
+    expect(formatRawRequest('GET', '/', '')).toBe('GET / HTTP/1.1\nHost: lab.local')
   })
 })

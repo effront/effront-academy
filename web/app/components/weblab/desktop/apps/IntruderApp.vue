@@ -3,12 +3,15 @@
 // marcador por cada payload de uma lista e dispara tudo pelo mesmo
 // VirtualServer (funcao send injetada). A logica de montagem/comparacao e pura
 // (lib/weblab/intruder); aqui so cuidamos do formulario e da tabela.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { runIntruder, INTRUDER_MAX_PAYLOADS, type IntruderResult } from '~/lib/weblab/intruder'
-import type { VirtualRequest, VirtualResponse } from '~/lib/weblab/types'
+import { formatBody } from '~/lib/weblab/proxyKit'
+import type { TranscriptEntry, VirtualRequest, VirtualResponse } from '~/lib/weblab/types'
 
 const props = defineProps<{
   send: (req: VirtualRequest) => VirtualResponse | null
+  // Requisicao enviada pela aba HTTP history ("To Intruder"). Carrega a base.
+  seed?: TranscriptEntry | null
 }>()
 
 const method = ref('GET')
@@ -57,6 +60,17 @@ function run(): void {
 const hits = computed(() => results.value.filter(row => row.match).length)
 const payloadCount = computed(() => parsePayloads(payloadsText.value).length)
 const truncated = computed(() => payloadCount.value > INTRUDER_MAX_PAYLOADS)
+
+// Semente vinda do HTTP history: carrega metodo/caminho/corpo como base, sem
+// mexer no marcador nem na lista de payloads.
+watch(() => props.seed, (entry) => {
+  if (!entry) return
+  method.value = entry.method === 'GET' ? 'GET' : 'POST'
+  path.value = entry.path
+  bodyText.value = formatBody(entry.request_body)
+  results.value = []
+  ran.value = false
+})
 </script>
 
 <template>

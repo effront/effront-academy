@@ -288,5 +288,8 @@ export interface TranscriptEntry {
   request_body?: Record<string, string>
   response_headers: Record<string, string>
   response_body: string
+  // Origem da requisicao no proxy (Browser/Repeater/Intruder/Fuzzer/Terminal).
+  // Opcional por retrocompatibilidade: entradas antigas assumem Browser.
+  source?: string
   timestamp: number
 }

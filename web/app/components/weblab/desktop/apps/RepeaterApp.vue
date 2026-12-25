@@ -7,6 +7,7 @@ defineProps<{
   history: TranscriptEntry[]
   send: (req: VirtualRequest) => VirtualResponse | null
   host: string
+  seed?: TranscriptEntry | null
 }>()
 </script>
 
@@ -15,5 +16,6 @@ defineProps<{
     :history="history"
     :send="send"
     :host="host"
+    :seed="seed"
   />
 </template>

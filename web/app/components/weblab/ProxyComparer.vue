@@ -3,13 +3,28 @@
 // diff por linha dos corpos de resposta. Util para comparar, por exemplo, o
 // acesso legitimo contra o acesso explorado (IDOR) ou o login normal contra o
 // bypass. O diff vem de lib/weblab/diff (puro).
+import { computed, ref, watch } from 'vue'
 import type { TranscriptEntry } from '~/lib/weblab/types'
 import { diffLines, diffSummary } from '~/lib/weblab/diff'
 
-const props = defineProps<{ history: TranscriptEntry[] }>()
+const props = defineProps<{
+  history: TranscriptEntry[]
+  // Id de uma requisicao enviada pela aba HTTP history ("To Comparer"). Ocupa o
+  // primeiro lado livre (A, depois B).
+  seedId?: string
+}>()
 
 const leftId = ref('')
 const rightId = ref('')
+
+watch(() => props.seedId, (id) => {
+  if (!id) return
+  if (!leftId.value || leftId.value === id) {
+    leftId.value = id
+    return
+  }
+  rightId.value = id
+})
 
 function entryLabel(entry: TranscriptEntry): string {
   return `#${entry.id.replace('req-', '')} ${entry.method} ${entry.path} (${entry.status})`

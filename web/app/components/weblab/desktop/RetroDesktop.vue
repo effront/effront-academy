@@ -31,6 +31,15 @@ const {
   completedObjectives,
   collaboratorDomain,
   collaboratorHits,
+  recording,
+  interceptOn,
+  pendingIntercepts,
+  evidence,
+  clearHistory,
+  forwardIntercept,
+  dropIntercept,
+  addEvidence,
+  removeEvidence,
   init,
   navigate,
   send,
@@ -154,8 +163,21 @@ function onSitemapOpen(payload: { method: string, path: string }): void {
   wm.open('browser')
 }
 
-function sendRequest(req: VirtualRequest) {
-  return send(req)
+// Wrappers de origem: cada ferramenta carimba a sua no historico do proxy.
+function sendFromFuzzer(req: VirtualRequest) {
+  return send(req, 'Fuzzer')
+}
+
+function sendFromTerminal(req: VirtualRequest) {
+  return send(req, 'Terminal')
+}
+
+function toggleRecording(): void {
+  recording.value = !recording.value
+}
+
+function toggleIntercept(): void {
+  interceptOn.value = !interceptOn.value
 }
 
 function bootDefaults(): void {
@@ -288,16 +310,27 @@ onBeforeUnmount(() => {
                 <ProxyApp
                   v-else-if="win.appId === 'proxy'"
                   :history="history"
-                  :send="sendRequest"
+                  :send="send"
                   :routes="terminalRoutes"
                   :domain="collaboratorDomain"
                   :host="hostname"
                   :hits="collaboratorHits"
+                  :recording="recording"
+                  :intercept-on="interceptOn"
+                  :pending-intercepts="pendingIntercepts"
+                  :evidence="evidence"
+                  :clear-history="clearHistory"
+                  :forward-intercept="forwardIntercept"
+                  :drop-intercept="dropIntercept"
+                  :add-evidence="addEvidence"
+                  :remove-evidence="removeEvidence"
                   @open="onSitemapOpen"
+                  @toggle-recording="toggleRecording"
+                  @toggle-intercept="toggleIntercept"
                 />
                 <FuzzerApp
                   v-else-if="win.appId === 'fuzzer'"
-                  :send="sendRequest"
+                  :send="sendFromFuzzer"
                   :host="hostname"
                   @open="onSitemapOpen"
                 />
@@ -309,7 +342,7 @@ onBeforeUnmount(() => {
                 />
                 <TerminalApp
                   v-else-if="win.appId === 'terminal'"
-                  :send="sendRequest"
+                  :send="sendFromTerminal"
                   :reset="reset"
                   :routes="terminalRoutes"
                   :hostname="hostname"
