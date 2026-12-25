@@ -26,6 +26,7 @@ describe('loadWebLabSpec - registro de fixtures', () => {
       'portal-corp',
       'portal-redirect',
       'portal-rh',
+      'rede-tcpip',
       'render-ssti',
       'saas-perfil',
       'ssrf-nuvem',

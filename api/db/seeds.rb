@@ -1004,7 +1004,8 @@ weblab_wiring = {
   "file-upload-inseguro" => "upload-inseguro",
   "desserializacao-insegura" => "deserial-insegura",
   "dns-http-https" => "intro-http",
-  "colisao-hash-jwt" => "api-tokens"
+  "colisao-hash-jwt" => "api-tokens",
+  "modelo-tcpip" => "rede-tcpip"
 }
 weblab_wiring.each do |lesson_slug, weblab_slug|
   lesson = Lesson.find_by(slug: lesson_slug)
@@ -1046,33 +1047,11 @@ recon_lab_extras = {
   ]
 }
 
-# Duas aulas de fundamentos reusam o alvo de recon (sem imagem nova): a aula 1
-# (Modelo TCP/IP), que herdou por engano o lab "DVWA" de um import antigo (residuo
-# que o importador nunca limpa), e ferramentas-recon. Alem do lab_type, precisam de
-# front_matter.lab para o painel de lab real renderizar (isRealLab checa lab).
+# Ferramentas de Recon reusa o alvo de recon (sem imagem nova). Alem do lab_type,
+# precisa de front_matter.lab para o painel de lab real renderizar (isRealLab checa
+# lab). A aula Modelo TCP/IP deixou de reusar este lab e virou WebLab de rede
+# (fixture rede-tcpip, ligada no weblab_wiring acima e limpa no bloco logo abaixo).
 recon_reuse = {
-  "modelo-tcpip" => {
-    "objectives" => [
-      "Enxergar na pratica o que sao portas e servicos escaneando um alvo real",
-      "Relacionar cada porta aberta a uma camada e a um protocolo do modelo TCP/IP",
-      "Interpretar a saida de um scan basico e registrar os achados"
-    ],
-    "checklist" => [
-      "Confirmar que o alvo esta de pe com um ping no IP",
-      "Descobrir as portas abertas do alvo",
-      "Identificar o servico e a versao de cada porta",
-      "Relacionar cada porta ao protocolo e a camada TCP/IP",
-      "Acessar um servico aberto pelo navegador ou por um cliente",
-      "Anotar o IP, as portas e os servicos encontrados"
-    ],
-    "hints" => [
-      "Use o IP do alvo que aparece na barra do lab",
-      "ping -c 3 <alvo> confirma se ele responde",
-      "nmap <alvo> lista as portas abertas",
-      "nmap -sV <alvo> revela o servico e a versao de cada porta",
-      "A porta 80 e HTTP, da camada de aplicacao, abra http://<alvo> no navegador"
-    ]
-  },
   "ferramentas-recon" => {
     "objectives" => [
       "Usar as ferramentas de reconhecimento contra um alvo real",
@@ -1111,6 +1090,42 @@ recon_reuse.each do |reuse_slug, reuse_extras|
   reuse_version.update!(
     front_matter: reuse_version.front_matter.merge("lab" => true, "resources" => recon_reuse_resources).merge(reuse_extras)
   )
+end
+
+# modelo-tcpip deixou de ser lab real de recon e virou WebLab de rede (fixture
+# rede-tcpip, ligada no weblab_wiring acima). Limpa o residuo do lab real no estado
+# atual: zera lab_type e tira a chave "lab" do front_matter, trocando os textos de
+# recon por textos de rede, sem tocar na chave "weblab" que o wiring ja colocou.
+# Idempotente: so age enquanto houver "lab" => true.
+tcpip_lesson = Lesson.find_by(slug: "modelo-tcpip")
+if tcpip_lesson
+  tcpip_lesson.update!(lab_type: nil) if tcpip_lesson.lab_type.present?
+  tcpip_version = tcpip_lesson.lesson_versions.where(status: :published).order(created_at: :desc).first
+  if tcpip_version && (tcpip_version.front_matter || {})["lab"] == true
+    tcpip_fm = tcpip_version.front_matter.except("lab")
+    tcpip_fm["objectives"] = [
+      "Relacionar cada camada do modelo TCP/IP ao seu papel na comunicacao",
+      "Entender o que sao portas e como elas identificam servicos",
+      "Diferenciar TCP de UDP e saber quando cada um e usado"
+    ]
+    tcpip_fm["checklist"] = [
+      "Rodar o scanner e ver as portas abertas do alvo",
+      "Visitar a rota de camadas e identificar as quatro camadas",
+      "Visitar a rota de portas e relacionar porta, servico e protocolo",
+      "Visitar a rota de TCP vs UDP e comparar os dois protocolos"
+    ]
+    tcpip_fm["hints"] = [
+      "Comece pelo scanner: ele revela as portas abertas do alvo",
+      "Cada porta aberta corresponde a um servico da camada de aplicacao",
+      "HTTP, HTTPS, SSH e FTP usam TCP; DNS e NTP usam UDP",
+      "Use o navegador ou o Repeater para abrir cada rota do laboratorio"
+    ]
+    tcpip_fm["resources"] = [
+      { "title" => "Modelo TCP/IP - RFC 1122 (IETF)", "url" => "https://www.rfc-editor.org/rfc/rfc1122" },
+      { "title" => "Service Names and Port Numbers (IANA)", "url" => "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" }
+    ]
+    tcpip_version.update!(front_matter: tcpip_fm)
+  end
 end
 
 # Aulas de ferramentas/metodologia dos fundamentos viram rooms (exercicio
