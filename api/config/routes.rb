@@ -111,6 +111,7 @@ Rails.application.routes.draw do
         post "sessions", action: :create, as: :lab_sessions
         get "sessions/active", action: :active, as: :lab_sessions_active
         get "sessions/:id", action: :show, as: :lab_session
+        get "sessions/:id/terminal", action: :terminal, as: :lab_session_terminal
         delete "sessions/:id", action: :destroy
         post "sessions/:id/extend", action: :extend_time, as: :lab_session_extend
       end

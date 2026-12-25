@@ -26,7 +26,10 @@ class LabProvisionJob < ApplicationJob
       target_ip: session.target_ip,
       read_only: template.read_only,
       tmpfs_mounts: template.tmpfs_mounts,
-      cap_add: template.cap_add
+      cap_add: template.cap_add,
+      attacker_image: template.attacker_image,
+      attacker_ram: template.attacker_ram,
+      allow_privilege_escalation: template.allow_privilege_escalation
     )
 
     session.update!(

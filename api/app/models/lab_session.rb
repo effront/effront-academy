@@ -20,12 +20,22 @@ class LabSession < ApplicationRecord
     expires_at.present? && expires_at < Time.current
   end
 
-  def extend_time!(hours = 1)
-    return false unless running?
+  MAX_DURATION_HOURS = 4
 
-    max_expires = started_at + 4.hours
-    new_expires = expires_at + hours.hours
-    update!(expires_at: [new_expires, max_expires].min)
+  def max_expires_at
+    started_at + MAX_DURATION_HOURS.hours
+  end
+
+  def extendable?
+    running? && expires_at < max_expires_at
+  end
+
+  def extend_time!(hours = 1)
+    return false unless extendable?
+
+    new_expires = [expires_at + hours.hours, max_expires_at].min
+    update!(expires_at: new_expires)
+    true
   end
 
   def terminate!

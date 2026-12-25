@@ -29,6 +29,36 @@ module Api
         render json: { session: session_json(session) }
       end
 
+      # Grant consumido pelo proxy websocket do Nitro: devolve o subnet do agente
+      # e o box do terminal real so se o usuario e dono da sessao, ela esta ativa e
+      # a flag esta ligada. box "auto" = o agente escolhe atacante (recon) se existir,
+      # senao o target (privesc).
+      def terminal
+        return render_terminal_unavailable unless weblab_terminal_enabled?
+
+        session = find_user_session!(params.expect(:id))
+
+        unless session.running?
+          return render json: {
+            error: { code: "NOT_RUNNING", message: "Sessão não está ativa" }
+          }, status: :unprocessable_content
+        end
+
+        vpn = current_user.vpn_config
+        if vpn.blank?
+          return render json: {
+            error: { code: "NO_SLOT", message: "Lab sem slot de rede alocado" }
+          }, status: :unprocessable_content
+        end
+
+        template = session.lab_template
+        render json: {
+          user_id: vpn.assigned_ip.split(".")[2].to_i,
+          box: template.terminal_box,
+          user: template.shell_user
+        }.compact
+      end
+
       def create
         template = LabTemplate.find_by_hashid!(params.expect(:template_id))
 
@@ -84,7 +114,15 @@ module Api
           }, status: :unprocessable_content
         end
 
-        session.extend_time!
+        unless session.extend_time!
+          return render json: {
+            error: {
+              code: "LIMIT_REACHED",
+              message: "Limite de #{LabSession::MAX_DURATION_HOURS} horas por sessão atingido"
+            }
+          }, status: :unprocessable_content
+        end
+
         render json: { session: session_json(session) }
       end
 
@@ -167,6 +205,16 @@ module Api
 
       private
 
+      def weblab_terminal_enabled?
+        ActiveModel::Type::Boolean.new.cast(ENV["WEBLAB_TERMINAL_ENABLED"])
+      end
+
+      def render_terminal_unavailable
+        render json: {
+          error: { code: "TERMINAL_DISABLED", message: "Terminal real indisponível neste ambiente" }
+        }, status: :service_unavailable
+      end
+
       def find_user_session!(hashid)
         current_user.lab_sessions.find_by_hashid!(hashid)
       end
@@ -210,7 +258,11 @@ module Api
           expires_at: s.expires_at,
           server_region: s.server_region,
           server_time: Time.current,
-          vpn_connected: vpn_connected?(s)
+          vpn_connected: vpn_connected?(s),
+          extendable: s.extendable?,
+          max_duration_hours: LabSession::MAX_DURATION_HOURS,
+          terminal_box: s.lab_template.terminal_box,
+          shell_user: s.lab_template.shell_user
         }
       end
 
