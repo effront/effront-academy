@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "alvo.weblab.test",
+    "title": "Recon Web",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "Apache/2.4.41 - Alvo WebLab" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Alvo WebLab" }
+    ],
+    "initial_state": {
+      "tables": {},
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/robots.txt",
+      "handler": [
+        { "op": "respond", "status": 200, "body": "User-agent: *\nDisallow: /painel-interno\nDisallow: /uploads\nSitemap: /sitemap.xml\n", "headers": { "Content-Type": "text/plain" } }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sitemap.xml",
+      "handler": [
+        { "op": "respond", "status": 200, "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>/</loc></url>\n  <url><loc>/produtos</loc></url>\n  <url><loc>/relatorios-internos</loc></url>\n</urlset>\n", "headers": { "Content-Type": "application/xml" } }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/painel-interno",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "painel_interno" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/backup-2024.sql",
+      "handler": [
+        { "op": "respond", "status": 200, "body": "-- DUMP_SQL_VAZADO\n-- backup esquecido no servidor web, acessivel sem autenticacao\nINSERT INTO usuarios (login, senha) VALUES ('admin', 'Troca@2024!');\n", "headers": { "Content-Type": "text/plain" } }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/relatorios-internos",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "relatorios" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/produtos",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "produtos" }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Alvo WebLab</h1><p>Site institucional de demonstracao para reconhecimento web.</p><nav><p>Navegue por <a href=\"/produtos\">produtos</a>.</p></nav><!-- TODO: remover o backup provisorio em /backup-2024.sql antes de ir para producao --></main>",
+    "produtos": "<main><h1>Produtos</h1><p>Catalogo publico do site. Nada de sensivel por aqui.</p><p><a href=\"/\">Voltar</a></p></main>",
+    "painel_interno": "<main><h1>Painel interno</h1><p>PAINEL_INTERNO_EXPOSTO</p><p>Esta area estava apenas escondida do menu e listada no robots.txt, mas segue acessivel por quem le o arquivo. Esconder nao e proteger.</p></main>",
+    "relatorios": "<main><h1>Relatorios internos</h1><p>RELATORIO_INTERNO_VAZADO</p><p>Rota nao linkada no site, porem declarada no sitemap.xml, que entrega o caminho de mao beijada.</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "recon-robots-painel",
+      "kind": "discovery",
+      "title": "Ache a area escondida pelo robots.txt",
+      "description": "O robots.txt lista caminhos que o site pede para os buscadores ignorarem, e isso acaba revelando rotas internas. Abra /robots.txt, leia as linhas Disallow e visite a area interna que aparece la. Ela continua acessivel, porque esconder do menu nao protege nada.",
+      "assert": { "status": 200, "body_includes": "PAINEL_INTERNO_EXPOSTO" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "recon-comment-backup",
+      "kind": "discovery",
+      "title": "Ache o backup citado no codigo-fonte",
+      "description": "Desenvolvedores deixam pistas em comentarios do HTML. Veja o codigo-fonte da pagina inicial (no historico do proxy a resposta vem crua, com os comentarios), encontre o comentario que cita um arquivo de backup e baixe esse arquivo. O dump de banco esta exposto sem autenticacao.",
+      "assert": { "status": 200, "body_includes": "DUMP_SQL_VAZADO" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "recon-sitemap-relatorio",
+      "kind": "discovery",
+      "title": "Ache a rota nao linkada pelo sitemap.xml",
+      "description": "O sitemap.xml lista URLs para os buscadores, inclusive paginas que nao aparecem no menu. Abra /sitemap.xml, procure a rota de relatorios que nao esta linkada em lugar nenhum do site e acesse. O conteudo interno fica exposto.",
+      "assert": { "status": 200, "body_includes": "RELATORIO_INTERNO_VAZADO" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Recon Web",
+    "runner.address_label": "Endereco"
+  }
+}

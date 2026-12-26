@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "loja.weblab.test",
+    "title": "Loja Burp",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Loja Burp" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Loja Burp" }
+    ],
+    "initial_state": {
+      "tables": {},
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/comprar",
+      "match": { "body": { "preco": "1.00" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "comprar_adulterado" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/comprar",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "comprar_normal" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/cupom",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "cupom" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resgate",
+      "match": { "query": { "codigo": "137" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "resgate_premio" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resgate",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "resgate_invalido" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/conta",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "conta" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin",
+      "match": { "query": { "token": "YWRtaW4=" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "admin_liberado" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "admin_restrito" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/recuperar",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "recuperar" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/recuperar",
+      "match": { "body": { "usuario": "admin" } },
+      "handler": [
+        { "op": "respond", "status": 200, "template": "recuperar_enum" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/recuperar",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "recuperar_generico" }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Loja Burp</h1><p>Vitrine da loja. O Plano Pro custa R$ 499,90.</p><form method=\"POST\" action=\"/comprar\"><input type=\"hidden\" name=\"item\" value=\"plano-pro\"><input type=\"hidden\" name=\"preco\" value=\"499.90\"><button type=\"submit\">Comprar agora</button></form><nav><p>Explore tambem: <a href=\"/cupom\">resgatar cupom</a>, <a href=\"/conta\">minha conta</a>, <a href=\"/recuperar\">recuperar acesso</a>.</p></nav></main>",
+    "comprar_adulterado": "<main><h1>Pagamento aprovado</h1><p>PEDIDO_ADULTERADO_OK</p><p>O Plano Pro foi cobrado por R$ {{body.preco}}, porque o servidor confiou no preco que veio do cliente em vez de calcular no backend.</p></main>",
+    "comprar_normal": "<main><h1>Pedido registrado</h1><p>Plano Pro cobrado por R$ 499,90, o pagamento foi processado normalmente.</p></main>",
+    "cupom": "<main><h1>Resgate de cupom</h1><p>Informe o codigo promocional, um PIN numerico de 3 digitos.</p><form method=\"GET\" action=\"/resgate\"><label>Codigo <input name=\"codigo\" value=\"000\"></label><button type=\"submit\">Resgatar</button></form></main>",
+    "resgate_premio": "<main><h1>Cupom valido</h1><p>CUPOM_PREMIADO</p><p>Codigo correto, voce liberou 3 meses gratuitos do Plano Pro.</p></main>",
+    "resgate_invalido": "<main><h1>Cupom invalido</h1><p>O codigo informado nao corresponde a nenhuma promocao, tente outro.</p></main>",
+    "conta": "<main><h1>Minha conta</h1><p>Voce esta autenticado como usuario comum.</p><p>Seu token de sessao e: dXN1YXJpbw==</p><p><a href=\"/admin?token=dXN1YXJpbw==\">Abrir a area administrativa</a></p></main>",
+    "admin_liberado": "<main><h1>Area administrativa</h1><p>PAINEL_ADMIN_LIBERADO</p><p>O token foi aceito com o papel de administrador, o servidor confiou no valor codificado sem assinar nem validar o papel.</p></main>",
+    "admin_restrito": "<main><h1>Acesso restrito</h1><p>Esta area e exclusiva para administradores, o seu token nao carrega o papel necessario.</p></main>",
+    "recuperar": "<main><h1>Recuperar acesso</h1><p>Informe o seu usuario para receber um link de redefinicao de senha.</p><form method=\"POST\" action=\"/recuperar\"><label>Usuario <input name=\"usuario\"></label><button type=\"submit\">Enviar</button></form></main>",
+    "recuperar_enum": "<main><h1>Recuperar acesso</h1><p>USUARIO_CONFIRMADO_ENUM</p><p>Enviamos um link de redefinicao para o e-mail cadastrado: a****@loja.test.</p></main>",
+    "recuperar_generico": "<main><h1>Recuperar acesso</h1><p>Se o usuario existir, enviaremos instrucoes de redefinicao por e-mail.</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "burp-tamper-preco",
+      "kind": "request",
+      "title": "Adultere o preco interceptando a compra",
+      "description": "O formulario de compra manda o preco em um campo escondido, e o servidor confia nesse valor em vez de calcular no backend. Ligue a interceptacao, clique em Comprar agora, segure a requisicao POST /comprar e troque o preco de 499.90 para 1.00 antes de liberar, ou reenvie a mesma requisicao pelo Repeater com o preco alterado. A resposta confirma a cobranca pelo valor que voce escolheu.",
+      "assert": { "method": "POST", "path": "/comprar", "status": 200, "body_includes": "PEDIDO_ADULTERADO_OK" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "burp-intruder-cupom",
+      "kind": "request",
+      "title": "Quebre o cupom com o Intruder",
+      "description": "O codigo do cupom e um PIN de 3 digitos e nao ha limite de tentativas, entao da para testar todos. Mande a requisicao GET /resgate ao Intruder, marque o parametro codigo como posicao de ataque e dispare uma carga numerica de 000 a 999, depois ordene as respostas pelo tamanho para achar a que premia. O codigo valido retorna a mensagem de cupom premiado.",
+      "assert": { "status": 200, "body_includes": "CUPOM_PREMIADO" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "burp-decoder-token",
+      "kind": "request",
+      "title": "Forje o token de admin com o Decoder",
+      "description": "O token na URL da area administrativa e apenas base64, sem assinatura. Copie o valor dXN1YXJpbw== para o Decoder, decodifique em base64 para ver que diz usuario, troque o texto para admin, codifique de volta em base64 (resulta YWRtaW4=) e reenvie no Repeater a requisicao GET /admin trocando o token pelo novo. O painel de admin libera o acesso.",
+      "assert": { "status": 200, "body_includes": "PAINEL_ADMIN_LIBERADO" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "burp-comparer-enum",
+      "kind": "request",
+      "title": "Enumere um usuario valido com o Comparer",
+      "description": "A tela de recuperar acesso responde de um jeito para usuario que existe e de outro para o que nao existe, o que vaza quais contas sao reais. Envie duas requisicoes POST /recuperar, uma com usuario admin e outra com um nome aleatorio, mande as duas respostas para o Comparer e observe a diferenca. A resposta do usuario que existe confirma a conta cadastrada.",
+      "assert": { "method": "POST", "path": "/recuperar", "status": 200, "body_includes": "USUARIO_CONFIRMADO_ENUM" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Loja Burp",
+    "runner.address_label": "Endereco"
+  }
+}

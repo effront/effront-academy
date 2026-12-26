@@ -1011,7 +1011,9 @@ weblab_wiring = {
   "desserializacao-insegura" => "deserial-insegura",
   "dns-http-https" => "intro-http",
   "colisao-hash-jwt" => "api-tokens",
-  "modelo-tcpip" => "rede-tcpip"
+  "modelo-tcpip" => "rede-tcpip",
+  "burp-suite-proxy" => "proxy-burp",
+  "osint-fundamentos" => "recon-web"
 }
 weblab_wiring.each do |lesson_slug, weblab_slug|
   lesson = Lesson.find_by(slug: lesson_slug)

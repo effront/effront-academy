@@ -31,6 +31,8 @@ import uploadInseguro from './fixtures/upload-inseguro.json'
 import deserialInsegura from './fixtures/deserial-insegura.json'
 import introHttp from './fixtures/intro-http.json'
 import redeTcpip from './fixtures/rede-tcpip.json'
+import proxyBurp from './fixtures/proxy-burp.json'
+import reconWeb from './fixtures/recon-web.json'
 
 const FIXTURES = new Map<string, unknown>([
   ['loja-idor', lojaIdor],
@@ -59,7 +61,9 @@ const FIXTURES = new Map<string, unknown>([
   ['upload-inseguro', uploadInseguro],
   ['deserial-insegura', deserialInsegura],
   ['intro-http', introHttp],
-  ['rede-tcpip', redeTcpip]
+  ['rede-tcpip', redeTcpip],
+  ['proxy-burp', proxyBurp],
+  ['recon-web', reconWeb]
 ])
 
 function parseSpec(raw: unknown): WebLabSpec {
