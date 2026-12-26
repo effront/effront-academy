@@ -6,7 +6,7 @@ class ExamMailer < ApplicationMailer
     @voucher = voucher
     @url = "#{base_url}/certificacoes/#{voucher.certification.slug}"
 
-    mail(to: user.email, subject: "Seu voucher EWPT está disponível")
+    mail(to: user.email, subject: "Seu voucher ECWP está disponível")
   end
 
   def exam_started(user, attempt)
@@ -14,7 +14,7 @@ class ExamMailer < ApplicationMailer
     @attempt = attempt
     @url = "#{base_url}/exame"
 
-    mail(to: user.email, subject: "Exame EWPT iniciado - boa sorte!")
+    mail(to: user.email, subject: "Exame ECWP iniciado - boa sorte!")
   end
 
   def lab_expiring(user, attempt)
@@ -40,7 +40,7 @@ class ExamMailer < ApplicationMailer
     @url = admin ? "#{base_url}/admin/exam-attempts" : "#{base_url}/exame"
 
     recipient = admin ? admin_emails : user.email
-    mail(to: recipient, subject: "Relatório EWPT recebido")
+    mail(to: recipient, subject: "Relatório ECWP recebido")
   end
 
   def result_passed(user, attempt)
@@ -48,7 +48,7 @@ class ExamMailer < ApplicationMailer
     @attempt = attempt
     @url = "#{base_url}/certificacoes/#{attempt.certification.slug}"
 
-    mail(to: user.email, subject: "Parabéns! Você é EWPT certificado")
+    mail(to: user.email, subject: "Parabéns! Você é ECWP certificado")
   end
 
   def result_failed(user, attempt)
@@ -56,7 +56,7 @@ class ExamMailer < ApplicationMailer
     @attempt = attempt
     @url = "#{base_url}/certificacoes/#{attempt.certification.slug}"
 
-    mail(to: user.email, subject: "Resultado do exame EWPT - feedback")
+    mail(to: user.email, subject: "Resultado do exame ECWP - feedback")
   end
 
   def retake_available(user, attempt)
@@ -64,7 +64,7 @@ class ExamMailer < ApplicationMailer
     @attempt = attempt
     @url = "#{base_url}/certificacoes/#{attempt.certification.slug}"
 
-    mail(to: user.email, subject: "Retake EWPT liberado")
+    mail(to: user.email, subject: "Retake ECWP liberado")
   end
 
   def voucher_expiring(user, voucher)
@@ -72,7 +72,7 @@ class ExamMailer < ApplicationMailer
     @voucher = voucher
     @url = "#{base_url}/certificacoes/#{voucher.certification.slug}"
 
-    mail(to: user.email, subject: "Seu voucher EWPT expira em 30 dias")
+    mail(to: user.email, subject: "Seu voucher ECWP expira em 30 dias")
   end
 
   private

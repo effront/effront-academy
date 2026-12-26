@@ -824,11 +824,15 @@ end
   end
 end
 
-# --- EWPT Certification ---
+# --- ECWP Certification (ex-EWPT; renomeada para diferenciar da marca eWPT da INE) ---
 
-ewpt_cert = Certification.find_or_create_by!(slug: "ewpt") do |c|
-  c.title = "Effront Web Penetration Tester"
-  c.abbreviation = "EWPT"
+# Migracao idempotente: registro antigo (slug "ewpt") passa a "ecwp".
+Certification.find_by(slug: "ewpt")&.update!(slug: "ecwp")
+
+ecwp_cert = Certification.find_or_create_by!(slug: "ecwp") do |c|
+  c.title = "Effront Certified Web Pentester"
+  c.abbreviation = "ECWP"
+  c.badge_image_url = "/badges/ECWPBadge.webp"
   c.description = "Certificação prática de pentest web. O candidato realiza um engagement completo " \
                   "em ambiente controlado com múltiplas aplicações vulneráveis, submete flags e " \
                   "entrega um relatório profissional.\n" \
@@ -844,7 +848,18 @@ ewpt_cert = Certification.find_or_create_by!(slug: "ewpt") do |c|
   c.status = :published
 end
 
-ExamEnvironment.find_or_create_by!(certification: ewpt_cert, name: "EWPT Exam v1") do |env|
+# Mantem titulo/sigla em dia mesmo em registro ja existente (o bloco acima so roda na criacao).
+ecwp_cert.update!(
+  title: "Effront Certified Web Pentester",
+  abbreviation: "ECWP",
+  badge_image_url: "/badges/ECWPBadge.webp"
+)
+
+# Renomeia o ExamEnvironment antigo se existir. docker_compose_file e caminho de infra
+# no servidor de lab (exam-ewpt-v1); mantido ate renomear o dir no servidor.
+ExamEnvironment.find_by(certification: ecwp_cert, name: "EWPT Exam v1")&.update!(name: "ECWP Exam v1")
+
+ExamEnvironment.find_or_create_by!(certification: ecwp_cert, name: "ECWP Exam v1") do |env|
   env.docker_compose_file = "exam-ewpt-v1/docker-compose.yml"
   env.target_apps = [
     { name: "E-commerce App", internal_port: 80, description: "PHP/Laravel e-commerce" },

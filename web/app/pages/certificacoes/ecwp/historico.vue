@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { navigateTo, useHead } from '#app'
 import type { ExamAttempt } from '~/composables/useExam'
 
 definePageMeta({ middleware: ['auth'] })
-useHead({ title: 'EWPT - Histórico de tentativas' })
+useHead({ title: 'ECWP - Histórico de tentativas' })
 
 const { $api } = useApi()
 const { fetchHistory, startRetake } = useExam()
@@ -34,7 +35,7 @@ async function handleRetake() {
   retakeError.value = ''
   try {
     await startRetake(voucherCode.value)
-    navigateTo('/certificacoes/ewpt/exam')
+    navigateTo('/certificacoes/ecwp/exam')
   } catch (e: unknown) {
     const err = e as { data?: { error?: { message?: string } } }
     retakeError.value = err.data?.error?.message ?? 'Erro ao iniciar nova tentativa'
@@ -110,10 +111,10 @@ const canRetake = computed(() => hasFailedAttempt.value && !hasActiveAttempt.val
             class="w-3 h-3 text-white/15"
           />
           <NuxtLink
-            to="/certificacoes/ewpt"
+            to="/certificacoes/ecwp"
             class="hover:text-white/60 transition-colors"
           >
-            EWPT
+            ECWP
           </NuxtLink>
           <UIcon
             name="i-lucide-chevron-right"
@@ -131,13 +132,13 @@ const canRetake = computed(() => hasFailedAttempt.value && !hasActiveAttempt.val
               Histórico de tentativas
             </h1>
             <p class="mt-1 text-sm text-white/40">
-              Acompanhe o resultado de todas as suas tentativas do exame EWPT.
+              Acompanhe o resultado de todas as suas tentativas do exame ECWP.
             </p>
           </div>
           <div class="flex items-center gap-3">
             <NuxtLink
               v-if="hasActiveAttempt"
-              to="/certificacoes/ewpt/exam"
+              to="/certificacoes/ecwp/exam"
               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-bold text-xs transition-all duration-300 hover:bg-white/90 hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
             >
               <UIcon
@@ -199,17 +200,17 @@ const canRetake = computed(() => hasFailedAttempt.value && !hasActiveAttempt.val
           Nenhuma tentativa de exame encontrada.
         </p>
         <p class="text-xs text-white/25 mt-2">
-          Inicie seu exame EWPT na página da certificação.
+          Inicie seu exame ECWP na página da certificação.
         </p>
         <NuxtLink
-          to="/certificacoes/ewpt"
+          to="/certificacoes/ecwp"
           class="inline-flex items-center gap-2 px-5 py-2.5 mt-6 rounded-lg bg-white/[0.06] text-white font-bold text-xs border border-white/[0.1] transition-all duration-300 hover:bg-white/[0.1]"
         >
           <UIcon
             name="i-lucide-arrow-left"
             class="w-3.5 h-3.5"
           />
-          Ir para EWPT
+          Ir para ECWP
         </NuxtLink>
       </div>
 
@@ -251,7 +252,7 @@ const canRetake = computed(() => hasFailedAttempt.value && !hasActiveAttempt.val
                 </span>
                 <NuxtLink
                   v-if="a.status === 'active' || a.status === 'pending'"
-                  to="/certificacoes/ewpt/exam"
+                  to="/certificacoes/ecwp/exam"
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 font-bold text-xs border border-blue-500/20 hover:bg-blue-500/15 transition-colors"
                 >
                   <UIcon

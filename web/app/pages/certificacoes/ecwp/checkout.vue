@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useHead } from '#app'
+
 definePageMeta({ middleware: 'auth' })
-useHead({ title: 'Checkout - EWPT Voucher' })
+useHead({ title: 'Checkout - ECWP Voucher' })
 
 const { isLoggedIn, user } = useAuth()
 const { fetchVouchers } = useExamVoucher()
@@ -34,7 +36,7 @@ const cert = ref<Awaited<ReturnType<typeof fetchCertification>> | null>(null)
 if (isLoggedIn.value) {
   const [vouchers, certification] = await Promise.all([
     fetchVouchers().catch(() => []),
-    fetchCertification('ewpt').catch(() => null)
+    fetchCertification('ecwp').catch(() => null)
   ])
   hasVoucher.value = (vouchers ?? []).some((v: { available: boolean }) => v.available)
   cert.value = certification
@@ -81,7 +83,7 @@ function handlePurchase(): void {
     method: 'POST',
     body: {
       voucher_order: {
-        certification_slug: 'ewpt',
+        certification_slug: 'ecwp',
         promo_code: promoApplied.value ? promoCode.value : null
       }
     }
@@ -158,10 +160,10 @@ function copyPixCode() {
           Acesse a página da certificação para iniciar o exame.
         </p>
         <NuxtLink
-          to="/certificacoes/ewpt"
+          to="/certificacoes/ecwp"
           class="inline-flex items-center gap-2 px-6 py-3 bg-white text-black text-sm font-semibold rounded-lg hover:bg-white/90 transition-colors"
         >
-          Ir para EWPT
+          Ir para ECWP
         </NuxtLink>
       </div>
     </div>
@@ -188,7 +190,7 @@ function copyPixCode() {
           Seu voucher foi gerado automaticamente, acesse a página da certificação para iniciar o exame.
         </p>
         <NuxtLink
-          to="/certificacoes/ewpt"
+          to="/certificacoes/ecwp"
           class="inline-flex items-center gap-2 px-6 py-3 bg-white text-black text-sm font-semibold rounded-lg hover:bg-white/90 transition-colors"
         >
           Iniciar exame
@@ -205,7 +207,7 @@ function copyPixCode() {
       <div class="bg-[#0a0a0a] lg:border-r border-white/[0.06]">
         <div class="max-w-md ml-auto px-6 lg:px-12 py-12 lg:py-16">
           <NuxtLink
-            to="/certificacoes/ewpt"
+            to="/certificacoes/ecwp"
             class="inline-flex items-center gap-2 text-white/30 text-sm hover:text-white/50 transition-colors mb-10"
           >
             <UIcon
@@ -227,13 +229,13 @@ function copyPixCode() {
           <div class="mt-10 pb-6 border-b border-white/[0.06]">
             <div class="flex items-start gap-4">
               <img
-                src="/illustrations/Emblema Cibernético EWPT.webp"
-                alt="EWPT"
+                src="/illustrations/ECWP.webp"
+                alt="ECWP"
                 class="w-12 h-12 rounded-lg object-contain flex-shrink-0 bg-white/[0.04] p-1"
               >
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-white">
-                  EWPT Exam Voucher
+                  ECWP Exam Voucher
                 </p>
                 <p class="text-xs text-white/30 mt-0.5">
                   {{ voucherTerms }}
@@ -327,7 +329,7 @@ function copyPixCode() {
       <div class="bg-[#0a0a0a] lg:border-r border-white/[0.06]">
         <div class="max-w-md ml-auto px-6 lg:px-12 py-12 lg:py-16">
           <NuxtLink
-            to="/certificacoes/ewpt"
+            to="/certificacoes/ecwp"
             class="inline-flex items-center gap-2 text-white/30 text-sm hover:text-white/50 transition-colors mb-10"
           >
             <UIcon
@@ -350,13 +352,13 @@ function copyPixCode() {
           <div class="mt-10 pb-6 border-b border-white/[0.06]">
             <div class="flex items-start gap-4">
               <img
-                src="/illustrations/Emblema Cibernético EWPT.webp"
-                alt="EWPT"
+                src="/illustrations/ECWP.webp"
+                alt="ECWP"
                 class="w-12 h-12 rounded-lg object-contain flex-shrink-0 bg-white/[0.04] p-1"
               >
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-white">
-                  EWPT Exam Voucher
+                  ECWP Exam Voucher
                 </p>
                 <p class="text-xs text-white/30 mt-0.5">
                   {{ voucherTerms }}

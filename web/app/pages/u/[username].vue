@@ -473,7 +473,7 @@ useHead({
             </div>
           </section>
 
-          <!-- Exam Certifications (EWPT) -->
+          <!-- Exam Certifications (ECWP) -->
           <section
             v-if="profile.exam_certifications?.length"
             class="mb-10"

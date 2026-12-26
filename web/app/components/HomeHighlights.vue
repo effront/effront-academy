@@ -28,7 +28,7 @@ const secondary: Highlight[] = [
     img: '/home-certificacoes.webp',
     imgAlt: 'Mascote da Effront segurando um escudo com um badge dourado, representando certificacoes profissionais',
     title: 'Certificações profissionais',
-    desc: 'Conquiste certificados e badges que comprovam suas habilidades, como a EWPT, e destaque seu conhecimento no mercado.'
+    desc: 'Conquiste certificados e badges que comprovam suas habilidades, como a ECWP, e destaque seu conhecimento no mercado.'
   }
 ]
 </script>

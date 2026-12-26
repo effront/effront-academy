@@ -39,7 +39,7 @@ function onSubmit() {
       >
         <UInput
           v-model="verifyCode"
-          placeholder="Ex: EWPT-2026-A1B2 ou CERT-XXXXX"
+          placeholder="Ex: ECWP-2026-A1B2 ou CERT-XXXXX"
           size="lg"
           class="w-full"
           autofocus

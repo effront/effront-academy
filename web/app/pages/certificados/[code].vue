@@ -24,7 +24,7 @@ interface PathCertDetail {
   is_owner: boolean
 }
 
-// Exam certification (EWPT)
+// Exam certification (ECWP)
 interface ExamCertDetail {
   valid: boolean
   holder_name: string
@@ -218,7 +218,7 @@ useSeoMeta({
       </div>
     </div>
 
-    <!-- ===== EXAM CERTIFICATION (EWPT) ===== -->
+    <!-- ===== EXAM CERTIFICATION (ECWP) ===== -->
     <div
       v-else-if="certType === 'exam' && examCert"
       class="max-w-3xl mx-auto"

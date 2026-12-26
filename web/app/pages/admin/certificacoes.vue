@@ -250,7 +250,7 @@ async function doDelete() {
             <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Título</label>
             <UInput
               v-model="form.title"
-              placeholder="Effront Web Penetration Tester"
+              placeholder="Effront Certified Web Pentester"
               size="sm"
               class="w-full"
             />
@@ -260,7 +260,7 @@ async function doDelete() {
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Slug</label>
               <UInput
                 v-model="form.slug"
-                placeholder="ewpt"
+                placeholder="ecwp"
                 size="sm"
                 class="w-full font-mono"
               />
@@ -269,7 +269,7 @@ async function doDelete() {
               <label class="block text-xs font-bold tracking-widest uppercase text-white/42 mb-1">Sigla</label>
               <UInput
                 v-model="form.abbreviation"
-                placeholder="EWPT"
+                placeholder="ECWP"
                 size="sm"
                 class="w-full font-mono"
               />

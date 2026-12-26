@@ -136,7 +136,7 @@ const navSections = computed(() => {
         { to: '/ferramentas', label: 'Ferramentas', icon: 'i-lucide-terminal', accent: 'bg-white/10 text-white/60' },
         { to: '/labs', label: 'Labs', icon: 'i-lucide-flask-conical', accent: 'bg-white/10 text-white/60' },
         { to: '/challenges', label: 'Challenges', icon: 'i-lucide-flag', accent: 'bg-white/10 text-white/60' },
-        { to: '/certificacoes/ewpt', label: 'Certificação', icon: 'i-lucide-award', accent: 'bg-white/10 text-white/60' }
+        { to: '/certificacoes/ecwp', label: 'Certificação', icon: 'i-lucide-award', accent: 'bg-white/10 text-white/60' }
       ]
     })
   } else {
@@ -769,10 +769,10 @@ if (import.meta.client) {
                   Labs
                 </a>
                 <NuxtLink
-                  to="/certificacoes/ewpt"
+                  to="/certificacoes/ecwp"
                   class="text-xs text-white/25 hover:text-white/50 transition-colors"
                 >
-                  Certificação EWPT
+                  Certificação ECWP
                 </NuxtLink>
               </div>
             </div>

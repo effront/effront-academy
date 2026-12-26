@@ -21,7 +21,7 @@ module Api
         certificate = Certificate.includes(:user, :certification, :exam_attempt)
                                  .find_by(code: params.expect(:code))
 
-        # Valida certificacao de exame (EWPT). Certificado de trilha retorna
+        # Valida certificacao de exame (ECWP). Certificado de trilha retorna
         # valid:false pro cliente seguir pro fluxo de certificado de trilha.
         return render json: { valid: false } unless certificate&.certification
 
