@@ -114,11 +114,11 @@ function pieceStyle(i: number) {
     <!-- ==================== HERO ==================== -->
     <HeroSection />
 
+    <!-- ==================== HIGHLIGHTS ==================== -->
+    <HomeHighlights />
+
     <!-- ==================== FOUNDATIONS ==================== -->
-    <section
-      id="conteudo"
-      class="py-24 px-6"
-    >
+    <section class="py-24 px-6 border-t border-white/[0.08]">
       <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
         <div class="flex-[1.15] min-w-0">
           <div
