@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useHead } from '#app'
 import type { ExamAttempt } from '~/composables/useExam'
 
 useHead({ title: 'ECWP - Effront Certified Web Pentester' })

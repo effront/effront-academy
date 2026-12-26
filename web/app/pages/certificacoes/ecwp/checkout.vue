@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useHead } from '#app'
+
 definePageMeta({ middleware: 'auth' })
 useHead({ title: 'Checkout - ECWP Voucher' })
 
