@@ -46,7 +46,7 @@ async function onSubmit() {
       <img
         src="/images/auth-banner.webp"
         alt=""
-        class="absolute inset-0 w-full h-full object-cover"
+        class="absolute inset-0 w-full h-full object-cover scale-x-[-1]"
         draggable="false"
       >
       <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/30" />

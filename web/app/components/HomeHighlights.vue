@@ -9,7 +9,7 @@ interface Highlight {
 
 const featured: Highlight = {
   key: 'treinamentos',
-  img: '/home-treinamentos.png',
+  img: '/home-treinamentos.webp',
   imgAlt: 'Mentor orientando um aluno diante de um computador durante um treinamento de seguranca ofensiva',
   title: 'Treinamentos',
   desc: 'Trilhas guiadas que levam voce do zero ao pentest, com progressao clara, acompanhamento de evolucao e conteudo pratico em cada etapa.'
@@ -18,14 +18,14 @@ const featured: Highlight = {
 const secondary: Highlight[] = [
   {
     key: 'laboratorios',
-    img: '/home-laboratorios.png',
+    img: '/home-laboratorios.webp',
     imgAlt: 'Mascote da Effront usando uma lupa para analisar um bug, representando laboratorios praticos',
     title: 'Laboratórios práticos',
     desc: 'Laboratórios e WebLabs direto no navegador para praticar vulnerabilidades reais em um ambiente controlado e seguro.'
   },
   {
     key: 'certificacoes',
-    img: '/home-certificacoes.png',
+    img: '/home-certificacoes.webp',
     imgAlt: 'Mascote da Effront segurando um escudo com um badge dourado, representando certificacoes profissionais',
     title: 'Certificações profissionais',
     desc: 'Conquiste certificados e badges que comprovam suas habilidades, como a EWPT, e destaque seu conhecimento no mercado.'

@@ -11,9 +11,9 @@ const features = [
 ]
 
 const foundations = [
-  { img: '/found-so.png', title: 'Sistemas operacionais', desc: 'Domine Linux e Windows na linha de comando.' },
-  { img: '/found-redes.png', title: 'Redes', desc: 'Entenda como sistemas se comunicam.' },
-  { img: '/found-web.png', title: 'Aplicações web', desc: 'Explore como a web funciona por dentro.' }
+  { img: '/found-so.webp', title: 'Sistemas operacionais', desc: 'Domine Linux e Windows na linha de comando.' },
+  { img: '/found-redes.webp', title: 'Redes', desc: 'Entenda como sistemas se comunicam.' },
+  { img: '/found-web.webp', title: 'Aplicações web', desc: 'Explore como a web funciona por dentro.' }
 ]
 
 const roadmap = [
@@ -21,19 +21,19 @@ const roadmap = [
     num: '01',
     title: 'Construa sua base',
     desc: 'Comece com os fundamentos por trás de toda carreira em cibersegurança, entenda redes, sistemas operacionais e como aplicações web funcionam, sem pré-requisitos.',
-    img: '/roadmap-1.png'
+    img: '/roadmap-1.webp'
   },
   {
     num: '02',
     title: 'Aprofunde em uma técnica',
     desc: 'Estude tópicos individuais ou siga uma trilha por áreas como escalação de privilégios, Active Directory e análise de tráfego de rede.',
-    img: '/roadmap-2.png'
+    img: '/roadmap-2.webp'
   },
   {
     num: '03',
     title: 'Prepare-se para o mercado',
     desc: 'Trabalhe nos conhecimentos e técnicas que uma vaga exige, siga trilhas de pentesting, red team ou outra especialização com exercícios práticos ao longo do caminho.',
-    img: '/roadmap-3.png'
+    img: '/roadmap-3.webp'
   }
 ]
 
