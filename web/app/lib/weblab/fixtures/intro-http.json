@@ -84,7 +84,7 @@
       "id": "http-get-observar",
       "kind": "request",
       "title": "Faça um GET e observe a resposta",
-      "description": "No Repeater ou no navegador, faça GET /boas-vindas. Observe a linha de status 200, o cabeçalho Server (nginx/1.25.3) e o Content-Type, e procure o marcador HTTP-OK-7F3A no corpo da resposta. Esse é o ciclo básico: você envia uma requisição e o servidor devolve status, cabeçalhos e corpo.",
+      "description": "Abra /boas-vindas no navegador do lab: digite o caminho na barra de endereço e dê enter. Isso é uma requisição GET, o navegador pede uma página e o servidor responde. Observe a linha de status 200, o cabeçalho Server (nginx/1.25.3) e o Content-Type, e procure o marcador HTTP-OK-7F3A no corpo da resposta. Esse é o ciclo básico: você envia uma requisição e o servidor devolve status, cabeçalhos e corpo.",
       "assert": { "method": "GET", "path": "/boas-vindas", "status": 200, "body_includes": "HTTP-OK-7F3A" },
       "vuln_state": "open"
     },
@@ -92,7 +92,7 @@
       "id": "http-para-https-redirect",
       "kind": "request",
       "title": "Siga um redirecionamento de HTTP para HTTPS",
-      "description": "Faça GET /inseguro. O servidor responde 301 com um Location apontando para a versão HTTPS, e o motor segue o redirecionamento automaticamente. Por isso a resposta final já é a segura e traz o marcador CANAL-SEGURO-9D2E no corpo. Repare na cadeia de redirecionamento registrada pelo proxy.",
+      "description": "Abra /inseguro. O servidor responde 301 com um Location apontando para a versão HTTPS, e o lab segue o redirecionamento automaticamente. Por isso a resposta final já é a segura e traz o marcador CANAL-SEGURO-9D2E no corpo. Repare na cadeia de redirecionamento registrada pelo lab.",
       "assert": { "method": "GET", "path": "/inseguro", "status": 200, "body_includes": "CANAL-SEGURO-9D2E" },
       "vuln_state": "open"
     },
@@ -100,7 +100,7 @@
       "id": "https-cabecalho-hsts",
       "kind": "request",
       "title": "Observe o cabeçalho de segurança do HTTPS",
-      "description": "Acesse diretamente GET /seguro e compare com /sem-tls. Só a versão HTTPS inclui o cabeçalho Strict-Transport-Security, e o corpo confirma com o marcador HSTS-ATIVO-4B8C. A versão HTTP em texto claro não tem esse cabeçalho - essa é uma diferença concreta de segurança entre os dois canais.",
+      "description": "Abra /seguro e compare com /sem-tls. Só a versão HTTPS inclui o cabeçalho Strict-Transport-Security, e o corpo confirma com o marcador HSTS-ATIVO-4B8C. A versão HTTP em texto claro não tem esse cabeçalho, essa é uma diferença concreta de segurança entre os dois canais.",
       "assert": { "method": "GET", "path": "/seguro", "status": 200, "body_includes": "HSTS-ATIVO-4B8C" },
       "vuln_state": "open"
     }
