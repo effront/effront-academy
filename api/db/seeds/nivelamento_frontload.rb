@@ -1,47 +1,43 @@
 # frozen_string_literal: true
 
-# Front-load do nivelamento nas trilhas de entrada: garante que o aluno veja o
-# basico de redes, HTTP e web ANTES de qualquer aula de vulnerabilidade. As aulas
-# de nivelamento ja existem (modelo-tcpip, dns-http-https, fundamentos-da-web,
-# linux-essencial), mas as trilhas de entrada nem sempre as colocam no inicio: a
-# base semeada diverge entre dev e prod. Este passo roda no fim do db:seed e
-# reordena in-place, de forma idempotente e convergente: as aulas de nivelamento
-# vao para o topo, na ordem dada, e as demais descem mantendo a ordem relativa.
-# Reexecucao converge para o mesmo estado (no-op na segunda vez).
+# Bloco de nivelamento ("aula 0") no inicio das trilhas de entrada: a base para
+# quem nunca viu o que e um GET, HTTP, API ou rede. As aulas ja existem
+# (fundamentos-da-web, dns-http-https, modelo-tcpip, linux-essencial); aqui
+# garantimos que aparecem no topo, em ordem pedagogica (web -> HTTP -> TCP/IP ->
+# Linux), como um grupo rotulado "Nivelamento" e OPCIONAL (required: false), para
+# que o veterano pule e o novato tenha por onde comecar.
 #
-# Publico-alvo da porta de entrada: sabe usar computador mas nao e de TI, por isso
-# front-load de redes, HTTP e web, com Linux como opcional (required: false). Aula
-# que nao existe no DB e simplesmente ignorada (guarda para base fresca).
+# Roda no fim do db:seed, reordena in-place de forma idempotente e convergente:
+# o bloco vai para as posicoes 1..k e as demais aulas descem mantendo a ordem
+# relativa. Reexecucao e no-op. Aula que nao existe no DB e ignorada (base fresca).
+# Publico-alvo da porta de entrada: sabe usar computador mas nao e de TI.
+
+NIVELAMENTO_GROUP_TITLE = "Nivelamento"
+NIVELAMENTO_GROUP_DESC = "Base para quem está começando: o que é um site, uma " \
+                         "requisição HTTP (o famoso GET), uma API e como a rede " \
+                         "funciona por baixo. Se você já domina isso, pode pular " \
+                         "direto para a próxima seção."
 
 NIVELAMENTO_FRONTLOAD = {
-  # Trilha geral de fundamentos: redes + HTTP + web, Linux opcional.
-  "fundamentos-ti-seguranca" => [
-    { slug: "modelo-tcpip", required: true },
-    { slug: "dns-http-https", required: true },
-    { slug: "fundamentos-da-web", required: true },
-    { slug: "linux-essencial", required: false }
-  ],
-  # Trilha web: basta a base de HTTP e web antes do OWASP Top 10.
-  "pentest-web" => [
-    { slug: "dns-http-https", required: true },
-    { slug: "fundamentos-da-web", required: true }
-  ]
+  # Trilha geral de fundamentos: web + HTTP + redes + Linux.
+  "fundamentos-ti-seguranca" => %w[fundamentos-da-web dns-http-https modelo-tcpip linux-essencial],
+  # Trilha web: basta a base de web e HTTP antes do OWASP Top 10.
+  "pentest-web" => %w[fundamentos-da-web dns-http-https]
 }.freeze
 
-def resolve_nivelamento_head(head_specs)
-  head_specs.filter_map do |spec|
-    lesson = Lesson.find_by(slug: spec[:slug])
-    [lesson, spec[:required]] if lesson
-  end
+def resolve_nivelamento_head(slugs)
+  slugs.filter_map { |slug| Lesson.find_by(slug: slug) }
 end
 
-def place_nivelamento_head(path, head)
+def place_nivelamento_head(path, lessons)
   position = 0
-  head.each do |lesson, required|
+  lessons.each do |lesson|
     position += 1
     item = PathItem.find_or_initialize_by(learning_path: path, lesson: lesson)
     item.position = position
-    item.required = required
+    item.required = false
+    item.group_title = NIVELAMENTO_GROUP_TITLE
+    item.group_description = NIVELAMENTO_GROUP_DESC
     item.save!
   end
   position
@@ -57,19 +53,19 @@ def reposition_nivelamento_tail(path, head_ids, start_position)
   end
 end
 
-def frontload_nivelamento(path, head_specs)
-  head = resolve_nivelamento_head(head_specs)
-  return if head.empty?
+def frontload_nivelamento(path, slugs)
+  lessons = resolve_nivelamento_head(slugs)
+  return if lessons.empty?
 
-  last_position = place_nivelamento_head(path, head)
-  reposition_nivelamento_tail(path, head.map { |lesson, _| lesson.id }, last_position)
+  last_position = place_nivelamento_head(path, lessons)
+  reposition_nivelamento_tail(path, lessons.map(&:id), last_position)
 end
 
-NIVELAMENTO_FRONTLOAD.each do |path_slug, head_specs|
+NIVELAMENTO_FRONTLOAD.each do |path_slug, slugs|
   path = LearningPath.find_by(slug: path_slug)
   next unless path
 
-  frontload_nivelamento(path, head_specs)
+  frontload_nivelamento(path, slugs)
 end
 
 Rails.logger.debug { "nivelamento_frontload: #{NIVELAMENTO_FRONTLOAD.keys.size} trilha(s) processada(s)" }
