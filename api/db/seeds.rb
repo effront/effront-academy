@@ -2755,8 +2755,10 @@ load Rails.root.join("lib/tasks/rooms.rake")
 RoomSeeder.seed!(quiet: true)
 
 # Ajustes didaticos (rodam por ultimo, com todas as aulas, trilhas e labs ja
-# criados): front-load do nivelamento nas trilhas de entrada, callout de
-# pre-requisito nas aulas web e explicador dos labs conhecidos. Todos idempotentes.
+# criados): aula de nivelamento de SQL, front-load do nivelamento nas trilhas de
+# entrada, callout de pre-requisito nas aulas web e explicador dos labs. Todos
+# idempotentes. O SQL vem antes do front-load para a aula existir ao reordenar.
+load File.join(__dir__, "seeds", "nivelamento_sql.rb")
 load File.join(__dir__, "seeds", "nivelamento_frontload.rb")
 load File.join(__dir__, "seeds", "web_prereq_callouts.rb")
 load File.join(__dir__, "seeds", "lab_explainers.rb")

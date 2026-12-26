@@ -24,10 +24,10 @@ NIVELAMENTO_GROUP_DESC = "Base para quem está começando: o que é um site, uma
                          "direto para a próxima seção."
 
 NIVELAMENTO_FRONTLOAD = {
-  # Trilha geral de fundamentos: rede -> HTTP -> web -> Linux.
-  "fundamentos-ti-seguranca" => %w[modelo-tcpip dns-http-https fundamentos-da-web linux-essencial],
-  # Trilha web: rede -> HTTP -> web (base minima antes do OWASP Top 10).
-  "pentest-web" => %w[modelo-tcpip dns-http-https fundamentos-da-web]
+  # Trilha geral de fundamentos: rede -> HTTP -> web -> SQL -> Linux.
+  "fundamentos-ti-seguranca" => %w[modelo-tcpip dns-http-https fundamentos-da-web fundamentos-sql linux-essencial],
+  # Trilha web: rede -> HTTP -> web -> SQL (base minima antes do OWASP Top 10).
+  "pentest-web" => %w[modelo-tcpip dns-http-https fundamentos-da-web fundamentos-sql]
 }.freeze
 
 def resolve_nivelamento_head(slugs)
