@@ -79,12 +79,6 @@ function particleStyle(p: Particle) {
           >
             Explorar treinamentos
           </NuxtLink>
-          <a
-            href="#conteudo"
-            class="hero__btn hero__btn--ghost"
-          >
-            Conhecer a Academy
-          </a>
         </div>
       </div>
 
@@ -252,17 +246,6 @@ function particleStyle(p: Particle) {
   transform: translateY(-2px);
   box-shadow: 0 10px 30px rgba(200, 155, 60, 0.4);
 }
-.hero__btn--ghost {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--ef-text-primary);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-.hero__btn--ghost:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(200, 155, 60, 0.5);
-  transform: translateY(-2px);
-}
-
 .hero__visual {
   width: 100%;
   display: flex;

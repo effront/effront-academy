@@ -82,7 +82,7 @@ const secondary: Highlight[] = [
         <article
           v-for="card in secondary"
           :key="card.key"
-          class="hl-card group lg:col-span-2 grid grid-cols-[6.5rem_1fr] sm:grid-cols-[9rem_1fr] items-center gap-5 overflow-hidden p-5 sm:p-6"
+          class="hl-card group lg:col-span-2 grid grid-cols-[48%_1fr] items-stretch overflow-hidden"
         >
           <div class="hl-card__media">
             <img
@@ -95,7 +95,7 @@ const secondary: Highlight[] = [
               class="hl-card__img"
             >
           </div>
-          <div>
+          <div class="p-5 sm:p-6 self-center">
             <h3
               class="text-xl font-bold text-white tracking-tight"
               style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.025em;"
@@ -116,7 +116,6 @@ const secondary: Highlight[] = [
 /* Card destaque: fundo colorido Effront (petrol -> gold), dourado protagonista */
 .hl-feature {
   position: relative;
-  border: 1px solid rgba(200, 155, 60, 0.3);
   border-radius: 14px;
   background:
     radial-gradient(130% 110% at 85% 115%, rgba(200, 155, 60, 0.5) 0%, transparent 55%),
@@ -124,7 +123,6 @@ const secondary: Highlight[] = [
   transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 .hl-feature:hover {
-  border-color: rgba(200, 155, 60, 0.55);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
   transform: translateY(-3px);
 }
@@ -140,15 +138,14 @@ const secondary: Highlight[] = [
 /* Cards menores: superficie escura */
 .hl-card {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 14px;
+  overflow: hidden;
   background:
     radial-gradient(120% 85% at 12% 0%, rgba(255, 255, 255, 0.04), transparent 58%),
-    rgba(255, 255, 255, 0.015);
-  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    rgba(255, 255, 255, 0.02);
+  transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 .hl-card:hover {
-  border-color: rgba(200, 155, 60, 0.28);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
   transform: translateY(-3px);
 }
@@ -156,14 +153,14 @@ const secondary: Highlight[] = [
 .hl-card__media {
   position: relative;
   overflow: hidden;
-  border-radius: 10px;
-  aspect-ratio: 1 / 1;
-  background: linear-gradient(180deg, var(--ef-hero-petrol), var(--ef-hero-bg));
 }
 .hl-card__img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 0.25rem;
   transition: transform 0.4s ease;
 }
 .hl-card:hover .hl-card__img {
