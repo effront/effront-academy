@@ -18,6 +18,23 @@ interface Lesson {
   course_module_id?: string | null
 }
 
+interface GroupLesson {
+  hashid: string
+  slug: string
+  title: string
+  duration_minutes: number | null
+  xp: number | null
+  access_level: string
+  required: boolean
+}
+
+interface PathGroup {
+  phase: string | null
+  group_title: string | null
+  group_description: string | null
+  lessons: GroupLesson[]
+}
+
 interface LearningPath {
   hashid: string
   title: string
@@ -26,6 +43,7 @@ interface LearningPath {
   difficulty: string
   estimated_hours: number
   lessons: Lesson[]
+  groups: PathGroup[]
 }
 
 interface PathProgress {
@@ -124,6 +142,41 @@ const filteredLessons = computed(() => {
   if (filter.value === 'todo') return lessons.filter(l => !completedSet.value.has(l.hashid))
   if (filter.value === 'done') return lessons.filter(l => completedSet.value.has(l.hashid))
   return lessons
+})
+
+const matchesFilter = (hashid: string) => {
+  if (filter.value === 'todo') return !completedSet.value.has(hashid)
+  if (filter.value === 'done') return completedSet.value.has(hashid)
+  return true
+}
+
+// Mesma lista, agrupada pelos grupos da trilha (ex.: bloco "Nivelamento"
+// opcional). Numeracao continua entre grupos; grupos vazios apos o filtro somem.
+const filteredGroups = computed(() => {
+  let n = 0
+  const groups: Array<{
+    title: string | null
+    description: string | null
+    optional: boolean
+    lessons: Array<GroupLesson & { n: number }>
+  }> = []
+
+  for (const group of path.value?.groups || []) {
+    const lessons = group.lessons
+      .filter(l => matchesFilter(l.hashid))
+      .map((l) => {
+        n += 1
+        return { ...l, n }
+      })
+    if (!lessons.length) continue
+    groups.push({
+      title: group.group_title,
+      description: group.group_description,
+      optional: group.lessons.length > 0 && group.lessons.every(l => l.required === false),
+      lessons
+    })
+  }
+  return groups
 })
 
 interface DifficultyStyle { label: string, color: string, bg: string, ring: string }
@@ -436,122 +489,152 @@ const dc = computed((): DifficultyStyle => difficultyConfig[path.value?.difficul
               </span>
             </div>
 
-            <!-- Lesson list -->
+            <!-- Lesson list (agrupada: bloco Nivelamento opcional etc) -->
             <div
               v-if="filteredLessons.length"
-              class="flex flex-col gap-2"
+              class="flex flex-col gap-7"
             >
-              <NuxtLink
-                v-for="(lesson, i) in filteredLessons"
-                :key="lesson.hashid"
-                :to="`/aulas/${lesson.hashid}?path=${slug}`"
-                class="group relative flex items-center gap-4 p-5 rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.3)]"
-                :style="{
-                  background: completedSet.has(lesson.hashid)
-                    ? 'linear-gradient(135deg, rgba(34,197,94,0.04), rgba(255,255,255,0.02))'
-                    : 'linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015))',
-                  border: '1px solid rgba(255,255,255,0.08)'
-                }"
+              <div
+                v-for="(grp, gi) in filteredGroups"
+                :key="`grp-${gi}`"
+                class="flex flex-col gap-2"
               >
-                <!-- Hover accent line -->
-                <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/30 via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                <!-- Number -->
+                <!-- Group header -->
                 <div
-                  class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-105"
-                  :style="{
-                    background: completedSet.has(lesson.hashid)
-                      ? 'linear-gradient(135deg, rgba(34,197,94,0.15), rgba(34,197,94,0.05))'
-                      : 'linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))',
-                    border: completedSet.has(lesson.hashid)
-                      ? '1px solid rgba(34,197,94,0.2)'
-                      : '1px solid rgba(255,255,255,0.08)'
-                  }"
+                  v-if="grp.title"
+                  class="flex flex-col gap-1.5 px-1 mb-1"
                 >
-                  <UIcon
-                    v-if="completedSet.has(lesson.hashid)"
-                    name="i-lucide-check"
-                    class="w-4 h-4 text-green-400"
-                  />
-                  <span
-                    v-else
-                    class="text-xs font-bold text-white/25 tabular-nums group-hover:text-white/40 transition-colors"
-                  >
-                    {{ String(i + 1).padStart(2, '0') }}
-                  </span>
-                </div>
-
-                <!-- Lesson info -->
-                <div class="flex-1 min-w-0">
-                  <h3
-                    class="text-sm font-bold truncate transition-colors"
-                    :class="completedSet.has(lesson.hashid) ? 'text-white/50' : 'text-white group-hover:text-white/90'"
-                  >
-                    {{ lesson.title }}
-                  </h3>
-                  <div class="flex items-center gap-4 mt-1.5">
+                  <div class="flex items-center gap-3">
+                    <h3 class="text-xs font-bold text-white/50 uppercase tracking-widest">
+                      {{ grp.title }}
+                    </h3>
                     <span
-                      v-if="lesson.duration_minutes"
-                      class="text-[10px] text-white/25 flex items-center gap-1.5"
+                      v-if="grp.optional"
+                      class="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md bg-white/[0.06] text-white/40 border border-white/10"
                     >
-                      <UIcon
-                        name="i-lucide-clock"
-                        class="w-3 h-3"
-                      />
-                      {{ lesson.duration_minutes }}min
-                    </span>
-                    <span
-                      v-if="lesson.xp"
-                      class="text-[10px] text-white/25 flex items-center gap-1.5"
-                    >
-                      <XpIcon class="h-4" />
-                      {{ lesson.xp }} XP
-                    </span>
-                    <span
-                      v-if="completedSet.has(lesson.hashid)"
-                      class="text-[9px] font-bold tracking-wider uppercase text-green-400/60"
-                    >
-                      Concluída
+                      Opcional
                     </span>
                   </div>
+                  <p
+                    v-if="grp.description"
+                    class="text-xs text-white/30 leading-relaxed max-w-2xl"
+                  >
+                    {{ grp.description }}
+                  </p>
                 </div>
 
-                <!-- Access badges -->
-                <span
-                  v-if="lesson.access_level === 'free' && hasMultipleAccessLevels"
-                  class="text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-green-500/10 text-green-400 border border-green-500/15 shrink-0"
+                <NuxtLink
+                  v-for="lesson in grp.lessons"
+                  :key="lesson.hashid"
+                  :to="`/aulas/${lesson.hashid}?path=${slug}`"
+                  class="group relative flex items-center gap-4 p-5 rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.3)]"
+                  :style="{
+                    background: completedSet.has(lesson.hashid)
+                      ? 'linear-gradient(135deg, rgba(34,197,94,0.04), rgba(255,255,255,0.02))'
+                      : 'linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015))',
+                    border: '1px solid rgba(255,255,255,0.08)'
+                  }"
                 >
-                  Grátis
-                </span>
-                <span
-                  v-else-if="lesson.access_level === 'essential' && hasMultipleAccessLevels"
-                  class="flex items-center gap-1 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-yellow-500/10 text-yellow-400 border border-yellow-500/15 shrink-0"
-                >
-                  <UIcon
-                    name="i-lucide-lock"
-                    class="w-3 h-3"
-                  />
-                  Premium
-                </span>
-                <span
-                  v-else-if="lesson.access_level === 'complete' && hasMultipleAccessLevels"
-                  class="flex items-center gap-1 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/15 shrink-0"
-                >
-                  <UIcon
-                    name="i-lucide-lock"
-                    class="w-3 h-3"
-                  />
-                  Max
-                </span>
+                  <!-- Hover accent line -->
+                  <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/30 via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                <!-- Arrow -->
-                <div class="w-8 h-8 rounded-lg bg-white/[0.03] border border-white/[0.06] flex items-center justify-center shrink-0 group-hover:bg-white/[0.06] group-hover:border-white/[0.12] transition-all duration-300">
-                  <UIcon
-                    name="i-lucide-chevron-right"
-                    class="w-4 h-4 text-white/15 group-hover:text-white/40 transition-all duration-300 group-hover:translate-x-0.5"
-                  />
-                </div>
-              </NuxtLink>
+                  <!-- Number -->
+                  <div
+                    class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-105"
+                    :style="{
+                      background: completedSet.has(lesson.hashid)
+                        ? 'linear-gradient(135deg, rgba(34,197,94,0.15), rgba(34,197,94,0.05))'
+                        : 'linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))',
+                      border: completedSet.has(lesson.hashid)
+                        ? '1px solid rgba(34,197,94,0.2)'
+                        : '1px solid rgba(255,255,255,0.08)'
+                    }"
+                  >
+                    <UIcon
+                      v-if="completedSet.has(lesson.hashid)"
+                      name="i-lucide-check"
+                      class="w-4 h-4 text-green-400"
+                    />
+                    <span
+                      v-else
+                      class="text-xs font-bold text-white/25 tabular-nums group-hover:text-white/40 transition-colors"
+                    >
+                      {{ String(lesson.n).padStart(2, '0') }}
+                    </span>
+                  </div>
+
+                  <!-- Lesson info -->
+                  <div class="flex-1 min-w-0">
+                    <h3
+                      class="text-sm font-bold truncate transition-colors"
+                      :class="completedSet.has(lesson.hashid) ? 'text-white/50' : 'text-white group-hover:text-white/90'"
+                    >
+                      {{ lesson.title }}
+                    </h3>
+                    <div class="flex items-center gap-4 mt-1.5">
+                      <span
+                        v-if="lesson.duration_minutes"
+                        class="text-[10px] text-white/25 flex items-center gap-1.5"
+                      >
+                        <UIcon
+                          name="i-lucide-clock"
+                          class="w-3 h-3"
+                        />
+                        {{ lesson.duration_minutes }}min
+                      </span>
+                      <span
+                        v-if="lesson.xp"
+                        class="text-[10px] text-white/25 flex items-center gap-1.5"
+                      >
+                        <XpIcon class="h-4" />
+                        {{ lesson.xp }} XP
+                      </span>
+                      <span
+                        v-if="completedSet.has(lesson.hashid)"
+                        class="text-[9px] font-bold tracking-wider uppercase text-green-400/60"
+                      >
+                        Concluída
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Access badges -->
+                  <span
+                    v-if="lesson.access_level === 'free' && hasMultipleAccessLevels"
+                    class="text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-green-500/10 text-green-400 border border-green-500/15 shrink-0"
+                  >
+                    Grátis
+                  </span>
+                  <span
+                    v-else-if="lesson.access_level === 'essential' && hasMultipleAccessLevels"
+                    class="flex items-center gap-1 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-yellow-500/10 text-yellow-400 border border-yellow-500/15 shrink-0"
+                  >
+                    <UIcon
+                      name="i-lucide-lock"
+                      class="w-3 h-3"
+                    />
+                    Premium
+                  </span>
+                  <span
+                    v-else-if="lesson.access_level === 'complete' && hasMultipleAccessLevels"
+                    class="flex items-center gap-1 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/15 shrink-0"
+                  >
+                    <UIcon
+                      name="i-lucide-lock"
+                      class="w-3 h-3"
+                    />
+                    Max
+                  </span>
+
+                  <!-- Arrow -->
+                  <div class="w-8 h-8 rounded-lg bg-white/[0.03] border border-white/[0.06] flex items-center justify-center shrink-0 group-hover:bg-white/[0.06] group-hover:border-white/[0.12] transition-all duration-300">
+                    <UIcon
+                      name="i-lucide-chevron-right"
+                      class="w-4 h-4 text-white/15 group-hover:text-white/40 transition-all duration-300 group-hover:translate-x-0.5"
+                    />
+                  </div>
+                </NuxtLink>
+              </div>
             </div>
 
             <!-- Empty filter states -->

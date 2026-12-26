@@ -11,6 +11,21 @@ class LearningPathBlueprint < Blueprinter::Base
     path.path_items.includes(:lesson).order(:position).map(&:lesson)
   end
 
+  # Serializa uma aula de um grupo com o que o card da trilha precisa, incluindo
+  # `required` (do PathItem) para a UI marcar grupos opcionais, como o nivelamento.
+  def self.group_lesson(path_item)
+    lesson = path_item.lesson
+    {
+      hashid: lesson.hashid,
+      slug: lesson.slug,
+      title: lesson.title,
+      duration_minutes: lesson.duration_minutes,
+      xp: lesson.xp,
+      access_level: lesson.access_level,
+      required: path_item.required
+    }
+  end
+
   # Agrupa os itens da trilha em fases/grupos aninhados preservando a ordem,
   # itens sem fase caem em um grupo unico sem titulo.
   field :groups do |path, _options|
@@ -21,7 +36,7 @@ class LearningPathBlueprint < Blueprinter::Base
         phase: head.phase,
         group_title: head.group_title,
         group_description: head.group_description,
-        lessons: items.map { |pi| { hashid: pi.lesson.hashid, slug: pi.lesson.slug, title: pi.lesson.title } }
+        lessons: items.map { |pi| LearningPathBlueprint.group_lesson(pi) }
       }
     end
   end
