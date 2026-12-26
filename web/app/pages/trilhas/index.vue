@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useDifficulty } from '~/composables/useDifficulty'
 
 const { $api } = useApi()
 const { isLoggedIn } = useAuth()
