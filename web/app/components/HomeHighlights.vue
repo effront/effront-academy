@@ -60,52 +60,50 @@ const secondary: Highlight[] = [
         </NuxtLink>
       </div>
 
-      <!-- Grid: card destaque + 2 cards menores -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Card destaque (altura das duas linhas) -->
-        <article class="hl-card hl-card--feature group lg:row-span-2 flex flex-col overflow-hidden">
-          <div class="hl-card__media hl-card__media--feature">
-            <img
-              :src="featured.img"
-              :alt="featured.imgAlt"
-              width="800"
-              height="600"
-              loading="lazy"
-              decoding="async"
-              class="hl-card__img"
-            >
-          </div>
-          <div class="p-7 sm:p-8">
+      <!-- Grid: card destaque (3 col x 2 linhas) + 2 cards menores (2 col) -->
+      <div class="grid gap-5 lg:grid-cols-5 mt-10 lg:mt-12">
+        <!-- Card destaque: imagem embaixo, texto acima -->
+        <article class="hl-feature group lg:col-span-3 lg:row-span-2 flex flex-col overflow-hidden">
+          <div class="p-8 sm:p-10">
             <h3
-              class="text-2xl font-bold text-white tracking-tight"
+              class="text-2xl sm:text-3xl font-bold text-white tracking-tight"
               style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.025em;"
             >
               {{ featured.title }}
             </h3>
-            <p class="mt-3 text-white/45 leading-relaxed">
+            <p class="mt-4 text-white/70 text-lg leading-relaxed max-w-xl">
               {{ featured.desc }}
             </p>
           </div>
+          <img
+            :src="featured.img"
+            :alt="featured.imgAlt"
+            width="800"
+            height="600"
+            loading="lazy"
+            decoding="async"
+            class="hl-feature__img order-last mt-8 w-full sm:w-auto sm:max-w-[92%] sm:max-h-[22rem] self-center object-contain"
+          >
         </article>
 
-        <!-- Cards menores -->
+        <!-- Cards menores: imagem pequena a esquerda, texto a direita -->
         <article
           v-for="card in secondary"
           :key="card.key"
-          class="hl-card group flex flex-col sm:flex-row overflow-hidden"
+          class="hl-card group lg:col-span-2 grid grid-cols-[6.5rem_1fr] sm:grid-cols-[9rem_1fr] items-center gap-5 overflow-hidden p-5 sm:p-6"
         >
-          <div class="hl-card__media hl-card__media--side shrink-0">
+          <div class="hl-card__media">
             <img
               :src="card.img"
               :alt="card.imgAlt"
               width="400"
-              height="320"
+              height="400"
               loading="lazy"
               decoding="async"
               class="hl-card__img"
             >
           </div>
-          <div class="p-6 sm:p-7 flex flex-col justify-center">
+          <div>
             <h3
               class="text-xl font-bold text-white tracking-tight"
               style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.025em;"
@@ -138,6 +136,31 @@ const secondary: Highlight[] = [
   outline-offset: 3px;
 }
 
+/* Card destaque: fundo colorido Effront (petrol -> gold), dourado protagonista */
+.hl-feature {
+  position: relative;
+  border: 1px solid rgba(200, 155, 60, 0.3);
+  border-radius: 14px;
+  background:
+    radial-gradient(130% 110% at 85% 115%, rgba(200, 155, 60, 0.5) 0%, transparent 55%),
+    linear-gradient(150deg, var(--ef-hero-petrol) 0%, #0a1526 55%, var(--ef-hero-bg) 100%);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+.hl-feature:hover {
+  border-color: rgba(200, 155, 60, 0.55);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  transform: translateY(-3px);
+}
+.hl-feature__img {
+  height: auto;
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.5));
+  transition: transform 0.4s ease;
+}
+.hl-feature:hover .hl-feature__img {
+  transform: scale(1.03);
+}
+
+/* Cards menores: superficie escura */
 .hl-card {
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.06);
@@ -156,22 +179,10 @@ const secondary: Highlight[] = [
 .hl-card__media {
   position: relative;
   overflow: hidden;
+  border-radius: 10px;
+  aspect-ratio: 1 / 1;
   background: linear-gradient(180deg, var(--ef-hero-petrol), var(--ef-hero-bg));
 }
-.hl-card__media--feature {
-  aspect-ratio: 16 / 10;
-}
-.hl-card__media--side {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-}
-@media (min-width: 640px) {
-  .hl-card__media--side {
-    width: 11rem;
-    aspect-ratio: auto;
-  }
-}
-
 .hl-card__img {
   width: 100%;
   height: 100%;
@@ -179,15 +190,17 @@ const secondary: Highlight[] = [
   transition: transform 0.4s ease;
 }
 .hl-card:hover .hl-card__img {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hl-cta:hover,
-  .hl-card:hover {
+  .hl-card:hover,
+  .hl-feature:hover {
     transform: none;
   }
-  .hl-card:hover .hl-card__img {
+  .hl-card:hover .hl-card__img,
+  .hl-feature:hover .hl-feature__img {
     transform: none;
   }
 }
