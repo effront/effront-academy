@@ -32,6 +32,12 @@
   --ef-accent: #10b981;
   --ef-accent-hover: #059669;
 
+  /* Hero section palette */
+  --ef-hero-bg: #0a0e1a;
+  --ef-hero-petrol: #0c223f;
+  --ef-gold: #c89b3c;
+  --ef-gold-soft: rgba(200, 155, 60, 0.18);
+
   --ef-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.30);
   --ef-shadow-sm: 0 1px 4px 0 rgba(0, 0, 0, 0.30);
 }
