@@ -2,10 +2,15 @@
 
 # Bloco de nivelamento ("aula 0") no inicio das trilhas de entrada: a base para
 # quem nunca viu o que e um GET, HTTP, API ou rede. As aulas ja existem
-# (fundamentos-da-web, dns-http-https, modelo-tcpip, linux-essencial); aqui
-# garantimos que aparecem no topo, em ordem pedagogica (web -> HTTP -> TCP/IP ->
-# Linux), como um grupo rotulado "Nivelamento" e OPCIONAL (required: false), para
-# que o veterano pule e o novato tenha por onde comecar.
+# (modelo-tcpip, dns-http-https, fundamentos-da-web, linux-essencial); aqui
+# garantimos que aparecem no topo, como um grupo rotulado "Nivelamento" e OPCIONAL
+# (required: false), para que o veterano pule e o novato tenha por onde comecar.
+#
+# A ORDEM segue os pre-requisitos declarados pelas proprias aulas, para nenhum
+# pre-requisito apontar para frente: modelo-tcpip (comeca do zero, sem pre-req) ->
+# dns-http-https (requer tcpip) -> fundamentos-da-web (requer http) ->
+# linux-essencial (requer tcpip). O lab do modelo-tcpip foi reescrito para nao
+# assumir GET, entao abrir a trilha por ele e seguro para o iniciante.
 #
 # Roda no fim do db:seed, reordena in-place de forma idempotente e convergente:
 # o bloco vai para as posicoes 1..k e as demais aulas descem mantendo a ordem
@@ -19,10 +24,10 @@ NIVELAMENTO_GROUP_DESC = "Base para quem está começando: o que é um site, uma
                          "direto para a próxima seção."
 
 NIVELAMENTO_FRONTLOAD = {
-  # Trilha geral de fundamentos: web + HTTP + redes + Linux.
-  "fundamentos-ti-seguranca" => %w[fundamentos-da-web dns-http-https modelo-tcpip linux-essencial],
-  # Trilha web: basta a base de web e HTTP antes do OWASP Top 10.
-  "pentest-web" => %w[fundamentos-da-web dns-http-https]
+  # Trilha geral de fundamentos: rede -> HTTP -> web -> Linux.
+  "fundamentos-ti-seguranca" => %w[modelo-tcpip dns-http-https fundamentos-da-web linux-essencial],
+  # Trilha web: rede -> HTTP -> web (base minima antes do OWASP Top 10).
+  "pentest-web" => %w[modelo-tcpip dns-http-https fundamentos-da-web]
 }.freeze
 
 def resolve_nivelamento_head(slugs)
