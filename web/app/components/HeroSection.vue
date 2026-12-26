@@ -1,15 +1,4 @@
 <script setup lang="ts">
-interface Pillar {
-  icon: string
-  label: string
-}
-
-const pillars: Pillar[] = [
-  { icon: 'i-lucide-flask-conical', label: 'Laboratórios práticos' },
-  { icon: 'i-lucide-crosshair', label: 'Segurança ofensiva' },
-  { icon: 'i-lucide-award', label: 'Certificações profissionais' }
-]
-
 // Asset publico (public/BugCatchers.png) servido na raiz em runtime. Binding
 // dinamico para o Vite nao tentar resolver o caminho como import no build.
 const mascotSrc = '/BugCatchers.png'
@@ -76,13 +65,9 @@ function particleStyle(p: Particle) {
 
     <div class="hero__inner">
       <div class="hero__content">
-        <p class="hero__eyebrow">
-          Formação em Segurança Ofensiva
-        </p>
-
         <h1 class="hero__title">
           Aprenda a pensar como um
-          <span class="hero__accent">atacante</span>.
+          <span class="hero__accent">atacante</span>.<br>
           Torne-se um especialista em
           <span class="hero__accent">segurança</span>.
         </h1>
@@ -101,20 +86,6 @@ function particleStyle(p: Particle) {
             Conhecer a Academy
           </a>
         </div>
-
-        <ul class="hero__pillars">
-          <li
-            v-for="pillar in pillars"
-            :key="pillar.label"
-            class="hero__pillar"
-          >
-            <UIcon
-              :name="pillar.icon"
-              class="hero__pillar-icon"
-            />
-            <span>{{ pillar.label }}</span>
-          </li>
-        </ul>
       </div>
 
       <div class="hero__visual">
@@ -217,7 +188,7 @@ function particleStyle(p: Particle) {
   z-index: 1;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 7rem 1.5rem 0;
+  padding: 5.5rem 1.5rem 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -228,18 +199,6 @@ function particleStyle(p: Particle) {
   width: 100%;
   max-width: 42rem;
   text-align: center;
-}
-
-.hero__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ef-gold);
-  margin: 0 0 1.25rem;
-  opacity: 0;
-  animation: fade-up 0.7s ease 0.05s forwards;
 }
 
 .hero__title {
@@ -304,32 +263,6 @@ function particleStyle(p: Particle) {
   transform: translateY(-2px);
 }
 
-.hero__pillars {
-  list-style: none;
-  margin: 2.5rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem 1.75rem;
-  opacity: 0;
-  animation: fade-up 0.7s ease 0.35s forwards;
-}
-.hero__pillar {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--ef-text-secondary);
-}
-.hero__pillar-icon {
-  width: 1.05rem;
-  height: 1.05rem;
-  color: var(--ef-gold);
-  flex-shrink: 0;
-}
-
 .hero__visual {
   width: 100%;
   display: flex;
@@ -343,7 +276,6 @@ function particleStyle(p: Particle) {
   max-height: 34rem;
   object-fit: contain;
   filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.55));
-  animation: mascot-breathe 6s ease-in-out infinite;
 }
 
 /* Transicao suave para a proxima secao (fade para o preto da pagina) */
@@ -365,17 +297,16 @@ function particleStyle(p: Particle) {
     align-items: flex-end;
     justify-content: space-between;
     gap: 2rem;
-    padding: 8.5rem 1.5rem 0;
-    min-height: 90vh;
+    padding: 5rem 1.5rem 0;
   }
   .hero__content {
     text-align: left;
     max-width: 36rem;
-    padding-bottom: 7rem;
+    align-self: center;
+    padding-bottom: 3rem;
     flex: 1 1 auto;
   }
-  .hero__actions,
-  .hero__pillars {
+  .hero__actions {
     justify-content: flex-start;
   }
   .hero__visual {
@@ -401,10 +332,6 @@ function particleStyle(p: Particle) {
   0%, 100% { opacity: 0.65; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.08); }
 }
-@keyframes mascot-breathe {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-6px) scale(1.012); }
-}
 @keyframes particle-drift {
   0% { opacity: 0; transform: translateY(8px); }
   25% { opacity: 0.8; }
@@ -414,16 +341,13 @@ function particleStyle(p: Particle) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__eyebrow,
   .hero__title,
-  .hero__actions,
-  .hero__pillars {
+  .hero__actions {
     opacity: 1;
     animation: none;
   }
   .hero__beam,
   .hero__source,
-  .hero__mascot,
   .hero__particle {
     animation: none;
   }
