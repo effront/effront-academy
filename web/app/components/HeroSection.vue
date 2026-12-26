@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Asset publico (public/BugCatchers.png) servido na raiz em runtime. Binding
 // dinamico para o Vite nao tentar resolver o caminho como import no build.
-const mascotSrc = '/BugCatchers.png'
+const mascotSrc = '/BugCatchers.webp'
 
 // Posições fixas e deterministicas para evitar divergencia de hidratacao no SSR.
 interface Particle {
