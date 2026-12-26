@@ -21,19 +21,19 @@ const roadmap = [
     num: '01',
     title: 'Construa sua base',
     desc: 'Comece com os fundamentos por trás de toda carreira em cibersegurança, entenda redes, sistemas operacionais e como aplicações web funcionam, sem pré-requisitos.',
-    img: '/illustrations/sophistication.svg'
+    img: '/roadmap-1.png'
   },
   {
     num: '02',
     title: 'Aprofunde em uma técnica',
     desc: 'Estude tópicos individuais ou siga uma trilha por áreas como escalação de privilégios, Active Directory e análise de tráfego de rede.',
-    img: '/illustrations/penetration.svg'
+    img: '/roadmap-2.png'
   },
   {
     num: '03',
     title: 'Prepare-se para o mercado',
     desc: 'Trabalhe nos conhecimentos e técnicas que uma vaga exige, siga trilhas de pentesting, red team ou outra especialização com exercícios práticos ao longo do caminho.',
-    img: '/illustrations/red-team.svg'
+    img: '/roadmap-3.png'
   }
 ]
 
@@ -42,13 +42,6 @@ const whyCards = [
   { icon: '/icons/terminal.svg', title: 'Faça você mesmo', desc: 'Use o que aprendeu contra alvos hospedados, complete exercícios práticos e enfrente avaliações que testam seu entendimento com simulações reais.' },
   { icon: '/icons/key.svg', title: 'Ferramentas reais, setup mínimo', desc: 'Lance seu lab no navegador com todas as ferramentas necessárias para os exercícios, ou conecte seu próprio ambiente via VPN.' },
   { icon: '/icons/graduation-cap.svg', title: 'Comprove suas habilidades', desc: 'Enfrente desafios que espelham engajamentos reais, complete objetivos técnicos e documente suas descobertas e recomendações.' }
-]
-
-const proofStats = [
-  { value: '12k+', label: 'Hackers em formação' },
-  { value: '55', label: 'Laboratórios práticos' },
-  { value: '127', label: 'Aulas com execução verificada' },
-  { value: '98%', label: 'Recomendam a plataforma' }
 ]
 
 const testimonials = [
@@ -207,7 +200,9 @@ function pieceStyle(i: number) {
               <img
                 :src="r.img"
                 :alt="r.title"
-                class="w-full max-w-[180px] h-auto opacity-50 group-hover:opacity-70 transition-opacity"
+                loading="lazy"
+                decoding="async"
+                class="w-full max-w-[220px] h-auto group-hover:scale-[1.03] transition-transform"
               >
             </div>
           </div>
@@ -276,23 +271,16 @@ function pieceStyle(i: number) {
             class="group relative overflow-hidden rounded-lg border border-white/[0.06] p-5"
             style="background: radial-gradient(120% 85% at 12% 0%, rgba(255,255,255,0.04), transparent 58%), rgba(255,255,255,0.015);"
           >
-            <div class="flex items-start gap-4">
-              <img
-                :src="feature.icon"
-                :alt="feature.title"
-                class="w-5 h-5 invert opacity-40 mt-0.5 shrink-0"
+            <div class="text-center">
+              <h3
+                class="text-base font-bold text-white tracking-tight"
+                style="font-family: 'Bricolage Grotesque', sans-serif;"
               >
-              <div>
-                <h3
-                  class="text-base font-bold text-white tracking-tight"
-                  style="font-family: 'Bricolage Grotesque', sans-serif;"
-                >
-                  {{ feature.title }}
-                </h3>
-                <p class="text-[13px] text-white/40 leading-relaxed mt-1">
-                  {{ feature.desc }}
-                </p>
-              </div>
+                {{ feature.title }}
+              </h3>
+              <p class="text-[13px] text-white/40 leading-relaxed mt-1">
+                {{ feature.desc }}
+              </p>
             </div>
           </article>
         </div>
@@ -342,11 +330,6 @@ function pieceStyle(i: number) {
             :style="pieceStyle(i)"
           >
             <div class="cap-piece__inner">
-              <img
-                :src="feature.icon"
-                :alt="feature.title"
-                class="w-5 h-5 invert opacity-40 group-hover:opacity-60 transition-opacity mb-0.5"
-              >
               <h3 class="cap-piece__title">
                 {{ feature.title }}
               </h3>
@@ -380,49 +363,6 @@ function pieceStyle(i: number) {
               :d="p.stroke"
             />
           </svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== PROVA SOCIAL ==================== -->
-    <section class="py-24 px-6 border-t border-white/[0.08]">
-      <div class="max-w-6xl mx-auto">
-        <div class="max-w-2xl mb-12">
-          <div
-            class="text-xs font-bold tracking-widest uppercase text-white/50 mb-4"
-            style="font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em;"
-          >
-            Comunidade
-          </div>
-          <h2
-            class="text-3xl sm:text-4xl font-extrabold text-white leading-[1.08]"
-            style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
-          >
-            Mais de 12 mil hackers
-            <span class="text-white/50">treinam na Effront</span>
-          </h2>
-          <p class="mt-5 text-white/40 text-lg leading-relaxed">
-            De quem está começando do zero a profissionais em transição para red team, todos praticam com labs reais e evoluem no seu ritmo.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div
-            v-for="stat in proofStats"
-            :key="stat.label"
-            class="rounded-xl border border-white/[0.06] p-6"
-            style="background: radial-gradient(120% 85% at 12% 0%, rgba(255,255,255,0.04), transparent 58%), rgba(255,255,255,0.015);"
-          >
-            <p
-              class="text-3xl sm:text-4xl font-extrabold text-white tabular-nums"
-              style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
-            >
-              {{ stat.value }}
-            </p>
-            <p class="mt-2 text-xs text-white/40 leading-relaxed">
-              {{ stat.label }}
-            </p>
-          </div>
         </div>
       </div>
     </section>
@@ -574,6 +514,8 @@ function pieceStyle(i: number) {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
+  text-align: center;
   gap: 12px;
   padding: 15% 15% 16%;
 }
