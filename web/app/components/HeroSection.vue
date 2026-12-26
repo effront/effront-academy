@@ -10,6 +10,10 @@ const pillars: Pillar[] = [
   { icon: 'i-lucide-award', label: 'Certificações profissionais' }
 ]
 
+// Asset publico (public/BugCatchers.png) servido na raiz em runtime. Binding
+// dinamico para o Vite nao tentar resolver o caminho como import no build.
+const mascotSrc = '/BugCatchers.png'
+
 // Posições fixas e deterministicas para evitar divergencia de hidratacao no SSR.
 interface Particle {
   id: number
@@ -115,7 +119,7 @@ function particleStyle(p: Particle) {
 
       <div class="hero__visual">
         <img
-          src="/BugCatchers.png"
+          :src="mascotSrc"
           alt="Cyber Bug Hunter, mascote da Effront Academy, personagem com chapeu verde-petroleo e oculos de protecao segurando um escaravelho dourado brilhante e uma rede de captura"
           class="hero__mascot"
           width="640"
