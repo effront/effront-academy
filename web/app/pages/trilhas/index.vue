@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useDifficulty } from '~/composables/useDifficulty'
+
 const { $api } = useApi()
 const { isLoggedIn } = useAuth()
+const { difficultyMeta, difficulties } = useDifficulty()
 
 const serverError = ref(false)
 
@@ -36,12 +40,23 @@ function handlePathClick(slug: string) {
   }
 }
 
-const difficultyFilter = ref<'all' | 'beginner' | 'intermediate' | 'advanced'>('all')
+const difficultyFilter = ref<string>('all')
+
+// Chaves de dificuldade realmente presentes nas trilhas, normalizando os aliases
+// legados (beginner/intermediate/advanced) pela fonte de verdade useDifficulty,
+// na ordem canonica e com a opcao "Todas" na frente.
+const availableFilters = computed(() => {
+  const present = new Set((paths.value ?? []).map(p => difficultyMeta(p.difficulty).key))
+  const levels = difficulties
+    .filter(d => present.has(d.key))
+    .map(d => ({ key: d.key, label: d.label }))
+  return [{ key: 'all', label: 'Todas' }, ...levels]
+})
 
 const filteredPaths = computed(() => {
   if (!paths.value) return []
   if (difficultyFilter.value === 'all') return paths.value
-  return paths.value.filter(p => p.difficulty === difficultyFilter.value)
+  return paths.value.filter(p => difficultyMeta(p.difficulty).key === difficultyFilter.value)
 })
 
 const pathImages: Record<string, string> = {
@@ -73,13 +88,6 @@ const pathAccentBorder: Record<string, string> = {
   'criptografia-tls-pqc': 'border-violet-500/20',
   'blue-team-dfir': 'border-sky-500/20'
 }
-
-const filters = [
-  { key: 'all' as const, label: 'Todas' },
-  { key: 'beginner' as const, label: 'Iniciante' },
-  { key: 'intermediate' as const, label: 'Intermediário' },
-  { key: 'advanced' as const, label: 'Avançado' }
-]
 </script>
 
 <template>
@@ -148,7 +156,7 @@ const filters = [
       <!-- Filters -->
       <div class="flex items-center gap-2 mb-8">
         <button
-          v-for="f in filters"
+          v-for="f in availableFilters"
           :key="f.key"
           class="px-4 py-2 rounded-lg text-xs font-bold tracking-wider uppercase transition-all duration-200"
           :class="difficultyFilter === f.key

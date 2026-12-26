@@ -7,7 +7,7 @@ module Api
 
       def index
         paths = LearningPath.published.includes(path_items: :lesson).order(:title)
-        render json: LearningPathBlueprint.render(paths)
+        render json: LearningPathListBlueprint.render(paths)
       end
 
       def show
