@@ -40,24 +40,16 @@ const secondary: Highlight[] = [
   >
     <div class="max-w-6xl mx-auto">
       <!-- Cabecalho da secao -->
-      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between mb-12">
-        <div class="max-w-2xl">
-          <h2
-            class="text-3xl sm:text-4xl font-extrabold text-white leading-[1.08]"
-            style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
-          >
-            Como você aprende na Academy
-          </h2>
-          <p class="mt-5 text-white/40 text-lg leading-relaxed">
-            Aprenda segurança ofensiva na prática, do zero à exploração de alvos reais, com trilhas guiadas, laboratórios no navegador e certificações que comprovam sua evolução.
-          </p>
-        </div>
-        <NuxtLink
-          to="/trilhas"
-          class="hl-cta shrink-0 inline-flex items-center justify-center px-6 py-3 rounded-md text-sm font-semibold"
+      <div class="max-w-2xl">
+        <h2
+          class="text-3xl sm:text-4xl font-extrabold text-white leading-[1.08]"
+          style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
         >
-          Explorar treinamentos
-        </NuxtLink>
+          Como você aprende na Academy
+        </h2>
+        <p class="mt-5 text-white/40 text-lg leading-relaxed">
+          Aprenda segurança ofensiva na prática, do zero à exploração de alvos reais, com trilhas guiadas, laboratórios no navegador e certificações que comprovam sua evolução.
+        </p>
       </div>
 
       <!-- Grid: card destaque (3 col x 2 linhas) + 2 cards menores (2 col) -->
@@ -121,21 +113,6 @@ const secondary: Highlight[] = [
 </template>
 
 <style scoped>
-.hl-cta {
-  background: var(--ef-gold);
-  color: #0a0e1a;
-  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
-}
-.hl-cta:hover {
-  background: #d8ad52;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(200, 155, 60, 0.3);
-}
-.hl-cta:focus-visible {
-  outline: 2px solid var(--ef-gold);
-  outline-offset: 3px;
-}
-
 /* Card destaque: fundo colorido Effront (petrol -> gold), dourado protagonista */
 .hl-feature {
   position: relative;
@@ -194,7 +171,6 @@ const secondary: Highlight[] = [
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hl-cta:hover,
   .hl-card:hover,
   .hl-feature:hover {
     transform: none;
