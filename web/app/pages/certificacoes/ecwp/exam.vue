@@ -2,7 +2,7 @@
 import type { ExamAttempt, FlagResult } from '~/composables/useExam'
 
 definePageMeta({ middleware: ['auth'] })
-useHead({ title: 'Exame EWPT - Painel' })
+useHead({ title: 'Exame ECWP - Painel' })
 
 const { fetchCurrent, submitFlag, uploadReport, fetchLabStatus, resetLab } = useExam()
 
@@ -19,7 +19,7 @@ try {
 }
 
 if (!attempt.value && !loading.value) {
-  navigateTo('/certificacoes/ewpt')
+  navigateTo('/certificacoes/ecwp')
 }
 
 // Timer
@@ -257,10 +257,10 @@ const sortedFlags = computed(() => {
             class="w-3 h-3 text-white/15"
           />
           <NuxtLink
-            to="/certificacoes/ewpt"
+            to="/certificacoes/ecwp"
             class="hover:text-white/60 transition-colors"
           >
-            EWPT
+            ECWP
           </NuxtLink>
           <UIcon
             name="i-lucide-chevron-right"
@@ -324,14 +324,14 @@ const sortedFlags = computed(() => {
         {{ error }}
       </p>
       <NuxtLink
-        to="/certificacoes/ewpt"
+        to="/certificacoes/ecwp"
         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/[0.06] text-white font-bold text-xs border border-white/[0.1] transition-all duration-300 hover:bg-white/[0.1]"
       >
         <UIcon
           name="i-lucide-arrow-left"
           class="w-3.5 h-3.5"
         />
-        Voltar para EWPT
+        Voltar para ECWP
       </NuxtLink>
     </div>
 
@@ -809,17 +809,17 @@ const sortedFlags = computed(() => {
             </div>
             <div class="space-y-2">
               <NuxtLink
-                to="/certificacoes/ewpt"
+                to="/certificacoes/ecwp"
                 class="flex items-center gap-2 text-xs text-white/40 hover:text-white/70 transition-colors"
               >
                 <UIcon
                   name="i-lucide-arrow-left"
                   class="w-3 h-3"
                 />
-                Página da EWPT
+                Página da ECWP
               </NuxtLink>
               <NuxtLink
-                to="/certificacoes/ewpt/historico"
+                to="/certificacoes/ecwp/historico"
                 class="flex items-center gap-2 text-xs text-white/40 hover:text-white/70 transition-colors"
               >
                 <UIcon

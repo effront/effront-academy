@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Caixa de metrica/spec: rotulo (eyebrow mono) + valor + dica opcional.
 // Aposenta os blocos `border rounded-lg p-3` com radial-gradient inline
-// repetidos em labs/[id], certificacoes/[slug], ewpt e ranking.
+// repetidos em labs/[id], certificacoes/[slug], ecwp e ranking.
 defineProps<{
   label: string
   hint?: string

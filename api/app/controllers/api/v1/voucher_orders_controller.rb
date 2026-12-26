@@ -25,7 +25,7 @@ module Api
         charge = client.create_charge(
           user: current_user,
           amount_cents: total_cents,
-          description: "EWPT Exam Voucher - #{cert.title}",
+          description: "ECWP Exam Voucher - #{cert.title}",
           reference_type: "exam_voucher",
           reference_id: reference_id
         )

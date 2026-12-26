@@ -3,7 +3,7 @@
 module Exam
   class ReportTemplateContent
     TEMPLATE = <<~MARKDOWN
-      # Relatório de Teste de Penetração - EWPT
+      # Relatório de Teste de Penetração - ECWP
 
       ## Informações do Projeto
 

@@ -124,7 +124,7 @@ const { data: certificates } = useAsyncData('profile-certs', () =>
   $api<Array<{ code: string, issued_at: string, learning_path?: { title: string } }>>('/v1/certificates'),
 { default: () => [], server: false })
 
-// Exam certifications (EWPT etc)
+// Exam certifications (ECWP etc)
 interface ExamCertification {
   hashid: string
   code: string
@@ -839,7 +839,7 @@ async function saveSocials() {
               </div>
             </div>
 
-            <!-- Certificacoes de exame (EWPT) -->
+            <!-- Certificacoes de exame (ECWP) -->
             <div
               v-if="examCerts?.length"
               class="rounded-xl overflow-hidden"

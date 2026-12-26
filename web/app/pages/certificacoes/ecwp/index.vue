@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ExamAttempt } from '~/composables/useExam'
 
-useHead({ title: 'EWPT - Effront Web Penetration Tester' })
+useHead({ title: 'ECWP - Effront Certified Web Pentester' })
 
 const { isLoggedIn, user } = useAuth()
 const { checkEligibility } = useCertification()
@@ -39,7 +39,7 @@ const hasHistory = ref(false)
 
 if (isLoggedIn.value) {
   const [eligData, voucherData, currentData, historyData] = await Promise.all([
-    checkEligibility('ewpt').catch(() => null),
+    checkEligibility('ecwp').catch(() => null),
     fetchVouchers().catch(() => []),
     fetchCurrent().catch(() => null),
     fetchHistory().catch(() => [])
@@ -63,7 +63,7 @@ const discountedPrice = computed(() => promoApplied.value ? Math.round(basePrice
 const savings = computed(() => basePrice - discountedPrice.value)
 
 const checkoutUrl = computed(() => {
-  const base = '/certificacoes/ewpt/checkout'
+  const base = '/certificacoes/ecwp/checkout'
   return promoApplied.value ? `${base}?promo=${promoCode.value.trim()}` : base
 })
 const checkoutUrlAuth = computed(() => {
@@ -104,14 +104,14 @@ const steps = [
   { num: '02', title: 'Adquira o voucher', desc: 'Com a trilha completa, adquira o voucher de exame na página de certificações.' },
   { num: '03', title: 'Realize o pentest', desc: 'Acesse o ambiente de exame via VPN, identifique e explore vulnerabilidades em aplicações web reais.' },
   { num: '04', title: 'Envie o relatório', desc: 'Documente todas as descobertas em um relatório profissional com evidências, impacto e remediação.' },
-  { num: '05', title: 'Receba o certificado', desc: 'Após avaliação, receba seu certificado digital EWPT verificável e o badge para seu perfil.' }
+  { num: '05', title: 'Receba o certificado', desc: 'Após avaliação, receba seu certificado digital ECWP verificável e o badge para seu perfil.' }
 ]
 
 const faq = [
   { q: 'Preciso terminar a trilha antes de fazer o exame?', a: 'Sim, é necessário completar todos os módulos da trilha Web Penetration Testing com aprovação antes de poder agendar o exame.' },
   { q: 'Como funciona o ambiente de exame?', a: 'Você recebe acesso VPN a um ambiente com aplicações web reais contendo vulnerabilidades, semelhante a um engajamento profissional de pentest.' },
   { q: 'O que o relatório deve conter?', a: 'Um relatório profissional com sumário executivo, metodologia, cada vulnerabilidade encontrada com evidências (screenshots, payloads), classificação de severidade (CVSS), impacto e recomendações de remediação.' },
-  { q: 'O certificado expira?', a: 'Não, o certificado EWPT não possui data de expiração.' },
+  { q: 'O certificado expira?', a: 'Não, o certificado ECWP não possui data de expiração.' },
   { q: 'Posso usar minhas próprias ferramentas?', a: 'Sim, você pode conectar seu ambiente via VPN e usar qualquer ferramenta, ou utilizar o lab no navegador com ferramentas pré-instaladas.' },
   { q: 'O que acontece se eu reprovar?', a: 'Cada voucher dá direito a 2 tentativas, a segunda tentativa pode ser iniciada após 14 dias da primeira.' }
 ]
@@ -146,7 +146,7 @@ function difficultyColor(d: string) {
             class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.08]"
             style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
           >
-            Effront Web Penetration Tester
+            Effront Certified Web Pentester
           </h1>
           <p class="mt-5 text-white/40 text-lg leading-relaxed">
             Prove que você consegue identificar, explorar e documentar vulnerabilidades em aplicações web reais, com um exame prático que simula um engajamento profissional de pentest.
@@ -214,7 +214,7 @@ function difficultyColor(d: string) {
               <!-- Active exam CTA -->
               <NuxtLink
                 v-if="activeAttempt"
-                to="/certificacoes/ewpt/exam"
+                to="/certificacoes/ecwp/exam"
                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-bold text-xs transition-all duration-300 hover:bg-white/90 hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
               >
                 <UIcon
@@ -226,7 +226,7 @@ function difficultyColor(d: string) {
               <!-- Eligible with voucher -->
               <NuxtLink
                 v-else-if="eligibility.eligible && availableVoucher"
-                to="/certificacoes/ewpt/exam"
+                to="/certificacoes/ecwp/exam"
                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-bold text-xs transition-all duration-300 hover:bg-white/90 hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
               >
                 <UIcon
@@ -262,7 +262,7 @@ function difficultyColor(d: string) {
               <!-- History link -->
               <NuxtLink
                 v-if="hasHistory"
-                to="/certificacoes/ewpt/historico"
+                to="/certificacoes/ecwp/historico"
                 class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white/50 text-xs font-medium hover:text-white/70 transition-colors"
               >
                 <UIcon
@@ -286,7 +286,7 @@ function difficultyColor(d: string) {
               Criar conta
             </NuxtLink>
             <NuxtLink
-              to="/login?redirect=/certificacoes/ewpt"
+              to="/login?redirect=/certificacoes/ecwp"
               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/[0.06] text-white font-bold text-xs border border-white/[0.1] transition-all duration-300 hover:bg-white/[0.1]"
             >
               Fazer login
@@ -295,8 +295,8 @@ function difficultyColor(d: string) {
         </div>
         <div class="flex-1 min-w-0 flex justify-center lg:justify-end">
           <img
-            src="/illustrations/Emblema Cibernético EWPT.webp"
-            alt="EWPT - Effront Web Penetration Tester"
+            src="/illustrations/ECWP.webp"
+            alt="ECWP - Effront Certified Web Pentester"
             class="w-full rounded-xl"
           >
         </div>
@@ -403,10 +403,10 @@ function difficultyColor(d: string) {
             class="text-2xl sm:text-3xl font-extrabold text-white leading-tight"
             style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;"
           >
-            O que é a EWPT
+            O que é a ECWP
           </h2>
           <p class="mt-5 text-white/40 leading-relaxed">
-            A EWPT é uma certificação hands-on que avalia sua capacidade de conduzir um teste de penetração web completo, da fase de reconhecimento até a entrega de um relatório profissional com classificação de severidade, evidências e recomendações.
+            A ECWP é uma certificação hands-on que avalia sua capacidade de conduzir um teste de penetração web completo, da fase de reconhecimento até a entrega de um relatório profissional com classificação de severidade, evidências e recomendações.
           </p>
           <p class="mt-4 text-white/40 leading-relaxed">
             Diferente de exames de múltipla escolha, o candidato recebe acesso a aplicações web reais com vulnerabilidades e precisa demonstrar habilidade técnica e capacidade de comunicação profissional.
@@ -638,7 +638,7 @@ function difficultyColor(d: string) {
           Pronto para a certificação?
         </h2>
         <p class="mt-4 text-white/40 leading-relaxed">
-          Complete a trilha de Web Penetration Testing, adquira o voucher e comprove suas habilidades no exame prático EWPT.
+          Complete a trilha de Web Penetration Testing, adquira o voucher e comprove suas habilidades no exame prático ECWP.
         </p>
         <div class="mt-8 flex items-center justify-center gap-4 flex-wrap">
           <NuxtLink
