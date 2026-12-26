@@ -11,9 +11,9 @@ const features = [
 ]
 
 const foundations = [
-  { img: '/illustrations/SO.webp', title: 'Sistemas operacionais', desc: 'Domine Linux e Windows na linha de comando.' },
-  { img: '/illustrations/redes.webp', title: 'Redes', desc: 'Entenda como sistemas se comunicam.' },
-  { img: '/illustrations/web.webp', title: 'Aplicações web', desc: 'Explore como a web funciona por dentro.' }
+  { img: '/found-so.png', title: 'Sistemas operacionais', desc: 'Domine Linux e Windows na linha de comando.' },
+  { img: '/found-redes.png', title: 'Redes', desc: 'Entenda como sistemas se comunicam.' },
+  { img: '/found-web.png', title: 'Aplicações web', desc: 'Explore como a web funciona por dentro.' }
 ]
 
 const roadmap = [
