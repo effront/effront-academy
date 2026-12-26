@@ -22,6 +22,7 @@ interface User {
   tier: 'free' | 'essential' | 'complete'
   hat_color: 'white' | 'black' | 'grey' | 'red'
   profile_banner: string
+  show_cert_badges: boolean
   streak_status: 'active' | 'frozen' | 'pending' | 'inactive'
   streak_freezes_available: number
   github_url: string | null

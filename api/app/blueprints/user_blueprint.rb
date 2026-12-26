@@ -15,7 +15,7 @@ class UserBlueprint < Blueprinter::Base
            :vm_region, :vm_persistence,
            :current_streak, :longest_streak,
            :last_activity_date, :streak_freezes_available,
-           :hat_color, :profile_banner,
+           :hat_color, :profile_banner, :show_cert_badges,
            :github_url, :linkedin_url, :twitter_url, :youtube_url, :reddit_url, :website_url
 
     field :tier do |user, _options|

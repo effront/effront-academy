@@ -13,7 +13,8 @@ module Api
           stats: stats_data(user),
           activity: activity_data(user),
           paths: paths_data(user),
-          certificates: certificates_data(user)
+          certificates: certificates_data(user),
+          exam_certifications: exam_certifications_data(user)
         }
       end
 
@@ -42,7 +43,8 @@ module Api
           twitter_url: user.twitter_url,
           youtube_url: user.youtube_url,
           reddit_url: user.reddit_url,
-          website_url: user.website_url
+          website_url: user.website_url,
+          show_cert_badges: user.show_cert_badges
         }
       end
 
@@ -99,10 +101,26 @@ module Api
       end
 
       def certificates_data(user)
-        user.certificates.includes(:learning_path).map do |cert|
+        user.certificates.where(certification_id: nil).includes(:learning_path).map do |cert|
           {
             code: cert.code,
             path_title: cert.learning_path.title,
+            issued_at: cert.issued_at
+          }
+        end
+      end
+
+      # Certificacoes de exame (ECWP) com a badge. So aparecem no perfil publico
+      # quando o dono ativou a exibicao (opt-in via show_cert_badges).
+      def exam_certifications_data(user)
+        return [] unless user.show_cert_badges
+
+        user.certificates.where.not(certification_id: nil).includes(:certification).map do |cert|
+          {
+            code: cert.code,
+            abbreviation: cert.certification.abbreviation,
+            certification_title: cert.certification.title,
+            badge_image_url: cert.certification.badge_image_url,
             issued_at: cert.issued_at
           }
         end

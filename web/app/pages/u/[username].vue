@@ -21,6 +21,7 @@ interface ProfileExamCert {
   code: string
   abbreviation: string
   certification_title: string
+  badge_image_url: string | null
   issued_at: string
 }
 
@@ -489,7 +490,17 @@ useHead({
                 class="flex items-center gap-4 p-5 rounded-md hover:border-amber-500/25 transition-colors"
                 style="background: radial-gradient(120% 85% at 12% 0%, rgba(245,158,11,0.06), transparent 58%), rgba(255,255,255,0.015); border: 1px solid rgba(245,158,11,0.15);"
               >
-                <div class="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                <img
+                  v-if="ec.badge_image_url"
+                  :src="ec.badge_image_url"
+                  :alt="ec.abbreviation"
+                  class="w-16 h-16 object-contain shrink-0"
+                  loading="lazy"
+                >
+                <div
+                  v-else
+                  class="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0"
+                >
                   <UIcon
                     name="i-lucide-shield-check"
                     class="w-5 h-5 text-amber-400"
