@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_182000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_215649) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -593,6 +593,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_182000) do
     t.datetime "username_changed_at"
     t.string "hat_color", default: "white", null: false
     t.string "profile_banner", default: "cyber-map", null: false
+    t.boolean "show_cert_badges", default: false, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["invite_code_id"], name: "index_users_on_invite_code_id"

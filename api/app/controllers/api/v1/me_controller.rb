@@ -88,7 +88,7 @@ module Api
         params.permit(
           :theme, :locale, :notify_progress, :notify_new_content,
           :vm_region, :vm_persistence, :name, :username, :bio, :avatar_url,
-          :hat_color, :profile_banner,
+          :hat_color, :profile_banner, :show_cert_badges,
           :github_url, :linkedin_url, :twitter_url, :youtube_url, :reddit_url, :website_url
         )
       end

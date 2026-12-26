@@ -1535,6 +1535,40 @@ async function saveSocials() {
               </div>
             </div>
 
+            <!-- Perfil público -->
+            <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
+              <div class="px-6 py-4 border-b border-white/[0.06]">
+                <p class="text-sm font-bold text-white">
+                  Perfil público
+                </p>
+                <p class="text-xs text-white/30 mt-1">
+                  Controle o que aparece no seu perfil público
+                </p>
+              </div>
+              <div class="p-6">
+                <div class="flex items-center justify-between p-3 border border-white/[0.08] rounded-lg">
+                  <div>
+                    <p class="text-sm text-white/60">
+                      Exibir badges de certificação
+                    </p>
+                    <p class="text-xs text-white/25">
+                      Mostra as badges das certificações que você conquistou, como a ECWP, no seu perfil público.
+                    </p>
+                  </div>
+                  <button
+                    class="relative w-9 h-5 rounded-full transition-colors shrink-0"
+                    :class="user?.show_cert_badges ? 'bg-white/30' : 'bg-white/10'"
+                    @click="togglePref('show_cert_badges', !user?.show_cert_badges)"
+                  >
+                    <span
+                      class="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform"
+                      :class="user?.show_cert_badges ? 'left-[18px]' : 'left-0.5'"
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <!-- Idioma -->
             <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
               <div class="px-6 py-4 border-b border-white/[0.06]">
