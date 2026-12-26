@@ -2760,6 +2760,7 @@ RoomSeeder.seed!(quiet: true)
 # idempotentes. O SQL vem antes do front-load para a aula existir ao reordenar.
 load File.join(__dir__, "seeds", "nivelamento_sql.rb")
 load File.join(__dir__, "seeds", "nivelamento_frontload.rb")
+load File.join(__dir__, "seeds", "entry_path_free.rb")
 load File.join(__dir__, "seeds", "web_prereq_callouts.rb")
 load File.join(__dir__, "seeds", "lab_explainers.rb")
 
