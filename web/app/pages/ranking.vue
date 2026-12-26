@@ -45,8 +45,10 @@ const { data: ranking } = useAsyncData(
   { default: () => [], watch: [activePeriod], server: false }
 )
 
+// Chave distinta do dashboard (que usa 'my-rank' sem periodo): aqui o my-rank
+// varia por periodo, entao compartilhar a chave contaminava os dois.
 const { data: myRank } = useAsyncData(
-  'my-rank',
+  'ranking-my-rank',
   () => isLoggedIn.value
     ? $api<MyRank>(`/v1/ranking/me?period=${activePeriod.value}`).catch(() => null)
     : Promise.resolve(null),
