@@ -1,3 +1,5 @@
+import { clearNuxtData, useNuxtApp } from '#app'
+
 interface User {
   id: string
   email: string
@@ -34,6 +36,16 @@ export function useAuth() {
   const user = useState<User | null>('auth:user', () => null)
   const loading = useState('auth:loading', () => false)
   const { $api } = useApi()
+  const nuxtApp = useNuxtApp()
+
+  // Limpa o cache de dados do Nuxt (useAsyncData/useFetch) ao trocar de sessao.
+  // Sem isso, as stats por usuario (dashboard, ranking, matriculas, certificados)
+  // ficam com o valor da conta anterior ate um hard refresh, porque o getCachedData
+  // reaproveita o payload. runWithContext porque isso roda depois de um await, quando
+  // o contexto do Nuxt ja nao esta ativo.
+  function clearUserDataCache() {
+    nuxtApp.runWithContext(() => clearNuxtData())
+  }
 
   async function fetchUser() {
     try {
@@ -53,6 +65,7 @@ export function useAuth() {
       body: { user: { email, password } }
     })
     user.value = data.user
+    clearUserDataCache()
     return data.user
   }
 
@@ -67,6 +80,7 @@ export function useAuth() {
   async function logout() {
     await $api('/v1/users/sign_out', { method: 'DELETE' })
     user.value = null
+    clearUserDataCache()
     navigateTo('/login')
   }
 
