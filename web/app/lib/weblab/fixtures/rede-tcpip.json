@@ -94,7 +94,7 @@
       "id": "tcpip-camadas",
       "kind": "request",
       "title": "Identifique as camadas do modelo TCP/IP",
-      "description": "No navegador ou no Repeater, faça GET /camadas e leia como as quatro camadas se dividem. Procure o marcador CAMADAS-TCPIP-4A1F no corpo da resposta. Cada serviço aberto do alvo pertence à camada de aplicação e roda sobre a camada de transporte.",
+      "description": "Abra o caminho /camadas no navegador do lab: digite /camadas na barra de endereço e dê enter. Pedir uma página assim é o que se chama de requisição GET, você pede e o servidor responde. Leia como as quatro camadas se dividem e procure o marcador CAMADAS-TCPIP-4A1F no corpo da resposta. Cada serviço aberto do alvo pertence à camada de aplicação e roda sobre a camada de transporte.",
       "assert": { "method": "GET", "path": "/camadas", "status": 200, "body_includes": "CAMADAS-TCPIP-4A1F" },
       "vuln_state": "open"
     },
@@ -102,7 +102,7 @@
       "id": "tcpip-portas",
       "kind": "request",
       "title": "Relacione portas a serviços",
-      "description": "Rode o scanner para ver as portas abertas e depois faça GET /portas para entender por que uma porta identifica um serviço. Procure o marcador PORTAS-SERVICOS-7C2D no corpo da resposta.",
+      "description": "Agora abra /portas no navegador do lab, do mesmo jeito. Cada porta aberta identifica um serviço diferente rodando no alvo. Procure o marcador PORTAS-SERVICOS-7C2D no corpo da resposta.",
       "assert": { "method": "GET", "path": "/portas", "status": 200, "body_includes": "PORTAS-SERVICOS-7C2D" },
       "vuln_state": "open"
     },
@@ -110,7 +110,7 @@
       "id": "tcpip-tcp-udp",
       "kind": "request",
       "title": "Diferencie TCP de UDP",
-      "description": "Faça GET /tcp-vs-udp e compare os dois protocolos de transporte. Repare que HTTP e SSH usam TCP, enquanto DNS e NTP usam UDP. Procure o marcador TCP-UDP-9E3B no corpo da resposta.",
+      "description": "Abra /tcp-vs-udp e compare os dois protocolos de transporte. Repare que HTTP e SSH usam TCP, enquanto DNS e NTP usam UDP. Procure o marcador TCP-UDP-9E3B no corpo da resposta.",
       "assert": { "method": "GET", "path": "/tcp-vs-udp", "status": 200, "body_includes": "TCP-UDP-9E3B" },
       "vuln_state": "open"
     }

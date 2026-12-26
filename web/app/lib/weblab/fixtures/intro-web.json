@@ -124,7 +124,7 @@
       "id": "web-param-reflexo",
       "kind": "request",
       "title": "Veja um parâmetro de query ser refletido",
-      "description": "O servidor recebe o que você envia na URL e devolve de volta na pagina. Na busca, envie GET /busca?q=ef-ping-42 (pelo navegador ou pelo Repeater) e procure o marcador ef-ping-42 aparecer na resposta. Sem o parametro q a pagina nao mostra o marcador.",
+      "description": "O servidor recebe o que você envia na URL e devolve de volta na página. Na busca, abra /busca?q=ef-ping-42 no navegador do lab. O que vem depois de ?q= é um parâmetro que você manda junto com o pedido. Procure o marcador ef-ping-42 aparecer na resposta. Sem o parâmetro q a página não mostra o marcador.",
       "assert": { "method": "GET", "status": 200, "body_includes": "ef-ping-42" },
       "vuln_state": "open"
     },
@@ -132,7 +132,7 @@
       "id": "web-cookie-sessao",
       "kind": "request",
       "title": "Autentique e use o cookie de sessão",
-      "description": "Faca POST /login com username=aluno e password=senha123. O servidor cria um cookie de sessao (sid) e redireciona para /conta, a area restrita. O motor segue o redirect, entao a resposta final ja traz a area da conta. Sem login, /conta volta para a tela de entrada.",
+      "description": "Faça login no formulário do lab com o usuário aluno e a senha senha123. Ao enviar um formulário o navegador faz um POST, que manda dados ao servidor, diferente do GET que só pede. O servidor cria um cookie de sessão (sid) e redireciona para /conta, a área restrita. O lab segue o redirecionamento, então a resposta final já traz a área da conta. Sem login, /conta volta para a tela de entrada.",
       "assert": { "method": "POST", "path": "/login", "status": 200, "body_includes": "Área da conta" },
       "vuln_state": "open"
     },
@@ -140,7 +140,7 @@
       "id": "web-api-json",
       "kind": "request",
       "title": "Leia uma resposta de API em JSON",
-      "description": "Nem toda rota devolve HTML. Faca GET /api/produtos e observe a resposta em JSON (Content-Type application/json), com o produto Caderno no corpo. E o mesmo dado do catalogo, mas em formato de dados e nao de pagina.",
+      "description": "Nem toda rota devolve HTML. Abra /api/produtos no navegador do lab e observe a resposta em JSON (Content-Type application/json), com o produto Caderno no corpo. É o mesmo dado do catálogo, mas em formato de dados e não de página. JSON é o formato que as APIs usam para trocar dados entre sistemas.",
       "assert": { "method": "GET", "path": "/api/produtos", "status": 200, "body_includes": "Caderno" },
       "vuln_state": "open"
     }

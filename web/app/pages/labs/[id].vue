@@ -11,6 +11,7 @@ interface LabInfo {
   what_is?: string | null
   who_for?: string | null
   synopsis?: string | null
+  source_url?: string | null
   gain?: string[] | null
   skills?: string[] | null
   creator?: { name?: string | null, linkedin?: string | null } | null
@@ -364,6 +365,19 @@ onUnmounted(() => {
                 <p class="text-sm text-ef-subdued leading-relaxed whitespace-pre-line">
                   {{ labInfo.what_is }}
                 </p>
+                <a
+                  v-if="labInfo?.source_url"
+                  :href="labInfo.source_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 mt-2 text-sm text-primary hover:underline"
+                >
+                  <UIcon
+                    name="i-lucide-external-link"
+                    class="w-3.5 h-3.5 shrink-0"
+                  />
+                  Site oficial do projeto
+                </a>
               </div>
 
               <!-- Para quem -->
