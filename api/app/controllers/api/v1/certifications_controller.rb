@@ -58,12 +58,16 @@ module Api
                   .reject { |l| l[:status] == "completed" }
                   .map { |l| { lesson_id: l[:lesson_id], title: l[:lesson_title] } }
 
+        certificate = Certificate.find_by(user_id: current_user.id, certification_id: certification.id)
+
         render json: {
           eligible: progress[:completed_path],
           percentage: progress[:percentage],
           completed_count: progress[:completed],
           total_count: progress[:total],
-          missing_lessons: missing
+          missing_lessons: missing,
+          certified: certificate.present?,
+          certificate_code: certificate&.code
         }
       end
 

@@ -24,6 +24,8 @@ export function useCertification() {
     completed_count: number
     total_count: number
     missing_lessons: Array<{ lesson_id: string, title: string }>
+    certified: boolean
+    certificate_code: string | null
   }
 
   async function fetchCertification(slug: string) {
