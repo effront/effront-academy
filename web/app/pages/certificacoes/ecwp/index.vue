@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { useHead } from '#app'
-import type { ExamAttempt } from '~/composables/useExam'
+import { navigateTo, useHead } from '#app'
+import { useToast } from '#imports'
+import { computed, ref } from 'vue'
+import { useExam, type ExamAttempt } from '~/composables/useExam'
 
 useHead({ title: 'ECWP - Effront Certified Web Pentester' })
 
 const { isLoggedIn, user } = useAuth()
 const { checkEligibility } = useCertification()
 const { fetchVouchers } = useExamVoucher()
-const { fetchCurrent, fetchHistory } = useExam()
+const { fetchCurrent, fetchHistory, startExam } = useExam()
+const toast = useToast()
 
 interface MissingLesson {
   lesson_id: string
@@ -20,6 +23,8 @@ interface Eligibility {
   completed_count: number
   total_count: number
   missing_lessons: MissingLesson[]
+  certified: boolean
+  certificate_code: string | null
 }
 
 interface ExamVoucher {
@@ -55,6 +60,28 @@ if (isLoggedIn.value) {
 
 const progressPct = computed(() => eligibility.value?.percentage ?? 0)
 const availableVoucher = computed(() => vouchers.value.find(v => v.available))
+const isCertified = computed(() => eligibility.value?.certified ?? false)
+
+const statusLabel = computed(() => {
+  if (isCertified.value) return 'Certificado'
+  if (eligibility.value?.eligible) return 'Elegível para o exame'
+  return 'Trilha em andamento'
+})
+
+// "Iniciar exame" precisa consumir o voucher e criar o attempt ANTES de ir pro
+// painel: o painel so busca um attempt ativo e, sem ele, volta pra ca.
+const starting = ref(false)
+function handleStartExam(): void {
+  const voucher = availableVoucher.value
+  if (!voucher || starting.value) return
+  starting.value = true
+  startExam(voucher.code)
+    .then(() => navigateTo('/certificacoes/ecwp/exam'))
+    .catch(() => {
+      toast.add({ title: 'Não foi possível iniciar o exame', color: 'error' })
+      starting.value = false
+    })
+}
 
 const isMaxPlan = computed(() => user.value?.tier === 'complete')
 const promoCode = ref(isMaxPlan.value ? 'MAX' : '')
@@ -179,7 +206,7 @@ function difficultyColor(d: string) {
                       cy="18"
                       r="15"
                       fill="none"
-                      :stroke="eligibility.eligible ? '#22c55e' : '#eab308'"
+                      :stroke="(eligibility.eligible || isCertified) ? '#22c55e' : '#eab308'"
                       stroke-width="3"
                       :stroke-dasharray="`${progressPct * 0.9425}, 94.25`"
                       stroke-linecap="round"
@@ -190,7 +217,7 @@ function difficultyColor(d: string) {
                 </div>
                 <div>
                   <p class="text-xs font-bold text-white">
-                    {{ eligibility.eligible ? 'Elegível para o exame' : 'Trilha em andamento' }}
+                    {{ statusLabel }}
                   </p>
                   <p class="text-[10px] text-white/30">
                     {{ eligibility.completed_count }} de {{ eligibility.total_count }} aulas concluídas
@@ -200,7 +227,7 @@ function difficultyColor(d: string) {
 
               <!-- Voucher status -->
               <div
-                v-if="vouchers.length"
+                v-if="vouchers.length && !isCertified"
                 class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
               >
                 <UIcon
@@ -212,9 +239,21 @@ function difficultyColor(d: string) {
                 </span>
               </div>
 
+              <!-- Already certified -->
+              <NuxtLink
+                v-if="isCertified && eligibility.certificate_code"
+                :to="`/certificados/${eligibility.certificate_code}`"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold text-xs border border-emerald-500/25 transition-all duration-300 hover:bg-emerald-500/25"
+              >
+                <UIcon
+                  name="i-lucide-badge-check"
+                  class="w-3.5 h-3.5"
+                />
+                Ver certificado
+              </NuxtLink>
               <!-- Active exam CTA -->
               <NuxtLink
-                v-if="activeAttempt"
+                v-else-if="activeAttempt"
                 to="/certificacoes/ecwp/exam"
                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-bold text-xs transition-all duration-300 hover:bg-white/90 hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
               >
@@ -225,17 +264,20 @@ function difficultyColor(d: string) {
                 Ir para o exame
               </NuxtLink>
               <!-- Eligible with voucher -->
-              <NuxtLink
+              <button
                 v-else-if="eligibility.eligible && availableVoucher"
-                to="/certificacoes/ecwp/exam"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-bold text-xs transition-all duration-300 hover:bg-white/90 hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
+                type="button"
+                :disabled="starting"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-bold text-xs transition-all duration-300 hover:bg-white/90 hover:shadow-[0_0_20px_rgba(255,255,255,0.12)] disabled:opacity-60 disabled:cursor-not-allowed"
+                @click="handleStartExam"
               >
                 <UIcon
-                  name="i-lucide-play"
+                  :name="starting ? 'i-lucide-loader-2' : 'i-lucide-play'"
                   class="w-3.5 h-3.5"
+                  :class="{ 'animate-spin': starting }"
                 />
-                Iniciar exame
-              </NuxtLink>
+                {{ starting ? 'Iniciando...' : 'Iniciar exame' }}
+              </button>
               <!-- Eligible but no voucher -->
               <NuxtLink
                 v-else-if="eligibility.eligible"
