@@ -1,0 +1,12 @@
+# Lab de quebra de hashes - Effront Academy
+# Hashes MD5 ficticios gerados para treino. Formato: usuario:hash_md5
+ana:e7d80ffeefa212b7c5c55700e4f7193e
+beto:bbb6c2eae0c41280e39fd3f60c933853
+carla:a98873b12d18ad4340469a128f111010
+daniel:d8578edf8458ce06fbc5bb76a58c5ca4
+elena:161ebd7d45089b3446ee4e0d86dbcf92
+fabio:2eb3ab7a66e08b7bfd84869eb758527c
+gina:33ac574cc6989ea5c85bf484311fb250
+hugo:e99a18c428cb38d5f260853678922e03
+iris:4ece57a61323b52ccffdbef021956754
+joao:d9788c79a68f5118abb38d444a29c1cc

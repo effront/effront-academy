@@ -10,6 +10,7 @@ describe('loadWebLabSpec - registro de fixtures', () => {
       'api-tokens',
       'arquivos-lfi',
       'banco-sqli',
+      'banco-sqli-blind',
       'blog-xss',
       'cache-poison',
       'chat-ia',

@@ -1648,6 +1648,16 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
               }
             ]
           }
+        ],
+        resources: [
+          {
+            "title" => "Hashes do laboratório (MD5, formato usuario:hash)",
+            "url" => "/cracking/hashes-lab.txt"
+          },
+          {
+            "title" => "Wordlist do laboratório (dicionário pequeno para o ataque)",
+            "url" => "/cracking/wordlist-lab.txt"
+          }
         ]
       },
       {
