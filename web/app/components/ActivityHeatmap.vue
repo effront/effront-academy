@@ -1,62 +1,80 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
+interface Cell {
+  date: string
+  count: number
+}
+
 const props = defineProps<{
   activity: Record<string, number>
 }>()
 
-const weeks = computed(() => {
-  const result: { date: string, count: number, day: number }[][] = []
+// Linhas do grid: domingo no topo (igual ao GitHub). Rotulos so em seg/qua/sex.
+const WEEKDAY_LABELS = ['', 'Seg', '', 'Qua', '', 'Sex', '']
+
+const EMPTY_CELL: Cell = { date: '', count: -1 }
+
+// Mapa evita acesso por indice em Record (object-injection do Codacy).
+const activityMap = computed(() => new Map(Object.entries(props.activity)))
+
+function toUtcDateStr(d: Date): string {
+  return d.toISOString().split('T')[0] ?? ''
+}
+
+// Colunas = semanas (domingo -> sabado). Comeca no domingo <= (hoje - 364) pra
+// toda coluna ser uma semana completa; a ultima semana e completada com celulas
+// vazias.
+const weeks = computed<Cell[][]>(() => {
+  const result: Cell[][] = []
   const today = new Date()
   const start = new Date(today)
   start.setDate(start.getDate() - 364)
+  start.setDate(start.getDate() - start.getDay())
 
-  let currentWeek: { date: string, count: number, day: number }[] = []
-
-  const padStart = start.getDay()
-  for (let i = 0; i < padStart; i++) {
-    currentWeek.push({ date: '', count: -1, day: i })
-  }
-
-  for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
-    const dateStr = d.toISOString().split('T')[0]!
-    const count = props.activity[dateStr] ?? 0
-    currentWeek.push({ date: dateStr, count, day: d.getDay() })
-
-    if (d.getDay() === 6 || d.getTime() === today.getTime()) {
-      result.push(currentWeek)
-      currentWeek = []
+  let week: Cell[] = []
+  const cursor = new Date(start)
+  while (cursor <= today) {
+    const date = toUtcDateStr(cursor)
+    week.push({ date, count: activityMap.value.get(date) ?? 0 })
+    if (cursor.getDay() === 6) {
+      result.push(week)
+      week = []
     }
+    cursor.setDate(cursor.getDate() + 1)
   }
-
-  if (currentWeek.length > 0) {
-    result.push(currentWeek)
+  if (week.length > 0) {
+    while (week.length < 7) week.push(EMPTY_CELL)
+    result.push(week)
   }
-
   return result
 })
 
-const months = computed(() => {
-  const labels: { label: string, col: number }[] = []
-  const today = new Date()
-  const start = new Date(today)
-  start.setDate(start.getDate() - 364)
-
-  let lastMonth = -1
-  let col = 0
-
-  for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 7)) {
-    const month = d.getMonth()
-    if (month !== lastMonth) {
-      labels.push({
-        label: d.toLocaleDateString('pt-BR', { month: 'short' }),
-        col
-      })
-      lastMonth = month
+// Rotulos de mes com colspan = quantas semanas aquele mes ocupa, pelo mes do
+// domingo de cada semana. Com colspan o alinhamento com as colunas e exato.
+const monthSpans = computed(() => {
+  const spans: { label: string, span: number, key: number }[] = []
+  for (const week of weeks.value) {
+    const ref = week.find(c => c.date)
+    if (!ref) continue
+    const d = new Date(`${ref.date}T12:00:00`)
+    const key = d.getFullYear() * 12 + d.getMonth()
+    const last = spans.at(-1)
+    if (last && last.key === key) {
+      last.span += 1
+    } else {
+      spans.push({ label: d.toLocaleDateString('pt-BR', { month: 'short' }), span: 1, key })
     }
-    col++
   }
-
-  return labels
+  return spans
 })
+
+// Transpoe as colunas (semanas) em 7 linhas (dias da semana) pro <tbody>, sem
+// acesso por indice variavel nem non-null assertion.
+const weekdayRows = computed(() => WEEKDAY_LABELS.map((label, weekday) => ({
+  label,
+  cells: weeks.value.map(week => week.at(weekday) ?? EMPTY_CELL)
+})))
 
 function getColor(count: number): string {
   if (count < 0) return 'transparent'
@@ -67,9 +85,9 @@ function getColor(count: number): string {
   return '#39d353'
 }
 
-function getTooltip(cell: { date: string, count: number }): string {
+function getTooltip(cell: Cell): string {
   if (!cell.date) return ''
-  const d = new Date(cell.date + 'T12:00:00')
+  const d = new Date(`${cell.date}T12:00:00`)
   const formatted = d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
   if (cell.count === 0) return `Sem atividade em ${formatted}`
   return `${cell.count} ${cell.count === 1 ? 'atividade' : 'atividades'} em ${formatted}`
@@ -78,68 +96,68 @@ function getTooltip(cell: { date: string, count: number }): string {
 
 <template>
   <div class="overflow-x-auto">
-    <div class="inline-flex flex-col gap-1">
-      <div class="flex gap-[3px] pl-8 mb-1">
-        <span
-          v-for="m in months"
-          :key="m.col"
-          class="text-[10px] text-white/30"
-          :style="{ position: 'relative', left: `${m.col * 15}px` }"
+    <table
+      class="border-separate"
+      style="border-spacing: 3px"
+    >
+      <thead>
+        <tr>
+          <td class="w-7" />
+          <td
+            v-for="(m, mi) in monthSpans"
+            :key="mi"
+            :colspan="m.span"
+            class="text-[10px] font-normal text-white/30 text-left align-bottom pb-1"
+          >
+            {{ m.label }}
+          </td>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="(row, ri) in weekdayRows"
+          :key="ri"
         >
-          {{ m.label }}
-        </span>
-      </div>
-
-      <div class="flex gap-[3px]">
-        <div class="flex flex-col gap-[3px] justify-end pr-2">
-          <span class="text-[10px] text-white/30 h-[12px] leading-[12px]">seg</span>
-          <span class="text-[10px] text-white/30 h-[12px] leading-[12px]">&nbsp;</span>
-          <span class="text-[10px] text-white/30 h-[12px] leading-[12px]">qua</span>
-          <span class="text-[10px] text-white/30 h-[12px] leading-[12px]">&nbsp;</span>
-          <span class="text-[10px] text-white/30 h-[12px] leading-[12px]">sex</span>
-          <span class="text-[10px] text-white/30 h-[12px] leading-[12px]">&nbsp;</span>
-          <span class="text-[10px] text-white/30 h-[12px] leading-[12px]">&nbsp;</span>
-        </div>
-
-        <div
-          v-for="(week, wi) in weeks"
-          :key="wi"
-          class="flex flex-col gap-[3px]"
-        >
-          <div
-            v-for="(cell, ci) in week"
+          <td class="text-[10px] text-white/30 text-right pr-1 align-middle">
+            {{ row.label }}
+          </td>
+          <td
+            v-for="(cell, ci) in row.cells"
             :key="ci"
-            :title="getTooltip(cell)"
-            class="w-[12px] h-[12px] rounded-[2px] transition-colors"
-            :style="{ backgroundColor: getColor(cell.count) }"
-          />
-        </div>
-      </div>
+          >
+            <div
+              :title="getTooltip(cell)"
+              class="w-[12px] h-[12px] rounded-[2px] transition-colors"
+              :style="{ backgroundColor: getColor(cell.count) }"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
 
-      <div class="flex items-center gap-1 justify-end mt-2">
-        <span class="text-[10px] text-white/30">Menos</span>
-        <div
-          class="w-[12px] h-[12px] rounded-[2px]"
-          style="background-color: #161b22"
-        />
-        <div
-          class="w-[12px] h-[12px] rounded-[2px]"
-          style="background-color: #0e4429"
-        />
-        <div
-          class="w-[12px] h-[12px] rounded-[2px]"
-          style="background-color: #006d32"
-        />
-        <div
-          class="w-[12px] h-[12px] rounded-[2px]"
-          style="background-color: #26a641"
-        />
-        <div
-          class="w-[12px] h-[12px] rounded-[2px]"
-          style="background-color: #39d353"
-        />
-        <span class="text-[10px] text-white/30">Mais</span>
-      </div>
+    <div class="flex items-center gap-1 justify-end mt-2">
+      <span class="text-[10px] text-white/30">Menos</span>
+      <div
+        class="w-[12px] h-[12px] rounded-[2px]"
+        style="background-color: #161b22"
+      />
+      <div
+        class="w-[12px] h-[12px] rounded-[2px]"
+        style="background-color: #0e4429"
+      />
+      <div
+        class="w-[12px] h-[12px] rounded-[2px]"
+        style="background-color: #006d32"
+      />
+      <div
+        class="w-[12px] h-[12px] rounded-[2px]"
+        style="background-color: #26a641"
+      />
+      <div
+        class="w-[12px] h-[12px] rounded-[2px]"
+        style="background-color: #39d353"
+      />
+      <span class="text-[10px] text-white/30">Mais</span>
     </div>
   </div>
 </template>
