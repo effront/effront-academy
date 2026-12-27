@@ -1027,8 +1027,7 @@ weblab_wiring = {
   "dns-http-https" => "intro-http",
   "colisao-hash-jwt" => "api-tokens",
   "modelo-tcpip" => "rede-tcpip",
-  "sqli-blind-time-based" => "banco-sqli-blind",
-  "subdominios-superficie" => "recon-subdominios"
+  "sqli-blind-time-based" => "banco-sqli-blind"
 }
 weblab_wiring.each do |lesson_slug, weblab_slug|
   lesson = Lesson.find_by(slug: lesson_slug)
