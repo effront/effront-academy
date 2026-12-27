@@ -149,6 +149,36 @@ if (isLoggedIn.value && lesson.value?.front_matter?.room_mode) {
 
 const { renderedContent } = useLessonMarkdown(() => lesson.value?.content_html)
 
+// Disposicao estilo TryHackMe: quebra o conteudo por titulo (##) em secoes
+// colapsaveis. Primeira secao aberta por padrao, resto recolhido.
+const { lead: contentLead, sections: contentSections } = useLessonSections(() => renderedContent.value)
+const openSections = ref<Set<number>>(new Set())
+
+function toggleSection(i: number): void {
+  const next = new Set(openSections.value)
+  if (next.has(i)) {
+    next.delete(i)
+  } else {
+    next.add(i)
+  }
+  openSections.value = next
+}
+
+const allSectionsOpen = computed(() => contentSections.value.length > 0 && openSections.value.size === contentSections.value.length)
+
+function toggleAllSections(): void {
+  if (allSectionsOpen.value) {
+    openSections.value = new Set()
+  } else {
+    openSections.value = new Set(contentSections.value.map((_, i) => i))
+  }
+}
+
+watch(contentSections, (list) => {
+  openSections.value = list.length > 0 ? new Set([0]) : new Set()
+  setupContentLinks()
+})
+
 // WebLab (motor declarativo no cliente). Espelha o padrao isRoomMode: ligado por
 // front_matter.weblab, que pode ser a slug (string) ou um objeto { slug }.
 const isWebLab = computed(() => !!lesson.value?.front_matter?.weblab)
@@ -215,9 +245,12 @@ function setupContentLinks() {
     if (!contentRef.value) return
     highlightAllBlocks(contentRef.value)
     contentRef.value.querySelectorAll('a[data-internal]').forEach((el) => {
-      el.addEventListener('click', (e) => {
+      const anchor = el as HTMLAnchorElement
+      if (anchor.dataset.wired) return
+      anchor.dataset.wired = 'true'
+      anchor.addEventListener('click', (e) => {
         e.preventDefault()
-        const href = (el as HTMLAnchorElement).getAttribute('href')
+        const href = anchor.getAttribute('href')
         if (href) router.push(href)
       })
     })
@@ -435,13 +468,75 @@ watch(renderedContent, setupContentLinks)
             class="mb-8"
           />
 
-          <!-- nosemgrep: javascript.vue.security.vue-v-html.vue-v-html -->
+          <!-- Conteudo em secoes colapsaveis (estilo TryHackMe): cada ## vira
+               um painel. nosemgrep: javascript.vue.security.vue-v-html.vue-v-html -->
           <ClientOnly v-if="renderedContent">
-            <article
-              ref="contentRef"
-              class="lesson-content"
-              v-html="renderedContent"
-            />
+            <div ref="contentRef">
+              <!-- Intro: tudo antes do primeiro ## fica sempre visivel -->
+              <article
+                v-if="contentLead"
+                class="lesson-content mb-6"
+                v-html="contentLead"
+              />
+
+              <template v-if="contentSections.length > 0">
+                <!-- Controle: expandir/recolher tudo -->
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[10px] font-bold text-white/25 uppercase tracking-widest">
+                    {{ contentSections.length }} seções
+                  </span>
+                  <button
+                    type="button"
+                    class="flex items-center gap-1.5 text-[11px] text-white/35 hover:text-white/60 transition-colors"
+                    @click="toggleAllSections"
+                  >
+                    <UIcon
+                      :name="allSectionsOpen ? 'i-lucide-chevrons-down-up' : 'i-lucide-chevrons-up-down'"
+                      class="w-3.5 h-3.5"
+                    />
+                    {{ allSectionsOpen ? 'Recolher tudo' : 'Expandir tudo' }}
+                  </button>
+                </div>
+
+                <div class="space-y-3">
+                  <section
+                    v-for="(sec, i) in contentSections"
+                    :key="sec.id"
+                    class="rounded-xl border border-white/[0.08] bg-white/[0.02] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      class="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors"
+                      :aria-expanded="openSections.has(i)"
+                      @click="toggleSection(i)"
+                    >
+                      <span class="flex items-center gap-3 min-w-0">
+                        <span class="text-[11px] font-bold text-white/20 font-mono tabular-nums">
+                          {{ String(i + 1).padStart(2, '0') }}
+                        </span>
+                        <span class="w-px h-3.5 bg-white/[0.08] shrink-0" />
+                        <span class="text-sm font-semibold text-white/80 truncate">{{ sec.title }}</span>
+                      </span>
+                      <UIcon
+                        name="i-lucide-chevron-down"
+                        class="w-4 h-4 text-white/30 shrink-0 transition-transform duration-200"
+                        :class="{ 'rotate-180': openSections.has(i) }"
+                      />
+                    </button>
+                    <!-- v-show mantem o DOM (Ctrl+F e highlight funcionam) -->
+                    <div
+                      v-show="openSections.has(i)"
+                      class="px-5 pb-5 pt-1 border-t border-white/[0.06]"
+                    >
+                      <article
+                        class="lesson-content"
+                        v-html="sec.html"
+                      />
+                    </div>
+                  </section>
+                </div>
+              </template>
+            </div>
           </ClientOnly>
 
           <div
