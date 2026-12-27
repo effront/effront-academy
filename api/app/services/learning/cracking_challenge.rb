@@ -47,6 +47,7 @@ module Learning
         # quebrar com hashcat no lab (o objetivo didatico). A seguranca da verificacao
         # usa SHA256 no answer_sha, nunca o MD5.
         # nosemgrep: ruby.lang.security.weak-hashes-md5.weak-hashes-md5
+        # codacy:ignore
         md5 = Digest::MD5.hexdigest(plaintext)
         [username, { "md5" => md5, "answer_sha" => Digest::SHA256.hexdigest(plaintext.downcase) }]
       end
