@@ -26,6 +26,14 @@ let fit: FitAddonType | null = null
 let socket: WebSocket | null = null
 let resizeObs: ResizeObserver | null = null
 let disposed = false
+let keepAlive: ReturnType<typeof setInterval> | null = null
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+let stableTimer: ReturnType<typeof setTimeout> | null = null
+let reconnectAttempts = 0
+
+const KEEPALIVE_MS = 30000
+const STABLE_MS = 5000
+const MAX_RECONNECT = 5
 
 const STATE_LABEL: Record<ConnState, string> = {
   connecting: 'conectando...',
@@ -71,6 +79,53 @@ function fitAndResize(): void {
   }
 }
 
+function stopKeepAlive(): void {
+  if (keepAlive !== null) {
+    clearInterval(keepAlive)
+    keepAlive = null
+  }
+}
+
+// Mantem o websocket aquecido: sem trafego, um proxy no caminho (nginx) derruba a
+// conexao por idle. Um resize periodico (mesmo tamanho) gera trafego sem efeito
+// visivel no terminal.
+function startKeepAlive(): void {
+  stopKeepAlive()
+  keepAlive = setInterval(sendResize, KEEPALIVE_MS)
+}
+
+function clearTimers(): void {
+  stopKeepAlive()
+  if (reconnectTimer !== null) {
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+  if (stableTimer !== null) {
+    clearTimeout(stableTimer)
+    stableTimer = null
+  }
+}
+
+function scheduleReconnect(): void {
+  reconnectAttempts += 1
+  const delay = Math.min(1000 * 2 ** (reconnectAttempts - 1), 10000)
+  setState('connecting')
+  term?.write(`\r\n\x1b[90m-- conexao perdida, reconectando (${reconnectAttempts}/${MAX_RECONNECT})... --\x1b[0m\r\n`)
+  reconnectTimer = setTimeout(connect, delay)
+}
+
+function handleClose(): void {
+  clearTimers()
+  socket = null
+  if (disposed) return
+  if (reconnectAttempts >= MAX_RECONNECT) {
+    setState('closed')
+    term?.write('\r\n\x1b[90m-- sessao encerrada --\x1b[0m\r\n')
+    return
+  }
+  scheduleReconnect()
+}
+
 function connect(): void {
   const ws = new WebSocket(resolveWsUrl())
   ws.binaryType = 'arraybuffer'
@@ -79,7 +134,14 @@ function connect(): void {
   ws.onopen = () => {
     setState('open')
     sendResize()
+    startKeepAlive()
     term?.focus()
+    // So considera a conexao estavel (e zera o contador de tentativas) apos
+    // alguns segundos no ar, pra nao entrar em loop quando a sessao ja morreu
+    // (abre e fecha na hora).
+    stableTimer = setTimeout(() => {
+      reconnectAttempts = 0
+    }, STABLE_MS)
   }
   ws.onmessage = (ev: MessageEvent) => {
     if (ev.data instanceof ArrayBuffer) {
@@ -91,12 +153,7 @@ function connect(): void {
   ws.onerror = () => {
     setState('error')
   }
-  ws.onclose = () => {
-    if (!disposed) {
-      setState('closed')
-      term?.write('\r\n\x1b[90m-- sessao encerrada --\x1b[0m\r\n')
-    }
-  }
+  ws.onclose = handleClose
 }
 
 async function boot(): Promise<void> {
@@ -144,6 +201,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   disposed = true
+  clearTimers()
   resizeObs?.disconnect()
   socket?.close()
   term?.dispose()
