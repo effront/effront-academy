@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "site": {
+    "hostname": "empresa.weblab.test",
+    "title": "Empresa WebLab",
+    "entry_path": "/",
+    "services": [
+      { "port": 80, "proto": "tcp", "service": "http", "state": "open", "banner": "nginx - Empresa WebLab" },
+      { "port": 443, "proto": "tcp", "service": "https", "state": "open", "banner": "TLS 1.2 - Empresa WebLab" }
+    ],
+    "initial_state": {
+      "tables": {
+        "subdominios": [
+          { "id": "s1", "host": "www.empresa.weblab.test", "emissor": "Lets Encrypt R3", "nota": "site institucional publico" },
+          { "id": "s2", "host": "mail.empresa.weblab.test", "emissor": "Lets Encrypt R3", "nota": "servidor de e-mail corporativo" },
+          { "id": "s3", "host": "api.empresa.weblab.test", "emissor": "Lets Encrypt R3", "nota": "API publica documentada" },
+          { "id": "s4", "host": "dev.empresa.weblab.test", "emissor": "Lets Encrypt R3", "nota": "ambiente de homologacao - fora do inventario publico" }
+        ]
+      },
+      "sessions": {}
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "home" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ct",
+      "handler": [
+        { "op": "db_find", "table": "subdominios", "where": {}, "as": "subdominios" },
+        {
+          "op": "respond",
+          "status": 200,
+          "template": "ct_resultado",
+          "list": {
+            "var": "subdominios",
+            "item_template": "<tr><td>{{host}}</td><td>{{emissor}}</td><td>{{nota}}</td></tr>",
+            "into": "linhas_html"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/vhost/www",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "vhost_www" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/vhost/dev",
+      "handler": [
+        { "op": "respond", "status": 200, "template": "vhost_dev" }
+      ]
+    }
+  ],
+  "templates": {
+    "home": "<main><h1>Empresa WebLab</h1><p>Portal institucional da Empresa. Somos especialistas em solucoes corporativas.</p><nav><ul><li><a href=\"/\">Inicio</a></li><li><a href=\"/ct?q=empresa.weblab.test\">Consulta Certificate Transparency</a></li></ul></nav><p>Esta pagina publica nao expoe ambientes internos - mas certificados emitidos no passado podem revelar outros hosts.</p></main>",
+    "ct_resultado": "<main><h1>Certificate Transparency - crt.sh (simulado)</h1><p>Certificados ja emitidos para o dominio consultado. Cada entrada e um subdominio que apareceu em um certificado TLS:</p><table><thead><tr><th>Subdominio (CN / SAN)</th><th>Emissor</th><th>Observacao</th></tr></thead><tbody>{{{linhas_html}}}</tbody></table><p>Nem todo subdominio em um certificado aponta para producao - ambientes de teste esquecidos costumam ficar acessiveis. Acesse o vhost suspeito pelo caminho /vhost/&lt;nome&gt;.</p></main>",
+    "vhost_www": "<main><h1>Empresa - Site institucional</h1><p>Virtual host www. Conteudo publico igual ao portal, nada sensivel por aqui.</p></main>",
+    "vhost_dev": "<main><h1>Empresa - Ambiente de homologacao</h1><p class=\"warn\">Build de staging. NAO deveria estar exposto na internet.</p><p>Esta instancia usa credenciais de teste embutidas para agilizar o desenvolvimento:</p><pre>STRIPE_TEST_KEY=sk_test_EFFR0NT_staging_9f2c7a41\nDB_DEFAULT_LOGIN=admin\nDB_DEFAULT_PASSWORD=admin\nFEATURE_FLAGS=debug_toolbar,sql_echo</pre><p>Qualquer pessoa que descubra este ambiente le a chave de API de teste em texto claro.</p></main>",
+    "not_found": "<main><h1>404 - Nao encontrado</h1><p>A rota solicitada nao existe neste servidor.</p></main>"
+  },
+  "objectives": [
+    {
+      "id": "recon-ct-subdominio-esquecido",
+      "kind": "discovery",
+      "title": "Enumere a superficie pelo Certificate Transparency",
+      "description": "A home so mostra o site institucional. Consulte o log de Certificate Transparency (estilo crt.sh) do alvo para listar os subdominios que ja receberam certificado. Alem dos obvios (www, mail, api), um ambiente de homologacao esquecido aparece na lista - e esse host fora do inventario publico que interessa.",
+      "assert": { "method": "GET", "status": 200, "body_includes": "dev.empresa.weblab.test" },
+      "vuln_state": "open"
+    },
+    {
+      "id": "recon-staging-segredo",
+      "kind": "request",
+      "title": "Acesse o ambiente esquecido e extraia o segredo",
+      "description": "O subdominio de homologacao revelado pelo CT log esta acessivel como vhost pelo caminho /vhost/dev. Abra essa rota: o build de staging expoe credenciais de teste embutidas, incluindo a chave de API sk_test_EFFR0NT_staging_9f2c7a41 em texto claro.",
+      "assert": { "method": "GET", "path": "/vhost/dev", "status": 200, "body_includes": "sk_test_EFFR0NT_staging_9f2c7a41" },
+      "vuln_state": "open"
+    }
+  ],
+  "i18n": {
+    "runner.title": "Empresa WebLab",
+    "runner.address_label": "Endereco"
+  }
+}
