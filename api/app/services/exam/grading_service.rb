@@ -67,7 +67,7 @@ module Exam
         issued_at: Time.current
       )
       cert.save!
-      CertificateIssueJob.perform_later(cert.user_id, cert.learning_path_id)
+      ProfessionalCertificateIssueJob.perform_later(cert.id)
     end
   end
 end

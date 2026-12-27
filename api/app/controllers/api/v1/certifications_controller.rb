@@ -30,6 +30,10 @@ module Api
           holder_name: holder_display_name(certificate.user),
           certification_title: certificate.certification.title,
           abbreviation: certificate.certification.abbreviation,
+          badge_image_url: certificate.certification.badge_image_url,
+          description: certificate.certification.description,
+          pdf_url: certificate.pdf_url,
+          qr_data_uri: verification_qr_data_uri(certificate.code),
           score: certificate.exam_attempt&.score,
           issued_at: certificate.issued_at,
           code: certificate.code
@@ -73,6 +77,14 @@ module Api
         return parts.first if parts.size == 1
 
         "#{parts.first} #{parts.last[0].upcase}."
+      end
+
+      # QR da verificacao como data URI (PNG base64), pro front exibir sem lib.
+      def verification_qr_data_uri(code)
+        url = "https://academy.effront.gg/certificados/#{code}"
+        png = RQRCode::QRCode.new(url, level: :m)
+                             .as_png(size: 240, border_modules: 0, color: "0A0F1E", fill: "FFFFFF")
+        "data:image/png;base64,#{Base64.strict_encode64(png.to_s)}"
       end
     end
   end

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 definePageMeta({ auth: false })
 
 const route = useRoute()
@@ -30,6 +32,10 @@ interface ExamCertDetail {
   holder_name: string
   certification_title: string
   abbreviation: string
+  badge_image_url: string | null
+  pdf_url: string | null
+  description: string | null
+  qr_data_uri: string | null
   issued_at: string
   code: string
   score: number | null
@@ -38,6 +44,27 @@ interface ExamCertDetail {
 const certType = ref<'exam' | 'path' | null>(null)
 const pathCert = ref<PathCertDetail | null>(null)
 const examCert = ref<ExamCertDetail | null>(null)
+
+// Habilidades validadas por certificacao (curadas por sigla).
+const SKILLS_BY_ABBR = new Map<string, string[]>([
+  ['ECWP', [
+    'Reconhecimento e mapeamento web',
+    'Burp Suite',
+    'SQL injection',
+    'Cross-site scripting (XSS)',
+    'Falhas de autenticação e sessão',
+    'Controle de acesso e IDOR',
+    'Upload de arquivos e LFI/RFI',
+    'Server-side request forgery (SSRF)',
+    'Exploração de APIs REST',
+    'Relatório profissional de pentest'
+  ]]
+])
+
+const examSkills = computed(() => {
+  const abbr = examCert.value?.abbreviation
+  return abbr ? (SKILLS_BY_ABBR.get(abbr) ?? []) : []
+})
 
 async function tryExamVerification(certCode: string): Promise<boolean> {
   try {
@@ -89,6 +116,13 @@ function formatDate(iso: string) {
     'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
   ]
   return `${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`
+}
+
+// Data curta (igual ao PDF do certificado) pro overlay do hero.
+function formatDateShort(iso: string) {
+  const d = new Date(iso)
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
 }
 
 function shareLinkedIn() {
@@ -221,111 +255,183 @@ useSeoMeta({
     <!-- ===== EXAM CERTIFICATION (ECWP) ===== -->
     <div
       v-else-if="certType === 'exam' && examCert"
-      class="max-w-3xl mx-auto"
+      class="max-w-6xl mx-auto"
     >
-      <!-- Verified card -->
-      <div
-        class="relative rounded-2xl overflow-hidden border border-amber-500/20 bg-gradient-to-br from-amber-500/[0.04] via-transparent to-transparent"
-      >
-        <!-- Subtle glow effect -->
+      <!-- Hero: certificado em destaque -->
+      <div class="mb-12">
         <div
-          class="absolute top-0 left-0 w-72 h-72 rounded-full blur-[100px] opacity-20 pointer-events-none"
-          style="background: radial-gradient(circle, rgba(245, 158, 11, 0.4), transparent);"
-        />
+          class="relative mx-auto w-full max-w-3xl rounded-xl overflow-hidden border border-white/[0.08] shadow-2xl shadow-black/50"
+          style="container-type: inline-size;"
+        >
+          <img
+            src="/images/cert-ecwp-template.webp"
+            alt="Certificado ECWP"
+            class="w-full h-auto block"
+          >
+          <!-- Overlay com os dados dinamicos -->
+          <div class="absolute inset-0 select-none pointer-events-none">
+            <!-- Nome -->
+            <p
+              class="absolute font-bold leading-none"
+              style="top: 19.5%; left: 30%; width: 62%; text-align: center; font-size: 3.9cqi; color: #0A0F1E; font-family: var(--font-display);"
+            >
+              {{ examCert.holder_name }}
+            </p>
+            <!-- Assinatura -->
+            <img
+              src="/images/signature.webp"
+              alt=""
+              aria-hidden="true"
+              class="absolute"
+              style="top: 73.5%; left: 29%; width: 20%;"
+            >
+            <!-- Data -->
+            <p
+              class="absolute font-bold"
+              style="top: 81.4%; left: 53.5%; width: 14%; text-align: center; font-size: 1.5cqi; color: #4B5563;"
+            >
+              {{ formatDateShort(examCert.issued_at) }}
+            </p>
+            <!-- Credential ID -->
+            <p
+              class="absolute font-mono"
+              style="top: 90.8%; left: 41.7%; width: 23.5%; text-align: center; font-size: 1.4cqi; color: #4B5563;"
+            >
+              {{ examCert.code }}
+            </p>
+            <!-- QR -->
+            <img
+              v-if="examCert.qr_data_uri"
+              :src="examCert.qr_data_uri ?? undefined"
+              alt=""
+              aria-hidden="true"
+              class="absolute"
+              style="top: 80.3%; left: 71.1%; width: 6.8%;"
+            >
+            <!-- Badge oficial -->
+            <img
+              v-if="examCert.badge_image_url"
+              :src="examCert.badge_image_url ?? undefined"
+              :alt="examCert.abbreviation"
+              class="absolute"
+              style="top: 71.5%; left: 82.2%; width: 15%;"
+            >
+          </div>
+        </div>
+      </div>
 
-        <div class="relative p-8 sm:p-10">
-          <!-- Header -->
-          <div class="flex items-center justify-between mb-8">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-                <UIcon
-                  name="i-lucide-shield-check"
-                  class="w-5 h-5 text-amber-400"
-                />
-              </div>
-              <div>
-                <p class="text-xs font-bold text-amber-400 uppercase tracking-widest">
-                  Effront Academy
-                </p>
-                <p class="text-[10px] text-white/25 mt-0.5">
-                  Certificacao profissional
-                </p>
-              </div>
+      <!-- Conteudo: detalhes + sidebar -->
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] gap-8 lg:gap-12 items-start">
+        <!-- Coluna principal -->
+        <div class="order-2 lg:order-1">
+          <!-- Verificada -->
+          <div class="flex items-center gap-2 mb-5">
+            <div class="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center">
+              <UIcon
+                name="i-lucide-check"
+                class="w-3 h-3 text-green-400"
+              />
             </div>
-            <div class="flex items-center gap-2">
-              <div class="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center">
-                <UIcon
-                  name="i-lucide-check"
-                  class="w-3 h-3 text-green-400"
-                />
-              </div>
-              <span class="text-xs font-bold text-green-400 uppercase tracking-wider">
-                Verificado
-              </span>
-            </div>
+            <span class="text-xs font-bold text-green-400 uppercase tracking-wider">Certificação verificada</span>
           </div>
 
-          <!-- Certification name -->
-          <div class="mb-8">
-            <p class="text-[10px] text-white/25 uppercase tracking-widest mb-2">
-              Certificacao
-            </p>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-1">
-              {{ examCert.certification_title }}
-            </h1>
-            <p class="text-lg font-bold text-amber-400">
-              ({{ examCert.abbreviation }})
-            </p>
-          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-1">
+            {{ examCert.certification_title }}
+          </h1>
+          <p class="text-lg font-bold text-amber-400 mb-8">
+            ({{ examCert.abbreviation }})
+          </p>
 
-          <!-- Holder info -->
-          <div class="space-y-5 mb-8">
+          <!-- Meta -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-5 mb-8">
             <div>
               <p class="text-[10px] text-white/25 uppercase tracking-widest mb-1">
-                Profissional certificado
+                Emitido para
               </p>
-              <p class="text-xl font-bold text-white">
+              <p class="text-sm font-bold text-white">
                 {{ examCert.holder_name }}
               </p>
             </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              <div>
-                <p class="text-[10px] text-white/25 uppercase tracking-widest mb-1">
-                  Data de emissao
-                </p>
-                <p class="text-sm text-white/70">
-                  {{ formatDate(examCert.issued_at) }}
-                </p>
-              </div>
-              <div>
-                <p class="text-[10px] text-white/25 uppercase tracking-widest mb-1">
-                  Codigo de verificacao
-                </p>
-                <p class="text-sm text-white/70 font-mono">
-                  {{ examCert.code }}
-                </p>
-              </div>
-              <div v-if="examCert.score !== null && examCert.score !== undefined">
-                <p class="text-[10px] text-white/25 uppercase tracking-widest mb-1">
-                  Nota
-                </p>
-                <p class="text-sm text-white/70 tabular-nums">
-                  {{ examCert.score }}/100
-                </p>
-              </div>
+            <div>
+              <p class="text-[10px] text-white/25 uppercase tracking-widest mb-1">
+                Emitido em
+              </p>
+              <p class="text-sm text-white/70">
+                {{ formatDate(examCert.issued_at) }}
+              </p>
+            </div>
+            <div v-if="examCert.score !== null && examCert.score !== undefined">
+              <p class="text-[10px] text-white/25 uppercase tracking-widest mb-1">
+                Nota
+              </p>
+              <p class="text-sm text-white/70 tabular-nums">
+                {{ examCert.score }}/100
+              </p>
             </div>
           </div>
 
-          <!-- Divider -->
-          <div class="border-t border-white/[0.06] pt-6 mb-6" />
+          <!-- Descricao -->
+          <div
+            v-if="examCert.description"
+            class="mb-8"
+          >
+            <p class="text-[10px] text-white/25 uppercase tracking-widest mb-2">
+              Sobre a certificação
+            </p>
+            <p class="text-sm text-white/60 leading-relaxed whitespace-pre-line">
+              {{ examCert.description }}
+            </p>
+          </div>
 
-          <!-- Share buttons -->
-          <div class="flex items-center gap-2 flex-wrap mb-6">
+          <!-- Habilidades -->
+          <div v-if="examSkills.length">
+            <p class="text-[10px] text-white/25 uppercase tracking-widest mb-3">
+              Habilidades validadas
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span
+                v-for="skill in examSkills"
+                :key="skill"
+                class="text-xs font-medium text-amber-300/90 px-3 py-1.5 rounded-full border border-amber-500/20 bg-amber-500/[0.06]"
+              >
+                {{ skill }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="order-1 lg:order-2 space-y-4 lg:sticky lg:top-8">
+          <!-- Baixar / compartilhar -->
+          <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5">
+            <p class="text-sm font-bold text-white mb-1">
+              Esta credencial
+            </p>
+            <p class="text-xs text-white/40 mb-4">
+              Baixe o certificado ou compartilhe
+            </p>
+            <UButton
+              v-if="examCert.pdf_url"
+              color="warning"
+              variant="solid"
+              size="md"
+              block
+              class="mb-2"
+              :href="examCert.pdf_url"
+              target="_blank"
+            >
+              <UIcon
+                name="i-lucide-download"
+                class="w-4 h-4"
+              />
+              Baixar certificado
+            </UButton>
             <UButton
               color="neutral"
               variant="outline"
-              size="sm"
+              size="md"
+              block
+              class="mb-2"
               @click="addToLinkedIn"
             >
               <UIcon
@@ -334,50 +440,67 @@ useSeoMeta({
               />
               Adicionar ao LinkedIn
             </UButton>
-            <UButton
-              color="neutral"
-              variant="outline"
-              size="sm"
-              @click="shareLinkedIn"
-            >
-              <UIcon
-                name="i-lucide-share-2"
-                class="w-4 h-4"
-              />
-              Compartilhar
-            </UButton>
-            <UButton
-              color="neutral"
-              variant="outline"
-              size="sm"
-              @click="shareTwitter"
-            >
-              <UIcon
-                name="i-lucide-twitter"
-                class="w-4 h-4"
-              />
-              Twitter
-            </UButton>
-            <UButton
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              @click="copyLink"
-            >
-              <UIcon
-                :name="copied ? 'i-lucide-check' : 'i-lucide-link'"
-                class="w-4 h-4"
-              />
-              {{ copied ? 'Copiado' : 'Copiar link' }}
-            </UButton>
+            <div class="flex items-center gap-2">
+              <UButton
+                color="neutral"
+                variant="outline"
+                size="sm"
+                class="flex-1 justify-center"
+                @click="shareTwitter"
+              >
+                <UIcon
+                  name="i-lucide-twitter"
+                  class="w-4 h-4"
+                />
+                Twitter
+              </UButton>
+              <UButton
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                class="flex-1 justify-center"
+                @click="copyLink"
+              >
+                <UIcon
+                  :name="copied ? 'i-lucide-check' : 'i-lucide-link'"
+                  class="w-4 h-4"
+                />
+                {{ copied ? 'Copiado' : 'Copiar link' }}
+              </UButton>
+            </div>
           </div>
 
-          <!-- Authenticity note -->
-          <p class="text-xs text-white/25">
-            Este certificado foi emitido pela Effront Academy e é autentico, a verificacao é pública e pode ser consultada a qualquer momento nesta página
-          </p>
+          <!-- Verificacao -->
+          <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <UIcon
+                name="i-lucide-shield-check"
+                class="w-4 h-4 text-green-400"
+              />
+              <p class="text-sm font-bold text-white">
+                Verificação
+              </p>
+            </div>
+            <p class="text-xs text-white/40 mb-1">
+              Emitida por um emissor verificado
+            </p>
+            <p class="text-xs text-white/50 font-semibold mb-4">
+              Effront Academy
+            </p>
+            <p class="text-[10px] text-white/25 uppercase tracking-widest mb-1">
+              Código de verificação
+            </p>
+            <p class="text-xs text-white/70 font-mono break-all">
+              {{ examCert.code }}
+            </p>
+          </div>
         </div>
       </div>
+
+      <!-- Nota de autenticidade -->
+      <p class="text-center text-[10px] text-white/20 mt-10">
+        Esta certificação foi emitida pela Effront Academy e é autêntica, a verificação é pública e pode ser consultada a qualquer momento nesta página
+      </p>
     </div>
 
     <!-- ===== PATH CERTIFICATE (trilha) ===== -->
