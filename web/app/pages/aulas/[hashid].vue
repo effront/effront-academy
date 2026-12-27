@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { usePayloadCache } from '~/composables/usePayloadCache'
+import { useLessonSections } from '~/composables/useLessonSections'
 import type { GuidedTourStep } from '~/composables/useGuidedTour'
 
 definePageMeta({ middleware: 'auth' })

@@ -30,8 +30,10 @@ export function useLessonSections(getHtml: () => string | null | undefined) {
       return
     }
 
-    const container = document.createElement('div')
-    container.innerHTML = html
+    // DOMParser cria um documento isolado (nao executa scripts, nao toca o DOM
+    // vivo), em vez de atribuir innerHTML num elemento. O HTML ja veio sanitizado
+    // de useLessonMarkdown (DOMPurify); aqui so o separamos por titulo.
+    const parsed = new DOMParser().parseFromString(html, 'text/html')
 
     let leadHtml = ''
     const built: LessonSection[] = []
@@ -46,12 +48,12 @@ export function useLessonSections(getHtml: () => string | null | undefined) {
       }
     }
 
-    Array.from(container.childNodes).forEach((node) => {
+    Array.from(parsed.body.childNodes).forEach((node) => {
       const el = node.nodeType === Node.ELEMENT_NODE ? (node as HTMLElement) : null
       if (el && el.tagName === 'H2') {
         flush()
-        const title = el.textContent?.trim()
-        current = { title: title && title.length > 0 ? title : `Seção ${index + 1}`, parts: [] }
+        const title = (el.textContent ?? '').trim()
+        current = { title: title.length > 0 ? title : `Seção ${index + 1}`, parts: [] }
         return
       }
       const chunk = el ? el.outerHTML : (node.textContent ?? '')
