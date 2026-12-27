@@ -6,5 +6,5 @@ import { useNuxtApp } from '#app'
 // conta, entao cachear aqui e seguro.
 export function usePayloadCache() {
   const nuxtApp = useNuxtApp()
-  return (key: string) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+  return (key: string) => Reflect.get(nuxtApp.payload.data, key) ?? Reflect.get(nuxtApp.static.data, key)
 }
