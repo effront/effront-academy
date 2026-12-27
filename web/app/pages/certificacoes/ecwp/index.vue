@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { navigateTo, useHead } from '#app'
+import { useToast } from '#imports'
+import { computed, ref } from 'vue'
 import type { ExamAttempt } from '~/composables/useExam'
 
 useHead({ title: 'ECWP - Effront Certified Web Pentester' })
