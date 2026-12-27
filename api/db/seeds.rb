@@ -2778,5 +2778,9 @@ load File.join(__dir__, "seeds", "nivelamento_frontload.rb")
 load File.join(__dir__, "seeds", "entry_path_free.rb")
 load File.join(__dir__, "seeds", "web_prereq_callouts.rb")
 load File.join(__dir__, "seeds", "lab_explainers.rb")
+# Fase 2 (aproveitamento de conteudo externo): aulas novas BR + enriquecimento.
+load File.join(__dir__, "seeds", "conteudo_br_fase2.rb")
+# Fase 3: casos reais do HackerOne ancorando as aulas de vulnerabilidade.
+load File.join(__dir__, "seeds", "hackerone_casos.rb")
 
 Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes, #{Certification.count} certificacoes, #{Challenge.count} challenges" }
