@@ -791,6 +791,40 @@ end
       "who_for" => "Quem esta comecando e quer ganhar confianca no terminal Linux antes de seguir no curso.",
       "skills" => %w[navegacao-de-arquivos leitura-de-arquivos grep-e-find permissoes]
     }
+  },
+  {
+    docker_image: "effront/lab-target-cracking:latest",
+    attacker_image: nil,
+    attacker_ram: nil,
+    terminal_box: "target",
+    shell_user: "student",
+    allow_privilege_escalation: false,
+    name: "Quebra de Hashes - Lab por Sessão",
+    ram_limit: 512,
+    exposed_ports: [],
+    description: "Lab de quebra de senhas onde o aluno abre um terminal real dentro da própria " \
+                 "máquina, como usuário sem privilégio (student), e recebe um conjunto de hashes " \
+                 "MD5 ÚNICO da sua sessão em ~/hashes.txt (formato usuario:hash). Com hashcat e a " \
+                 "wordlist em /opt/lab/wordlist.txt, o aluno quebra os hashes e submete cada senha " \
+                 "nas tarefas da room. Como os hashes são gerados por sessão, não adianta copiar a " \
+                 "resposta de outro aluno (anti-cola). O gabarito nunca fica na máquina, só os hashes, " \
+                 "quem confere a resposta é a plataforma.",
+    difficulty: "easy",
+    category: "password-cracking",
+    tags: %w[password-cracking hashcat md5 wordlist anti-cola],
+    technologies: %w[hashcat md5 wordlist],
+    xp_reward: 120,
+    learning_objectives: [
+      "Entender o formato usuario:hash e identificar o tipo de hash (MD5 raw, hashcat -m 0)",
+      "Rodar um ataque de dicionário com hashcat usando uma wordlist",
+      "Recuperar senhas fracas a partir de seus hashes e associá-las a cada usuário"
+    ],
+    lab_info: {
+      "challenge_kind" => "cracking-md5",
+      "synopsis" => "Um conjunto de hashes MD5 só seu, uma wordlist e o hashcat, à espera de quem saiba montar o ataque de dicionário.",
+      "who_for" => "Quem está aprendendo autenticação e quer praticar quebra de senhas de verdade, com hashes únicos por sessão.",
+      "skills" => %w[password-cracking hashcat wordlist md5]
+    }
   }
 ].each do |attrs|
   template = LabTemplate.find_or_create_by!(docker_image: attrs[:docker_image]) do |t|
@@ -1831,6 +1865,155 @@ else
     front_matter: privesc_lab_extras,
     status: :published
   )
+end
+
+# Liga o LabTemplate "Quebra de Hashes - Lab por Sessão" a uma aula NOVA e dedicada.
+# Lab de quebra de senhas por sessao (anti-cola): o terminal abre DENTRO do alvo como
+# student (terminal_box=target, shell_user=student), o orquestrador sobe o alvo COM
+# no-new-privileges (allow_privilege_escalation=false, nada a escalar) e injeta os hashes
+# unicos da sessao via LAB_HASHES. A aula tambem e uma room (room_mode via rooms.rake,
+# slug quebra-de-senhas) com session_challenge=cracking-md5. A aula nao tem WebLab, entao
+# o lab Docker aparece (isRealLab = !isWebLab && lab). A aula e o modulo nascem aqui no
+# db:seed (roadmap_trilhas.rb e dev-only, nao roda em producao).
+mod_auth_cracking = CourseModule.find_or_create_by!(slug: "autenticacao-sessao") do |m|
+  m.title = "Autenticação, Sessão e Controle de Acesso"
+  m.position = 5
+end
+
+cracking_lab_extras = {
+  "lab" => true,
+  "objectives" => [
+    "Reconhecer o formato usuario:hash e identificar o tipo de hash (MD5 cru)",
+    "Montar e rodar um ataque de dicionário com o hashcat e uma wordlist",
+    "Recuperar senhas fracas a partir de seus hashes e associá-las a cada usuário",
+    "Entender por que MD5 sem salt é inadequado para guardar senhas e quais são as defesas"
+  ],
+  "checklist" => [
+    "Abrir a aba Lab e iniciar o ambiente (os hashes gerados são únicos da sua sessão)",
+    "No terminal, confirmar sua identidade com id e ler o seu conjunto de hashes: cat ~/hashes.txt",
+    "Rodar o ataque de dicionário: hashcat -m 0 ~/hashes.txt /opt/lab/wordlist.txt",
+    "Ver as senhas recuperadas: hashcat -m 0 ~/hashes.txt --show",
+    "Submeter a senha de cada usuário nas tarefas da room abaixo"
+  ],
+  "hints" => [
+    "O arquivo ~/hashes.txt tem uma linha por usuário no formato usuario:hash. O hash é um MD5 cru de 32 caracteres hexadecimais.",
+    "No hashcat, MD5 cru é o modo 0 (-m 0). O ataque de dicionário usa uma wordlist, que já está em /opt/lab/wordlist.txt.",
+    "Comando completo: hashcat -m 0 ~/hashes.txt /opt/lab/wordlist.txt. Se ele disser que já quebrou antes, veja o resultado com --show.",
+    "A verificação das tarefas ignora maiúsculas e minúsculas, então responda a senha como o hashcat mostrar, com ou sem acento de caixa."
+  ],
+  "resources" => [
+    { "title" => "hashcat - Wiki oficial", "url" => "https://hashcat.net/wiki/" },
+    { "title" => "hashcat - exemplos de modos de hash", "url" => "https://hashcat.net/wiki/doku.php?id=example_hashes" },
+    { "title" => "OWASP - Password Storage Cheat Sheet", "url" => "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" }
+  ]
+}
+
+cracking_lesson = Lesson.find_or_create_by!(course_module: mod_auth_cracking, slug: "quebra-de-senhas") do |l|
+  l.title = "Quebra de Senhas e Hashes"
+  l.access_level = :essential
+  l.duration_minutes = 45
+  l.xp = 80
+  l.status = :published
+end
+
+cracking_lesson.update!(lab_type: "Quebra de Hashes - Lab por Sessão")
+cracking_version = cracking_lesson.lesson_versions.where(status: :published).order(created_at: :desc).first
+
+if cracking_version
+  cracking_fm = cracking_version.front_matter || {}
+  cracking_version.update!(front_matter: cracking_fm.merge(cracking_lab_extras)) unless cracking_fm["lab"] == true
+else
+  cracking_body = <<~CRACKING
+    # Quebra de Senhas e Hashes
+
+    Quando uma aplicação guarda senhas, ela nunca deveria guardar o texto claro. O certo é
+    guardar um **hash** da senha, um resumo de tamanho fixo e de mão única, de onde não se
+    volta para a senha original por cálculo direto. O problema é que, se o hash for fraco
+    (como MD5 sem sal) e a senha for comum, um atacante que vaze o banco consegue recuperar
+    a senha testando candidatos até achar um cujo hash bata. É isso que você pratica aqui,
+    com hashes únicos da sua sessão.
+
+    Abra a aba **Lab**, inicie o ambiente e espere o terminal conectar. Você entra como o
+    usuário `student`, e os hashes do seu laboratório são gerados só para a sua sessão.
+
+    ## Lendo o seu conjunto de hashes
+
+    Cada aluno recebe um conjunto diferente. Veja o seu:
+
+    ```bash
+    id
+    cat ~/hashes.txt
+    ```
+
+    Cada linha está no formato `usuario:hash`. O hash é um MD5 cru, 32 caracteres
+    hexadecimais. MD5 é rápido de calcular, e é exatamente por isso que é péssimo para
+    guardar senhas, um atacante calcula bilhões de candidatos por segundo.
+
+    ## Ataque de dicionário com o hashcat
+
+    Em vez de testar todas as combinações possíveis (força bruta), o ataque de dicionário
+    testa apenas uma lista de palavras prováveis, a **wordlist**. A do laboratório já está
+    em `/opt/lab/wordlist.txt`. Rode o hashcat no modo de MD5 cru (`-m 0`):
+
+    ```bash
+    hashcat -m 0 ~/hashes.txt /opt/lab/wordlist.txt
+    ```
+
+    Quando terminar, veja as senhas recuperadas:
+
+    ```bash
+    hashcat -m 0 ~/hashes.txt --show
+    ```
+
+    A saída mostra cada `hash:senha` que o hashcat quebrou. Associe cada senha ao usuário
+    correspondente pela linha do `~/hashes.txt`.
+
+    ## Respondendo a room
+
+    Logo abaixo desta aula há uma room com uma tarefa por usuário (ana, beto, carla e os
+    demais). Para cada um, informe a senha em texto claro que você recuperou. Como os hashes
+    são únicos da sua sessão, não adianta copiar a resposta de outra pessoa, o gabarito do
+    colega não bate com os seus hashes. A verificação ignora maiúsculas e minúsculas.
+
+    ## Como se defende
+
+    Guardar senha com hash rápido e sem sal é o erro central aqui. As defesas são:
+
+    - Usar uma função de derivação de chave **lenta e com sal** por senha, como **bcrypt**,
+      **scrypt** ou **Argon2**, em vez de MD5 ou SHA simples. O sal impede tabelas pré
+      calculadas (rainbow tables) e o custo alto torna o ataque de dicionário caro.
+    - Exigir senhas longas e bloquear as mais comuns, o que derruba a eficácia da wordlist.
+    - Limitar tentativas de login e monitorar vazamentos, para reduzir o valor de um banco
+      roubado.
+
+    A lição prática: a mesma técnica que te deixou recuperar essas senhas fracas é inútil
+    contra uma senha longa guardada com Argon2 e sal.
+  CRACKING
+
+  cracking_html = Content::MarkdownSanitizer.call(Content::MarkdownParser.call(cracking_body))
+  LessonVersion.create!(
+    lesson: cracking_lesson,
+    content_raw: cracking_body,
+    content_html: cracking_html,
+    checksum: Digest::SHA256.hexdigest(cracking_body),
+    git_sha: "seed-quebra-de-senhas-v1",
+    front_matter: cracking_lab_extras,
+    status: :published
+  )
+end
+
+# Coloca a aula nova nas trilhas que incluem o modulo de autenticacao, como item
+# OPCIONAL (required:false) para nao invalidar a conclusao de quem ja terminou a trilha.
+# Idempotente via find_or_create_by!. roadmap_trilhas.rb (dev) tambem a inclui num
+# bootstrap limpo; aqui garante a presenca em producao, onde aquele script nao roda.
+[%w[do-zero-ao-pentest], %w[seguranca-ofensiva-essencial]].each do |(path_slug)|
+  path = LearningPath.find_by(slug: path_slug)
+  next unless path
+
+  unless PathItem.exists?(learning_path: path, lesson: cracking_lesson)
+    next_position = (PathItem.where(learning_path: path).maximum(:position) || 0) + 1
+    PathItem.create!(learning_path: path, lesson: cracking_lesson, position: next_position, required: false)
+  end
 end
 
 # Liga o LabTemplate "Forense - Evidências e Cadeia de Custódia" a aula. Lab de análise
