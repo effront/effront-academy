@@ -600,6 +600,38 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
                 "answer_hash" => h("redigir")
               }
             ]
+          },
+          {
+            "id" => "task-3",
+            "title" => "Enquadramento legal no Brasil",
+            "questions" => [
+              {
+                "id" => "q8",
+                "text" => "No Brasil, invadir dispositivo informático alheio sem autorização é crime previsto em " \
+                          "qual artigo do Código Penal? Responda só o número do artigo, no formato NNN-X.",
+                "type" => "text",
+                "hint" => "Foi incluído pela Lei dos Crimes Cibernéticos, o artigo tem um sufixo com letra.",
+                "answer_hash" => h("154-A")
+              },
+              {
+                "id" => "q9",
+                "text" => "Qual lei de 2012 incluiu o art. 154-A no Código Penal, tipificando a invasão de " \
+                          "dispositivo informático? Responda só o número da lei, com ponto " \
+                          "(exemplo de formato: 12.965).",
+                "type" => "text",
+                "hint" => "Ficou conhecida como Lei Carolina Dieckmann.",
+                "answer_hash" => h("12.737")
+              },
+              {
+                "id" => "q10",
+                "text" => "Qual lei brasileira regula o tratamento de dados pessoais, a LGPD, e deve ser observada " \
+                          "quando aparece dado pessoal real? Responda só o número da lei, com ponto (exemplo de " \
+                          "formato: 12.965).",
+                "type" => "text",
+                "hint" => "É de 2018, a sigla é LGPD.",
+                "answer_hash" => h("13.709")
+              }
+            ]
           }
         ]
       },
@@ -1067,6 +1099,45 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
                 "answer_hash" => h("docker compose down -v")
               }
             ]
+          },
+          {
+            "id" => "task-3",
+            "title" => "Credenciais e portas padrão dos alvos",
+            "questions" => [
+              {
+                "id" => "q8",
+                "text" => "O Metasploitable 2 vem com um usuário administrativo de laboratório cujo login e " \
+                          "senha são idênticos, qual é essa credencial? Responda só a palavra, que vale para " \
+                          "usuário e senha.",
+                "type" => "text",
+                "hint" => "É o usuário padrão documentado pela Rapid7, serve apenas no lab isolado.",
+                "answer_hash" => h("msfadmin")
+              },
+              {
+                "id" => "q9",
+                "text" => "Em qual porta TCP o OWASP Juice Shop escuta por padrão quando subido via container? " \
+                          "Responda só o número.",
+                "type" => "text",
+                "hint" => "O DVWA costuma ir em 8080, o Juice Shop usa uma porta diferente.",
+                "answer_hash" => h("3000")
+              },
+              {
+                "id" => "q10",
+                "text" => "No primeiro acesso ao DVWA, antes de recriar o banco, qual é o nome de usuário padrão? " \
+                          "Responda só o usuário.",
+                "type" => "text",
+                "hint" => "Usuário e senha padrão são distintos, aqui queremos o login, não a senha.",
+                "answer_hash" => h("admin")
+              },
+              {
+                "id" => "q11",
+                "text" => "Qual empresa mantém e documenta oficialmente o Metasploitable 2, alvo clássico de " \
+                          "laboratório? Responda só o nome da empresa.",
+                "type" => "text",
+                "hint" => "É a mesma mantenedora do Metasploit Framework.",
+                "answer_hash" => h("rapid7")
+              }
+            ]
           }
         ]
       },
@@ -1219,6 +1290,43 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
                 "answer_hash" => h("dvwa")
               }
             ]
+          },
+          {
+            "id" => "task-4",
+            "title" => "Erro de banco no probe",
+            "questions" => [
+              {
+                "id" => "q9",
+                "text" => "No bloco de SQLi do probe, qual status HTTP o alvo devolveu ao injetar " \
+                          "uma aspa simples? Responda com o número.",
+                "type" => "text",
+                "hint" => "É o código de erro interno do servidor.",
+                "answer_hash" => h("500")
+              },
+              {
+                "id" => "q10",
+                "text" => "Qual indício o probe marca quando a resposta revela um erro de banco de " \
+                          "dados? Responda em minúsculo, com hífen.",
+                "type" => "text",
+                "hint" => "No relatório aparece como ERRO-SQL.",
+                "answer_hash" => h("erro-sql")
+              },
+              {
+                "id" => "q11",
+                "text" => "Qual indício o probe marcou para a sonda 1 OR 1=1, que respondeu 200 com " \
+                          "tamanho diferente do controle? Responda em minúsculo, com hífen.",
+                "type" => "text",
+                "hint" => "No relatório aparece como TAMANHO-DIFERE.",
+                "answer_hash" => h("tamanho-difere")
+              },
+              {
+                "id" => "q12",
+                "text" => "Quantas sondas de SQLi geraram status 500 no mini alvo? Responda com o algarismo.",
+                "type" => "text",
+                "hint" => "Foram a aspa simples, a aspa dupla e a sonda 1 seguida de aspa.",
+                "answer_hash" => h("3")
+              }
+            ]
           }
         ]
       },
@@ -1289,6 +1397,66 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
                 "answer_hash" => nil
               }
             ]
+          },
+          {
+            "id" => "task-4",
+            "title" => "Cabeçalhos de segurança ausentes",
+            "questions" => [
+              {
+                "id" => "q8",
+                "text" => "Na tabela de cabeçalhos do mini alvo, quantos cabeçalhos de segurança " \
+                          "apareceram marcados como ausentes (NÃO)? Responda com o algarismo.",
+                "type" => "text",
+                "hint" => "O Strict-Transport-Security entrou como n/a, não conta como ausente.",
+                "answer_hash" => h("5")
+              },
+              {
+                "id" => "q9",
+                "text" => "Qual cabeçalho de segurança, cujo valor nosniff impede o navegador de " \
+                          "adivinhar o tipo do conteúdo, estava ausente? Responda com o nome do cabeçalho.",
+                "type" => "text",
+                "hint" => "Começa com X e termina em Options, tudo em minúsculo e com hífen.",
+                "answer_hash" => h("x-content-type-options")
+              },
+              {
+                "id" => "q10",
+                "text" => "Qual cabeçalho só faz sentido em HTTPS e por isso apareceu como n/a no " \
+                          "alvo em HTTP? Responda com o nome do cabeçalho em minúsculo, com hífens.",
+                "type" => "text",
+                "hint" => "Obriga o navegador a usar HTTPS, a sigla é HSTS.",
+                "answer_hash" => h("strict-transport-security")
+              }
+            ]
+          },
+          {
+            "id" => "task-5",
+            "title" => "Cookie e banner do servidor",
+            "questions" => [
+              {
+                "id" => "q11",
+                "text" => "O cookie sessao estava sem três flags, cite a flag que impede a leitura " \
+                          "do cookie via JavaScript. Responda com o nome da flag em minúsculo.",
+                "type" => "text",
+                "hint" => "As três flags ausentes eram HttpOnly, Secure e SameSite.",
+                "answer_hash" => h("httponly")
+              },
+              {
+                "id" => "q12",
+                "text" => "Cite a flag ausente no cookie sessao que só permite o envio do cookie em " \
+                          "conexões HTTPS. Responda com o nome da flag em minúsculo.",
+                "type" => "text",
+                "hint" => "É a flag que amarra o cookie ao transporte cifrado.",
+                "answer_hash" => h("secure")
+              },
+              {
+                "id" => "q13",
+                "text" => "O banner do cabeçalho Server divulgou a versão do Python usada pelo alvo. " \
+                          "Qual era essa versão? Responda só o número, no formato X.Y.Z.",
+                "type" => "text",
+                "hint" => "O banner era MiniAlvo/0.1 Python/X.Y.Z.",
+                "answer_hash" => h("3.13.5")
+              }
+            ]
           }
         ]
       },
@@ -1338,7 +1506,902 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
                 "answer_hash" => h("onerror")
               }
             ]
+          },
+          {
+            "id" => "task-3",
+            "title" => "Indícios do probe",
+            "questions" => [
+              {
+                "id" => "q6",
+                "text" => "No bloco de XSS do probe, qual indício é marcado quando o payload volta " \
+                          "sem filtro, refletido no corpo da resposta? Responda em minúsculo, com hífen.",
+                "type" => "text",
+                "hint" => "No relatório aparece como REFLEXAO-CRUA.",
+                "answer_hash" => h("reflexao-crua")
+              },
+              {
+                "id" => "q7",
+                "text" => "Quantas sondas de XSS produziram o indício REFLEXAO-CRUA no mini alvo? " \
+                          "Responda com o algarismo.",
+                "type" => "text",
+                "hint" => "Conte as linhas marcadas com esse indício, a sonda só com o marcador simples não conta.",
+                "answer_hash" => h("5")
+              },
+              {
+                "id" => "q8",
+                "text" => "Qual indício o probe marcou para a sonda javascript:alert(document.domain), " \
+                          "que mudou o tamanho mas não refletiu cru? Responda em minúsculo, com hífen.",
+                "type" => "text",
+                "hint" => "No relatório aparece como TAMANHO-DIFERE.",
+                "answer_hash" => h("tamanho-difere")
+              },
+              {
+                "id" => "q9",
+                "text" => "Todas as sondas de XSS retornaram qual status HTTP no mini alvo? " \
+                          "Responda com o número.",
+                "type" => "text",
+                "hint" => "O alvo respondeu sem erro em todas.",
+                "answer_hash" => h("200")
+              }
+            ]
           }
+        ]
+      },
+      {
+        # Room de pratica de quebra de senhas (Kit 05 - Password & Auth Lab).
+        # O aluno quebra, com a wordlist do laboratorio, os hashes de 10 usuarios
+        # ficticios e informa a senha em texto claro de cada um.
+        # Verificacao: h(resposta) = SHA256(resposta.strip.downcase), batida contra
+        # os answer_hash autoritativos de password-lab-room.md (Kit 05).
+        # Observacao de verificacao: senhas com caixa alta ou simbolos (Cafe@2024,
+        # P@ssw0rd, Tr0ub4dor&3) sao normalizadas em minusculas pelo h(), entao
+        # responder com ou sem maiusculas passa igual.
+        name: "Quebra de hashes do laboratório (Kit 05)",
+        slug: "autenticacao-gestao-sessao",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Quebra de hashes dos usuários do laboratório",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "Rode um ataque de dicionário com a wordlist do laboratório contra o " \
+                          "hash do usuário ana, qual é a senha em texto claro recuperada, " \
+                          "responda apenas a senha.",
+                "type" => "text",
+                "hint" => "É um padrão fraco bem comum, palavra curta seguida de uma sequência numérica.",
+                "answer_hash" => h("senha123")
+              },
+              {
+                "id" => "q2",
+                "text" => "Quebre o hash do usuário beto com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "Padrão fraco que junta o nome do ambiente de treino com o ano.",
+                "answer_hash" => h("lab2026")
+              },
+              {
+                "id" => "q3",
+                "text" => "Quebre o hash do usuário carla com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "Uma palavra com símbolo e ano, a verificação ignora maiúsculas e minúsculas.",
+                "answer_hash" => h("cafe@2024")
+              },
+              {
+                "id" => "q4",
+                "text" => "Quebre o hash do usuário daniel com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "Sequência de teclas no canto superior esquerdo do teclado.",
+                "answer_hash" => h("qwerty")
+              },
+              {
+                "id" => "q5",
+                "text" => "Quebre o hash do usuário elena com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "A palavra password escrita em leet, com arroba e zero no lugar de letras.",
+                "answer_hash" => h("p@ssw0rd")
+              },
+              {
+                "id" => "q6",
+                "text" => "Quebre o hash do usuário fabio com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "A palavra hacker escrita em leet, com números no lugar de vogais.",
+                "answer_hash" => h("h4ck3r")
+              },
+              {
+                "id" => "q7",
+                "text" => "Quebre o hash do usuário gina com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "Estação do ano seguida do ano, escrita sem acento.",
+                "answer_hash" => h("verao2026")
+              },
+              {
+                "id" => "q8",
+                "text" => "Quebre o hash do usuário hugo com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "Clássico fraco, três primeiras letras do alfabeto seguidas de três dígitos.",
+                "answer_hash" => h("abc123")
+              },
+              {
+                "id" => "q9",
+                "text" => "Quebre o hash do usuário iris com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "Senha famosa em leet com símbolo no fim, a verificação ignora maiúsculas e minúsculas.",
+                "answer_hash" => h("Tr0ub4dor&3")
+              },
+              {
+                "id" => "q10",
+                "text" => "Quebre o hash do usuário joao com a wordlist do laboratório, qual é a " \
+                          "senha em texto claro, responda apenas a senha.",
+                "type" => "text",
+                "hint" => "O próprio nome do usuário repetido duas vezes.",
+                "answer_hash" => h("joaojoao")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        # Casa principal: saida real do Nmap + flags + estados de porta.
+        name: "Varredura Nmap no alvo do lab",
+        slug: "nmap-basico",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "A saída do scan Nmap",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "No scan do lab contra o alvo 10.77.0.2, quantas portas TCP abertas o " \
+                          "Nmap encontrou? Responda com o algarismo.",
+                "type" => "text",
+                "hint" => "O resumo lista FTP, SSH, HTTP e um http-proxy.",
+                "answer_hash" => h("4")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual versão do OpenSSH o Nmap detectou na porta 22? Responda só a versão, " \
+                          "no formato visto na saída, como 9.6p1.",
+                "type" => "text",
+                "hint" => "A detecção veio da banner do servico SSH na porta 22.",
+                "answer_hash" => h("9.6p1")
+              },
+              {
+                "id" => "q3",
+                "text" => "Em quantos segundos o Nmap concluiu o scan, segundo o resumo final? " \
+                          "Responda só o número, com o ponto decimal.",
+                "type" => "text",
+                "hint" => "O resumo diz scanned in ... seconds.",
+                "answer_hash" => h("31.24")
+              },
+              {
+                "id" => "q4",
+                "text" => "Qual versão do Nmap gerou essa saída no lab? Responda no formato X.YZ.",
+                "type" => "text",
+                "hint" => "É a mesma versão registrada no arquivo de versões confirmadas do kit.",
+                "answer_hash" => h("7.95")
+              }
+            ]
+          },
+          {
+            "id" => "task-2",
+            "title" => "Flags do Nmap e estados de porta",
+            "questions" => [
+              {
+                "id" => "q5",
+                "text" => "Qual flag do Nmap mostra apenas as portas abertas na saída? Responda com a " \
+                          "flag completa, incluindo os traços.",
+                "type" => "text",
+                "hint" => "Foi usada no comando do exemplo, junto com -sV.",
+                "answer_hash" => h("--open")
+              },
+              {
+                "id" => "q6",
+                "text" => "Qual flag do Nmap detecta o produto e a versão do serviço em cada porta? " \
+                          "Responda com a flag, incluindo o traço.",
+                "type" => "text",
+                "hint" => "Combina com --version-intensity de 0 a 9.",
+                "answer_hash" => h("-sV")
+              },
+              {
+                "id" => "q7",
+                "text" => "Qual flag do Nmap grava a saída nos três formatos de uma vez, normal, " \
+                          "grepável e XML? Responda com a flag e a letra.",
+                "type" => "text",
+                "hint" => "No comando do exemplo aparece seguida de um prefixo de arquivo.",
+                "answer_hash" => h("-oA")
+              },
+              {
+                "id" => "q8",
+                "text" => "Qual estado de porta, comum em UDP, o Nmap usa quando não consegue " \
+                          "distinguir entre aberta e filtrada? Responda exatamente como aparece, " \
+                          "com a barra vertical.",
+                "type" => "text",
+                "hint" => "São duas palavras separadas por uma barra.",
+                "answer_hash" => h("open|filtered")
+              }
+            ]
+          },
+          {
+            "id" => "task-3",
+            "title" => "Masscan no mesmo lab",
+            "questions" => [
+              {
+                "id" => "q9",
+                "text" => "A que taxa, em pacotes por segundo, o wrapper do Masscan do kit limita o " \
+                          "scan para não derrubar a VM? Responda só o número.",
+                "type" => "text",
+                "hint" => "Em rede virtual, taxa alta derruba a VM, não o alvo.",
+                "answer_hash" => h("2000")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        # Amass v5 para superfície de ataque por coleta passiva.
+        name: "Amass v5 e superfície de ataque",
+        slug: "subdominios-superficie",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Coleta com o Amass v5",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "No Amass v5, qual tipo de coleta é o padrão, aquele que não toca a " \
+                          "infraestrutura do alvo? Complete: coleta ______.",
+                "type" => "text",
+                "hint" => "A flag -passive ficou marcada como obsoleta justamente porque virou padrão.",
+                "answer_hash" => h("passiva")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual flag do amass enum tenta transferência de zona e leitura de " \
+                          "certificado, tocando a infraestrutura do alvo? Responda com a flag.",
+                "type" => "text",
+                "hint" => "No kit só roda com --confirmo-dono, junto de -brute.",
+                "answer_hash" => h("-active")
+              },
+              {
+                "id" => "q3",
+                "text" => "Qual versão do Amass foi confirmada no kit? Responda no formato vX.Y.Z.",
+                "type" => "text",
+                "hint" => "É uma versão 5, registrada no arquivo de versões confirmadas.",
+                "answer_hash" => h("v5.1.3")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        # Resolução e força bruta de nomes DNS no recon.
+        name: "DNS no reconhecimento",
+        slug: "enumeracao-dns",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Nomes DNS no scan e na enumeração",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "Qual flag do amass enum faz força bruta de nomes DNS a partir de uma " \
+                          "wordlist? Responda com a flag.",
+                "type" => "text",
+                "hint" => "Vem acompanhada de -w para apontar a wordlist.",
+                "answer_hash" => h("-brute")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual flag do Nmap faz com que ele nunca resolva nomes DNS durante o scan? " \
+                          "Responda com a flag.",
+                "type" => "text",
+                "hint" => "Foi usada no comando do exemplo; o oposto dela é -R.",
+                "answer_hash" => h("-n")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        # Escopo, autorização e legalidade do recon (regras do lab).
+        name: "Escopo e legalidade do recon",
+        slug: "osint-fundamentos",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Regras antes de escanear",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "Qual arquivo de texto lista os alvos autorizados que os scripts do kit " \
+                          "leem antes de escanear, recusando o que estiver fora? Responda com o nome " \
+                          "do arquivo.",
+                "type" => "text",
+                "hint" => "Fica na pasta escopo e tem extensão .txt.",
+                "answer_hash" => h("lab_scope.txt")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual artigo do Código Penal brasileiro, incluído pela Lei 12.737/2012, " \
+                          "tipifica invadir dispositivo informático alheio? Responda no formato NNN-X.",
+                "type" => "text",
+                "hint" => "É o artigo cento e cinquenta e quatro, com uma letra ao final.",
+                "answer_hash" => h("154-a")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        # Serviços HTTP achados no scan + scripts NSE seguros de web.
+        name: "Serviços web no scan",
+        slug: "enumeracao-web",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Portas e serviços HTTP",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "Qual nome de serviço o Nmap atribuiu à porta 8080 na saída do lab? " \
+                          "Responda como aparece na tabela.",
+                "type" => "text",
+                "hint" => "A porta 80 ficou como http, a 8080 ficou como outra variação.",
+                "answer_hash" => h("http-proxy")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual script NSE seguro, usado no kit, lê o título da página HTTP do alvo? " \
+                          "Responda com o nome do script.",
+                "type" => "text",
+                "hint" => "Começa com http- e termina em title.",
+                "answer_hash" => h("http-title")
+              },
+              {
+                "id" => "q3",
+                "text" => "Qual script NSE seguro lista os métodos HTTP aceitos pelo servidor? " \
+                          "Responda com o nome do script.",
+                "type" => "text",
+                "hint" => "Começa com http- e termina em methods.",
+                "answer_hash" => h("http-methods")
+              }
+            ]
+          },
+          {
+            "id" => "task-2",
+            "title" => "O que o ffuf encontrou no mini alvo",
+            "questions" => [
+              {
+                "id" => "q4",
+                "text" => "No resultado do ffuf contra o mini alvo, qual status HTTP foi registrado " \
+                          "para o caminho /admin? Responda com o número.",
+                "type" => "text",
+                "hint" => "O recurso existe, mas o acesso foi negado.",
+                "answer_hash" => h("403")
+              },
+              {
+                "id" => "q5",
+                "text" => "No mesmo resultado do ffuf, qual status HTTP foi registrado para o " \
+                          "caminho /login? Responda com o número.",
+                "type" => "text",
+                "hint" => "A página respondeu normalmente.",
+                "answer_hash" => h("200")
+              },
+              {
+                "id" => "q6",
+                "text" => "Quantos caminhos responderam com status 200 no resultado do ffuf? " \
+                          "Responda com o algarismo.",
+                "type" => "text",
+                "hint" => "São login, usuario, api, robots.txt e busca.",
+                "answer_hash" => h("5")
+              }
+            ]
+          },
+          {
+            "id" => "task-3",
+            "title" => "Lendo os status e a ferramenta",
+            "questions" => [
+              {
+                "id" => "q7",
+                "text" => "Na leitura de status do cheatsheet, qual código HTTP significa que o " \
+                          "recurso existe, mas você não tem permissão de acesso? Responda com o número.",
+                "type" => "text",
+                "hint" => "Foi o status que o /admin devolveu.",
+                "answer_hash" => h("403")
+              },
+              {
+                "id" => "q8",
+                "text" => "Na leitura de status do cheatsheet, qual código HTTP significa que o " \
+                          "recurso não existe? Responda com o número.",
+                "type" => "text",
+                "hint" => "É o retorno do controle negativo em qualquer scanner.",
+                "answer_hash" => h("404")
+              },
+              {
+                "id" => "q9",
+                "text" => "Qual flag do ffuf ignora as linhas de comentário da wordlist? " \
+                          "Responda exatamente como aparece no comando, começando com hífen.",
+                "type" => "text",
+                "hint" => "São duas letras depois do hífen, de ignore comments.",
+                "answer_hash" => h("-ic")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        # Fonte: exemplos/probe_mini_alvo.txt, bloco de path traversal (controle 10 bytes).
+        # ../segredo/lab_flag.txt -> 200; sondas codificadas e controle negativo -> 404 STATUS-404.
+        name: "Path traversal no mini alvo",
+        slug: "lfi-path-traversal",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Leitura de arquivo fora do diretório",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "Qual sonda de path traversal retornou status 200, indicando leitura do " \
+                          "arquivo fora do diretório previsto? Responda com a sonda exata.",
+                "type" => "text",
+                "hint" => "Usa ../ sem codificação e aponta para o arquivo de flag do lab.",
+                "answer_hash" => h("../segredo/lab_flag.txt")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual status HTTP as sondas codificadas e o controle negativo retornaram " \
+                          "no probe? Responda com o número.",
+                "type" => "text",
+                "hint" => "É o código de recurso não encontrado.",
+                "answer_hash" => h("404")
+              },
+              {
+                "id" => "q3",
+                "text" => "Qual indício o probe marcou para as sondas de traversal que falharam? " \
+                          "Responda em minúsculo, com hífen.",
+                "type" => "text",
+                "hint" => "No relatório aparece como STATUS-404.",
+                "answer_hash" => h("status-404")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        # Fonte: payloads/ssti_lab.txt (referencia de sondas de SSTI).
+        name: "Sondas de SSTI",
+        slug: "ssti-server-side-template-injection",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Confirmando a avaliação do template",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "Segundo o material, se a resposta exibir qual número a expressão foi " \
+                          "avaliada pelo motor de template? Responda com o algarismo.",
+                "type" => "text",
+                "hint" => "É o resultado de sete vezes sete.",
+                "answer_hash" => h("49")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual sonda de SSTI do material usa a sintaxe de chaves duplas, típica de " \
+                          "Jinja2 e Twig? Responda com a sonda exata.",
+                "type" => "text",
+                "hint" => "Abre e fecha com duas chaves em volta de 7*7.",
+                "answer_hash" => h("{{7*7}}")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        # Casa principal: analise de trafego/pcap com tcpdump e tshark.
+        # Fontes: cheatsheet tcpdump 4.99.5 / tshark 4.4.19, filtros/filtros_bpf.md, pcap-filter(7), RFC 793.
+        name: "Captura e analise: tcpdump e tshark",
+        slug: "wireshark-analise",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Opcoes de tcpdump e tshark",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "No tcpdump, qual opção desativa a resolução de nomes de host e de porta, " \
+                          "exibindo endereço IP e número de porta? Responda com a opção, incluindo o hífen.",
+                "type" => "text",
+                "hint" => "São dois 'n' juntos.",
+                "answer_hash" => h("-nn")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual opção do tcpdump grava os pacotes capturados em um arquivo .pcap para " \
+                          "análise posterior? Responda com a opção, incluindo o hífen.",
+                "type" => "text",
+                "hint" => "A opção simétrica, que lê o arquivo, é o -r.",
+                "answer_hash" => h("-w")
+              },
+              {
+                "id" => "q3",
+                "text" => "No tshark, qual opção aplica um filtro de exibição ao ler um arquivo, como em " \
+                          "tshark -r arq.pcap -Y 'http.request'? Responda com a opção, incluindo o hífen.",
+                "type" => "text",
+                "hint" => "É a letra Y maiúscula.",
+                "answer_hash" => h("-Y")
+              }
+            ]
+          },
+          {
+            "id" => "task-2",
+            "title" => "Filtro de captura, filtro de exibição e flags TCP",
+            "questions" => [
+              {
+                "id" => "q4",
+                "text" => "O filtro de captura do tcpdump age antes de gravar e descarta o que não casa, " \
+                          "a sigla de três letras desse mecanismo vem de Berkeley Packet Filter, qual é? " \
+                          "Responda em minúsculas.",
+                "type" => "text",
+                "hint" => "Errou o filtro na captura, o dado não existe depois.",
+                "answer_hash" => h("bpf")
+              },
+              {
+                "id" => "q5",
+                "text" => "Existem dois tipos de filtro, o de captura age antes de gravar e o de exibição " \
+                          "age sobre o que já está no arquivo, com sintaxe por campos como tcp.port == 80, " \
+                          "qual dos dois o Wireshark usa na barra de filtro? Responda: captura ou exibição.",
+                "type" => "text",
+                "hint" => "Na captura o mesmo filtro seria tcp port 80.",
+                "answer_hash" => h("exibição")
+              },
+              {
+                "id" => "q6",
+                "text" => "Na leitura rápida de TCP, a combinação de flags [RST, ACK] numa resposta indica que " \
+                          "a porta está em qual estado? Responda com uma palavra.",
+                "type" => "text",
+                "hint" => "O oposto de aberta.",
+                "answer_hash" => h("fechada")
+              }
+            ]
+          },
+          {
+            "id" => "task-3",
+            "title" => "Contando a varredura SYN",
+            "questions" => [
+              {
+                "id" => "q7",
+                "text" => "No pcap scan_syn, quantos pacotes casam o filtro tcp.flags.syn == 1 && " \
+                          "tcp.flags.ack == 0, ou seja, SYN puro? Responda só o número.",
+                "type" => "text",
+                "hint" => "Uma sonda por porta testada.",
+                "answer_hash" => h("200")
+              },
+              {
+                "id" => "q8",
+                "text" => "No pcap scan_syn, quantos pacotes casam SYN/ACK (tcp.flags.syn == 1 && " \
+                          "tcp.flags.ack == 1), ou seja, portas que responderam abertas? Responda só o número.",
+                "type" => "text",
+                "hint" => "As portas abertas eram a 21 e a 80.",
+                "answer_hash" => h("2")
+              },
+              {
+                "id" => "q9",
+                "text" => "No pcap scan_syn, quantos pacotes têm a flag RST (tcp.flags.reset == 1)? " \
+                          "Responda só o número.",
+                "type" => "text",
+                "hint" => "Portas fechadas respondendo, mais o scanner derrubando as abertas.",
+                "answer_hash" => h("200")
+              },
+              {
+                "id" => "q10",
+                "text" => "Quantos pacotes no total tem o pcap scan_syn? Responda só o número.",
+                "type" => "text",
+                "hint" => "Some as sondas SYN, as respostas SYN/ACK e os RST.",
+                "answer_hash" => h("402")
+              }
+            ]
+          },
+          {
+            "id" => "task-4",
+            "title" => "Contando o trafego HTTP e FTP",
+            "questions" => [
+              {
+                "id" => "q11",
+                "text" => "No pcap http_login, quantas requisições HTTP aparecem com o filtro http.request? " \
+                          "Responda só o número.",
+                "type" => "text",
+                "hint" => "GET /, GET /login e os POST.",
+                "answer_hash" => h("4")
+              },
+              {
+                "id" => "q12",
+                "text" => "Quantos pacotes no total tem o pcap http_login? Responda só o número.",
+                "type" => "text",
+                "hint" => "Veja o resumo do arquivo no Wireshark.",
+                "answer_hash" => h("13")
+              },
+              {
+                "id" => "q13",
+                "text" => "No pcap ftp_login, quantos pacotes casam ftp.request.command == 'PASS', ou seja, " \
+                          "o envio da senha em texto claro? Responda só o número.",
+                "type" => "text",
+                "hint" => "Houve um login falho e um login ok.",
+                "answer_hash" => h("2")
+              },
+              {
+                "id" => "q14",
+                "text" => "Quantos pacotes no total tem o pcap ftp_login? Responda só o número.",
+                "type" => "text",
+                "hint" => "É o mesmo total que o filtro BPF tcp port 21 retorna.",
+                "answer_hash" => h("14")
+              }
+            ]
+          }
+        ],
+        resources: [
+          { "title" => "Captura scan_syn.pcap (varredura SYN, nmap -sS)", "url" => "/pcaps/scan_syn.pcap" },
+          { "title" => "Captura http_login.pcap (login HTTP em texto claro)", "url" => "/pcaps/http_login.pcap" },
+          { "title" => "Captura ftp_login.pcap (login FTP em texto claro)", "url" => "/pcaps/ftp_login.pcap" }
+        ]
+      },
+      {
+        # DNS: consultas, tunelamento por nome longo e DGA.
+        # Fontes: filtros/filtros_wireshark.md, exemplos/analise_dns_nomes_longos.md, RFC 1035, RFC 4648.
+        name: "DNS: consultas, tunelamento e nomes longos",
+        slug: "dns-attacks",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Campos e filtros de DNS",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "O filtro dns.flags.response == 0 do Wireshark seleciona as consultas ou as respostas? " \
+                          "Responda com uma palavra.",
+                "type" => "text",
+                "hint" => "Response igual a zero é o pedido, não a resposta.",
+                "answer_hash" => h("consultas")
+              },
+              {
+                "id" => "q2",
+                "text" => "Para flagrar nomes muito longos, usa-se o campo que dá o comprimento do nome " \
+                          "consultado, no formato dns.qry.name.____ . Complete com o sufixo do campo.",
+                "type" => "text",
+                "hint" => "Três letras, de length.",
+                "answer_hash" => h("len")
+              },
+              {
+                "id" => "q3",
+                "text" => "No tunelamento DNS, o primeiro rótulo costuma vir em base32, cujo alfabeto tem as " \
+                          "letras de a a z mais um intervalo de dígitos, usado no filtro [a-z2-7]. " \
+                          "Qual é o intervalo de dígitos? Responda no formato N-N.",
+                "type" => "text",
+                "hint" => "O base32 do RFC 4648 vai do 2 ao 7.",
+                "answer_hash" => h("2-7")
+              }
+            ]
+          },
+          {
+            "id" => "task-2",
+            "title" => "Contando o tunelamento DNS",
+            "questions" => [
+              {
+                "id" => "q4",
+                "text" => "No pcap dns_nomes_longos, quantas consultas têm o primeiro rótulo longo " \
+                          "(dns.flags.response == 0 && dns.qry.name.len > 40)? Responda só o número.",
+                "type" => "text",
+                "hint" => "São as consultas sob t.treino-dns.lab.",
+                "answer_hash" => h("60")
+              },
+              {
+                "id" => "q5",
+                "text" => "No pcap dns_nomes_longos, quantas consultas DNS existem no total? Responda só o número.",
+                "type" => "text",
+                "hint" => "As 60 longas mais as consultas normais.",
+                "answer_hash" => h("63")
+              },
+              {
+                "id" => "q6",
+                "text" => "No pcap dns_nomes_longos, quantos nomes distintos foram consultados? Responda só o número.",
+                "type" => "text",
+                "hint" => "Pouco menos que o total de consultas, pois uma consulta normal se repete.",
+                "answer_hash" => h("62")
+              }
+            ]
+          }
+        ],
+        resources: [
+          {
+            "title" => "Captura dns_nomes_longos.pcap (tunelamento DNS por nome longo)",
+            "url" => "/pcaps/dns_nomes_longos.pcap"
+          }
+        ]
+      },
+      {
+        # ARP: request, reply e varredura de rede local.
+        # Fontes: filtros/filtros_wireshark.md, exemplos/resultado_filtros.md, RFC 826.
+        name: "ARP: requests, replies e varredura",
+        slug: "arp-spoofing-mitm",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Opcodes do ARP",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "No ARP, qual valor de opcode identifica a requisição, o quem-tem, filtrado por " \
+                          "arp.opcode? Responda só o número.",
+                "type" => "text",
+                "hint" => "A requisição vem antes da resposta.",
+                "answer_hash" => h("1")
+              },
+              {
+                "id" => "q2",
+                "text" => "No ARP, qual valor de opcode identifica a resposta, que só os hosts existentes enviam? " \
+                          "Responda só o número.",
+                "type" => "text",
+                "hint" => "É o opcode seguinte ao da requisição.",
+                "answer_hash" => h("2")
+              }
+            ]
+          },
+          {
+            "id" => "task-2",
+            "title" => "Contando a varredura ARP",
+            "questions" => [
+              {
+                "id" => "q3",
+                "text" => "No pcap arp_varredura, quantos ARP request (arp.opcode == 1) aparecem? " \
+                          "Responda só o número.",
+                "type" => "text",
+                "hint" => "Uma rajada de quem-tem seguidos.",
+                "answer_hash" => h("40")
+              },
+              {
+                "id" => "q4",
+                "text" => "No pcap arp_varredura, quantos ARP reply (arp.opcode == 2) aparecem? " \
+                          "Responda só o número.",
+                "type" => "text",
+                "hint" => "Só os hosts que existem respondem.",
+                "answer_hash" => h("4")
+              },
+              {
+                "id" => "q5",
+                "text" => "No pcap arp_varredura, quantos pacotes casam o filtro BPF arp no total? " \
+                          "Responda só o número.",
+                "type" => "text",
+                "hint" => "Os requests mais os replies.",
+                "answer_hash" => h("44")
+              }
+            ]
+          }
+        ],
+        resources: [
+          {
+            "title" => "Captura arp_varredura.pcap (varredura ARP na rede local)",
+            "url" => "/pcaps/arp_varredura.pcap"
+          }
+        ]
+      },
+      {
+        # Credenciais em texto claro no fio: HTTP, FTP, TLS e beacon C2.
+        # Fontes: filtros/filtros_wireshark.md, exemplos/analise_http_login.md, analise_beacon_periodico.md,
+        # RFC 9110 (HTTP), RFC 8446 (TLS 1.3), RFC 959 (FTP).
+        name: "HTTP, FTP e TLS no fio",
+        slug: "dns-http-https",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Login em texto claro e handshake TLS",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "No HTTP, qual código de status indica que a requisição não tem autenticação válida, " \
+                          "aparecendo numa resposta de login recusado? Responda só o número.",
+                "type" => "text",
+                "hint" => "É o Unauthorized, filtrado por http.response.code.",
+                "answer_hash" => h("401")
+              },
+              {
+                "id" => "q2",
+                "text" => "No FTP, qual comando carrega a senha em texto claro na mesma linha, filtrado por " \
+                          "ftp.request.command? Responda com o comando.",
+                "type" => "text",
+                "hint" => "Vem logo depois do USER.",
+                "answer_hash" => h("pass")
+              },
+              {
+                "id" => "q3",
+                "text" => "O filtro tls.handshake.type == 1 corresponde a qual mensagem que inicia o handshake " \
+                          "TLS? Responda em inglês, uma palavra sem espaço.",
+                "type" => "text",
+                "hint" => "É o cliente que começa a conversa.",
+                "answer_hash" => h("clienthello")
+              },
+              {
+                "id" => "q4",
+                "text" => "O filtro tls.handshake.type == 2 corresponde a qual mensagem, em que o servidor " \
+                          "escolhe versão e cifra? Responda em inglês, uma palavra sem espaço.",
+                "type" => "text",
+                "hint" => "A resposta do servidor ao ClientHello.",
+                "answer_hash" => h("serverhello")
+              },
+              {
+                "id" => "q5",
+                "text" => "Ao aplicar o filtro http sobre um tráfego que contém apenas TLS, quantos pacotes HTTP " \
+                          "aparecem, já que o conteúdo está cifrado? Responda só o número.",
+                "type" => "text",
+                "hint" => "O TLS esconde o HTTP de dentro.",
+                "answer_hash" => h("0")
+              }
+            ]
+          },
+          {
+            "id" => "task-2",
+            "title" => "Contando credenciais e beacon C2",
+            "questions" => [
+              {
+                "id" => "q6",
+                "text" => "No pcap http_login, quantos pacotes HTTP contêm o texto senha= em claro " \
+                          "(http contains 'senha=')? Responda só o número.",
+                "type" => "text",
+                "hint" => "Um por POST de login.",
+                "answer_hash" => h("2")
+              },
+              {
+                "id" => "q7",
+                "text" => "No pcap http_login, quantas respostas com http.response.code == 401 aparecem? " \
+                          "Responda só o número.",
+                "type" => "text",
+                "hint" => "Só um dos dois logins foi recusado.",
+                "answer_hash" => h("1")
+              },
+              {
+                "id" => "q8",
+                "text" => "No pcap beacon_periodico, quantas requisições vão para o host cdn-treino.lab " \
+                          "(http.host == 'cdn-treino.lab')? Responda só o número.",
+                "type" => "text",
+                "hint" => "É o beacon sintético, uma a cada ~60 s.",
+                "answer_hash" => h("30")
+              }
+            ]
+          }
+        ],
+        resources: [
+          { "title" => "Captura http_login.pcap (login HTTP em texto claro)", "url" => "/pcaps/http_login.pcap" },
+          { "title" => "Captura beacon_periodico.pcap (beacon C2 periódico)", "url" => "/pcaps/beacon_periodico.pcap" }
         ]
       }
     ]
@@ -1369,6 +2432,7 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
         "room_mode" => true,
         "tasks" => room[:tasks]
       )
+      fm = merge_room_resources(fm, room[:resources])
 
       version.update!(front_matter: fm)
       seeded += 1
@@ -1380,6 +2444,16 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
 
     puts "\n#{seeded}/#{rooms.size} rooms populadas." unless quiet
     seeded
+  end
+
+  # Anexa os recursos da room ao front_matter sem apagar os ja existentes,
+  # deduplicando por url. Idempotente.
+  def merge_room_resources(fm, resources)
+    return fm if resources.blank?
+
+    existing = Array(fm["resources"])
+    novos = resources.reject { |r| existing.any? { |e| e["url"] == r["url"] } }
+    fm.merge("resources" => existing + novos)
   end
 end
 
