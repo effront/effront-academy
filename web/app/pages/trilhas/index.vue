@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { usePayloadCache } from '~/composables/usePayloadCache'
 import { useDifficulty } from '~/composables/useDifficulty'
+
+const payloadCache = usePayloadCache()
 
 const { $api } = useApi()
 const { isLoggedIn } = useAuth()
@@ -25,7 +28,8 @@ const { data: paths } = await useAsyncData('all-paths', () =>
       serverError.value = true
     }
     return []
-  })
+  }),
+{ getCachedData: payloadCache }
 )
 
 const expandedSlug = ref<string | null>(null)

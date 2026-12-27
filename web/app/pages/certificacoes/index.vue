@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { usePayloadCache } from '~/composables/usePayloadCache'
+
+const payloadCache = usePayloadCache()
+
 useHead({ title: 'Certificações - Effront Academy' })
 
 const { fetchAll } = useCertification()
@@ -14,7 +18,8 @@ const { data: certifications } = await useAsyncData('certifications', () =>
       serverError.value = true
     }
     return []
-  })
+  }),
+{ getCachedData: payloadCache }
 )
 
 const statusColor = new Map<string, string>([

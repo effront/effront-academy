@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import { usePayloadCache } from '~/composables/usePayloadCache'
 import type { GuidedTourStep } from '~/composables/useGuidedTour'
 
 definePageMeta({ middleware: 'auth' })
+
+const payloadCache = usePayloadCache()
 
 type QuestionType = 'text' | 'flag' | 'no_answer'
 
@@ -61,7 +64,8 @@ const { data: lesson, error } = await useAsyncData(`lesson-${hashid}`, () =>
       return null
     }
     throw e
-  })
+  }),
+{ getCachedData: payloadCache }
 )
 
 if (!needsAuth.value && !needsEntitlement.value && (error.value || !lesson.value)) {
