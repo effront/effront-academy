@@ -1115,38 +1115,40 @@ recon_reuse.each do |reuse_slug, reuse_extras|
 end
 
 # modelo-tcpip deixou de ser lab real de recon e virou WebLab de rede (fixture
-# rede-tcpip, ligada no weblab_wiring acima). Limpa o residuo do lab real no estado
-# atual: zera lab_type e tira a chave "lab" do front_matter, trocando os textos de
-# recon por textos de rede, sem tocar na chave "weblab" que o wiring ja colocou.
-# Idempotente: so age enquanto houver "lab" => true.
+# rede-tcpip, ligada no weblab_wiring acima). Normaliza o front_matter do estado
+# atual: tira o residuo "lab" do lab real antigo e alinha objectives/checklist/
+# hints/resources as rotas reais do WebLab (/camadas, /portas, /tcp-vs-udp,
+# /pacote), apagando qualquer placeholder antigo (por exemplo checklist ["x"] ou
+# os textos de scanner/Repeater do recon). Preserva a chave "weblab" que o wiring
+# colocou. Idempotente: so grava quando o front_matter realmente muda.
 tcpip_lesson = Lesson.find_by(slug: "modelo-tcpip")
 if tcpip_lesson
   tcpip_lesson.update!(lab_type: nil) if tcpip_lesson.lab_type.present?
   tcpip_version = tcpip_lesson.lesson_versions.where(status: :published).order(created_at: :desc).first
-  if tcpip_version && (tcpip_version.front_matter || {})["lab"] == true
-    tcpip_fm = tcpip_version.front_matter.except("lab")
+  if tcpip_version
+    tcpip_fm = (tcpip_version.front_matter || {}).except("lab")
     tcpip_fm["objectives"] = [
-      "Relacionar cada camada do modelo TCP/IP ao seu papel na comunicacao",
-      "Entender o que sao portas e como elas identificam servicos",
-      "Diferenciar TCP de UDP e saber quando cada um e usado"
+      "Relacionar cada camada do modelo TCP/IP ao seu papel na comunicação",
+      "Entender o que são portas e como elas identificam serviços",
+      "Diferenciar TCP de UDP e saber quando cada um é usado"
     ]
     tcpip_fm["checklist"] = [
-      "Rodar o scanner e ver as portas abertas do alvo",
-      "Visitar a rota de camadas e identificar as quatro camadas",
-      "Visitar a rota de portas e relacionar porta, servico e protocolo",
-      "Visitar a rota de TCP vs UDP e comparar os dois protocolos"
+      "Abrir a rota /camadas e identificar as quatro camadas do modelo TCP/IP",
+      "Abrir a rota /portas e relacionar cada porta ao seu serviço",
+      "Abrir a rota /tcp-vs-udp e comparar os dois protocolos de transporte",
+      "Explorar a rota /pacote e ver como os dados descem pelas camadas"
     ]
     tcpip_fm["hints"] = [
-      "Comece pelo scanner: ele revela as portas abertas do alvo",
-      "Cada porta aberta corresponde a um servico da camada de aplicacao",
-      "HTTP, HTTPS, SSH e FTP usam TCP; DNS e NTP usam UDP",
-      "Use o navegador ou o Repeater para abrir cada rota do laboratorio"
+      "Comece por /camadas: digite o caminho na barra de endereço do navegador do lab",
+      "Cada porta aberta em /portas corresponde a um serviço da camada de aplicação",
+      "Em /tcp-vs-udp lembre: HTTP e SSH usam TCP, enquanto DNS e NTP usam UDP",
+      "Procure o marcador destacado no corpo de cada página para confirmar o objetivo"
     ]
     tcpip_fm["resources"] = [
       { "title" => "Modelo TCP/IP - RFC 1122 (IETF)", "url" => "https://www.rfc-editor.org/rfc/rfc1122" },
       { "title" => "Service Names and Port Numbers (IANA)", "url" => "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" }
     ]
-    tcpip_version.update!(front_matter: tcpip_fm)
+    tcpip_version.update!(front_matter: tcpip_fm) if tcpip_version.front_matter != tcpip_fm
   end
 end
 
@@ -2783,5 +2785,7 @@ load File.join(__dir__, "seeds", "lab_explainers.rb")
 load File.join(__dir__, "seeds", "conteudo_br_fase2.rb")
 # Fase 3: casos reais do HackerOne ancorando as aulas de vulnerabilidade.
 load File.join(__dir__, "seeds", "hackerone_casos.rb")
+# Fase 4 (extras de cobertura): aula de logica de negocio + Amass v5 + termo de autorizacao.
+load File.join(__dir__, "seeds", "conteudo_fase4_extras.rb")
 
 Rails.logger.debug { "Seeds: #{LearningPath.count} trilhas, #{Lesson.count} aulas, #{CourseModule.count} modulos, #{LabTemplate.count} lab templates, #{InviteCode.count} invite codes, #{Certification.count} certificacoes, #{Challenge.count} challenges" }

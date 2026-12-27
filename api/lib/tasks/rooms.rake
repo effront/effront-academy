@@ -2413,6 +2413,81 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
           { "title" => "Captura http_login.pcap (login HTTP em texto claro)", "url" => "/pcaps/http_login.pcap" },
           { "title" => "Captura beacon_periodico.pcap (beacon C2 periódico)", "url" => "/pcaps/beacon_periodico.pcap" }
         ]
+      },
+      {
+        # Deteccao (blue-team): julgar periodicidade de beacon C2 e tunelamento DNS,
+        # nao so contar pacotes. Valores MEDIDOS nos pcaps regenerados (beacon
+        # cdn-treino.lab: 30 reqs, intervalo medio 60 s, CV 0.008; portal.treino.lab
+        # irregular, CV 0.65; dns_nomes_longos: 60 rotulos longos sob t.treino-dns.lab).
+        name: "Detecção de beacon C2 e tunelamento DNS",
+        slug: "deteccao-trafego-anomalo",
+        patterns: [],
+        lab_types: [],
+        tasks: [
+          {
+            "id" => "task-1",
+            "title" => "Beacon C2: regularidade no tempo",
+            "questions" => [
+              {
+                "id" => "q1",
+                "text" => "No pcap beacon_periodico, dois hosts recebem requisições HTTP. Um envia em " \
+                          "intervalo regular (padrão de beacon de C2) e o outro em intervalos irregulares. " \
+                          "Qual host é o beacon? Responda o nome do host.",
+                "type" => "text",
+                "hint" => "Extraia os horários com http.host e veja qual sai sempre no mesmo passo. " \
+                          "Filtre por http.request.",
+                "answer_hash" => h("cdn-treino.lab")
+              },
+              {
+                "id" => "q2",
+                "text" => "Qual é o intervalo médio aproximado, em segundos, entre as requisições ao host de " \
+                          "beacon? Responda só o número inteiro.",
+                "type" => "text",
+                "hint" => "Subtraia horários consecutivos do host de beacon, a média fica num valor redondo.",
+                "answer_hash" => h("60")
+              },
+              {
+                "id" => "q3",
+                "text" => "Qual é o outro host, o que faz requisições em intervalos irregulares e NÃO " \
+                          "é um beacon? Responda o nome do host.",
+                "type" => "text",
+                "hint" => "É o host com variação alta entre uma requisição e a próxima.",
+                "answer_hash" => h("portal.treino.lab")
+              }
+            ]
+          },
+          {
+            "id" => "task-2",
+            "title" => "Tunelamento DNS: nomes longos e aleatórios",
+            "questions" => [
+              {
+                "id" => "q4",
+                "text" => "No pcap dns_nomes_longos, dezenas de consultas têm nomes longos, aleatórios e " \
+                          "codificados em base32, todos sob o mesmo domínio t.treino-dns.lab. Esconder dados " \
+                          "dentro de nomes de subdomínio assim é o tunelamento de qual protocolo? Responda a " \
+                          "sigla de três letras.",
+                "type" => "text",
+                "hint" => "É o mesmo protocolo das próprias consultas do pcap, aquele que resolve nomes.",
+                "answer_hash" => h("dns")
+              },
+              {
+                "id" => "q5",
+                "text" => "Nomes de domínio longos, aleatórios e de alta entropia também são gerados " \
+                          "automaticamente por malware para achar o servidor de C2. Essa geração automática de " \
+                          "domínios é conhecida pela sigla de três letras ____. Responda a sigla.",
+                "type" => "text",
+                "hint" => "Domain Generation Algorithm.",
+                "answer_hash" => h("dga")
+              }
+            ]
+          }
+        ],
+        resources: [
+          { "title" => "Captura beacon_periodico.pcap (beacon C2 periódico)",
+            "url" => "/pcaps/beacon_periodico.pcap" },
+          { "title" => "Captura dns_nomes_longos.pcap (tunelamento DNS por nome longo)",
+            "url" => "/pcaps/dns_nomes_longos.pcap" }
+        ]
       }
     ]
   end
