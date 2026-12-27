@@ -36,7 +36,7 @@ class LabServerClient
 
   def create_session(user_id:, template_image:, template_ram:, template_ports:, public_key:, target_ip: nil,
                      read_only: nil, tmpfs_mounts: nil, cap_add: nil, attacker_image: nil, attacker_ram: nil,
-                     allow_privilege_escalation: nil)
+                     allow_privilege_escalation: nil, target_env: nil)
     request(:post, "/api/sessions", {
       user_id: user_id,
       template_image: template_image,
@@ -49,7 +49,8 @@ class LabServerClient
       cap_add: cap_add,
       attacker_image: attacker_image,
       attacker_ram: attacker_ram,
-      allow_privilege_escalation: allow_privilege_escalation
+      allow_privilege_escalation: allow_privilege_escalation,
+      target_env: target_env
     }.compact)
   end
 

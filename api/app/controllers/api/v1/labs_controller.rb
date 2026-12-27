@@ -93,6 +93,8 @@ module Api
           target_ip: "10.13.#{subnet}.#{target_octet}"
         )
 
+        assign_session_challenge(session, template)
+
         LabProvisionJob.perform_later(session.id)
 
         render json: { session: session_json(session) }, status: :created
@@ -304,6 +306,15 @@ module Api
         return nil if params[:lesson_id].blank?
 
         Lesson.find_by_hashid(params[:lesson_id])&.id
+      end
+
+      # Labs com desafio por sessao (ex.: cracking anti-cola) ganham um gabarito
+      # unico, gerado a partir do id da sessao. Os demais ficam com challenge {}.
+      def assign_session_challenge(session, template)
+        info = template.lab_info
+        return unless info.is_a?(Hash) && info["challenge_kind"] == Learning::CrackingChallenge::KIND
+
+        session.update!(challenge: Learning::CrackingChallenge.generate(session_id: session.id))
       end
 
       def next_available_subnet

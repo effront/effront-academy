@@ -23,7 +23,21 @@ module Api
                         status: :not_found
         end
 
-        correct = check_answer(question, answer)
+        session_kind = fm["session_challenge"]
+        if session_kind.present?
+          session = active_challenge_session(session_kind)
+          unless session
+            return render json: {
+              error: {
+                code: "LAB_NOT_STARTED",
+                message: "Inicie o laboratório de quebra de hashes para receber seus hashes e resolver as tarefas."
+              }
+            }, status: :conflict
+          end
+          correct = check_session_answer(session, question, answer)
+        else
+          correct = check_answer(question, answer)
+        end
 
         submission = TaskSubmission.find_or_initialize_by(
           user: current_user,
@@ -89,6 +103,26 @@ module Api
         normalized = answer.strip.downcase
         computed = Digest::SHA256.hexdigest(normalized)
         computed == expected_hash
+      end
+
+      # Sessao ativa do usuario que carrega o desafio por sessao daquele tipo
+      # (ex.: "cracking-md5"). O gabarito vive no challenge jsonb da propria sessao.
+      def active_challenge_session(kind)
+        current_user.lab_sessions.active
+                    .where("challenge ->> 'kind' = ?", kind)
+                    .order(created_at: :desc)
+                    .first
+      end
+
+      # Confere a resposta contra o answer_sha do usuario cobrado pela question
+      # (question["challenge_key"]) no desafio DAQUELA sessao.
+      def check_session_answer(session, question, answer)
+        return false if answer.blank?
+
+        expected = session.challenge_answer_sha(question["challenge_key"])
+        return false if expected.blank?
+
+        Digest::SHA256.hexdigest(answer.strip.downcase) == expected
       end
 
       def maybe_complete_room(lesson, fm)

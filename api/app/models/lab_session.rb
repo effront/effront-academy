@@ -20,6 +20,27 @@ class LabSession < ApplicationRecord
     expires_at.present? && expires_at < Time.current
   end
 
+  # Lab de quebra de hashes por sessao: o `challenge` jsonb carrega os hashes MD5
+  # daquela sessao e, por usuario, o answer_sha contra o qual a API confere.
+  def cracking_challenge?
+    challenge.is_a?(Hash) && challenge["kind"] == Learning::CrackingChallenge::KIND
+  end
+
+  # Conteudo de LAB_HASHES injetado na caixa do aluno (so usuario:md5, nunca o
+  # plaintext). Uma linha por usuario.
+  def challenge_hashes_env
+    return nil unless cracking_challenge?
+
+    (challenge["users"] || {}).map { |username, data| "#{username}:#{data['md5']}" }.join("\n")
+  end
+
+  # SHA256(senha.downcase) esperado para o usuario cobrado por uma question.
+  def challenge_answer_sha(challenge_key)
+    return nil unless cracking_challenge?
+
+    challenge.dig("users", challenge_key, "answer_sha")
+  end
+
   MAX_DURATION_HOURS = 4
 
   def max_expires_at
