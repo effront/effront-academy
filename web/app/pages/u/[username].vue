@@ -369,6 +369,26 @@ useHead({
                 </a>
               </div>
             </div>
+
+            <!-- Badge de certificação (mesma linha do avatar) -->
+            <div
+              v-if="profile.exam_certifications?.length"
+              class="shrink-0 -mt-16 hidden sm:flex items-center gap-3"
+            >
+              <NuxtLink
+                v-for="ec in profile.exam_certifications"
+                :key="ec.code"
+                :to="`/certificados/${ec.code}`"
+                :title="`${ec.certification_title} (${ec.abbreviation})`"
+                class="group"
+              >
+                <img
+                  :src="ec.badge_image_url ?? undefined"
+                  :alt="ec.abbreviation"
+                  class="w-28 h-28 lg:w-32 lg:h-32 object-contain drop-shadow-2xl transition-transform group-hover:scale-105"
+                >
+              </NuxtLink>
+            </div>
           </div>
 
           <!-- Stats grid -->
