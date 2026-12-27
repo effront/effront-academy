@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { usePayloadCache } from '~/composables/usePayloadCache'
+
+const payloadCache = usePayloadCache()
+
 definePageMeta({ middleware: 'auth' })
 
 const { fetchChallenges } = useChallenges()
@@ -7,7 +11,7 @@ const { difficultyMeta, difficulties } = useDifficulty()
 const { data: challenges, status } = useAsyncData(
   'challenges',
   () => fetchChallenges(),
-  { default: () => [], server: false }
+  { default: () => [], server: false, getCachedData: payloadCache }
 )
 
 const selectedDifficulty = ref<string | null>(null)

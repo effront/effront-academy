@@ -73,7 +73,7 @@ module Api
             description: template.description,
             difficulty: template.difficulty,
             category: template.category,
-            sessions_count: template.lab_sessions.count,
+            sessions_count: template.lab_sessions_count,
             created_at: template.created_at,
             updated_at: template.updated_at
           }

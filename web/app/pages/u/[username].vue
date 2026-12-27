@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { usePayloadCache } from '~/composables/usePayloadCache'
+
+const payloadCache = usePayloadCache()
+
 const route = useRoute()
 const { $api } = useApi()
 
@@ -63,7 +67,8 @@ interface ProfileData {
 
 const { data: profile, error } = await useAsyncData(
   `profile-${route.params.username}`,
-  () => $api<ProfileData>(`/v1/u/${route.params.username}`)
+  () => $api<ProfileData>(`/v1/u/${route.params.username}`),
+  { getCachedData: payloadCache }
 )
 
 function memberSince(iso: string) {

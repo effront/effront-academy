@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { usePayloadCache } from '~/composables/usePayloadCache'
+
+const payloadCache = usePayloadCache()
+
 definePageMeta({ middleware: 'auth' })
 
 const { $api } = useApi()
@@ -23,7 +27,7 @@ const { data: templates, status } = useAsyncData('lab-templates', async () => {
   const res = await $api<{ templates: LabTemplate[] }>('/v1/labs/templates')
   return res.templates
 },
-{ server: false }
+{ server: false, getCachedData: payloadCache }
 )
 
 const selectedDifficulty = ref<string | null>(null)

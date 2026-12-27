@@ -4,7 +4,7 @@ class LabSession < ApplicationRecord
   include Hashable
 
   belongs_to :user
-  belongs_to :lab_template
+  belongs_to :lab_template, counter_cache: true
   belongs_to :lesson, optional: true
 
   enum :status, { provisioning: 0, running: 1, expired: 2, terminated: 3, failed: 4 }

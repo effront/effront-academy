@@ -8,7 +8,9 @@ class LearningPathBlueprint < Blueprinter::Base
   field :status, name: :status
 
   association :lessons, blueprint: LessonBlueprint do |path, _options|
-    path.path_items.includes(:lesson).order(:position).map(&:lesson)
+    # includes(lesson: :course_module) evita N+1 no campo :course_module do
+    # LessonBlueprint (uma query de course_module por aula).
+    path.path_items.includes(lesson: :course_module).order(:position).map(&:lesson)
   end
 
   # Serializa uma aula de um grupo com o que o card da trilha precisa, incluindo
