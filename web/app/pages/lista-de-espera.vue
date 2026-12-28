@@ -58,14 +58,14 @@ async function onSubmit() {
     success.value = true
     toast.add({ title: data.message, color: 'success' })
   } catch (e: unknown) {
-    const err = e as { status?: number, statusCode?: number, data?: { error?: { message?: string } } }
-    const status = err?.status || err?.statusCode || 0
+    const err = (e ?? {}) as { status?: number, statusCode?: number, data?: { error?: { message?: string } } }
+    const status = err.status || err.statusCode || 0
     if (status === 429) {
       error.value = 'Muitas tentativas, tente de novo em instantes'
     } else if (status >= 500 || status === 0) {
       error.value = 'Servidor indisponível, tente novamente em instantes'
     } else {
-      error.value = err?.data?.error?.message || 'Não foi possível entrar na lista'
+      error.value = err.data?.error?.message || 'Não foi possível entrar na lista'
     }
     toast.add({ title: error.value, color: 'error' })
   } finally {

@@ -10,7 +10,7 @@ interface WaitlistEntry {
   source: string | null
   experience_level: string | null
   status: 'pending' | 'invited' | 'rejected'
-  invite_token: string | null
+  invite_code: string | null
   invited_at: string | null
   consent_at: string | null
   created_at: string
@@ -81,14 +81,14 @@ async function reject(entry: WaitlistEntry) {
   }
 }
 
-function copyToken(token: string) {
-  navigator.clipboard.writeText(token)
+function copyCode(code: string) {
+  void navigator.clipboard.writeText(code)
   toast.add({ title: 'Convite copiado', color: 'success' })
 }
 
-function copyInviteLink(token: string) {
-  const url = `${window.location.origin}/register?code=${token}`
-  navigator.clipboard.writeText(url)
+function copyInviteLink(code: string) {
+  const url = `${window.location.origin}/register?code=${code}`
+  void navigator.clipboard.writeText(url)
   toast.add({ title: 'Link de convite copiado', color: 'success' })
 }
 
@@ -236,18 +236,18 @@ function formatDate(iso: string | null) {
             </td>
             <td class="px-4 py-3">
               <div class="flex items-center justify-end gap-2">
-                <template v-if="entry.status === 'invited' && entry.invite_token">
+                <template v-if="entry.status === 'invited' && entry.invite_code">
                   <button
                     class="font-mono text-white/60 hover:text-white transition-colors"
                     title="Copiar código de convite"
-                    @click="copyToken(entry.invite_token)"
+                    @click="copyCode(entry.invite_code)"
                   >
-                    {{ entry.invite_token }}
+                    {{ entry.invite_code }}
                   </button>
                   <button
                     class="px-2 py-1 rounded-md text-[10px] font-semibold bg-white/[0.06] text-white/70 hover:bg-white/[0.1] transition-all"
                     title="Copiar link pronto de cadastro"
-                    @click="copyInviteLink(entry.invite_token)"
+                    @click="copyInviteLink(entry.invite_code)"
                   >
                     Link
                   </button>

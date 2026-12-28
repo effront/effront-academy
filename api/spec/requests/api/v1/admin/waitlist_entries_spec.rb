@@ -46,9 +46,9 @@ RSpec.describe "API::V1::Admin::WaitlistEntries" do
       expect(response).to have_http_status(:ok)
       body = response.parsed_body
       expect(body["status"]).to eq("invited")
-      expect(body["invite_token"]).to be_present
+      expect(body["invite_code"]).to be_present
       expect(pendente.reload).to be_invited
-      expect(InviteCode.find_by(token: body["invite_token"]).max_uses).to eq(1)
+      expect(InviteCode.find_by(token: body["invite_code"]).max_uses).to eq(1)
     end
 
     it "rejeita uma entrada" do

@@ -36,7 +36,7 @@ module Api
             source: entry.source,
             experience_level: entry.experience_level,
             status: entry.status,
-            invite_token: entry.invite_code&.token,
+            invite_code: entry.invite_code&.token,
             invited_at: entry.invited_at,
             consent_at: entry.consent_at,
             created_at: entry.created_at
