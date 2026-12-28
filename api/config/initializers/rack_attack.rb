@@ -65,6 +65,11 @@ module Rack
       req.remote_ip if req.path.match?(%r{\A/api/v1/users/password(\.\w+)?\z}) && (req.post? || req.put?)
     end
 
+    # Lista de espera: endpoint publico que grava no banco, alvo facil de flood.
+    throttle("waitlist/ip", limit: 5, period: 1.hour) do |req|
+      req.remote_ip if req.path.match?(%r{\A/api/v1/waitlist(\.\w+)?\z}) && req.post?
+    end
+
     throttle("quiz_submit/user", limit: 10, period: 1.minute) do |req|
       if req.path.match?(%r{/api/v1/quizzes/.+/attempts}) && req.post?
         req.env["warden"]&.user&.id&.to_s || req.remote_ip

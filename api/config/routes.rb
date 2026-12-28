@@ -19,6 +19,9 @@ Rails.application.routes.draw do
 
       post "csp_reports", to: "csp_reports#create"
 
+      # Lista de espera (publico, sem auth): lead que chegou sem convite.
+      post "waitlist", to: "waitlist#create"
+
       resources :learning_paths, only: %i[index show], param: :slug do
         member do
           post :enroll
@@ -120,6 +123,12 @@ Rails.application.routes.draw do
       get "tools/:tool/release", to: "tools#release", as: :tool_release
 
       namespace :admin do
+        resources :waitlist_entries, only: [:index] do
+          member do
+            post :invite
+            post :reject
+          end
+        end
         resources :users, only: %i[index show update]
         resources :learning_paths, param: :slug
         resources :course_modules, param: :slug

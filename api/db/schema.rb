@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -617,6 +617,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
     t.index ["user_id"], name: "index_vpn_configs_on_user_id", unique: true
   end
 
+  create_table "waitlist_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "email", null: false
+    t.string "source"
+    t.string "experience_level"
+    t.integer "status", default: 0, null: false
+    t.uuid "invite_code_id"
+    t.datetime "invited_at"
+    t.datetime "consent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invite_code_id"], name: "index_waitlist_entries_on_invite_code_id"
+    t.index "lower((email)::text)", name: "index_waitlist_entries_on_lower_email", unique: true
+    t.index ["status"], name: "index_waitlist_entries_on_status"
+  end
+
   create_table "xp_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.integer "event_type", default: 0, null: false
@@ -686,5 +701,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
   add_foreign_key "task_submissions", "users"
   add_foreign_key "users", "invite_codes"
   add_foreign_key "vpn_configs", "users"
+  add_foreign_key "waitlist_entries", "invite_codes"
   add_foreign_key "xp_events", "users"
 end
