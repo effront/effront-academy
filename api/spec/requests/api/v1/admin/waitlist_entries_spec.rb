@@ -21,6 +21,13 @@ RSpec.describe "API::V1::Admin::WaitlistEntries" do
   context "como admin" do
     before { sign_in admin }
 
+    around do |example|
+      prev = ActiveJob::Base.queue_adapter
+      ActiveJob::Base.queue_adapter = :test
+      example.run
+      ActiveJob::Base.queue_adapter = prev
+    end
+
     it "lista as entradas e filtra por status" do
       get "/api/v1/admin/waitlist_entries"
       expect(response).to have_http_status(:ok)
@@ -31,8 +38,11 @@ RSpec.describe "API::V1::Admin::WaitlistEntries" do
       expect(emails).to contain_exactly("p@lead.com")
     end
 
-    it "gera um convite a partir de uma entrada e a marca como convidada" do
-      post "/api/v1/admin/waitlist_entries/#{pendente.id}/invite"
+    it "gera um convite a partir de uma entrada, a marca como convidada e envia o convite" do
+      expect do
+        post "/api/v1/admin/waitlist_entries/#{pendente.id}/invite"
+      end.to have_enqueued_mail(WaitlistMailer, :invitation)
+
       expect(response).to have_http_status(:ok)
       body = response.parsed_body
       expect(body["status"]).to eq("invited")

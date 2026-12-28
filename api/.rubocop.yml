@@ -30,6 +30,7 @@ Metrics/BlockLength:
     - 'db/migrate/*'
     - 'db/seeds.rb'
     - 'lib/tasks/**/*'
+    - 'spec/**/*'
   Max: 50
 
 Metrics/MethodLength:

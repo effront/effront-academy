@@ -2,17 +2,28 @@
 
 require "rails_helper"
 
+RSpec::Matchers.define_negated_matcher :avoid_changing, :change
+RSpec::Matchers.define_negated_matcher :avoid_enqueuing_mail, :have_enqueued_mail
+
 RSpec.describe "API::V1::Waitlist" do
   let(:path) { "/api/v1/waitlist" }
+
+  around do |example|
+    prev = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+    example.run
+    ActiveJob::Base.queue_adapter = prev
+  end
 
   def post_waitlist(payload)
     post path, params: { waitlist: payload }, as: :json
   end
 
-  it "cadastra um lead valido e responde generico" do
+  it "cadastra um lead valido, responde generico e dispara a confirmacao" do
     expect do
       post_waitlist(email: "novo@lead.com", consent: true, source: "google")
     end.to change(WaitlistEntry, :count).by(1)
+                                        .and have_enqueued_mail(WaitlistMailer, :confirmation)
 
     expect(response).to have_http_status(:created)
     expect(response.parsed_body["message"]).to include("lista de espera")
@@ -21,12 +32,22 @@ RSpec.describe "API::V1::Waitlist" do
     expect(entry.consent_at).to be_present
   end
 
-  it "responde identico pra e-mail ja na lista, sem criar outro nem revelar" do
+  it "avisa a equipe quando LEADS_NOTIFY_TO esta setado" do
+    allow(ENV).to receive(:[]).and_call_original
+    allow(ENV).to receive(:[]).with("LEADS_NOTIFY_TO").and_return("equipe@effront.gg")
+
+    expect do
+      post_waitlist(email: "outro@lead.com", consent: true)
+    end.to have_enqueued_mail(WaitlistMailer, :new_lead)
+  end
+
+  it "responde identico pra e-mail ja na lista, sem criar outro, revelar nem reenviar" do
     WaitlistEntry.create!(email: "ja@lead.com", consent_at: Time.current)
 
     expect do
       post_waitlist(email: "JA@lead.com", consent: true)
-    end.not_to change(WaitlistEntry, :count)
+    end.to avoid_changing(WaitlistEntry, :count)
+      .and avoid_enqueuing_mail(WaitlistMailer, :confirmation)
 
     expect(response).to have_http_status(:created)
     expect(response.parsed_body["message"]).to include("lista de espera")
@@ -41,10 +62,11 @@ RSpec.describe "API::V1::Waitlist" do
     expect(response.parsed_body.dig("error", "code")).to eq("CONSENT_REQUIRED")
   end
 
-  it "ignora silenciosamente quando o honeypot e preenchido" do
+  it "ignora silenciosamente quando o honeypot e preenchido, sem e-mail" do
     expect do
       post_waitlist(email: "bot@lead.com", consent: true, website: "http://spam")
-    end.not_to change(WaitlistEntry, :count)
+    end.to avoid_changing(WaitlistEntry, :count)
+      .and avoid_enqueuing_mail(WaitlistMailer, :confirmation)
 
     expect(response).to have_http_status(:created)
     expect(WaitlistEntry.exists?(email: "bot@lead.com")).to be(false)

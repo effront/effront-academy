@@ -14,7 +14,10 @@ module Api
         # o token pro admin repassar a pessoa (o envio por e-mail fica pra depois).
         def invite
           entry = WaitlistEntry.find(params.expect(:id))
+          was_pending = entry.pending?
           entry.invite!
+          # So manda o convite por e-mail na transicao (nao reenvia se ja convidada).
+          WaitlistMailer.invitation(entry).deliver_later if was_pending
           render json: serialize(entry.reload)
         end
 
