@@ -800,7 +800,11 @@ end
     shell_user: "student",
     allow_privilege_escalation: false,
     name: "Quebra de Hashes - Lab por Sessão",
-    ram_limit: 512,
+    # hashcat + pocl (OpenCL) sobem ~550 MB de RSS so pra inicializar o backend.
+    # Com 512 MB o container era morto por OOM antes de quebrar qualquer hash
+    # (confirmado em prod: oom-kill do hashcat, anon-rss ~510 MB no limite de 512).
+    # 1024 MB da folga para o ataque de dicionario rodar ate o fim (10/10).
+    ram_limit: 1024,
     exposed_ports: [],
     description: "Lab de quebra de senhas onde o aluno abre um terminal real dentro da própria " \
                  "máquina, como usuário sem privilégio (student), e recebe um conjunto de hashes " \
@@ -835,6 +839,9 @@ end
   end
   template.update!(
     description: attrs[:description],
+    # ram_limit tambem no update! (nao so no bloco de criacao) para o seed ser a
+    # fonte de verdade e corrigir linhas ja existentes em prod no proximo deploy.
+    ram_limit: attrs[:ram_limit],
     difficulty: attrs[:difficulty],
     category: attrs[:category],
     tags: attrs[:tags],
