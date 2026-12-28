@@ -43,6 +43,7 @@ module Api
       def notify_new_entry(entry)
         WaitlistMailer.confirmation(entry).deliver_later
         WaitlistMailer.new_lead(entry).deliver_later if ENV["LEADS_NOTIFY_TO"].present?
+        WaitlistAudienceSyncJob.perform_later(entry.id) if ResendAudienceClient.configured?
       end
 
       def entry_params

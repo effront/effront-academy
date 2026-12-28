@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-# Fora de producao, redireciona TODO e-mail pra uma caixa unica (MAIL_REDIRECT_TO),
-# pra testar envio real sem atingir destinatarios de verdade. O assunto ganha um
-# prefixo com os destinatarios originais. Em producao nunca intercepta.
+# Redireciona TODO e-mail pra uma caixa unica (MAIL_REDIRECT_TO), pra testar envio
+# real sem atingir destinatarios de verdade. O assunto ganha um prefixo com os
+# destinatarios originais.
 #
-# Ativa so quando MAIL_REDIRECT_TO esta setado e o ambiente nao e producao, entao
-# dev/staging ligam pondo a variavel no .env (ex.: MAIL_REDIRECT_TO=voce@exemplo.com).
-# O endereco fica no ambiente, nunca no codigo (o repo e publico).
+# Gatilho e SO a presenca de MAIL_REDIRECT_TO: dev e staging ligam pondo a variavel
+# (funciona mesmo que staging rode como RAILS_ENV=production); producao real NUNCA
+# seta a variavel, entao nunca redireciona. O endereco fica no ambiente, nunca no
+# codigo (o repo e publico).
 class RedirectAllMailInterceptor
   def self.delivering_email(message)
     destino = ENV["MAIL_REDIRECT_TO"].presence
@@ -20,6 +21,4 @@ class RedirectAllMailInterceptor
   end
 end
 
-if !Rails.env.production? && ENV["MAIL_REDIRECT_TO"].present?
-  ActionMailer::Base.register_interceptor(RedirectAllMailInterceptor)
-end
+ActionMailer::Base.register_interceptor(RedirectAllMailInterceptor) if ENV["MAIL_REDIRECT_TO"].present?

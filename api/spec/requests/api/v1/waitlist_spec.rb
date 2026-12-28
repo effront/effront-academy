@@ -32,6 +32,14 @@ RSpec.describe "API::V1::Waitlist" do
     expect(entry.consent_at).to be_present
   end
 
+  it "sincroniza o lead na audiencia do Resend quando configurado" do
+    allow(ResendAudienceClient).to receive(:configured?).and_return(true)
+
+    expect do
+      post_waitlist(email: "aud@lead.com", consent: true)
+    end.to have_enqueued_job(WaitlistAudienceSyncJob)
+  end
+
   it "avisa a equipe quando LEADS_NOTIFY_TO esta setado" do
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("LEADS_NOTIFY_TO").and_return("equipe@effront.gg")
