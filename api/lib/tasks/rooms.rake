@@ -1548,115 +1548,37 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
         ]
       },
       {
-        # Room de pratica de quebra de senhas (Kit 05 - Password & Auth Lab).
-        # O aluno quebra, com a wordlist do laboratorio, os hashes de 10 usuarios
-        # ficticios e informa a senha em texto claro de cada um.
-        # Verificacao: h(resposta) = SHA256(resposta.strip.downcase), batida contra
-        # os answer_hash autoritativos de password-lab-room.md (Kit 05).
-        # Observacao de verificacao: senhas com caixa alta ou simbolos (Cafe@2024,
-        # P@ssw0rd, Tr0ub4dor&3) sao normalizadas em minusculas pelo h(), entao
-        # responder com ou sem maiusculas passa igual.
-        name: "Quebra de hashes do laboratório (Kit 05)",
-        slug: "autenticacao-gestao-sessao",
+        # Room de quebra de senhas POR SESSAO (anti-cola). O aluno inicia o lab
+        # "Quebra de Hashes - Lab por Sessao", que entrega em ~/hashes.txt um conjunto
+        # de hashes MD5 UNICO da sessao dele (10 usuarios ficticios). Ele quebra com
+        # hashcat + a wordlist /opt/lab/wordlist.txt e informa a senha de cada usuario.
+        # Verificacao por sessao: a resposta e batida contra o answer_sha guardado no
+        # challenge da LabSession ativa (nao ha answer_hash estatico aqui). Cada question
+        # cobra um usuario via challenge_key. Sem lab ativo a submissao responde 409.
+        # Observacao: o h() normaliza em minusculas, entao caixa alta ou simbolos
+        # (ex.: Cafe@2024, Tr0ub4dor&3) passam com ou sem maiusculas.
+        name: "Quebra de hashes do laboratório (por sessão)",
+        slug: "quebra-de-senhas",
         patterns: [],
         lab_types: [],
+        session_challenge: "cracking-md5",
         tasks: [
           {
             "id" => "task-1",
             "title" => "Quebra de hashes dos usuários do laboratório",
-            "questions" => [
+            "questions" => Learning::CrackingChallenge::USERS.each_with_index.map do |username, idx|
               {
-                "id" => "q1",
-                "text" => "Rode um ataque de dicionário com a wordlist do laboratório contra o " \
-                          "hash do usuário ana, qual é a senha em texto claro recuperada, " \
-                          "responda apenas a senha.",
+                "id" => "q#{idx + 1}",
+                "text" => "No terminal do lab, quebre o hash do usuário #{username} do seu ~/hashes.txt " \
+                          "usando o hashcat e a wordlist /opt/lab/wordlist.txt, responda apenas a senha " \
+                          "em texto claro recuperada.",
                 "type" => "text",
-                "hint" => "É um padrão fraco bem comum, palavra curta seguida de uma sequência numérica.",
-                "answer_hash" => h("senha123")
-              },
-              {
-                "id" => "q2",
-                "text" => "Quebre o hash do usuário beto com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "Padrão fraco que junta o nome do ambiente de treino com o ano.",
-                "answer_hash" => h("lab2026")
-              },
-              {
-                "id" => "q3",
-                "text" => "Quebre o hash do usuário carla com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "Uma palavra com símbolo e ano, a verificação ignora maiúsculas e minúsculas.",
-                "answer_hash" => h("cafe@2024")
-              },
-              {
-                "id" => "q4",
-                "text" => "Quebre o hash do usuário daniel com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "Sequência de teclas no canto superior esquerdo do teclado.",
-                "answer_hash" => h("qwerty")
-              },
-              {
-                "id" => "q5",
-                "text" => "Quebre o hash do usuário elena com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "A palavra password escrita em leet, com arroba e zero no lugar de letras.",
-                "answer_hash" => h("p@ssw0rd")
-              },
-              {
-                "id" => "q6",
-                "text" => "Quebre o hash do usuário fabio com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "A palavra hacker escrita em leet, com números no lugar de vogais.",
-                "answer_hash" => h("h4ck3r")
-              },
-              {
-                "id" => "q7",
-                "text" => "Quebre o hash do usuário gina com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "Estação do ano seguida do ano, escrita sem acento.",
-                "answer_hash" => h("verao2026")
-              },
-              {
-                "id" => "q8",
-                "text" => "Quebre o hash do usuário hugo com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "Clássico fraco, três primeiras letras do alfabeto seguidas de três dígitos.",
-                "answer_hash" => h("abc123")
-              },
-              {
-                "id" => "q9",
-                "text" => "Quebre o hash do usuário iris com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "Senha famosa em leet com símbolo no fim, a verificação ignora maiúsculas e minúsculas.",
-                "answer_hash" => h("Tr0ub4dor&3")
-              },
-              {
-                "id" => "q10",
-                "text" => "Quebre o hash do usuário joao com a wordlist do laboratório, qual é a " \
-                          "senha em texto claro, responda apenas a senha.",
-                "type" => "text",
-                "hint" => "O próprio nome do usuário repetido duas vezes.",
-                "answer_hash" => h("joaojoao")
+                "hint" => "Os hashes são MD5 cru (hashcat -m 0). Rode hashcat -m 0 ~/hashes.txt " \
+                          "/opt/lab/wordlist.txt e depois veja o resultado com hashcat -m 0 ~/hashes.txt " \
+                          "--show. A verificação ignora maiúsculas e minúsculas.",
+                "challenge_key" => username
               }
-            ]
-          }
-        ],
-        resources: [
-          {
-            "title" => "Hashes do laboratório (MD5, formato usuario:hash)",
-            "url" => "/cracking/hashes-lab.txt"
-          },
-          {
-            "title" => "Wordlist do laboratório (dicionário pequeno para o ataque)",
-            "url" => "/cracking/wordlist-lab.txt"
+            end
           }
         ]
       },
@@ -2518,6 +2440,7 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
         "tasks" => room[:tasks]
       )
       fm = merge_room_resources(fm, room[:resources])
+      fm = apply_session_challenge(fm, room[:session_challenge])
 
       version.update!(front_matter: fm)
       seeded += 1
@@ -2539,6 +2462,17 @@ module RoomSeeder # rubocop:disable Metrics/ModuleLength
     existing = Array(fm["resources"])
     novos = resources.reject { |r| existing.any? { |e| e["url"] == r["url"] } }
     fm.merge("resources" => existing + novos)
+  end
+
+  # Liga/desliga o modo "desafio por sessao" da room (ex.: cracking anti-cola). Quando
+  # ligado, a verificacao passa a ser por sessao (gabarito no challenge da LabSession) e
+  # os recursos estaticos de /cracking/ saem (passariam resposta errada por sessao).
+  # Idempotente: sem kind, remove a flag e nao mexe em recursos.
+  def apply_session_challenge(fm, kind)
+    return fm.except("session_challenge") if kind.blank?
+
+    cleaned = Array(fm["resources"]).reject { |r| r["url"].to_s.start_with?("/cracking/") }
+    fm.merge("session_challenge" => kind, "resources" => cleaned)
   end
 end
 

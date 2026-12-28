@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -362,6 +362,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_090000) do
     t.string "server_region", default: "sa-east-1", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "challenge", default: {}, null: false
     t.index ["created_at"], name: "index_lab_sessions_on_created_at"
     t.index ["expires_at"], name: "index_lab_sessions_on_expires_at"
     t.index ["lab_template_id"], name: "index_lab_sessions_on_lab_template_id"

@@ -120,6 +120,7 @@ create_lessons(mod_recon, [
 
 create_lessons(mod_auth, [
                  { slug: "autenticacao-gestao-sessao", title: "Autenticação e Gestão de Sessão", access_level: :essential, duration_minutes: 45, xp: 80 },
+                 { slug: "quebra-de-senhas", title: "Quebra de Senhas e Hashes", access_level: :essential, duration_minutes: 45, xp: 80 },
                  { slug: "jwt-oauth-oidc", title: "JWT e OAuth/OIDC", access_level: :essential, duration_minutes: 50, xp: 90 },
                  { slug: "idor-bola", title: "IDOR e BOLA", access_level: :essential, duration_minutes: 45, xp: 80 },
                  { slug: "csrf-cors-same-origin", title: "CSRF, CORS e Same-Origin", access_level: :essential, duration_minutes: 40, xp: 70 },

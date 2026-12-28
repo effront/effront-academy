@@ -29,12 +29,23 @@ class LabProvisionJob < ApplicationJob
       cap_add: template.cap_add,
       attacker_image: template.attacker_image,
       attacker_ram: template.attacker_ram,
-      allow_privilege_escalation: template.allow_privilege_escalation
+      allow_privilege_escalation: template.allow_privilege_escalation,
+      target_env: challenge_env(session)
     )
 
     session.update!(
       status: :running,
       container_id: response["container_id"]
     )
+  end
+
+  private
+
+  # Para labs de cracking por sessao, injeta os hashes daquela sessao no alvo via
+  # LAB_HASHES (so usuario:md5, nunca o plaintext). Demais labs vao sem target_env.
+  def challenge_env(session)
+    return nil unless session.cracking_challenge?
+
+    { "LAB_HASHES" => session.challenge_hashes_env }
   end
 end
