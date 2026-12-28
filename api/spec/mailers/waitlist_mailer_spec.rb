@@ -22,7 +22,9 @@ RSpec.describe WaitlistMailer do
       entry.invite!
       mail = described_class.invitation(entry)
       expect(mail.to).to eq(["lead@example.com"])
-      expect(mail.body.encoded).to include("/register?code=#{entry.invite_code.token}")
+      link = "/register?code=#{entry.invite_code.token}"
+      expect(mail.text_part.decoded).to include(link)
+      expect(mail.html_part.decoded).to include(link)
     end
   end
 

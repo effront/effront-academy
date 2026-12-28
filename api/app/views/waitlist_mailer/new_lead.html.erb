@@ -1,0 +1,38 @@
+<% content_for :preheader do %>Novo lead na lista de espera: <%= @entry.email %><% end %>
+<% content_for :category_bar do %>&#9670; Interno &middot; Novo lead<% end %>
+<% admin_url = "https://#{ENV.fetch('APP_HOST', 'academy.effront.gg')}/admin/lista-de-espera" %>
+
+<h1 style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.5px;line-height:1.25;margin:0 0 16px;">
+  Novo lead na lista de espera
+</h1>
+
+<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;color:#b3b3b3;line-height:1.7;margin:0 0 20px;">
+  Alguém entrou na fila sem convite. Dá pra liberar o acesso pelo painel.
+</p>
+
+<!-- details card -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+  <tr><td colspan="2" bgcolor="#10b981" style="height:2px;background-color:#10b981;font-size:0;line-height:0;">&nbsp;</td></tr>
+  <% rows = [["E-mail", @entry.email], ["Origem", @entry.source.presence || "não informado"], ["Nível", @entry.experience_level.presence || "não informado"], ["Quando", @entry.created_at.strftime("%d/%m/%Y %H:%M")]] %>
+  <% rows.each do |label, value| %>
+    <tr>
+      <td bgcolor="#0d0d0d" style="background-color:#0d0d0d;border:1px solid #2a2a2a;border-top:none;padding:12px 18px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:11px;font-weight:700;color:#777777;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;width:90px;vertical-align:top;">
+        <%= label %>
+      </td>
+      <td bgcolor="#0d0d0d" style="background-color:#0d0d0d;border:1px solid #2a2a2a;border-top:none;border-left:none;padding:12px 18px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;color:#ffffff;word-break:break-all;">
+        <%= value %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<!-- CTA button -->
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px;">
+  <tr>
+    <td bgcolor="#10b981" style="background-color:#10b981;border-radius:8px;">
+      <a href="<%= admin_url %>" target="_blank" style="display:inline-block;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:700;color:#04140d;text-decoration:none;padding:13px 28px;letter-spacing:0.3px;">
+        Abrir painel &rarr;
+      </a>
+    </td>
+  </tr>
+</table>
