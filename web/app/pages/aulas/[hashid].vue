@@ -128,7 +128,7 @@ const {
   loadProgress: loadRoomProgress,
   submitAnswer: submitRoomAnswer,
   completionPercent: _roomCompletionPercent,
-  isComplete: _roomIsComplete
+  isComplete: roomIsComplete
 } = useRoomTasks(hashid)
 
 function getTaskProgress(taskId: string) {
@@ -139,6 +139,12 @@ async function handleTaskSubmit(payload: { taskId: string, questionId: string, a
   const correct = await submitRoomAnswer(payload.taskId, payload.questionId, payload.answer)
   if (correct) {
     toast.add({ title: 'Resposta correta', color: 'success' })
+    // Ao fechar a room 100%, o backend marca a aula como concluída, então
+    // recarregamos o progresso da trilha pra sidebar refletir na hora (sem reload).
+    if (roomIsComplete.value) {
+      await loadProgress()
+      toast.add({ title: 'Room completa, aula concluída', color: 'success' })
+    }
   } else {
     toast.add({ title: 'Resposta incorreta - tente novamente', color: 'error' })
   }
