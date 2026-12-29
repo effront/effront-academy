@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useApi } from '~/composables/useApi'
+
 definePageMeta({ middleware: 'guest' })
 
 const { $api } = useApi()
