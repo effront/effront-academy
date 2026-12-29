@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { navigateTo, useHead } from '#app'
 import type { ExamAttempt, FlagResult } from '~/composables/useExam'
 
@@ -229,6 +230,30 @@ const statusLabel = new Map<string, string>([
   ['expired', 'Expirado']
 ])
 
+// Expiracao efetiva, derivada dos timestamps (o job de expiracao pode nao ter
+// rodado ainda, entao nao dependemos so do enum de status). Espelha o backend:
+// FlagSubmissionService exige status active + lab ativo; ReportUploadService
+// exige status active/lab_completed + prazo do relatorio no futuro.
+const labExpired = computed(() => labRemaining.value?.expired ?? false)
+const reportExpired = computed(() => reportRemaining.value?.expired ?? false)
+
+const canSubmitFlags = computed(() =>
+  attempt.value?.status === 'active' && !labExpired.value)
+
+const canUploadReport = computed(() =>
+  !!attempt.value
+  && ['active', 'lab_completed'].includes(attempt.value.status)
+  && !reportExpired.value)
+
+// Status mostrado no badge: se os prazos ja venceram mas o enum ainda nao virou
+// (job nao rodou), mostramos "Expirado" em vez de "Em andamento".
+const TERMINAL_STATUSES = ['report_submitted', 'grading', 'passed', 'failed', 'expired']
+const effectiveStatus = computed(() => {
+  const s = attempt.value?.status ?? ''
+  if (s && !TERMINAL_STATUSES.includes(s) && reportExpired.value) return 'expired'
+  return s
+})
+
 const sortedFlags = computed(() => {
   if (!attempt.value) return []
   return [...(attempt.value.flags ?? [])].sort((a, b) => a.order_position - b.order_position)
@@ -290,9 +315,9 @@ const sortedFlags = computed(() => {
           <span
             v-if="attempt"
             class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border"
-            :class="statusColor.get(attempt.status) ?? 'text-white/45 bg-white/5 border-white/10'"
+            :class="statusColor.get(effectiveStatus) ?? 'text-white/45 bg-white/5 border-white/10'"
           >
-            {{ statusLabel.get(attempt.status) ?? attempt.status }}
+            {{ statusLabel.get(effectiveStatus) ?? effectiveStatus }}
           </span>
         </div>
       </div>
@@ -404,6 +429,18 @@ const sortedFlags = computed(() => {
             >
               Flags
             </h2>
+            <div
+              v-if="!canSubmitFlags && ['active', 'lab_completed'].includes(attempt.status)"
+              class="flex items-center gap-2 mb-4 px-4 py-3 rounded-lg bg-red-500/[0.06] border border-red-500/15"
+            >
+              <UIcon
+                name="i-lucide-lock"
+                class="w-4 h-4 text-red-400 shrink-0"
+              />
+              <span class="text-xs text-red-300">
+                {{ labExpired ? 'O tempo do lab expirou, o envio de flags foi encerrado.' : 'O envio de flags não está disponível.' }}
+              </span>
+            </div>
             <div class="space-y-3">
               <div
                 v-for="flag in sortedFlags"
@@ -465,14 +502,15 @@ const sortedFlags = computed(() => {
                       :value="flagInputs.get(flag.hashid) ?? ''"
                       type="text"
                       placeholder="EFFRONT{...}"
-                      class="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white placeholder-white/20 focus:outline-none focus:border-white/15 transition-colors"
+                      :disabled="!canSubmitFlags"
+                      class="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white placeholder-white/20 focus:outline-none focus:border-white/15 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       style="font-family: 'JetBrains Mono', monospace;"
                       @input="(e: Event) => flagInputs.set(flag.hashid, (e.target as HTMLInputElement).value)"
                       @keyup.enter="handleSubmitFlag(flag.hashid)"
                     >
                     <button
                       class="px-4 py-2 rounded-lg bg-white text-black font-bold text-xs transition-all duration-300 hover:bg-white/90 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                      :disabled="!flagInputs.get(flag.hashid)?.trim() || flagLoading.get(flag.hashid)"
+                      :disabled="!canSubmitFlags || !flagInputs.get(flag.hashid)?.trim() || flagLoading.get(flag.hashid)"
                       @click="handleSubmitFlag(flag.hashid)"
                     >
                       <UIcon
@@ -559,6 +597,18 @@ const sortedFlags = computed(() => {
 
               <!-- Upload form -->
               <div v-else>
+                <div
+                  v-if="!canUploadReport"
+                  class="flex items-center gap-2 mb-4 px-4 py-3 rounded-lg bg-red-500/[0.06] border border-red-500/15"
+                >
+                  <UIcon
+                    name="i-lucide-lock"
+                    class="w-4 h-4 text-red-400 shrink-0"
+                  />
+                  <span class="text-xs text-red-300">
+                    {{ reportExpired ? 'O prazo para envio do relatório expirou.' : 'O envio de relatório não está disponível nesta etapa.' }}
+                  </span>
+                </div>
                 <p class="text-xs text-white/40 mb-4">
                   Envie seu relatório em formato PDF (máximo 50MB), contendo sumário executivo, metodologia, vulnerabilidades encontradas com evidências, classificação CVSS e recomendações.
                 </p>
@@ -577,12 +627,13 @@ const sortedFlags = computed(() => {
                       type="file"
                       accept=".pdf,application/pdf"
                       class="hidden"
+                      :disabled="!canUploadReport"
                       @change="onFileChange"
                     >
                   </label>
                   <button
                     class="px-5 py-3 rounded-lg bg-white text-black font-bold text-xs transition-all duration-300 hover:bg-white/90 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                    :disabled="!reportFile || reportUploading"
+                    :disabled="!reportFile || reportUploading || !canUploadReport"
                     @click="handleUploadReport"
                   >
                     <UIcon
@@ -759,7 +810,7 @@ const sortedFlags = computed(() => {
                 </div>
                 <button
                   class="w-full px-3 py-2 rounded-lg bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-white/50 hover:text-white hover:bg-white/[0.1] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-                  :disabled="labResetting || lab.resets_count >= lab.max_resets"
+                  :disabled="labResetting || lab.resets_count >= lab.max_resets || labExpired"
                   @click="handleResetLab"
                 >
                   <UIcon
