@@ -1,0 +1,32 @@
+<% f = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" %>
+<% content_for :preheader do %>Seu retake do exame ECWP está liberado.<% end %>
+<% content_for :category_bar do %>Retake ECWP<% end %>
+
+<h1 style="font-family:<%= f %>;font-size:28px;font-weight:700;color:#f5f5f5;letter-spacing:-0.6px;line-height:1.2;margin:0;">
+  Seu retake está liberado
+</h1>
+
+<p style="font-family:<%= f %>;font-size:15px;color:#b8b8b8;line-height:1.65;margin:16px 0 0;">
+  Olá, <%= @user.name %>. Você já pode iniciar uma nova tentativa do exame ECWP quando quiser. Aproveite o feedback da tentativa anterior para melhorar seu desempenho.
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#141414" style="background-color:#141414;border:1px solid #242424;border-radius:12px;border-collapse:separate;margin:28px 0 0;">
+  <% rows = [["Certificação", @attempt.certification.title], ["Tentativa anterior", "##{@attempt.attempt_number}"], ["Nota anterior", "#{@attempt.score}%"]] %>
+  <% rows.each_with_index do |(label, value), i| %>
+    <% sep = i.zero? ? "" : "border-top:1px solid #242424;" %>
+    <tr>
+      <td width="42%" valign="top" style="<%= sep %>padding:13px 0 13px 20px;font-family:<%= f %>;font-size:14px;line-height:20px;color:#8a8a8a;"><%= label %></td>
+      <td align="right" valign="top" style="<%= sep %>padding:13px 20px 13px 12px;font-family:<%= f %>;font-size:14px;line-height:20px;color:#f5f5f5;word-break:break-word;"><%= value %></td>
+    </tr>
+  <% end %>
+</table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
+  <tr>
+    <td bgcolor="#10b981" style="background-color:#10b981;border-radius:999px;">
+      <a class="ef-btn" href="<%= @url %>" target="_blank" style="display:inline-block;font-family:<%= f %>;font-size:15px;font-weight:700;color:#04140d;text-decoration:none;padding:14px 30px;border-radius:999px;letter-spacing:0.2px;">
+        Iniciar nova tentativa &rarr;
+      </a>
+    </td>
+  </tr>
+</table>

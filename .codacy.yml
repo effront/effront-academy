@@ -15,6 +15,13 @@ engines:
       - "docker/docker-compose.production.yml"
       # SanitizedHtml component wraps DOMPurify-sanitized v-html output
       - "web/app/components/SanitizedHtml.vue"
+      # E-mail templates: hrefs usam so URLs montadas no servidor (ENV + slug/token
+      # internos), nunca input do usuario, e e-mail exige URL absoluta (a regra
+      # var-in-href pede caminho relativo, inaplicavel aqui) - falso positivo de XSS
+      - "api/app/views/exam_mailer/**"
+      - "api/app/views/waitlist_mailer/**"
+      - "api/app/views/devise/mailer/**"
+      - "api/app/views/layouts/mailer.html.erb"
 
 exclude_paths:
   # Docker Compose uses only ${VAR} env refs, never literal secrets; engines other
