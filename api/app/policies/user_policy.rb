@@ -12,4 +12,9 @@ class UserPolicy < ApplicationPolicy
   def update?
     user&.admin?
   end
+
+  # Resumo de progresso: so o proprio usuario le os seus dados.
+  def progress_summary?
+    record == user
+  end
 end

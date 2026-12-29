@@ -3,6 +3,13 @@
 module Api
   module V1
     class ProgressController < BaseController
+      def summary
+        authorize current_user, :progress_summary?
+        return feature_disabled unless progress_summary_enabled?
+
+        render json: Learning::ProgressSummary.call(current_user, period: summary_period)
+      end
+
       def show
         progresses = current_user.lesson_progress.includes(:lesson)
         render json: {
@@ -25,6 +32,19 @@ module Api
       end
 
       private
+
+      def progress_summary_enabled?
+        ActiveModel::Type::Boolean.new.cast(ENV.fetch("PROGRESS_SUMMARY_ENABLED", "true"))
+      end
+
+      def summary_period
+        raw = params[:period].to_s.to_sym
+        %i[week month total].include?(raw) ? raw : :week
+      end
+
+      def feature_disabled
+        render json: { error: { code: "FEATURE_DISABLED", message: "Recurso indisponivel" } }, status: :not_found
+      end
 
       def complete_lesson(lesson, progress)
         already_completed = progress.persisted? && progress.completed?
