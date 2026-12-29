@@ -12,6 +12,7 @@ interface Lab {
   technologies?: string[]
   xp_reward?: number | null
   total_solves?: number | null
+  banner?: string | null
 }
 
 const props = defineProps<{
@@ -46,17 +47,32 @@ function formatSolves(n: number): string {
     :to="to"
     class="ef-card ef-card-line group block overflow-hidden"
   >
-    <!-- Capa: glyph da tecnologia dominante + halo por nivel -->
-    <div class="relative h-28 flex items-center justify-center overflow-hidden border-b border-ef-secondary bg-ef-container-inset">
+    <!-- Capa: banner real quando houver, senao glyph da tecnologia + halo por nivel -->
+    <div class="relative h-28 overflow-hidden border-b border-ef-secondary bg-ef-container-inset">
+      <template v-if="lab.banner">
+        <img
+          :src="lab.banner"
+          :alt="lab.name"
+          loading="lazy"
+          class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        >
+        <!-- Gradiente pra legibilidade das estrelas/XP sobre a imagem -->
+        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25" />
+      </template>
       <div
-        class="absolute inset-0 opacity-60 transition-opacity duration-300 group-hover:opacity-100"
-        :style="{ background: `radial-gradient(120% 130% at 50% 0%, ${meta.halo}, transparent 60%)` }"
-      />
-      <UIcon
-        :name="techIcon"
-        class="relative w-16 h-16 opacity-80 transition-all duration-300 group-hover:scale-105"
-        :class="meta.text"
-      />
+        v-else
+        class="absolute inset-0 flex items-center justify-center"
+      >
+        <div
+          class="absolute inset-0 opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+          :style="{ background: `radial-gradient(120% 130% at 50% 0%, ${meta.halo}, transparent 60%)` }"
+        />
+        <UIcon
+          :name="techIcon"
+          class="relative w-16 h-16 opacity-80 transition-all duration-300 group-hover:scale-105"
+          :class="meta.text"
+        />
+      </div>
 
       <!-- Dificuldade em estrelas (igual as trilhas) -->
       <span class="absolute top-2 left-2 inline-flex items-center bg-black/40 rounded-md px-1.5 py-0.5 backdrop-blur-sm">

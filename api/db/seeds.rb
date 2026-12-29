@@ -382,6 +382,27 @@ if criptografia_overview && !PathItem.exists?(learning_path: path_crypto, lesson
   PathItem.create!(learning_path: path_crypto, lesson: criptografia_overview, position: position + 1, required: true)
 end
 
+# Banner (capa) de cada lab, mapeado pela imagem docker. Arquivos ficam em
+# web/public/lab-banner/ e sao servidos pelo Nuxt. Imagem sem entrada aqui
+# (ex: challenges) cai no fallback visual (glyph da tecnologia).
+lab_banners = {
+  "vulnerables/web-dvwa" => "/lab-banner/dvwa.webp",
+  "bkimminich/juice-shop" => "/lab-banner/juice-shop.webp",
+  "webgoat/webgoat" => "/lab-banner/webgoat.webp",
+  "effront/lab-target-recon:latest" => "/lab-banner/recon-nmap.webp",
+  "effront/lab-target-enumeracao-dns:latest" => "/lab-banner/enumeracao-dns.webp",
+  "effront/lab-target-subdominios-superficie:latest" => "/lab-banner/subdominios-e-superficie.webp",
+  "effront/lab-target-smb-ldap-snmp:latest" => "/lab-banner/enumeracao-smb-ldap-snmp.webp",
+  "effront/lab-target-linux-privesc:latest" => "/lab-banner/linux-privilege-escalation.webp",
+  "effront/lab-target-forense-evidencias:latest" => "/lab-banner/forense-evidencias.webp",
+  "effront/lab-target-shells-reversos:latest" => "/lab-banner/shells-reversos-e-bind-shells.webp",
+  "effront/lab-target-pos-exploracao:latest" => "/lab-banner/pos-exploracao-e-persistencia.webp",
+  "effront/lab-target-buffer-overflow:latest" => "/lab-banner/buffer-overflow.webp",
+  "effront/lab-target-cve-exploits:latest" => "/lab-banner/cve-exploit-development.webp",
+  "effront/lab-target-linux-essencial:latest" => "/lab-banner/linux-essencial.webp",
+  "effront/lab-target-cracking:latest" => "/lab-banner/quebra-de-hashes.webp"
+}.freeze
+
 [
   {
     docker_image: "vulnerables/web-dvwa",
@@ -855,6 +876,7 @@ end
     terminal_box: attrs[:terminal_box] || "attacker",
     shell_user: attrs[:shell_user],
     allow_privilege_escalation: attrs.fetch(:allow_privilege_escalation, false),
+    banner: lab_banners[attrs[:docker_image]],
     released_at: template.released_at || Time.current
   )
 end
