@@ -21,6 +21,7 @@ interface LabTemplate {
   technologies?: string[]
   xp_reward?: number | null
   total_solves?: number | null
+  banner?: string | null
 }
 
 const { data: templates, status } = useAsyncData('lab-templates', async () => {

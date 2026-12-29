@@ -29,6 +29,7 @@ interface LabTemplate {
   learning_objectives?: string[] | null
   lab_info?: LabInfo | null
   story?: string | null
+  banner?: string | null
 }
 
 interface LabSession {
@@ -264,6 +265,19 @@ onUnmounted(() => {
         </NuxtLink>
         <span>/</span>
         <span class="text-ef-secondary">{{ template.name }}</span>
+      </div>
+
+      <!-- Hero: banner do lab (quando houver), na proporcao natural pra nao cortar -->
+      <div
+        v-if="template.banner"
+        class="relative mb-8 rounded-2xl overflow-hidden border border-ef-secondary"
+      >
+        <img
+          :src="template.banner"
+          :alt="template.name"
+          class="block w-full h-auto"
+        >
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/30 to-transparent" />
       </div>
 
       <!-- Header -->

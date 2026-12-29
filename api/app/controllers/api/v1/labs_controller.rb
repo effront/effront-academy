@@ -240,6 +240,7 @@ module Api
           xp_reward: t.xp_reward,
           total_solves: t.total_solves,
           released_at: t.released_at,
+          banner: t.banner,
           learning_objectives: t.learning_objectives,
           lab_info: t.lab_info,
           story: t.story
