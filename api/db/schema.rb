@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -260,6 +260,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "report_key"
+    t.datetime "lab_expiring_reminded_at"
+    t.datetime "report_deadline_reminded_at"
     t.index ["certification_id"], name: "index_exam_attempts_on_certification_id"
     t.index ["exam_voucher_id"], name: "index_exam_attempts_on_exam_voucher_id"
     t.index ["graded_by_id"], name: "index_exam_attempts_on_graded_by_id"
@@ -324,6 +326,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
     t.datetime "redeemed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "expiring_reminded_at"
     t.index ["certification_id"], name: "index_exam_vouchers_on_certification_id"
     t.index ["code"], name: "index_exam_vouchers_on_code", unique: true
     t.index ["user_id"], name: "index_exam_vouchers_on_user_id"
