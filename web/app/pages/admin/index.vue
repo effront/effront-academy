@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useAsyncData } from '#app'
+
 definePageMeta({ middleware: ['auth', 'admin'], layout: 'admin' })
 
 const { $api } = useApi()
