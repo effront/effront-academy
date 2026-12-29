@@ -43,7 +43,7 @@ module Api
       end
 
       def feature_disabled
-        render json: { error: { code: "FEATURE_DISABLED", message: "Recurso indisponivel" } }, status: :not_found
+        render json: { error: { code: "FEATURE_DISABLED", message: "Recurso indisponível" } }, status: :not_found
       end
 
       def complete_lesson(lesson, progress)

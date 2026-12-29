@@ -45,16 +45,22 @@ module Learning
       PERIODS[period]
     end
 
-    def period_start
-      return nil if days.nil?
+    def total_xp
+      @total_xp ||= user.total_xp
+    end
 
-      days.days.ago.in_time_zone(TZ).beginning_of_day
+    # Memoizados para alinhar as janelas (lessons/xp/quizzes usam o mesmo inicio)
+    # e evitar recalcular. beginning_of_day ja normaliza a borda em meia-noite SP.
+    def period_start
+      return @period_start if defined?(@period_start)
+
+      @period_start = days.nil? ? nil : days.days.ago.in_time_zone(TZ).beginning_of_day
     end
 
     def previous_start
-      return nil if days.nil?
+      return @previous_start if defined?(@previous_start)
 
-      (days * 2).days.ago.in_time_zone(TZ).beginning_of_day
+      @previous_start = days.nil? ? nil : (days * 2).days.ago.in_time_zone(TZ).beginning_of_day
     end
 
     def range_payload
@@ -67,13 +73,8 @@ module Learning
         longest: user.longest_streak,
         freezes_available: user.streak_freezes_available,
         last_activity_date: user.last_activity_date&.to_s,
-        status: streak_active? ? "active" : "broken"
+        status: user.streak_status
       }
-    end
-
-    def streak_active?
-      date = user.last_activity_date
-      date.present? && date >= Date.current - 1
     end
 
     # Mapa esparso data(local) -> contagem dos ultimos 84 dias, somando XP e aulas
@@ -102,7 +103,7 @@ module Learning
     end
 
     def xp_payload
-      total = user.total_xp
+      total = total_xp
       in_period = period_start ? user.xp_events.where(created_at: period_start..).sum(:points) : total
       previous = period_start ? user.xp_events.where(created_at: previous_start...period_start).sum(:points) : 0
       { total: total, in_period: in_period, previous_period: previous, delta_pct: delta_pct(in_period, previous) }
@@ -173,7 +174,7 @@ module Learning
     end
 
     def ranking_payload
-      my_xp = user.total_xp
+      my_xp = total_xp
       total_users = User.where.not(confirmed_at: nil).count
       return empty_ranking(total_users) if my_xp.zero?
 
@@ -206,7 +207,23 @@ module Learning
       hero = Learning::RecommendationService.call(user)[:hero]
       return nil unless hero
 
-      { type: "path", slug: hero[:slug], title: hero[:title], reason: hero[:reason] }
+      next_lesson = hero_next_lesson(hero[:slug])
+      {
+        type: next_lesson ? "lesson" : "path",
+        slug: hero[:slug],
+        title: hero[:title],
+        reason: hero[:reason],
+        lesson_hashid: next_lesson&.dig(:hashid),
+        lesson_title: next_lesson&.dig(:title)
+      }
+    end
+
+    # Proxima aula da trilha-heroi, para o front mandar o aluno direto a aula.
+    def hero_next_lesson(slug)
+      path = LearningPath.find_by(slug: slug)
+      return nil unless path
+
+      Learning::EnrollmentProgressSummary.for(user, [path])[path.id]&.dig(:next_lesson)
     end
   end
 end
