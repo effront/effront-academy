@@ -23,12 +23,24 @@ const { data: lessons } = useAsyncData('admin-lessons', () =>
 { server: false }
 )
 
+const { data: inviteCodes } = useAsyncData('admin-invite-codes-count', () =>
+  $api<Array<{ available: boolean }>>('/v1/admin/invite_codes'),
+{ server: false }
+)
+
+const { data: waitlist } = useAsyncData('admin-waitlist-count', () =>
+  $api<Array<{ status: string }>>('/v1/admin/waitlist_entries'),
+{ server: false }
+)
+
 const stats = computed(() => [
   { label: 'Usuários', value: users.value?.length || 0, to: '/admin/users' },
   { label: 'Trilhas', value: paths.value?.length || 0, to: '/admin/trilhas' },
   { label: 'Módulos', value: modules.value?.length || 0, to: '/admin/modulos' },
   { label: 'Aulas', value: lessons.value?.length || 0, to: '/admin/aulas' },
-  { label: 'Publicadas', value: lessons.value?.filter(l => l.status === 'published').length || 0, to: '/admin/aulas' }
+  { label: 'Publicadas', value: lessons.value?.filter(l => l.status === 'published').length || 0, to: '/admin/aulas' },
+  { label: 'Convites livres', value: inviteCodes.value?.filter(c => c.available).length || 0, to: '/admin/invite-codes' },
+  { label: 'Fila de espera', value: waitlist.value?.filter(w => w.status === 'pending').length || 0, to: '/admin/lista-de-espera' }
 ])
 </script>
 
