@@ -1,0 +1,8 @@
+Novo lead entrou na lista de espera da Effront Academy.
+
+E-mail:  <%= @entry.email %>
+Origem:  <%= @entry.source.presence || "não informado" %>
+Nível:   <%= @entry.experience_level.presence || "não informado" %>
+Quando:  <%= @entry.created_at.strftime("%d/%m/%Y %H:%M") %>
+
+Gerencie a fila no painel admin, em Lista de Espera.

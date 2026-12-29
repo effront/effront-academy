@@ -1,80 +1,51 @@
 <%# Link aponta para a tela de confirmacao do frontend (Nuxt), que chama a API
     por tras e mostra sucesso/erro - em vez do GET cru da API (JSON). %>
 <% confirm_link = "#{ENV.fetch('FRONTEND_URL', 'https://academy.effront.gg')}/confirmar-email?confirmation_token=#{CGI.escape(@token)}" %>
-<% content_for :preheader do %>
-  Confirme seu e-mail para acessar a Effront Academy.
-<% end %>
+<% content_for :preheader do %>Confirme seu e-mail para acessar a Effront Academy.<% end %>
+<% content_for :category_bar do %>Confirmar conta<% end %>
 
-<% content_for :category_bar do %>
-  &#9670; Conta &middot; Confirmacao de E-mail
-<% end %>
+<h1 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:30px;font-weight:700;color:#f5f5f5;letter-spacing:-0.6px;line-height:1.2;margin:0;">
+  Bem-vindo, <%= @resource.name || @email %>
+</h1>
 
-<div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:9px;color:#666666;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;">
-  Acesso liberado
-</div>
-
-<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;color:#FFFFFF;margin:0 0 6px;line-height:1.6;font-weight:500;">
-  Bem-vindo, <strong style="color:#FFFFFF;"><%= @resource.name || @email %></strong>.
+<p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;color:#b8b8b8;line-height:1.65;margin:16px 0 0;">
+  Sua conta na Effront Academy foi criada. Confirme seu e-mail para começar a estudar segurança ofensiva.
 </p>
-<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;color:#999999;margin:0 0 24px;line-height:1.6;">
-  Sua conta na Effront Academy foi criada. Confirme seu e-mail para comecar a estudar seguranca ofensiva.
-</p>
-
-<!-- Features card -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0a0a0a" style="background-color:#0a0a0a;border:1px solid #2a2a2a;margin-bottom:28px;">
-  <tr>
-    <td bgcolor="#0a0a0a" style="padding:22px 26px;background-color:#0a0a0a;">
-      <div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:8px;color:#666666;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;">Na Effront Academy voce pode</div>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr>
-          <td bgcolor="#0a0a0a" style="padding:5px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#999999;background-color:#0a0a0a;">
-            <span style="color:#555555;margin-right:8px;">&#9670;</span> Seguir trilhas guiadas do zero ao pentest
-          </td>
-        </tr>
-        <tr>
-          <td bgcolor="#0a0a0a" style="padding:5px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#999999;background-color:#0a0a0a;">
-            <span style="color:#555555;margin-right:8px;">&#9670;</span> Praticar em laboratorios com cenarios reais
-          </td>
-        </tr>
-        <tr>
-          <td bgcolor="#0a0a0a" style="padding:5px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#999999;background-color:#0a0a0a;">
-            <span style="color:#555555;margin-right:8px;">&#9670;</span> Acompanhar seu progresso e ganhar XP
-          </td>
-        </tr>
-        <tr>
-          <td bgcolor="#0a0a0a" style="padding:5px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#999999;background-color:#0a0a0a;">
-            <span style="color:#555555;margin-right:8px;">&#9670;</span> Conquistar certificados ao completar trilhas
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>
 
 <!-- CTA button -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
   <tr>
-    <td align="center" bgcolor="#111111" style="background-color:#111111;">
-      <!--[if mso]>
-      <v:rect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
-        href="<%= confirm_link %>" style="height:46px;v-text-anchor:middle;width:220px;" stroke="t" strokecolor="#333333" fillcolor="#FFFFFF">
-        <w:anchorlock/>
-        <center style="color:#0a0a0a;font-family:system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;">CONFIRMAR E-MAIL</center>
-      </v:rect>
-      <![endif]-->
-      <!--[if !mso]><!-->
-      <a href="<%= confirm_link %>"
-         style="background-color:#FFFFFF;color:#0a0a0a;display:inline-block;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:12px;font-weight:700;line-height:1;padding:16px 38px;text-decoration:none;letter-spacing:2px;text-transform:uppercase;border:1px solid #333333;">
-        Confirmar E-mail
+    <td bgcolor="#10b981" style="background-color:#10b981;border-radius:999px;">
+      <a class="ef-btn" href="<%= confirm_link %>" target="_blank" style="display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;color:#04140d;text-decoration:none;padding:14px 30px;border-radius:999px;letter-spacing:0.2px;">
+        Confirmar e-mail &rarr;
       </a>
-      <!--<![endif]-->
     </td>
   </tr>
 </table>
 
-<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:12px;color:#666666;margin:0 0 6px;text-align:center;">Ou copie e cole este link:</p>
-<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:11px;color:#888888;word-break:break-all;margin:0 0 24px;text-align:center;"><%= confirm_link %></p>
+<!-- Features card -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#141414" style="background-color:#141414;border:1px solid #242424;border-radius:12px;border-collapse:separate;margin:28px 0 0;">
+  <% items = ["Seguir trilhas guiadas do zero ao pentest", "Praticar em laboratórios com cenários reais", "Acompanhar seu progresso e ganhar XP", "Conquistar certificados ao completar trilhas"] %>
+  <tr>
+    <td style="padding:18px 20px 6px;">
+      <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;color:#8a8a8a;letter-spacing:1.5px;text-transform:uppercase;">Na Effront Academy você pode</div>
+    </td>
+  </tr>
+  <% items.each do |item| %>
+  <tr>
+    <td style="padding:5px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#b8b8b8;line-height:1.5;">
+      <span style="color:#10b981;margin-right:9px;">&bull;</span><%= item %>
+    </td>
+  </tr>
+  <% end %>
+  <tr><td style="padding:0 20px 18px;font-size:0;line-height:0;">&nbsp;</td></tr>
+</table>
 
-<p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:12px;color:#666666;margin:0;text-align:center;">
-  Se voce nao criou esta conta, ignore este e-mail.
+<p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#777777;line-height:1.65;margin:22px 0 0;">
+  Se o botão não abrir, copie este link:<br>
+  <a href="<%= confirm_link %>" target="_blank" style="color:#9a9a9a;text-decoration:underline;word-break:break-all;"><%= confirm_link %></a>
+</p>
+
+<p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#777777;line-height:1.6;margin:16px 0 0;">
+  Se você não criou esta conta, ignore este e-mail.
 </p>

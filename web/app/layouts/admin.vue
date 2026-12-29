@@ -17,7 +17,8 @@ const navLinks = [
   { to: '/admin/exames', label: 'Exames' },
   { to: '/admin/vouchers', label: 'Vouchers' },
   { to: '/admin/estatisticas', label: 'Estatísticas' },
-  { to: '/admin/invite-codes', label: 'Convites' }
+  { to: '/admin/invite-codes', label: 'Convites' },
+  { to: '/admin/lista-de-espera', label: 'Lista de Espera' }
 ]
 
 function isActive(link: { to: string, exact?: boolean }) {
