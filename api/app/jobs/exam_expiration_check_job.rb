@@ -1,14 +1,18 @@
 # frozen_string_literal: true
 
 class ExamExpirationCheckJob < ApplicationJob
+  include SingletonRecurring
+
   queue_as :exams
+
+  INTERVAL = 1.hour
 
   def perform
     expire_lab_sessions
     expire_report_deadlines
     expire_vouchers
 
-    self.class.set(wait: 1.hour).perform_later
+    reschedule(INTERVAL)
   end
 
   private
