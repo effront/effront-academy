@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { navigateTo, useHead } from '#app'
 import type { ExamAttempt, FlagResult } from '~/composables/useExam'
 
