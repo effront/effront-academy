@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useHead, useAsyncData } from '#app'
+import { useAuth } from '~/composables/useAuth'
+import { useApi } from '~/composables/useApi'
+
 definePageMeta({ auth: false })
 
 useHead({ title: 'Certificados - Effront Academy' })
