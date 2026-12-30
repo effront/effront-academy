@@ -9,8 +9,10 @@ const props = defineProps<{
   activity: ProgressActivity
 }>()
 
-// Object.values evita acesso por indice variavel em Record (Codacy).
-const counts = computed(() => Object.values(props.activity))
+// Object.values evita acesso por indice variavel em Record (Codacy). Tipamos o
+// retorno como number[] porque o analisador nao resolve o alias ~/types e cairia
+// em unknown, quebrando o template literal do aria-label.
+const counts = computed<number[]>(() => Object.values(props.activity))
 const activeDays = computed(() => counts.value.filter(n => n > 0).length)
 const peak = computed(() => counts.value.reduce((max, n) => (n > max ? n : max), 0))
 
