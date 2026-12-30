@@ -58,12 +58,28 @@ const COLOR_TOKENS = [
 const FALLBACK_COLOR = '#8b93a7'
 const CLUSTER_COUNT = 12
 
+// Resolve cada token numa cor normalizada rgb()/rgba() via a cor computada de um
+// elemento sonda. getPropertyValue devolve o valor BRUTO do CSS, que o build de
+// prod minifica; o canvas do cytoscape nao parseia toda forma minificada e, ao
+// receber uma cor invalida, mantem o fillStyle padrao (preto) - por isso o texto
+// ficava preto so em prod. A cor computada de 'color' e sempre canvas-safe.
 function resolveColors(): Map<string, string> {
   const map = new Map<string, string>()
   if (!import.meta.client) return map
-  const styles = getComputedStyle(document.documentElement)
-  for (const name of COLOR_TOKENS) {
-    map.set(name, styles.getPropertyValue(`--${name}`).trim())
+  const probe = document.createElement('span')
+  probe.style.display = 'none'
+  document.body.appendChild(probe)
+  try {
+    for (const name of COLOR_TOKENS) {
+      probe.style.color = ''
+      probe.style.color = `var(--${name}, transparent)`
+      const resolved = getComputedStyle(probe).color.trim()
+      // Token ausente resolve pra transparente: ignora e deixa o get() cair no
+      // fallback, em vez de herdar a cor do body.
+      if (resolved && resolved !== 'rgba(0, 0, 0, 0)') map.set(name, resolved)
+    }
+  } finally {
+    probe.remove()
   }
   return map
 }
