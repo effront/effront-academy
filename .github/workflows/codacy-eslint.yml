@@ -53,18 +53,30 @@ jobs:
         run: |
           echo "::warning title=Codacy ESLint Gate::CODACY_PROJECT_TOKEN ausente - gate pulado. Adicione o secret para ativar a paridade com o Codacy."
 
+      # A action oficial (codacy-analysis-cli-action) SEMPRE passa --commit-uuid
+      # com o hash do HEAD. Neste repo o git usa object-format SHA-256 (64 chars)
+      # e o CLI do Codacy rejeita esse valor com "Invalid commit uuid - it must be
+      # a valid SHA hash", fazendo o gate falhar em toda PR. Rodamos o wrapper
+      # oficial direto, SEM --commit-uuid e com --skip-commit-uuid-validation, so
+      # para gerar o SARIF local (sem upload); o filtro Python decide a falha.
       - name: Rodar ESLint do Codacy (SARIF, sem upload)
         if: steps.tok.outputs.present == 'true'
-        uses: codacy/codacy-analysis-cli-action@562ee3e92b8e92df8b67e0a5ff8aa8e261919c08  # v4.4.7
-        with:
-          project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
-          tool: eslint
-          upload: false
-          format: sarif
-          output: codacy-eslint.sarif
-          # Nao deixamos a action falhar pela contagem; o filtro abaixo decide.
-          max-allowed-issues: 2147483647
-          verbose: true
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          CODACY_ANALYSIS_CLI_VERSION: "7.9.25"
+        run: |
+          wget -qO /tmp/codacy-analysis-cli.sh \
+            "https://raw.githubusercontent.com/codacy/codacy-analysis-cli/${CODACY_ANALYSIS_CLI_VERSION}/bin/codacy-analysis-cli.sh"
+          chmod +x /tmp/codacy-analysis-cli.sh
+          /tmp/codacy-analysis-cli.sh \
+            analyze \
+            --tool eslint \
+            --format sarif \
+            --output codacy-eslint.sarif \
+            --project-token "${CODACY_PROJECT_TOKEN}" \
+            --skip-commit-uuid-validation \
+            --max-allowed-issues 2147483647 \
+            --verbose
 
       - name: Falhar nas issues das linhas alteradas
         if: steps.tok.outputs.present == 'true'
