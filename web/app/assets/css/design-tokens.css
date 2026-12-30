@@ -67,6 +67,23 @@
   --ef-graph-note-daily: rgba(255, 255, 255, 0.24);
   --ef-graph-note-lesson-note: #5f82ab;
   --ef-graph-note-permanent: #c89b3c;
+
+  /* Paleta de cluster: cada modulo/trilha ganha uma cor, e as aulas herdam a
+     cor do seu modulo (grafo colorido por tema, estilo Obsidian). Progresso
+     fica no anel do no, nao na cor. Cores pensadas pro canvas escuro, bem
+     separadas, evitando o verde/ambar que o anel de progresso usa. */
+  --ef-graph-cluster-0: #7aa2f7;
+  --ef-graph-cluster-1: #2ac3de;
+  --ef-graph-cluster-2: #73daca;
+  --ef-graph-cluster-3: #bb9af7;
+  --ef-graph-cluster-4: #c678dd;
+  --ef-graph-cluster-5: #f7768e;
+  --ef-graph-cluster-6: #ff9e64;
+  --ef-graph-cluster-7: #e0af68;
+  --ef-graph-cluster-8: #9ece6a;
+  --ef-graph-cluster-9: #41a6b5;
+  --ef-graph-cluster-10: #9d7cd8;
+  --ef-graph-cluster-11: #ff757f;
 }
 
 @utility bg-ef-surface {
