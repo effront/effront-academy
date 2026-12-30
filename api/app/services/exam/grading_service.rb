@@ -56,12 +56,15 @@ module Exam
       path = @attempt.certification.required_path
       return unless path
 
+      # A chave natural do certificado profissional e (user, certification), nao
+      # (user, trilha): assim ele nunca sobrescreve o certificado de conclusao de
+      # trilha (certification_id NULL) da mesma trilha, deixando os dois coexistir.
       cert = Certificate.find_or_initialize_by(
         user: @attempt.user,
-        learning_path: path
+        certification: @attempt.certification
       )
       cert.assign_attributes(
-        certification: @attempt.certification,
+        learning_path: path,
         exam_attempt: @attempt,
         code: cert.code || SecureRandom.hex(8).upcase,
         issued_at: Time.current

@@ -6,7 +6,7 @@ module Api
       skip_before_action :authenticate_user!, only: [:show]
 
       def index
-        certificates = current_user.certificates.includes(:learning_path)
+        certificates = current_user.certificates.includes(:learning_path, :certification).order(issued_at: :desc)
         render json: CertificateBlueprint.render(certificates)
       end
 
