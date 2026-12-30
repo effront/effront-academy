@@ -1,0 +1,75 @@
+name: Codacy ESLint Gate
+
+# Reproduz o ESLint do Codacy (com plugins: xss, @typescript-eslint, etc.) no CI,
+# ANTES do merge. O Codacy cloud usa um ruleset proprio que a nossa config do
+# Nuxt nao tem, entao issues passavam no nosso lint e so apareciam na cloud depois
+# do push. Este job roda o analisador do proprio Codacy (via action oficial) e
+# falha apenas nas issues que caem nas linhas que a PR altera - mesma semantica do
+# check da cloud, mas local ao CI.
+#
+# Requer o secret CODACY_PROJECT_TOKEN (repository token do Codacy). Sem ele o job
+# e pulado com um aviso (nunca bloqueia). Para ativar de verdade, adicione o secret
+# e marque este check como obrigatorio na protecao de branch.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codacy-eslint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codacy-eslint:
+    name: Codacy ESLint (gate de paridade)
+    runs-on: ubuntu-latest
+    env:
+      CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+    steps:
+      - name: Checkout (SHA-256, base + head)
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
+          git fetch --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+          git fetch --depth=1 origin "${{ github.event.pull_request.head.sha }}"
+          git checkout "${{ github.event.pull_request.head.sha }}"
+
+      - name: Verificar secret do Codacy
+        id: tok
+        run: |
+          if [ -z "${CODACY_PROJECT_TOKEN}" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Aviso quando o secret esta ausente
+        if: steps.tok.outputs.present != 'true'
+        run: |
+          echo "::warning title=Codacy ESLint Gate::CODACY_PROJECT_TOKEN ausente - gate pulado. Adicione o secret para ativar a paridade com o Codacy."
+
+      - name: Rodar ESLint do Codacy (SARIF, sem upload)
+        if: steps.tok.outputs.present == 'true'
+        uses: codacy/codacy-analysis-cli-action@562ee3e92b8e92df8b67e0a5ff8aa8e261919c08  # v4.4.7
+        with:
+          project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          tool: eslint
+          upload: false
+          format: sarif
+          output: codacy-eslint.sarif
+          # Nao deixamos a action falhar pela contagem; o filtro abaixo decide.
+          max-allowed-issues: 2147483647
+          verbose: true
+
+      - name: Falhar nas issues das linhas alteradas
+        if: steps.tok.outputs.present == 'true'
+        run: |
+          python3 -I .github/scripts/codacy_sarif_gate.py \
+            --sarif codacy-eslint.sarif \
+            --base "${{ github.event.pull_request.base.sha }}" \
+            --head "${{ github.event.pull_request.head.sha }}"

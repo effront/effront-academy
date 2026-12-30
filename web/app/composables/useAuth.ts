@@ -45,7 +45,9 @@ export function useAuth() {
   // reaproveita o payload. runWithContext porque isso roda depois de um await, quando
   // o contexto do Nuxt ja nao esta ativo.
   function clearUserDataCache() {
-    nuxtApp.runWithContext(() => clearNuxtData())
+    void nuxtApp.runWithContext(() => {
+      clearNuxtData()
+    })
   }
 
   async function fetchUser() {
@@ -82,7 +84,7 @@ export function useAuth() {
     await $api('/v1/users/sign_out', { method: 'DELETE' })
     user.value = null
     clearUserDataCache()
-    navigateTo('/login')
+    await navigateTo('/login')
   }
 
   async function updateMe(payload: Record<string, unknown>) {
