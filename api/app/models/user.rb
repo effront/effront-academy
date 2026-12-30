@@ -14,6 +14,7 @@ class User < ApplicationRecord
   has_many :enrollments, dependent: :destroy
   has_many :learning_paths, through: :enrollments
   has_many :lesson_progress, dependent: :destroy
+  has_many :notes, dependent: :destroy
   has_many :quiz_attempts, dependent: :destroy
   has_many :xp_events, dependent: :destroy
   has_many :certificates, dependent: :destroy

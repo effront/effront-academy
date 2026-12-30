@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -482,6 +482,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_130000) do
     t.index ["course_module_id"], name: "index_lessons_on_course_module_id"
   end
 
+  create_table "note_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "source_note_id", null: false
+    t.string "target_type", null: false
+    t.uuid "target_id", null: false
+    t.string "raw"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["source_note_id", "target_type", "target_id"], name: "index_note_links_unique_target", unique: true
+    t.index ["source_note_id"], name: "index_note_links_on_source_note_id"
+    t.index ["target_type", "target_id"], name: "index_note_links_on_target_type_and_target_id"
+  end
+
+  create_table "notes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.integer "kind", default: 0, null: false
+    t.uuid "lesson_id"
+    t.date "note_date"
+    t.string "title"
+    t.text "body_raw"
+    t.text "body_html"
+    t.jsonb "tags", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "archived_at"
+    t.index ["tags"], name: "index_notes_on_tags", using: :gin
+    t.index ["user_id", "archived_at"], name: "index_notes_on_user_id_and_archived_at"
+    t.index ["user_id", "kind"], name: "index_notes_on_user_id_and_kind"
+    t.index ["user_id", "lesson_id"], name: "index_notes_on_user_id_and_lesson_id"
+    t.index ["user_id", "lesson_id"], name: "index_notes_unique_lesson_note", unique: true, where: "(kind = 0)"
+    t.index ["user_id", "note_date"], name: "index_notes_unique_daily", unique: true, where: "(kind = 1)"
+  end
+
   create_table "path_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "learning_path_id", null: false
     t.uuid "lesson_id", null: false
@@ -693,6 +725,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_130000) do
   add_foreign_key "lesson_versions", "lessons"
   add_foreign_key "lessons", "content_packs", on_delete: :nullify
   add_foreign_key "lessons", "course_modules"
+  add_foreign_key "note_links", "notes", column: "source_note_id"
+  add_foreign_key "notes", "lessons"
+  add_foreign_key "notes", "users"
   add_foreign_key "path_items", "learning_paths"
   add_foreign_key "path_items", "lessons"
   add_foreign_key "prerequisites", "lessons"

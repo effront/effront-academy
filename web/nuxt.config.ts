@@ -70,6 +70,15 @@ export default defineNuxtConfig({
     }
   },
 
+  // Libs pesadas do grafo do /cerebro (client-only via dynamic import): pre-
+  // empacotadas pelo Vite no start, senao a primeira visita paga a compilacao
+  // sob demanda (stall de alguns segundos em dev). Em prod ja vao no bundle.
+  vite: {
+    optimizeDeps: {
+      include: ['cytoscape', 'cytoscape-fcose']
+    }
+  },
+
   eslint: {
     config: {
       stylistic: {
@@ -80,7 +89,7 @@ export default defineNuxtConfig({
   },
 
   icon: {
-    serverBundle: 'remote',
+    serverBundle: 'local',
     clientBundle: {
       scan: true,
       // Glyphs de marca usados dinamicamente (LabCard), o scan nao pega nomes

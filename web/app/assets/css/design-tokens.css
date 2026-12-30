@@ -40,6 +40,33 @@
 
   --ef-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.30);
   --ef-shadow-sm: 0 1px 4px 0 rgba(0, 0, 0, 0.30);
+
+  /*
+   * Grafo de conhecimento (segundo cerebro). Como o cytoscape pinta num canvas,
+   * nao resolve var() internamente: estes valores sao lidos via getComputedStyle
+   * e passados ao estilo do grafo. Mantem os tokens como fonte unica das cores.
+   * Tambem reusados nas bolinhas da legenda (DOM) via var().
+   */
+  --ef-graph-canvas: #0a0e13;
+  --ef-graph-label: rgba(255, 255, 255, 0.82);
+  --ef-graph-label-dim: rgba(255, 255, 255, 0.46);
+  --ef-graph-edge-structural: rgba(255, 255, 255, 0.14);
+  --ef-graph-edge-path: rgba(255, 255, 255, 0.10);
+  --ef-graph-edge-prerequisite: rgba(200, 155, 60, 0.60);
+  --ef-graph-edge-wikilink: rgba(16, 185, 129, 0.75);
+
+  --ef-graph-module-bg: #16222f;
+  --ef-graph-module-border: #3f5f82;
+
+  --ef-graph-stage-not-started: rgba(255, 255, 255, 0.10);
+  --ef-graph-stage-not-started-border: rgba(255, 255, 255, 0.24);
+  --ef-graph-stage-in-progress: #d99a2b;
+  --ef-graph-stage-completed: rgba(16, 185, 129, 0.40);
+  --ef-graph-stage-mastered: #10b981;
+
+  --ef-graph-note-daily: rgba(255, 255, 255, 0.24);
+  --ef-graph-note-lesson-note: #5f82ab;
+  --ef-graph-note-permanent: #c89b3c;
 }
 
 @utility bg-ef-surface {
@@ -92,4 +119,22 @@
 }
 @utility shadow-ef-sm {
   box-shadow: var(--ef-shadow-sm), 0 0 0 1px var(--ef-border-secondary);
+}
+
+/*
+ * Wikilink [[alvo]] navegavel dentro do preview de uma nota (segundo cerebro).
+ * Sem href proprio (a navegacao e resolvida via JS), por isso o cursor e o
+ * sublinhado sutil sinalizam que e clicavel.
+ */
+.ef-wikilink {
+  color: var(--ef-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--ef-graph-edge-wikilink);
+}
+.ef-wikilink:hover {
+  color: var(--ef-accent-hover);
+  text-decoration-style: solid;
 }

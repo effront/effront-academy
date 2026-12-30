@@ -1,7 +1,8 @@
 import DOMPurify from 'dompurify'
 
 const PURIFY_OPTIONS = {
-  ADD_ATTR: ['target', 'rel'],
+  // data-wikilink: usado so no preview de notas para [[alvo]] navegavel.
+  ADD_ATTR: ['target', 'rel', 'data-wikilink'],
   FORBID_TAGS: ['style', 'iframe'],
   FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover']
 }

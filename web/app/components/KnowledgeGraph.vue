@@ -1,0 +1,525 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import type cytoscape from 'cytoscape'
+import type { GraphLessonSelection, GraphNode, KnowledgeGraph, LessonStage } from '~/types/graph'
+
+// Grafo do segundo cerebro no estilo Obsidian: layout organico force-directed
+// (cytoscape + fcose), no do tamanho proporcional as conexoes, realce da
+// vizinhanca no hover e tooltip com o titulo completo. Render client-only: as
+// libs so entram dentro de onMounted sob import.meta.client, com <ClientOnly> na
+// pagina. Sem acesso dinamico por indice em Record (Map/seletor pros estilos).
+const props = defineProps<{ graph: KnowledgeGraph }>()
+const emit = defineEmits<{
+  'select-note': [hashid: string]
+  'select-lesson': [lesson: GraphLessonSelection]
+}>()
+
+const host = ref<HTMLDivElement | null>(null)
+const ready = ref(false)
+
+const tooltip = reactive({ show: false, text: '', meta: '', x: 0, y: 0 })
+
+// Itens da legenda: constante estatica (cor via var() do token, sem hex cru).
+const stageLegend = [
+  { label: 'Não iniciada', color: 'var(--ef-graph-stage-not-started-border)' },
+  { label: 'Em progresso', color: 'var(--ef-graph-stage-in-progress)' },
+  { label: 'Concluída', color: 'var(--ef-graph-stage-completed)' },
+  { label: 'Dominada', color: 'var(--ef-graph-stage-mastered)' }
+]
+
+const typeLabels = new Map<string, string>([
+  ['module', 'Módulo'],
+  ['lesson', 'Aula'],
+  ['note', 'Nota']
+])
+
+let cy: cytoscape.Core | null = null
+let fcoseRegistered = false
+
+// Nomes dos tokens de cor do grafo (sem o prefixo --). Lidos do CSS para nao
+// cravar hex no componente; o canvas do cytoscape nao resolve var() sozinho.
+const COLOR_TOKENS = [
+  'ef-graph-canvas', 'ef-graph-label', 'ef-graph-label-dim',
+  'ef-graph-edge-structural', 'ef-graph-edge-path',
+  'ef-graph-edge-prerequisite', 'ef-graph-edge-wikilink',
+  'ef-graph-module-bg', 'ef-graph-module-border',
+  'ef-graph-stage-not-started', 'ef-graph-stage-not-started-border',
+  'ef-graph-stage-in-progress', 'ef-graph-stage-completed', 'ef-graph-stage-mastered',
+  'ef-graph-note-daily', 'ef-graph-note-lesson-note', 'ef-graph-note-permanent'
+] as const
+
+function resolveColors(): Map<string, string> {
+  const map = new Map<string, string>()
+  if (!import.meta.client) return map
+  const styles = getComputedStyle(document.documentElement)
+  for (const name of COLOR_TOKENS) {
+    map.set(name, styles.getPropertyValue(`--${name}`).trim())
+  }
+  return map
+}
+
+// variant guia o seletor de estilo do cytoscape (node[variant = "..."]), evitando
+// qualquer acesso por indice dinamico a um Record de cores.
+function nodeVariant(node: GraphNode): string {
+  if (node.type === 'module') return 'module'
+  if (node.type === 'lesson') return `lesson-${node.stage ?? 'not_started'}`
+  return `note-${node.kind ?? 'permanent'}`
+}
+
+// Grau de cada no (quantas arestas o tocam). Vira o tamanho do no, igual ao
+// Obsidian: hubs com muitas conexoes ficam maiores e puxam o olhar.
+function degreeMap(graph: KnowledgeGraph): Map<string, number> {
+  const deg = new Map<string, number>()
+  for (const edge of graph.edges) {
+    deg.set(edge.from, (deg.get(edge.from) ?? 0) + 1)
+    deg.set(edge.to, (deg.get(edge.to) ?? 0) + 1)
+  }
+  return deg
+}
+
+function sizeFor(type: string, degree: number): number {
+  const base = type === 'module' ? 20 : 11
+  const grown = base + Math.sqrt(degree) * 5
+  return Math.min(grown, 56)
+}
+
+// Posicoes salvas por no: o usuario pode arrastar e o layout fica igual ao
+// reabrir a pagina, no estilo Obsidian (que guarda o arranjo do grafo). A chave
+// e global por navegador; o grafo ja e por usuario (vem da sessao).
+const POSITIONS_KEY = 'ef-cerebro-graph-positions'
+
+type GraphPosition = { x: number, y: number }
+
+function loadPositions(): Map<string, GraphPosition> {
+  const map = new Map<string, GraphPosition>()
+  if (!import.meta.client) return map
+  try {
+    const raw = window.localStorage.getItem(POSITIONS_KEY)
+    if (!raw) return map
+    const parsed = JSON.parse(raw) as Record<string, GraphPosition>
+    for (const [id, pos] of Object.entries(parsed)) {
+      if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+        map.set(id, { x: pos.x, y: pos.y })
+      }
+    }
+  } catch {
+    // JSON invalido ou storage indisponivel: comeca sem posicoes salvas.
+    return map
+  }
+  return map
+}
+
+function savePositions(): void {
+  if (!import.meta.client || !cy) return
+  const entries = cy.nodes().map((node): [string, GraphPosition] => {
+    const pos = node.position()
+    return [String(node.id()), { x: pos.x, y: pos.y }]
+  })
+  try {
+    window.localStorage.setItem(POSITIONS_KEY, JSON.stringify(Object.fromEntries(entries)))
+  } catch {
+    // Storage cheio ou bloqueado: o grafo so nao vai lembrar o arranjo.
+  }
+}
+
+// Todos os nos atuais tem posicao salva? So ai da pra restaurar exato (preset).
+function allPositioned(graph: KnowledgeGraph, positions: Map<string, GraphPosition>): boolean {
+  return graph.nodes.length > 0 && graph.nodes.every(node => positions.has(node.id))
+}
+
+function toElements(graph: KnowledgeGraph, positions: Map<string, GraphPosition>): cytoscape.ElementDefinition[] {
+  const ids = new Set(graph.nodes.map(node => node.id))
+  const deg = degreeMap(graph)
+  const nodes: cytoscape.ElementDefinition[] = graph.nodes.map((node) => {
+    const def: cytoscape.ElementDefinition = {
+      data: {
+        id: node.id,
+        label: node.label,
+        variant: nodeVariant(node),
+        kind: node.type,
+        hashid: node.hashid ?? '',
+        stage: node.stage ?? '',
+        size: sizeFor(node.type, deg.get(node.id) ?? 0)
+      }
+    }
+    const saved = positions.get(node.id)
+    if (saved) def.position = { x: saved.x, y: saved.y }
+    return def
+  })
+  const edges: cytoscape.ElementDefinition[] = graph.edges
+    .filter(edge => ids.has(edge.from) && ids.has(edge.to))
+    .map((edge, index) => ({
+      data: { id: `edge-${index}`, source: edge.from, target: edge.to, etype: edge.type }
+    }))
+  return [...nodes, ...edges]
+}
+
+function stageStyle(selector: string, fill: string, border: string): cytoscape.StylesheetStyle {
+  return { selector, style: { 'background-color': fill, 'border-color': border } }
+}
+
+function nodeBaseStyle(colors: Map<string, string>): cytoscape.StylesheetStyle[] {
+  const get = (name: string) => colors.get(name) ?? '#555'
+  return [
+    {
+      selector: 'node',
+      style: {
+        'label': 'data(label)', 'color': get('ef-graph-label-dim'),
+        'font-size': 11, 'min-zoomed-font-size': 11, 'text-opacity': 0.85,
+        'text-valign': 'bottom', 'text-halign': 'center', 'text-margin-y': 5,
+        'text-wrap': 'ellipsis', 'text-max-width': '120px',
+        'text-outline-width': 2, 'text-outline-color': get('ef-graph-canvas'),
+        'width': 'data(size)', 'height': 'data(size)', 'border-width': 1,
+        'transition-property': 'opacity, background-color, border-color',
+        'transition-duration': 0.18
+      }
+    },
+    {
+      selector: 'node[kind = "module"]',
+      style: {
+        'shape': 'round-rectangle',
+        'background-color': get('ef-graph-module-bg'), 'border-color': get('ef-graph-module-border'),
+        'border-width': 2, 'color': get('ef-graph-label'), 'font-weight': 600,
+        'min-zoomed-font-size': 7
+      }
+    },
+    { selector: 'node[kind = "note"]', style: { shape: 'diamond' } }
+  ]
+}
+
+function nodeColorStyle(colors: Map<string, string>): cytoscape.StylesheetStyle[] {
+  const get = (name: string) => colors.get(name) ?? '#555'
+  return [
+    stageStyle('node[variant = "lesson-not_started"]', get('ef-graph-stage-not-started'), get('ef-graph-stage-not-started-border')),
+    stageStyle('node[variant = "lesson-in_progress"]', get('ef-graph-stage-in-progress'), get('ef-graph-stage-in-progress')),
+    stageStyle('node[variant = "lesson-completed"]', get('ef-graph-stage-completed'), get('ef-graph-stage-mastered')),
+    stageStyle('node[variant = "lesson-mastered"]', get('ef-graph-stage-mastered'), get('ef-graph-stage-mastered')),
+    stageStyle('node[variant = "note-daily"]', get('ef-graph-note-daily'), get('ef-graph-note-daily')),
+    stageStyle('node[variant = "note-lesson_note"]', get('ef-graph-note-lesson-note'), get('ef-graph-note-lesson-note')),
+    stageStyle('node[variant = "note-permanent"]', get('ef-graph-note-permanent'), get('ef-graph-note-permanent'))
+  ]
+}
+
+function edgeStyle(colors: Map<string, string>): cytoscape.StylesheetStyle[] {
+  const get = (name: string) => colors.get(name) ?? '#555'
+  return [
+    {
+      selector: 'edge',
+      style: {
+        'width': 1, 'curve-style': 'straight', 'line-color': get('ef-graph-edge-structural'),
+        'opacity': 0.55,
+        'transition-property': 'opacity, line-color', 'transition-duration': 0.18
+      }
+    },
+    { selector: 'edge[etype = "prerequisite"]', style: { 'width': 1.4, 'line-color': get('ef-graph-edge-prerequisite') } },
+    { selector: 'edge[etype = "path_sequence"]', style: { 'width': 0.8, 'line-color': get('ef-graph-edge-path') } },
+    { selector: 'edge[etype = "wikilink"]', style: { 'width': 1.3, 'line-color': get('ef-graph-edge-wikilink') } }
+  ]
+}
+
+function interactionStyle(colors: Map<string, string>): cytoscape.StylesheetStyle[] {
+  const get = (name: string) => colors.get(name) ?? '#555'
+  return [
+    { selector: '.ef-faded', style: { 'opacity': 0.08, 'text-opacity': 0 } },
+    { selector: 'edge.ef-faded', style: { opacity: 0.03 } },
+    {
+      selector: 'node.ef-hl',
+      style: {
+        'color': get('ef-graph-label'), 'text-opacity': 1,
+        'min-zoomed-font-size': 0, 'font-size': 13, 'z-index': 999
+      }
+    },
+    { selector: 'edge.ef-hl', style: { opacity: 0.9 } },
+    { selector: 'node:selected', style: { 'border-color': get('ef-graph-stage-mastered'), 'border-width': 3 } }
+  ]
+}
+
+function buildStylesheet(colors: Map<string, string>): cytoscape.StylesheetStyle[] {
+  return [
+    ...nodeBaseStyle(colors),
+    ...nodeColorStyle(colors),
+    ...edgeStyle(colors),
+    ...interactionStyle(colors)
+  ]
+}
+
+function presetLayout(): cytoscape.LayoutOptions {
+  const opts = { name: 'preset', fit: true, padding: 36, animate: false }
+  return opts as unknown as cytoscape.LayoutOptions
+}
+
+// hasSeed: ja temos alguma posicao salva, entao nao randomiza (usa o que existe
+// como semente e so acomoda os nos novos). allKnown: todos tem posicao, da pra
+// restaurar o arranjo exato com preset, sem reorganizar nada.
+function layoutOptions(hasSeed: boolean, allKnown: boolean): cytoscape.LayoutOptions {
+  if (allKnown) return presetLayout()
+  const opts = {
+    name: 'fcose',
+    quality: 'default',
+    animate: true,
+    animationDuration: 600,
+    randomize: !hasSeed,
+    fit: true,
+    padding: 36,
+    nodeSeparation: 90,
+    idealEdgeLength: 58,
+    nodeRepulsion: 7000,
+    gravity: 0.3,
+    gravityRange: 3.6,
+    numIter: 2500,
+    packComponents: true
+  }
+  return opts as unknown as cytoscape.LayoutOptions
+}
+
+function highlightNeighborhood(node: cytoscape.NodeSingular): void {
+  if (!cy) return
+  const near = node.closedNeighborhood()
+  cy.elements().addClass('ef-faded')
+  near.removeClass('ef-faded').addClass('ef-hl')
+}
+
+function showTooltip(node: cytoscape.NodeSingular): void {
+  const pos = node.renderedPosition()
+  tooltip.text = String(node.data('label'))
+  tooltip.meta = typeLabels.get(String(node.data('kind'))) ?? ''
+  tooltip.x = pos.x
+  tooltip.y = pos.y - Number(node.data('size')) / 2 - 10
+  tooltip.show = true
+}
+
+function onNodeOver(evt: cytoscape.EventObject): void {
+  highlightNeighborhood(evt.target)
+  showTooltip(evt.target)
+}
+
+function clearHighlight(): void {
+  cy?.elements().removeClass('ef-faded ef-hl')
+  tooltip.show = false
+}
+
+// Clique simples foca e abre o detalhe no drawer; clique duplo na aula navega
+// direto. O cytoscape nao tem evento de duplo-clique nativo, entao detectamos
+// dois toques no mesmo no dentro da janela abaixo.
+const DOUBLE_TAP_MS = 350
+let lastTap = { id: '', time: 0 }
+
+function onTapNode(evt: cytoscape.EventObject): void {
+  const node = evt.target
+  const kind = String(node.data('kind'))
+  const hashid = String(node.data('hashid'))
+  const id = String(node.data('id'))
+  const now = Date.now()
+  const isDouble = id === lastTap.id && now - lastTap.time < DOUBLE_TAP_MS
+  lastTap = { id, time: now }
+
+  if (kind === 'note' && hashid) {
+    emit('select-note', hashid)
+    return
+  }
+  if (kind !== 'lesson' || !hashid) return
+  if (isDouble) {
+    navigateTo(`/aulas/${hashid}`)
+    return
+  }
+  emit('select-lesson', {
+    hashid,
+    label: String(node.data('label')),
+    stage: (String(node.data('stage')) || 'not_started') as LessonStage
+  })
+}
+
+function bindEvents(core: cytoscape.Core): void {
+  core.on('tap', 'node', onTapNode)
+  core.on('mouseover', 'node', onNodeOver)
+  core.on('mouseout', 'node', clearHighlight)
+  core.on('dragfree', 'node', savePositions)
+  core.on('layoutstop', savePositions)
+  core.on('pan zoom', () => {
+    tooltip.show = false
+  })
+}
+
+async function buildGraph(): Promise<void> {
+  if (!import.meta.client || !host.value) return
+  const [{ default: cytoscapeLib }, { default: fcose }] = await Promise.all([
+    import('cytoscape'),
+    import('cytoscape-fcose')
+  ])
+  if (!fcoseRegistered) {
+    cytoscapeLib.use(fcose)
+    fcoseRegistered = true
+  }
+  const positions = loadPositions()
+  cy = cytoscapeLib({
+    container: host.value,
+    elements: toElements(props.graph, positions),
+    style: buildStylesheet(resolveColors()),
+    layout: layoutOptions(positions.size > 0, allPositioned(props.graph, positions)),
+    minZoom: 0.08, maxZoom: 3, wheelSensitivity: 3
+  })
+  bindEvents(cy)
+  ready.value = true
+}
+
+function rebuild(): void {
+  if (!cy) return
+  clearHighlight()
+  const positions = loadPositions()
+  cy.elements().remove()
+  cy.add(toElements(props.graph, positions))
+  cy.layout(layoutOptions(positions.size > 0, allPositioned(props.graph, positions))).run()
+}
+
+// Reorganizar: descarta o arranjo salvo e roda o force-directed do zero.
+function relayout(): void {
+  if (!cy) return
+  if (import.meta.client) {
+    try {
+      window.localStorage.removeItem(POSITIONS_KEY)
+    } catch {
+      // Sem storage: segue reorganizando so na sessao atual.
+    }
+  }
+  clearHighlight()
+  cy.layout(layoutOptions(false, false)).run()
+}
+
+function fit(): void {
+  cy?.animate({ fit: { eles: cy.elements(), padding: 36 }, duration: 300 })
+}
+
+function zoomBy(factor: number): void {
+  if (!cy) return
+  const rect = host.value?.getBoundingClientRect()
+  const center = { x: (rect?.width ?? 0) / 2, y: (rect?.height ?? 0) / 2 }
+  cy.animate({ zoom: { level: cy.zoom() * factor, renderedPosition: center }, duration: 160 })
+}
+
+function onResize(): void {
+  cy?.resize()
+}
+
+function markNotReady() {
+  ready.value = false
+}
+
+onMounted(() => {
+  buildGraph().catch(markNotReady)
+  if (import.meta.client) window.addEventListener('resize', onResize)
+})
+
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener('resize', onResize)
+  cy?.destroy()
+  cy = null
+})
+
+watch(() => `${props.graph.nodes.length}:${props.graph.edges.length}`, () => {
+  if (cy) rebuild()
+})
+</script>
+
+<template>
+  <div class="ef-graph-wrap relative h-full w-full">
+    <div
+      ref="host"
+      class="h-full w-full"
+    />
+
+    <!-- Tooltip do hover: titulo completo do no -->
+    <div
+      v-show="tooltip.show"
+      class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-md border border-ef-primary bg-ef-container px-2.5 py-1.5 shadow-lg"
+      :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }"
+    >
+      <p class="max-w-[220px] truncate text-xs font-medium text-ef-primary">
+        {{ tooltip.text }}
+      </p>
+      <p
+        v-if="tooltip.meta"
+        class="text-[10px] uppercase tracking-wide text-ef-hint"
+      >
+        {{ tooltip.meta }}
+      </p>
+    </div>
+
+    <!-- Controles de zoom e enquadramento -->
+    <div
+      v-show="ready"
+      class="absolute bottom-3 right-3 flex flex-col gap-1"
+    >
+      <button
+        type="button"
+        class="flex h-8 w-8 items-center justify-center rounded-lg border border-ef-primary bg-ef-container text-ef-subdued transition-colors hover:text-ef-secondary"
+        aria-label="Aproximar"
+        @click="zoomBy(1.4)"
+      >
+        <UIcon
+          name="i-lucide-plus"
+          class="h-4 w-4"
+        />
+      </button>
+      <button
+        type="button"
+        class="flex h-8 w-8 items-center justify-center rounded-lg border border-ef-primary bg-ef-container text-ef-subdued transition-colors hover:text-ef-secondary"
+        aria-label="Afastar"
+        @click="zoomBy(0.72)"
+      >
+        <UIcon
+          name="i-lucide-minus"
+          class="h-4 w-4"
+        />
+      </button>
+      <button
+        type="button"
+        class="flex h-8 w-8 items-center justify-center rounded-lg border border-ef-primary bg-ef-container text-ef-subdued transition-colors hover:text-ef-secondary"
+        aria-label="Ajustar à tela"
+        @click="fit"
+      >
+        <UIcon
+          name="i-lucide-maximize"
+          class="h-4 w-4"
+        />
+      </button>
+      <button
+        type="button"
+        class="flex h-8 w-8 items-center justify-center rounded-lg border border-ef-primary bg-ef-container text-ef-subdued transition-colors hover:text-ef-secondary"
+        aria-label="Reorganizar o mapa"
+        title="Reorganizar o mapa"
+        @click="relayout"
+      >
+        <UIcon
+          name="i-lucide-shuffle"
+          class="h-4 w-4"
+        />
+      </button>
+    </div>
+
+    <!-- Legenda -->
+    <div class="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-1 rounded-lg border border-ef-primary bg-ef-container/80 px-3 py-2 backdrop-blur">
+      <p class="mb-0.5 text-[9px] font-bold uppercase tracking-widest text-ef-hint">
+        Domínio da aula
+      </p>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span
+          v-for="item in stageLegend"
+          :key="item.label"
+          class="flex items-center gap-1.5 text-[10px] text-ef-subdued"
+        >
+          <span
+            class="h-2.5 w-2.5 rounded-full border"
+            :style="{ backgroundColor: item.color, borderColor: item.color }"
+          />
+          {{ item.label }}
+        </span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.ef-graph-wrap {
+  background-color: var(--ef-graph-canvas);
+}
+</style>

@@ -129,6 +129,37 @@ const nextStep = computed(() => {
           </EfCard>
         </NuxtLink>
 
+        <NuxtLink
+          to="/cerebro"
+          class="block"
+        >
+          <EfCard
+            interactive
+            pad="md"
+          >
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <UIcon
+                  name="i-lucide-brain"
+                  class="w-5 h-5 text-ef-subdued shrink-0"
+                />
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold uppercase tracking-widest text-ef-subdued">
+                    Segundo cérebro
+                  </p>
+                  <p class="text-sm font-medium text-ef-primary">
+                    Abra o mapa do que você aprende e conecte suas notas e o diário
+                  </p>
+                </div>
+              </div>
+              <UIcon
+                name="i-lucide-arrow-right"
+                class="w-4 h-4 text-ef-subdued shrink-0"
+              />
+            </div>
+          </EfCard>
+        </NuxtLink>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
           <div class="flex flex-col gap-5">
             <EfStreakCard

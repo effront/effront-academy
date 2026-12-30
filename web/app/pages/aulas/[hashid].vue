@@ -678,7 +678,7 @@ watch(renderedContent, setupContentLinks)
               :front-matter="lesson.front_matter"
               :has-lab="hasLab && !isWebLab && !isRealLab"
             />
-            <LessonNotepad :lesson-hashid="lesson.hashid" />
+            <LessonNoteCard :lesson-hashid="lesson.hashid" />
           </div>
         </div>
       </div>
@@ -714,7 +714,7 @@ watch(renderedContent, setupContentLinks)
               :front-matter="lesson.front_matter"
               :has-lab="hasLab && !isWebLab && !isRealLab"
             />
-            <LessonNotepad
+            <LessonNoteCard
               v-if="lesson"
               :lesson-hashid="lesson.hashid"
             />
