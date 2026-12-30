@@ -7,7 +7,9 @@ class CertificateIssueJob < ApplicationJob
     user = User.find(user_id)
     learning_path = LearningPath.find(learning_path_id)
 
-    return if Certificate.exists?(user: user, learning_path: learning_path)
+    # So pula se ja existe o certificado DE TRILHA. Um certificado profissional
+    # (ECWP) na mesma trilha nao impede a emissao do certificado de conclusao.
+    return if Certificate.exists?(user: user, learning_path: learning_path, certification_id: nil)
 
     progress = Learning::ProgressCalculator.call(user, learning_path)
     return unless progress[:completed_path]

@@ -49,7 +49,7 @@ const { data: allPaths } = useAsyncData('dashboard-all-paths', () =>
 )
 
 const { data: certificates } = useAsyncData('certificates', () =>
-  $api<Array<{ id: string, code: string, issued_at: string, pdf_url: string | null, learning_path?: { title: string, slug: string } }>>('/v1/certificates').catch(handleApiError),
+  $api<Array<{ hashid: string, code: string, issued_at: string, pdf_url: string | null, path_title: string, path_slug: string, certification_abbreviation: string | null }>>('/v1/certificates').catch(handleApiError),
 { default: () => [], server: false, getCachedData: payloadCache }
 )
 
@@ -524,7 +524,7 @@ const skills = computed(() => {
             >
               <NuxtLink
                 v-for="cert in certificates.slice(0, 3)"
-                :key="cert.id"
+                :key="cert.code"
                 :to="`/certificados/${cert.code}`"
                 class="flex items-center gap-3 p-3 rounded-lg bg-ef-container-inset border border-ef-primary hover:border-ef-emphasis transition-colors group"
               >
@@ -536,9 +536,17 @@ const skills = computed(() => {
                   >
                 </div>
                 <div class="flex-1 min-w-0">
-                  <p class="text-xs font-semibold text-ef-secondary truncate privacy-sensitive">
-                    {{ cert.learning_path?.title || 'Certificado' }}
-                  </p>
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-xs font-semibold text-ef-secondary truncate privacy-sensitive">
+                      {{ cert.path_title || 'Certificado' }}
+                    </p>
+                    <span
+                      v-if="cert.certification_abbreviation"
+                      class="shrink-0 text-[9px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/20"
+                    >
+                      {{ cert.certification_abbreviation }}
+                    </span>
+                  </div>
                   <div class="flex items-center gap-2 mt-0.5 privacy-sensitive">
                     <span class="text-[10px] text-ef-hint tabular-nums">{{ new Date(cert.issued_at).toLocaleDateString('pt-BR') }}</span>
                     <span class="text-[10px] text-ef-ghost font-mono">{{ cert.code }}</span>

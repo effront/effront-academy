@@ -17,6 +17,16 @@ class CertificateBlueprint < Blueprinter::Base
     cert.learning_path.estimated_hours
   end
 
+  # Presente apenas no certificado profissional de exame (ex: ECWP); NULL no
+  # certificado de conclusao de trilha. Permite o front diferenciar os dois.
+  field :certification_abbreviation do |cert|
+    cert.certification&.abbreviation
+  end
+
+  field :certification_title do |cert|
+    cert.certification&.title
+  end
+
   view :detail do
     field :user_name do |cert|
       cert.user.name || cert.user.username

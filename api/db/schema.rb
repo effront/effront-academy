@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -57,7 +57,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120100) do
     t.index ["code"], name: "index_certificates_on_code", unique: true
     t.index ["exam_attempt_id"], name: "index_certificates_on_exam_attempt_id"
     t.index ["learning_path_id"], name: "index_certificates_on_learning_path_id"
-    t.index ["user_id", "learning_path_id"], name: "index_certificates_on_user_id_and_learning_path_id", unique: true
+    t.index ["user_id", "certification_id"], name: "idx_certificates_professional_unique", unique: true, where: "(certification_id IS NOT NULL)"
+    t.index ["user_id", "learning_path_id"], name: "idx_certificates_trilha_unique", unique: true, where: "(certification_id IS NULL)"
     t.index ["user_id"], name: "index_certificates_on_user_id"
   end
 
