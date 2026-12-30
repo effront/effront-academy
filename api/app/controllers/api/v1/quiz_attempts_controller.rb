@@ -12,48 +12,46 @@ module Api
 
       def create
         policy = Assessment::AttemptPolicy.new(user: current_user, quiz: @quiz)
-        unless policy.can_attempt?
-          remaining = policy.remaining_attempts
-          if remaining <= 0
-            return render json: { error: "Tentativas esgotadas para este quiz" }, status: :too_many_requests
-          end
+        return render_attempt_blocked(policy) unless policy.can_attempt?
 
-          return render json: { error: "Aguarde o cooldown antes de tentar novamente" }, status: :too_many_requests
-
-        end
-
-        attempt = current_user.quiz_attempts.build(quiz: @quiz)
-        answers_params = params.require(:answers)
-
-        correct_count = 0
-        total = @quiz.questions.count
-
-        ActiveRecord::Base.transaction do
-          answers_params.each do |answer_param|
-            question = @quiz.questions.find(answer_param[:question_id])
-            choice = question.choices.find_by(id: answer_param[:choice_id])
-            is_correct = choice&.correct? || false
-
-            attempt.answers.build(
-              question: question,
-              choice: choice,
-              text_answer: answer_param[:text_answer],
-              correct: is_correct
-            )
-
-            correct_count += 1 if is_correct
-          end
-
-          attempt.score = total.positive? ? (correct_count.to_f / total * 100).round : 0
-          attempt.passed = attempt.score >= @quiz.passing_score
-          attempt.submitted_at = Time.current
-          attempt.save!
-        end
+        attempt = build_attempt(params.require(:answers))
+        # A gradacao (score/passed), o XP de aprovacao e a marcacao da aula ficam
+        # no QuizGrader: so tentativa aprovada concede quiz_pass e conclui a aula.
+        Assessment::QuizGrader.call(attempt)
 
         render json: QuizAttemptBlueprint.render(attempt), status: :created
       end
 
       private
+
+      def render_attempt_blocked(policy)
+        message = if policy.remaining_attempts <= 0
+                    "Tentativas esgotadas para este quiz"
+                  else
+                    "Aguarde o cooldown antes de tentar novamente"
+                  end
+        render json: { error: message }, status: :too_many_requests
+      end
+
+      def build_attempt(answers_params)
+        attempt = current_user.quiz_attempts.build(quiz: @quiz)
+        ActiveRecord::Base.transaction do
+          answers_params.each { |answer_param| build_answer(attempt, answer_param) }
+          attempt.save!
+        end
+        attempt
+      end
+
+      def build_answer(attempt, answer_param)
+        question = @quiz.questions.find(answer_param[:question_id])
+        choice = question.choices.find_by(id: answer_param[:choice_id])
+        attempt.answers.build(
+          question: question,
+          choice: choice,
+          text_answer: answer_param[:text_answer],
+          correct: choice&.correct? || false
+        )
+      end
 
       def set_quiz
         @quiz = Quiz.find_by_hashid!(params.expect(:quiz_hashid))

@@ -37,10 +37,13 @@ module Assessment
 
     private
 
+    # Fonte do XP e o QUIZ (nao a tentativa), para que re-tentativas aprovadas do
+    # mesmo quiz nao concedam XP de novo: o guard do XpGrantJob e o unique parcial
+    # de xp_events (user_id, event_type, source_type, source_id) tratam a dedup.
     def grant_xp(user, attempt)
       XpGrantJob.perform_later(
         user.id, :quiz_pass, 50,
-        source_type: "QuizAttempt", source_id: attempt.id
+        source_type: "Quiz", source_id: attempt.quiz_id
       )
     end
 
