@@ -6,9 +6,12 @@ interface Cell {
   count: number
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   activity: Record<string, number>
-}>()
+  // Janela do heatmap em dias (default 365 = ~52 semanas, como no perfil).
+  // O painel /progresso passa 84 (12 semanas).
+  days?: number
+}>(), { days: 365 })
 
 // Linhas do grid: domingo no topo (igual ao GitHub). Rotulos so em seg/qua/sex.
 const WEEKDAY_LABELS = ['', 'Seg', '', 'Qua', '', 'Sex', '']
@@ -29,7 +32,7 @@ const weeks = computed<Cell[][]>(() => {
   const result: Cell[][] = []
   const today = new Date()
   const start = new Date(today)
-  start.setDate(start.getDate() - 364)
+  start.setDate(start.getDate() - (props.days - 1))
   start.setDate(start.getDate() - start.getDay())
 
   let week: Cell[] = []
