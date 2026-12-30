@@ -26,9 +26,10 @@ function escapeHtml(text: string): string {
 
 // Converte cada [[alvo]] em <a> navegavel. O texto do alvo e escapado antes de
 // virar HTML (anti-XSS) e a sanitizacao final so libera o atributo data-wikilink.
-// Regex sem quantificador aninhado para evitar ReDoS. O "Html" no nome marca a
-// funcao como manipuladora de HTML (evita o falso positivo de xss/no-mixed-html).
-function linkifyWikilinksHtml(html: string): string {
+// Regex sem quantificador aninhado para evitar ReDoS. O Codacy aponta a passagem
+// de HTML aqui como xss/no-mixed-html, mas e falso positivo: o alvo ja vai
+// escapado e a saida passa por DOMPurify (issue dispensada como FalsePositive).
+function linkifyWikilinks(html: string): string {
   return html.replace(/\[\[([^[\]]+)\]\]/g, (_m, target: string) => {
     const safe = escapeHtml(target.trim())
     return `<a class="ef-wikilink" data-wikilink="${safe}">${safe}</a>`
@@ -86,7 +87,7 @@ export function useLessonMarkdown(
       return `<a href="${href}" data-internal="true"${clean ? ' ' + clean : ''}>`
     })
     if (withWikilinks) {
-      html = linkifyWikilinksHtml(html)
+      html = linkifyWikilinks(html)
     }
     return sanitize(html)
   })
