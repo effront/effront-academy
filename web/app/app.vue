@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue'
+
 const { user, isLoggedIn, isAdmin, logout } = useAuth()
 const { $api } = useApi()
 
@@ -86,6 +88,10 @@ const showSidebar = computed(() => isLoggedIn.value && !fullWidthPages.includes(
 const authPages = ['/login', '/register', '/forgot-password']
 const hideHeaderExtras = computed(() => authPages.includes(route.path) || route.path === '/')
 const hideNavLinks = computed(() => authPages.includes(route.path))
+
+// Paginas imersivas em tela cheia (grafo ocupa toda a area): sem footer global.
+const immersivePages = ['/cerebro']
+const hideFooter = computed(() => immersivePages.includes(route.path))
 
 const streakStatus = computed(() => user.value?.streak_status || 'inactive')
 
@@ -717,7 +723,10 @@ if (import.meta.client) {
       </UMain>
 
       <!-- Footer -->
-      <footer class="border-t border-white/[0.06] mt-12">
+      <footer
+        v-if="!hideFooter"
+        class="border-t border-white/[0.06] mt-12"
+      >
         <div class="max-w-6xl mx-auto px-6 py-12">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-10">
             <!-- Brand -->

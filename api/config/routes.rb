@@ -39,6 +39,27 @@ Rails.application.routes.draw do
         end
       end
 
+      # Segundo cerebro: notas do aluno (dado privado, dono-only).
+      resources :notes, only: %i[index show create update destroy] do
+        collection do
+          get :suggest
+          get :resolve
+          get :daily
+          put "daily", action: :upsert_daily, as: :upsert_daily
+          get :export
+        end
+        member do
+          get :backlinks
+          patch :archive
+          patch :unarchive
+        end
+      end
+      get "lessons/:hashid/note", to: "notes#for_lesson"
+      put "lessons/:hashid/note", to: "notes#upsert_for_lesson"
+      get "lessons/:hashid/backlinks", to: "notes#lesson_backlinks"
+
+      get "cerebro/graph", to: "cerebro#graph"
+
       resources :enrollments, only: [:index]
 
       resources :challenges, param: :slug, only: %i[index show] do
