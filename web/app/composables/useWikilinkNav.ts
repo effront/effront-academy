@@ -29,10 +29,10 @@ export function useWikilinkNav() {
           return
         }
         if (result.type === 'lesson') {
-          navigateTo(`/aulas/${result.hashid}`)
+          void navigateTo(`/aulas/${result.hashid}`)
           return
         }
-        navigateTo(`/cerebro?note=${result.hashid}`)
+        void navigateTo(`/cerebro?note=${result.hashid}`)
       })
       .catch(() => {
         toast.add({ title: 'Não foi possível abrir o link agora', color: 'neutral' })
