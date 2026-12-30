@@ -61,6 +61,7 @@ Rails.application.routes.draw do
       end
       resource :subscription, only: [:show], controller: "subscriptions"
       resource :avatar, only: %i[create destroy]
+      get "progress/summary", to: "progress#summary"
       resource :progress, only: %i[show update], controller: "progress"
 
       resources :quizzes, only: [:show], param: :hashid do
