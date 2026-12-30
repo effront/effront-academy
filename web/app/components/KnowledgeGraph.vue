@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { navigateTo } from '#app'
 import type cytoscape from 'cytoscape'
 import type { GraphLessonSelection, GraphNode, KnowledgeGraph, LessonStage } from '~/types/graph'
+import type { NoteKind } from '~/types/note'
 
 // Grafo do segundo cerebro no estilo Obsidian: layout organico force-directed
 // (cytoscape + fcose), no do tamanho proporcional as conexoes, realce da
@@ -20,12 +21,13 @@ const ready = ref(false)
 
 const tooltip = reactive({ show: false, text: '', meta: '', x: 0, y: 0 })
 
-// Itens da legenda: constante estatica (cor via var() do token, sem hex cru).
+// Legenda do anel de progresso: a cor do no vem da trilha, o anel mostra o
+// estagio. Constante estatica (cor via var() do token, sem hex cru).
 const stageLegend = [
-  { label: 'Não iniciada', color: 'var(--ef-graph-stage-not-started-border)' },
-  { label: 'Em progresso', color: 'var(--ef-graph-stage-in-progress)' },
-  { label: 'Concluída', color: 'var(--ef-graph-stage-completed)' },
-  { label: 'Dominada', color: 'var(--ef-graph-stage-mastered)' }
+  { label: 'Não iniciada', color: 'var(--ef-graph-stage-not-started-border)', width: '1px' },
+  { label: 'Em progresso', color: 'var(--ef-graph-stage-in-progress)', width: '2px' },
+  { label: 'Concluída', color: 'var(--ef-graph-stage-mastered)', width: '2px' },
+  { label: 'Dominada', color: 'var(--ef-graph-stage-mastered)', width: '3px' }
 ]
 
 const typeLabels = new Map<string, string>([
@@ -46,8 +48,15 @@ const COLOR_TOKENS = [
   'ef-graph-module-bg', 'ef-graph-module-border',
   'ef-graph-stage-not-started', 'ef-graph-stage-not-started-border',
   'ef-graph-stage-in-progress', 'ef-graph-stage-completed', 'ef-graph-stage-mastered',
-  'ef-graph-note-daily', 'ef-graph-note-lesson-note', 'ef-graph-note-permanent'
+  'ef-graph-note-daily', 'ef-graph-note-lesson-note', 'ef-graph-note-permanent',
+  'ef-graph-cluster-0', 'ef-graph-cluster-1', 'ef-graph-cluster-2', 'ef-graph-cluster-3',
+  'ef-graph-cluster-4', 'ef-graph-cluster-5', 'ef-graph-cluster-6', 'ef-graph-cluster-7',
+  'ef-graph-cluster-8', 'ef-graph-cluster-9', 'ef-graph-cluster-10', 'ef-graph-cluster-11'
 ] as const
+
+// Fallback neutro quando um token de cor nao resolve (ex.: SSR sem CSS).
+const FALLBACK_COLOR = '#8b93a7'
+const CLUSTER_COUNT = 12
 
 function resolveColors(): Map<string, string> {
   const map = new Map<string, string>()
@@ -134,9 +143,70 @@ function allPositioned(graph: KnowledgeGraph, positions: Map<string, GraphPositi
   return graph.nodes.length > 0 && graph.nodes.every(node => positions.has(node.id))
 }
 
-function toElements(graph: KnowledgeGraph, positions: Map<string, GraphPosition>): cytoscape.ElementDefinition[] {
+// Paleta de cluster lida dos tokens, na ordem dos indices.
+function clusterPalette(colors: Map<string, string>): string[] {
+  const palette: string[] = []
+  for (let i = 0; i < CLUSTER_COUNT; i += 1) {
+    palette.push(colors.get(`ef-graph-cluster-${i}`) ?? FALLBACK_COLOR)
+  }
+  return palette
+}
+
+// Cada aula pertence a um modulo pela aresta module_lesson; mapeia aula -> modulo.
+function lessonModuleMap(graph: KnowledgeGraph): Map<string, string> {
+  const moduleIds = new Set(graph.nodes.filter(node => node.type === 'module').map(node => node.id))
+  const map = new Map<string, string>()
+  for (const edge of graph.edges) {
+    if (edge.type !== 'module_lesson') continue
+    const fromIsModule = moduleIds.has(edge.from)
+    const moduleId = fromIsModule ? edge.from : edge.to
+    const lessonId = fromIsModule ? edge.to : edge.from
+    if (moduleIds.has(moduleId)) map.set(lessonId, moduleId)
+  }
+  return map
+}
+
+// Cor estavel por modulo: uma cor do palette por ordem de aparicao no grafo.
+function moduleColorMap(graph: KnowledgeGraph, palette: string[]): Map<string, string> {
+  const map = new Map<string, string>()
+  let index = 0
+  for (const node of graph.nodes) {
+    if (node.type !== 'module') continue
+    map.set(node.id, palette[index % palette.length] ?? FALLBACK_COLOR)
+    index += 1
+  }
+  return map
+}
+
+// Cor da nota pelo tipo (sem acesso dinamico por indice, pra passar no Codacy).
+function noteColor(kind: NoteKind | undefined, colors: Map<string, string>): string {
+  if (kind === 'daily') return colors.get('ef-graph-note-daily') ?? FALLBACK_COLOR
+  if (kind === 'lesson_note') return colors.get('ef-graph-note-lesson-note') ?? FALLBACK_COLOR
+  return colors.get('ef-graph-note-permanent') ?? FALLBACK_COLOR
+}
+
+// Cor do no: modulo e aula herdam a cor do cluster; nota usa a cor do seu tipo.
+function nodeColor(
+  node: GraphNode,
+  modColors: Map<string, string>,
+  lessonMod: Map<string, string>,
+  colors: Map<string, string>
+): string {
+  if (node.type === 'module') return modColors.get(node.id) ?? FALLBACK_COLOR
+  if (node.type === 'lesson') {
+    const moduleId = lessonMod.get(node.id)
+    const color = moduleId ? modColors.get(moduleId) : undefined
+    return color ?? FALLBACK_COLOR
+  }
+  return noteColor(node.kind, colors)
+}
+
+function toElements(graph: KnowledgeGraph, positions: Map<string, GraphPosition>, colors: Map<string, string>): cytoscape.ElementDefinition[] {
   const ids = new Set(graph.nodes.map(node => node.id))
   const deg = degreeMap(graph)
+  const palette = clusterPalette(colors)
+  const lessonMod = lessonModuleMap(graph)
+  const modColors = moduleColorMap(graph, palette)
   const nodes: cytoscape.ElementDefinition[] = graph.nodes.map((node) => {
     const def: cytoscape.ElementDefinition = {
       data: {
@@ -146,6 +216,7 @@ function toElements(graph: KnowledgeGraph, positions: Map<string, GraphPosition>
         kind: node.type,
         hashid: node.hashid ?? '',
         stage: node.stage ?? '',
+        color: nodeColor(node, modColors, lessonMod, colors),
         size: sizeFor(node.type, deg.get(node.id) ?? 0)
       }
     }
@@ -161,17 +232,20 @@ function toElements(graph: KnowledgeGraph, positions: Map<string, GraphPosition>
   return [...nodes, ...edges]
 }
 
-function stageStyle(selector: string, fill: string, border: string): cytoscape.StylesheetStyle {
-  return { selector, style: { 'background-color': fill, 'border-color': border } }
+// Anel (borda) por estagio de progresso: a cor do no vem do cluster (data(color)),
+// e o estagio so muda a borda e a opacidade do preenchimento.
+function stageStyle(selector: string, border: string, borderWidth: number, fillOpacity: number): cytoscape.StylesheetStyle {
+  return { selector, style: { 'border-color': border, 'border-width': borderWidth, 'background-opacity': fillOpacity } }
 }
 
 function nodeBaseStyle(colors: Map<string, string>): cytoscape.StylesheetStyle[] {
-  const get = (name: string) => colors.get(name) ?? '#555'
+  const get = (name: string) => colors.get(name) ?? FALLBACK_COLOR
   return [
     {
       selector: 'node',
       style: {
         'label': 'data(label)', 'color': get('ef-graph-label-dim'),
+        'background-color': 'data(color)', 'border-color': 'data(color)',
         'font-size': 11, 'min-zoomed-font-size': 11, 'text-opacity': 0.85,
         'text-valign': 'bottom', 'text-halign': 'center', 'text-margin-y': 5,
         'text-wrap': 'ellipsis', 'text-max-width': '120px',
@@ -185,7 +259,7 @@ function nodeBaseStyle(colors: Map<string, string>): cytoscape.StylesheetStyle[]
       selector: 'node[kind = "module"]',
       style: {
         'shape': 'round-rectangle',
-        'background-color': get('ef-graph-module-bg'), 'border-color': get('ef-graph-module-border'),
+        'border-color': get('ef-graph-module-border'), 'background-opacity': 0.92,
         'border-width': 2, 'color': get('ef-graph-label'), 'font-weight': 600,
         'min-zoomed-font-size': 7
       }
@@ -195,15 +269,12 @@ function nodeBaseStyle(colors: Map<string, string>): cytoscape.StylesheetStyle[]
 }
 
 function nodeColorStyle(colors: Map<string, string>): cytoscape.StylesheetStyle[] {
-  const get = (name: string) => colors.get(name) ?? '#555'
+  const get = (name: string) => colors.get(name) ?? FALLBACK_COLOR
   return [
-    stageStyle('node[variant = "lesson-not_started"]', get('ef-graph-stage-not-started'), get('ef-graph-stage-not-started-border')),
-    stageStyle('node[variant = "lesson-in_progress"]', get('ef-graph-stage-in-progress'), get('ef-graph-stage-in-progress')),
-    stageStyle('node[variant = "lesson-completed"]', get('ef-graph-stage-completed'), get('ef-graph-stage-mastered')),
-    stageStyle('node[variant = "lesson-mastered"]', get('ef-graph-stage-mastered'), get('ef-graph-stage-mastered')),
-    stageStyle('node[variant = "note-daily"]', get('ef-graph-note-daily'), get('ef-graph-note-daily')),
-    stageStyle('node[variant = "note-lesson_note"]', get('ef-graph-note-lesson-note'), get('ef-graph-note-lesson-note')),
-    stageStyle('node[variant = "note-permanent"]', get('ef-graph-note-permanent'), get('ef-graph-note-permanent'))
+    stageStyle('node[variant = "lesson-not_started"]', get('ef-graph-stage-not-started-border'), 1, 0.5),
+    stageStyle('node[variant = "lesson-in_progress"]', get('ef-graph-stage-in-progress'), 2.5, 0.92),
+    stageStyle('node[variant = "lesson-completed"]', get('ef-graph-stage-mastered'), 2.5, 1),
+    stageStyle('node[variant = "lesson-mastered"]', get('ef-graph-stage-mastered'), 3.5, 1)
   ]
 }
 
@@ -358,10 +429,11 @@ async function buildGraph(): Promise<void> {
     fcoseRegistered = true
   }
   const positions = loadPositions()
+  const colors = resolveColors()
   cy = cytoscapeLib({
     container: host.value,
-    elements: toElements(props.graph, positions),
-    style: buildStylesheet(resolveColors()),
+    elements: toElements(props.graph, positions, colors),
+    style: buildStylesheet(colors),
     layout: layoutOptions(positions.size > 0, allPositioned(props.graph, positions)),
     minZoom: 0.08, maxZoom: 3, wheelSensitivity: 3
   })
@@ -374,7 +446,7 @@ function rebuild(): void {
   clearHighlight()
   const positions = loadPositions()
   cy.elements().remove()
-  cy.add(toElements(props.graph, positions))
+  cy.add(toElements(props.graph, positions, resolveColors()))
   cy.layout(layoutOptions(positions.size > 0, allPositioned(props.graph, positions))).run()
 }
 
@@ -506,7 +578,7 @@ watch(() => `${props.graph.nodes.length}:${props.graph.edges.length}`, () => {
     <!-- Legenda -->
     <div class="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-1 rounded-lg border border-ef-primary bg-ef-container/80 px-3 py-2 backdrop-blur">
       <p class="mb-0.5 text-[9px] font-bold uppercase tracking-widest text-ef-hint">
-        Domínio da aula
+        Cor = trilha · anel = progresso
       </p>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span
@@ -515,8 +587,8 @@ watch(() => `${props.graph.nodes.length}:${props.graph.edges.length}`, () => {
           class="flex items-center gap-1.5 text-[10px] text-ef-subdued"
         >
           <span
-            class="h-2.5 w-2.5 rounded-full border"
-            :style="{ backgroundColor: item.color, borderColor: item.color }"
+            class="h-2.5 w-2.5 rounded-full"
+            :style="{ borderStyle: 'solid', borderWidth: item.width, borderColor: item.color }"
           />
           {{ item.label }}
         </span>
