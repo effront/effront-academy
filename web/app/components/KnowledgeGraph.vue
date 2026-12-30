@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { navigateTo } from '#app'
 import type cytoscape from 'cytoscape'
 import type { GraphLessonSelection, GraphNode, KnowledgeGraph, LessonStage } from '~/types/graph'
 
@@ -90,17 +91,23 @@ const POSITIONS_KEY = 'ef-cerebro-graph-positions'
 
 type GraphPosition = { x: number, y: number }
 
+// Narrowing a partir de unknown: o JSON do storage pode ter qualquer formato,
+// entao validamos x/y de verdade (sem assumir o tipo salvo).
+function isPosition(value: unknown): value is GraphPosition {
+  if (typeof value !== 'object' || value === null) return false
+  const obj = value as Record<string, unknown>
+  return typeof obj.x === 'number' && typeof obj.y === 'number'
+}
+
 function loadPositions(): Map<string, GraphPosition> {
   const map = new Map<string, GraphPosition>()
   if (!import.meta.client) return map
   try {
     const raw = window.localStorage.getItem(POSITIONS_KEY)
     if (!raw) return map
-    const parsed = JSON.parse(raw) as Record<string, GraphPosition>
-    for (const [id, pos] of Object.entries(parsed)) {
-      if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
-        map.set(id, { x: pos.x, y: pos.y })
-      }
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    for (const [id, value] of Object.entries(parsed)) {
+      if (isPosition(value)) map.set(id, { x: value.x, y: value.y })
     }
   } catch {
     // JSON invalido ou storage indisponivel: comeca sem posicoes salvas.

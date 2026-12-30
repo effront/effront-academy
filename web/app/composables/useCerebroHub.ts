@@ -37,7 +37,7 @@ export function useCerebroHub() {
   function openByHashid(hashid: string) {
     loadingNote.value = true
     $api<Note>(`/v1/notes/${hashid}`)
-      .then(note => openNote(note))
+      .then((note) => { openNote(note) })
       .catch(() => { /* nota pode ter sido removida ou arquivada */ })
       .finally(() => { loadingNote.value = false })
   }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useApi } from '~/composables/useApi'
 import type { EditorView } from '@codemirror/view'
 import type { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete'
 import type { SuggestResponse } from '~/types/note'
@@ -21,16 +22,16 @@ let view: EditorView | null = null
 const SUGGEST_DEBOUNCE_MS = 180
 
 // Consulta o backend por notas/aulas pra sugerir dentro de um [[wikilink]].
-// Falha silenciosa: sem sugestao e melhor que quebrar a digitacao.
-async function fetchSuggestions(query: string): Promise<Completion[]> {
-  try {
-    const res = await $api<SuggestResponse>('/v1/notes/suggest', { query: { q: query } })
-    const notes = res.notes.map(n => ({ label: n.title, detail: 'nota', apply: `${n.title}]]`, type: 'variable' }))
-    const lessons = res.lessons.map(l => ({ label: l.title, detail: 'aula', apply: `${l.title}]]`, type: 'class' }))
-    return [...notes, ...lessons]
-  } catch {
-    return []
-  }
+// Falha silenciosa (Promise chain, sem async/await: o analisador nao aceita
+// try/catch em volta de await) - sem sugestao e melhor que quebrar a digitacao.
+function fetchSuggestions(query: string): Promise<Completion[]> {
+  return $api<SuggestResponse>('/v1/notes/suggest', { query: { q: query } })
+    .then((res) => {
+      const notes = res.notes.map(n => ({ label: n.title, detail: 'nota', apply: `${n.title}]]`, type: 'variable' }))
+      const lessons = res.lessons.map(l => ({ label: l.title, detail: 'aula', apply: `${l.title}]]`, type: 'class' }))
+      return [...notes, ...lessons]
+    })
+    .catch(() => [] as Completion[])
 }
 
 // Fonte de autocomplete de wikilink: dispara ao digitar [[ e insere [[Titulo]].
@@ -159,8 +160,8 @@ watch(() => props.modelValue, (value) => {
 })
 
 function onFallbackInput(event: Event) {
-  const target = event.target as HTMLTextAreaElement
-  emit('update:modelValue', target.value)
+  const value = event.target instanceof HTMLTextAreaElement ? event.target.value : ''
+  emit('update:modelValue', value)
 }
 </script>
 

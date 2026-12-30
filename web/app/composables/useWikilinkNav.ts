@@ -40,8 +40,8 @@ export function useWikilinkNav() {
   }
 
   function onWikilinkClick(event: MouseEvent): void {
-    const origin = event.target as HTMLElement | null
-    const link = origin?.closest('.ef-wikilink')
+    const node = event.target
+    const link = node instanceof HTMLElement ? node.closest('.ef-wikilink') : null
     if (!link) return
     event.preventDefault()
     const target = link.getAttribute('data-wikilink')

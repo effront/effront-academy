@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue'
+
 const { user, isLoggedIn, isAdmin, logout } = useAuth()
 const { $api } = useApi()
 

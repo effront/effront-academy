@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { navigateTo } from '#app'
 import type { Backlink } from '~/types/note'
 import type { GraphLessonSelection, LessonStage } from '~/types/graph'
 
