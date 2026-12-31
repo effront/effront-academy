@@ -67,7 +67,7 @@ function formatDate(value: string) {
           >
             <div class="w-16 h-11 rounded-md overflow-hidden border border-white/[0.08] shrink-0">
               <img
-                src="/images/cert-template-dark.webp"
+                :src="cert.certification_abbreviation ? '/images/cert-ecwp-template.webp' : '/images/cert-template-dark.webp'"
                 alt=""
                 class="w-full h-full object-cover"
               >
