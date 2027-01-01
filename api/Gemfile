@@ -22,6 +22,11 @@ gem "ruby-vips", "~> 2.2", require: false
 # Jobs
 gem "sidekiq", "~> 7.0"
 gem "redis", "~> 5.0"
+# connection_pool 3.x removeu o argumento posicional de TimedStack#pop, que o
+# Scheduled::Poller do Sidekiq 7.3.x chama como pop(timeout). Com a 3.x o thread do
+# scheduler crasha no boot e nenhum job agendado/recorrente dispara (reaper, exames,
+# retries). Sidekiq 7 nao poe upper bound, entao fixamos em 2.x ate subir pro Sidekiq 8.
+gem "connection_pool", "~> 2.5"
 
 # Content
 gem "redcarpet"
