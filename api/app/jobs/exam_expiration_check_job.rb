@@ -11,7 +11,9 @@ class ExamExpirationCheckJob < ApplicationJob
     expire_lab_sessions
     expire_report_deadlines
     expire_vouchers
-
+  ensure
+    # No ensure para a cadeia recorrente sobreviver a um erro transitorio no
+    # corpo (senao a proxima execucao so seria reagendada no proximo boot).
     reschedule(INTERVAL)
   end
 
