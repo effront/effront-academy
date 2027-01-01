@@ -37,7 +37,11 @@ module SingletonRecurring
 
   # Reagenda a proxima execucao somente se esta run vencer o slot singleton.
   def reschedule(interval)
-    ttl = (interval - LOCK_MARGIN).to_i
+    # O lock precisa expirar antes da proxima run agendada. Para intervalos
+    # curtos (ex.: 5 min), a margem fixa de 10 min deixaria o TTL negativo e
+    # mataria a cadeia, entao usamos no maximo metade do intervalo.
+    margin = [LOCK_MARGIN, interval / 2].min
+    ttl = (interval - margin).to_i
     won = Sidekiq.redis do |conn|
       conn.set(self.class.recurring_lock_key, Time.current.to_i, nx: true, ex: ttl)
     end

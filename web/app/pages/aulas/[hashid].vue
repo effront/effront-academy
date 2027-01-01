@@ -458,9 +458,12 @@ watch(renderedContent, setupContentLinks)
             />
           </ClientOnly>
 
-          <!-- Room mode: Machine info card -->
+          <!-- Room mode: Machine info card. Nao renderiza em lab real: ali o
+               desktop (RealLabRunner) e o dono unico da sessao; mostrar o card
+               junto criaria um segundo controlador de estado que dessincroniza
+               (ex.: card "Sessao expirada" com o desktop conectado). -->
           <MachineInfoCard
-            v-if="isRoomMode && !isWebLab && isLoggedIn && lesson?.lab_type"
+            v-if="isRoomMode && !isWebLab && !isRealLab && isLoggedIn && lesson?.lab_type"
             :lesson-hashid="hashid"
             :lab-type="lesson.lab_type"
             class="mb-6"
