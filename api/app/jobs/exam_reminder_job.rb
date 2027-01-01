@@ -11,7 +11,9 @@ class ExamReminderJob < ApplicationJob
     notify_lab_expiring
     notify_report_deadline
     notify_voucher_expiring
-
+  ensure
+    # No ensure para a cadeia recorrente sobreviver a um erro transitorio no
+    # corpo (senao a proxima execucao so seria reagendada no proximo boot).
     reschedule(INTERVAL)
   end
 
