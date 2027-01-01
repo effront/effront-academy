@@ -46,6 +46,7 @@ const bounds = ref({ w: 960, h: 560 })
 const crtOn = ref(false)
 const aboutOpen = ref(false)
 const confirmStop = ref(false)
+const restarting = ref(false)
 // Monitor/energia do lab (power, boot, login, tela derivada do estado do lab). O
 // monitor comeca DESLIGADO; as infos do lab carregam em segundo plano (lab.init)
 // enquanto esta off, entao nao ha atraso ao entrar.
@@ -125,15 +126,27 @@ function bootDefaults(): void {
   fitWindows()
 }
 
-// "Reiniciar lab" na taskbar reconecta o terminal (fecha e reabre a janela, o que
-// recria o WebSocket) sem destruir a sessao do container.
-function reconnectTerminal(): void {
-  const term = wm.windows.value.find(w => w.appId === 'terminal')
-  if (term) wm.close(term.id)
-  void nextTick(() => {
-    wm.open('terminal')
-    flashToast('Terminal reconectado')
-  })
+// "Reiniciar lab" na taskbar: restart de verdade. Derruba a sessao (containers) e
+// provisiona uma nova, em vez de so reconectar o terminal. Isso recupera um box
+// que ficou inutilizavel (ex.: aluno rodou rm -rf / e o shell nao abre mais): o
+// terminal sozinho ja tenta reconectar em blips, entao o botao e pro caso de
+// recriar o ambiente. A maquina de estados do monitor segue stop -> start
+// (connecting -> desktop) e reabre o terminal automaticamente.
+function restartLab(): void {
+  if (restarting.value) return
+  restarting.value = true
+  flashToast('Recriando o ambiente...')
+  lab.stopLab()
+    .then(() => {
+      lab.resetSession()
+      return lab.startLab()
+    })
+    .catch(() => {
+      // stopLab/startLab ja tratam e notificam seus proprios erros internamente
+    })
+    .finally(() => {
+      restarting.value = false
+    })
 }
 
 // Quando o terminal cai (fechou ou deu erro), confere no servidor se a sessao morreu,
@@ -345,7 +358,7 @@ onBeforeUnmount(() => {
             :active-id="activeId"
             @open="wm.open($event)"
             @focus-window="wm.focus($event)"
-            @reset="reconnectTerminal"
+            @reset="restartLab"
             @toggle-crt="crtOn = !crtOn"
             @about="aboutOpen = true"
           />
